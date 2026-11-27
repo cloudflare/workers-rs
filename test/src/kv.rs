@@ -189,6 +189,45 @@ pub async fn get_bulk(_req: Request, env: Env, _data: SomeSharedData) -> Result<
 }
 
 #[worker::send]
+pub async fn get_bulk_with_metadata(
+    _req: Request,
+    env: Env,
+    _data: SomeSharedData,
+) -> Result<Response> {
+    let store = env.kv(TEST_NAMESPACE)?;
+    store
+        .put("bulk_meta_a", "value_a")?
+        .metadata(100)?
+        .execute()
+        .await?;
+    store.put("bulk_meta_b", "{\"n\":1}")?.execute().await?;
+    let keys = ["bulk_meta_a", "bulk_meta_b", "bulk_meta_missing"];
+
+    let values = store.get_bulk(&keys).text_with_metadata::<usize>().await?;
+    kv_assert_eq!(
+        values.get("bulk_meta_a").unwrap(),
+        &(Some("value_a".to_string()), Some(100))
+    )?;
+    kv_assert_eq!(
+        values.get("bulk_meta_b").unwrap(),
+        &(Some("{\"n\":1}".to_string()), None)
+    )?;
+    kv_assert_eq!(values.get("bulk_meta_missing").unwrap(), &(None, None))?;
+
+    let values = store
+        .get_bulk(&keys[1..])
+        .json_with_metadata::<serde_json::Value, usize>()
+        .await?;
+    kv_assert_eq!(
+        values.get("bulk_meta_b").unwrap(),
+        &(Some(serde_json::json!({"n": 1})), None)
+    )?;
+    kv_assert_eq!(values.get("bulk_meta_missing").unwrap(), &(None, None))?;
+
+    Response::ok("passed")
+}
+
+#[worker::send]
 pub async fn get_bulk_empty(_req: Request, env: Env, _data: SomeSharedData) -> Result<Response> {
     let store = env.kv(TEST_NAMESPACE)?;
     let empty: &[&str] = &[];
