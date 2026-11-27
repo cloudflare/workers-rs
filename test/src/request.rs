@@ -72,6 +72,20 @@ pub async fn handle_headers(req: Request, _env: Env, _data: SomeSharedData) -> R
         .ok("returned your headers to you.")
 }
 
+pub async fn handle_headers_get_all(
+    req: Request,
+    _env: Env,
+    _data: SomeSharedData,
+) -> Result<Response> {
+    let headers = worker::Headers::new();
+    headers.append("Set-Cookie", "a=1; Expires=Wed, 21 Oct 2026 07:28:00 GMT")?;
+    headers.append("Set-Cookie", "b=2")?;
+    let cookies = headers.get_all("Set-Cookie")?;
+    // Only `Set-Cookie` is supported by the runtime; other names must be an `Err`, not a throw.
+    let other = req.headers().get_all("accept").is_err();
+    Response::from_json(&(cookies, other))
+}
+
 #[worker::send]
 pub async fn handle_post_file_size(
     mut req: Request,

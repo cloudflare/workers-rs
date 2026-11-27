@@ -98,8 +98,11 @@ impl Headers {
     }
 
     /// Returns all the values of a header within a `Headers` object with a given name.
+    ///
+    /// The Workers runtime only supports this for `Set-Cookie`, the one header whose values
+    /// cannot be combined; any other name returns an error. Use [`Headers::get`] for those.
     pub fn get_all(&self, name: &str) -> Result<Vec<String>> {
-        let array = self.0.get_all(name);
+        let array = self.0.get_all(name)?;
         array
             .iter()
             .map(|v| {

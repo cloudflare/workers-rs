@@ -8,17 +8,18 @@ mod glue {
         #[wasm_bindgen(extends = js_sys::Object)]
         pub type Headers;
 
-        #[wasm_bindgen(method, js_name = getAll)]
-        pub fn get_all(this: &Headers, name: &str) -> js_sys::Array;
+        #[wasm_bindgen(method, catch, js_name = getAll)]
+        pub fn get_all(this: &Headers, name: &str) -> Result<js_sys::Array, JsValue>;
     }
 }
 
 pub trait HeadersExt {
-    fn get_all(&self, name: &str) -> js_sys::Array;
+    /// The runtime throws a `TypeError` for any header name other than `Set-Cookie`.
+    fn get_all(&self, name: &str) -> Result<js_sys::Array, JsValue>;
 }
 
 impl HeadersExt for web_sys::Headers {
-    fn get_all(&self, name: &str) -> js_sys::Array {
+    fn get_all(&self, name: &str) -> Result<js_sys::Array, JsValue> {
         self.unchecked_ref::<glue::Headers>().get_all(name)
     }
 }
