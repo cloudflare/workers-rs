@@ -155,6 +155,7 @@ impl DurableObject for SqlIterator {
             "/blob-next" => self.handle_blob_next(),
             "/blob-raw" => self.handle_blob_raw(),
             "/blob-roundtrip" => self.handle_blob_roundtrip(),
+            "/cursor-errors" => self.handle_cursor_errors(),
             _ => Response::ok("SQL Iterator Test - try /next, /raw, /next-invalid, /blob-next, /blob-raw, or /blob-roundtrip endpoints"),
         }
     }
@@ -241,6 +242,49 @@ impl SqlIterator {
         let response_body = format!("next-invalid() iterator results:\n{}", results.join("\n"));
 
         Response::ok(response_body)
+    }
+
+    fn handle_cursor_errors(&self) -> Result<Response> {
+        let none = self
+            .sql
+            .exec("SELECT * FROM products WHERE id < 0;", None)?
+            .one::<Product>();
+        let many = self
+            .sql
+            .exec("SELECT * FROM products;", None)?
+            .one::<Product>();
+
+        // Fails on the fourth row, i.e. while the cursor is being consumed rather than in exec().
+        let failing = "WITH RECURSIVE c(x) AS (SELECT 1 UNION ALL SELECT x + 1 FROM c WHERE x < 5) \
+                       SELECT CASE WHEN x = 4 THEN abs(-9223372036854775807 - 1) ELSE x END AS x FROM c;";
+        let to_array = self
+            .sql
+            .exec(failing, None)?
+            .to_array::<serde_json::Value>();
+        let next = self
+            .sql
+            .exec(failing, None)?
+            .next::<serde_json::Value>()
+            .find_map(std::result::Result::err);
+
+        // The cursor starts over after an error, so an iterator that kept going would never end.
+        let typed = self.sql.exec(failing, None)?.next::<serde_json::Value>();
+        let raw = self.sql.exec(failing, None)?.raw();
+        let untyped = self.sql.exec(failing, None)?;
+        let errors = [
+            typed.take(20).filter(Result::is_err).count(),
+            raw.take(20).filter(Result::is_err).count(),
+            untyped.take(20).filter(Result::is_err).count(),
+        ];
+
+        let message = |e: Option<worker::Error>| e.map(|e| e.to_string()).unwrap_or_default();
+        Response::ok(format!(
+            "one() on no rows: {}\none() on many rows: {}\nto_array(): {}\nnext(): {}\nerrors: {errors:?}",
+            message(none.err()),
+            message(many.err()),
+            message(to_array.err()),
+            message(next)
+        ))
     }
 
     fn handle_blob_next(&self) -> Result<Response> {

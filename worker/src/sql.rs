@@ -210,7 +210,10 @@ impl SqlStorage {
             }
         }
         let cursor = self.inner.exec(query, array).map_err(Error::from)?;
-        Ok(SqlCursor { inner: cursor })
+        Ok(SqlCursor {
+            inner: cursor,
+            failed: false,
+        })
     }
 
     /// Execute a SQL query with raw JavaScript values.
@@ -229,7 +232,10 @@ impl SqlStorage {
             }
         }
         let cursor = self.inner.exec(query, array).map_err(Error::from)?;
-        Ok(SqlCursor { inner: cursor })
+        Ok(SqlCursor {
+            inner: cursor,
+            failed: false,
+        })
     }
 }
 
@@ -243,6 +249,9 @@ impl AsRef<JsValue> for SqlStorage {
 #[derive(Clone, Debug)]
 pub struct SqlCursor {
     inner: SqlStorageCursorSys,
+    // After an error the runtime's cursor starts again from the first row, so
+    // iterating has to stop there.
+    failed: bool,
 }
 
 unsafe impl Send for SqlCursor {}
@@ -265,21 +274,8 @@ where
     type Item = Result<T>;
 
     fn next(&mut self) -> Option<Self::Item> {
-        let result = self.cursor.inner.next();
-
-        let done = js_sys::Reflect::get(&result, &JsValue::from("done"))
-            .ok()
-            .and_then(|v| v.as_bool())
-            .unwrap_or(true);
-
-        if done {
-            None
-        } else {
-            let value = js_sys::Reflect::get(&result, &JsValue::from("value"))
-                .map_err(Error::from)
-                .and_then(|js_val| swb::from_value(js_val).map_err(Error::from));
-            Some(value)
-        }
+        let row = Iterator::next(&mut self.cursor)?;
+        Some(row.and_then(|row| swb::from_value(row).map_err(Error::from)))
     }
 }
 
@@ -291,12 +287,16 @@ where
 #[derive(Debug)]
 pub struct SqlCursorRawIterator {
     inner: js_sys::Iterator,
+    failed: bool,
 }
 
 impl Iterator for SqlCursorRawIterator {
     type Item = Result<Vec<SqlStorageValue>>;
 
     fn next(&mut self) -> Option<Self::Item> {
+        if self.failed {
+            return None;
+        }
         match self.inner.next() {
             Ok(iterator_next) => {
                 if iterator_next.done() {
@@ -307,7 +307,10 @@ impl Iterator for SqlCursorRawIterator {
                     Some(array_result)
                 }
             }
-            Err(e) => Some(Err(Error::from(e))),
+            Err(e) => {
+                self.failed = true;
+                Some(Err(Error::from(e)))
+            }
         }
     }
 }
@@ -331,7 +334,7 @@ impl SqlCursor {
     where
         T: DeserializeOwned,
     {
-        let arr = self.inner.to_array();
+        let arr = self.inner.to_array()?;
         let mut out = Vec::with_capacity(arr.length() as usize);
         for val in arr.iter() {
             out.push(swb::from_value(val)?);
@@ -344,7 +347,7 @@ impl SqlCursor {
     where
         T: DeserializeOwned,
     {
-        let val = self.inner.one();
+        let val = self.inner.one()?;
         Ok(swb::from_value(val)?)
     }
 
@@ -388,6 +391,7 @@ impl SqlCursor {
     pub fn raw(&self) -> SqlCursorRawIterator {
         SqlCursorRawIterator {
             inner: self.inner.raw(),
+            failed: false,
         }
     }
 }
@@ -396,7 +400,16 @@ impl Iterator for SqlCursor {
     type Item = Result<JsValue>;
 
     fn next(&mut self) -> Option<Self::Item> {
-        let result = self.inner.next();
+        if self.failed {
+            return None;
+        }
+        let result = match self.inner.next() {
+            Ok(result) => result,
+            Err(e) => {
+                self.failed = true;
+                return Some(Err(Error::from(e)));
+            }
+        };
 
         // Extract 'done' property from iterator result
         let done = js_sys::Reflect::get(&result, &JsValue::from("done"))
