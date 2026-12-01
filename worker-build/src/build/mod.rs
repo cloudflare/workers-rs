@@ -434,12 +434,21 @@ impl Build {
                     bindgen_dir: self.bindgen.as_ref().unwrap().parent().unwrap(),
                     source_map: self.source_map,
                 });
+        let map_unit = emscripten
+            .as_ref()
+            .filter(|em| em.source_map)
+            .map(|em| target::MapUnit {
+                platform: target::WASM32_EMSCRIPTEN,
+                kind: "bin",
+                name: em.bin,
+            });
         self.debuginfo = target::cargo_build_wasm(
             &self.crate_path,
             self.profile.clone(),
             &self.extra_options,
             self.panic_unwind,
             emscripten,
+            map_unit,
         )?;
 
         info!("wasm built at {:#?}.", self.target_out_dir());
