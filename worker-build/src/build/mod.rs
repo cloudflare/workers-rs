@@ -5,7 +5,7 @@ use crate::lockfile::{DepCheckError, Lockfile};
 use crate::source_map;
 use crate::versions::{
     CUR_WORKER_VERSION, LATEST_WASM_BINDGEN_VERSION, MIN_EMSCRIPTEN_DEBUG_WASM_BINDGEN_VERSION,
-    MIN_WASM_BINDGEN_LIB_VERSION, MIN_WORKER_LIB_VERSION,
+    MIN_SOURCE_MAP_WASM_BINDGEN_VERSION, MIN_WASM_BINDGEN_LIB_VERSION, MIN_WORKER_LIB_VERSION,
 };
 use cargo_metadata::ArtifactDebuginfo;
 
@@ -23,7 +23,7 @@ pub(crate) static PBAR: ProgressOutput = ProgressOutput::new();
 use anyhow::{anyhow, bail, Context, Error, Result};
 use clap::Args;
 use log::info;
-use manifest::CrateData;
+use manifest::{CargoWasmPackProfile, CrateData};
 use path_clean::PathClean;
 use std::fmt;
 use std::path::Path;
@@ -56,7 +56,8 @@ pub struct Build {
     pub emscripten_toolchain: Option<emscripten::Toolchain>,
     /// The build writes a source map.
     pub source_map: bool,
-    /// The bin's debug level as Cargo resolved it, read for builds with a
+    /// The debug level Cargo resolved for the unit linked into the Wasm
+    /// module, the cdylib or the `--emscripten` bin, read for builds with a
     /// source map.
     pub debuginfo: Option<ArtifactDebuginfo>,
 }
@@ -356,6 +357,7 @@ impl Build {
             if !no_opt {
                 steps.extend(steps![step_run_wasm_opt]);
             }
+            steps.extend(steps![step_finish_source_map]);
         }
 
         steps.extend(steps![step_create_json,]);
@@ -374,20 +376,13 @@ impl Build {
         info!("Checking crate configuration...");
         if self.emscripten {
             self.bin = Some(self.crate_data.resolve_bin_target(self.bin.as_deref())?);
-            self.source_map = self
-                .crate_data
-                .configured_profile(self.profile.clone())
-                .source_map();
         } else {
             self.crate_data.check_crate_config()?;
-            if self
-                .crate_data
-                .configured_profile(self.profile.clone())
-                .source_map()
-            {
-                PBAR.warn("`source-map` is only supported for --emscripten builds and is ignored.");
-            }
         }
+        self.source_map = self
+            .crate_data
+            .configured_profile(self.profile.clone())
+            .source_map();
         info!("Crate is correctly configured.");
         Ok(())
     }
@@ -434,14 +429,19 @@ impl Build {
                     bindgen_dir: self.bindgen.as_ref().unwrap().parent().unwrap(),
                     source_map: self.source_map,
                 });
-        let map_unit = emscripten
-            .as_ref()
-            .filter(|em| em.source_map)
-            .map(|em| target::MapUnit {
+        let lib = self.crate_data.crate_name();
+        let map_unit = self.source_map.then(|| match self.bin.as_deref() {
+            Some(bin) => target::MapUnit {
                 platform: target::WASM32_EMSCRIPTEN,
                 kind: "bin",
-                name: em.bin,
-            });
+                name: bin,
+            },
+            None => target::MapUnit {
+                platform: target::WASM32_UNKNOWN,
+                kind: "cdylib",
+                name: &lib,
+            },
+        });
         self.debuginfo = target::cargo_build_wasm(
             &self.crate_path,
             self.profile.clone(),
@@ -524,9 +524,7 @@ impl Build {
     }
 
     /// Copy the source map emcc wrote beside the link output to
-    /// `<wasm_out>.map`, and point `wasm_out`'s `sourceMappingURL` at it.
-    /// The map gets the module's function names, which stay in `wasm_out`
-    /// unless `strip_names`.
+    /// `<wasm_out>.map`, as `write_source_map` does.
     fn collect_source_map(&self, out: &Path, wasm_name: &str, wasm_out: &str) -> Result<()> {
         let wasm = std::fs::read(out.join(wasm_name))?;
         let map_path = source_map::find_link_map(link_output_dirs(out), wasm_name, &wasm)
@@ -536,15 +534,23 @@ impl Build {
                     out.display()
                 )
             })?;
+        self.write_source_map(&map_path, map_path.parent().unwrap(), wasm_out)
+    }
+
+    /// Write the map at `map_path`, whose relative sources are relative to
+    /// `sources_dir`, to `<wasm_out>.map` in the output directory, and point
+    /// `wasm_out`'s `sourceMappingURL` at it. The map gets the module's
+    /// function names, which stay in `wasm_out` unless `strip_names`.
+    fn write_source_map(&self, map_path: &Path, sources_dir: &Path, wasm_out: &str) -> Result<()> {
         let roots = source_map::SourceRoots {
             crate_dir: self.crate_path.clone(),
             workspace_root: self.crate_data.workspace_root().to_path_buf(),
             cargo_home: source_map::cargo_home(),
         };
         let map = source_map::relocate_map(
-            &std::fs::read_to_string(&map_path)
+            &std::fs::read_to_string(map_path)
                 .with_context(|| format!("Failed to read {}", map_path.display()))?,
-            map_path.parent().unwrap(),
+            sources_dir,
             &roots,
             wasm_out,
         )
@@ -554,7 +560,7 @@ impl Build {
             // couldn't read the profile, or something overrode the level.
             PBAR.warn(&format!(
                 "The source map has no locations in {}, which was compiled without DWARF line \
-                 tables. Set `debug = \"line-tables-only\"` in the Cargo profile so stack traces \
+                 tables. Set `debug = \"limited\"` in the Cargo profile so stack traces \
                  map to your code, and check that no per-package profile, `--config` or \
                  `-Cdebuginfo` in `RUSTFLAGS` turns them off.",
                 self.crate_path.display()
@@ -578,6 +584,45 @@ impl Build {
         std::fs::write(&wasm_out, updated)
             .with_context(|| format!("Failed to write {}", wasm_out.display()))?;
         Ok(())
+    }
+
+    /// The module wasm-bindgen writes, `<name>_bg.wasm`.
+    fn wasm_out(&self) -> String {
+        format!("{}_bg.wasm", self.crate_data.name_prefix())
+    }
+
+    /// Whether wasm-bindgen wrote a source map that names any source. If it
+    /// didn't, warns and leaves the map and the module's `sourceMappingURL`
+    /// out.
+    fn check_source_map(&self) -> Result<bool> {
+        let wasm_out = self.wasm_out();
+        let wasm = self.out_dir.join(&wasm_out);
+        let map = wasm.with_extension("wasm.map");
+        if map.is_file() && source_map::has_sources(&std::fs::read_to_string(&map)?) {
+            return Ok(true);
+        }
+        PBAR.warn(&format!(
+            "{wasm_out} has no DWARF line tables, so the build has no source map. Set \
+             `debug = \"limited\"` in the Cargo profile, and check that no per-package \
+             profile, `--config` or `-Cdebuginfo` in `RUSTFLAGS` turns them off."
+        ));
+        remove_source_map(&wasm)?;
+        Ok(false)
+    }
+
+    /// Finish the map wasm-bindgen wrote, which wasm-opt has updated, as for
+    /// `--emscripten`.
+    fn step_finish_source_map(&mut self) -> Result<()> {
+        let wasm_out = self.wasm_out();
+        let map_path = self.out_dir.join(format!("{wasm_out}.map"));
+        if !self.source_map || !map_path.is_file() {
+            return Ok(());
+        }
+        // Relative DWARF sources, e.g. from `--remap-path-prefix`, are
+        // relative to the directory rustc ran in, which Cargo sets to the
+        // workspace root.
+        let rustc_dir = self.crate_data.workspace_root().to_path_buf();
+        self.write_source_map(&map_path, &rustc_dir, &wasm_out)
     }
 
     fn step_create_dir(&mut self) -> Result<()> {
@@ -658,6 +703,26 @@ impl Build {
                  wasm-bindgen dependency, or set WASM_BINDGEN_BIN to a newer wasm-bindgen CLI."
             );
         }
+        // Without emcc, wasm-bindgen builds the map with `--source-map`. This
+        // runs before the build, so without it the build is as without
+        // `source-map`.
+        if !self.emscripten
+            && self.source_map
+            && !has_source_map_flag(&bindgen, version, bindgen_override)?
+        {
+            let reason = if bindgen_override {
+                format!("{} has no `--source-map`", bindgen.display())
+            } else {
+                format!("this crate uses {version}")
+            };
+            PBAR.warn(&format!(
+                "`source-map` needs wasm-bindgen {} or later, but {reason}, so the build has \
+                 no source map. Update the crate's wasm-bindgen dependency, or set \
+                 WASM_BINDGEN_BIN to a wasm-bindgen CLI with `--source-map`.",
+                *MIN_SOURCE_MAP_WASM_BINDGEN_VERSION
+            ));
+            self.source_map = false;
+        }
         self.bindgen = Some(bindgen);
         self.bindgen_override = bindgen_override;
         info!("Installing wasm-bindgen-cli was successful.");
@@ -674,9 +739,13 @@ impl Build {
             self.disable_dts,
             self.target,
             self.profile.clone(),
+            self.source_map,
             &self.extra_args,
             &self.extra_options,
         )?;
+        if self.source_map {
+            self.source_map = self.check_source_map()?;
+        }
         info!("wasm bindings were built at {:#?}.", &self.out_dir);
         Ok(())
     }
@@ -691,11 +760,16 @@ impl Build {
             None => return Ok(()),
         };
         info!("executing wasm-opt with {args:?}");
-        wasm_opt_run(&self.out_dir, &args).map_err(|e| {
-            anyhow!(
-                "{e}\nTo disable `wasm-opt`, add `wasm-opt = false` to your package metadata in your `Cargo.toml`."
-            )
-        })
+        WasmOpt
+            .get_binary(None)
+            .and_then(|(wasm_opt, _)| {
+                wasm_opt_run(&wasm_opt, &self.out_dir, &args, self.source_map)
+            })
+            .map_err(|e| {
+                anyhow!(
+                    "{e}\nTo disable `wasm-opt`, add `wasm-opt = false` to your package metadata in your `Cargo.toml`."
+                )
+            })
     }
 }
 
@@ -766,6 +840,7 @@ pub fn wasm_bindgen_build(
     disable_dts: bool,
     target: Target,
     profile: BuildProfile,
+    source_map: bool,
     extra_args: &[String],
     extra_options: &[String],
 ) -> Result<()> {
@@ -806,22 +881,10 @@ pub fn wasm_bindgen_build(
         cmd.arg("--out-name").arg(value);
     }
 
-    let profile = data.configured_profile(profile);
-    if profile.wasm_bindgen_debug_js_glue() {
-        cmd.arg("--debug");
-    }
-    if !profile.wasm_bindgen_demangle_name_section() {
-        cmd.arg("--no-demangle");
-    }
-    if profile.wasm_bindgen_dwarf_debug_info() {
-        cmd.arg("--keep-debug");
-    }
-    if profile.wasm_bindgen_omit_default_module_path() {
-        cmd.arg("--omit-default-module-path");
-    }
-    if profile.wasm_bindgen_split_linked_modules() {
-        cmd.arg("--split-linked-modules");
-    }
+    cmd.args(wasm_bindgen_flags(
+        data.configured_profile(profile),
+        source_map,
+    ));
 
     for arg in extra_args {
         cmd.arg(arg);
@@ -829,6 +892,46 @@ pub fn wasm_bindgen_build(
 
     utils::run(cmd, "wasm-bindgen").context("Running the wasm-bindgen CLI")?;
     Ok(())
+}
+
+/// The flags for the profile's `[wasm-bindgen]` settings, and `--source-map`
+/// for a build with a source map. The module keeps its DWARF only with
+/// `dwarf-debug-info`.
+fn wasm_bindgen_flags(profile: &CargoWasmPackProfile, source_map: bool) -> Vec<&'static str> {
+    let mut flags = Vec::new();
+    if profile.wasm_bindgen_debug_js_glue() {
+        flags.push("--debug");
+    }
+    if !profile.wasm_bindgen_demangle_name_section() {
+        flags.push("--no-demangle");
+    }
+    if profile.wasm_bindgen_dwarf_debug_info() {
+        flags.push("--keep-debug");
+    }
+    if profile.wasm_bindgen_omit_default_module_path() {
+        flags.push("--omit-default-module-path");
+    }
+    if profile.wasm_bindgen_split_linked_modules() {
+        flags.push("--split-linked-modules");
+    }
+    if source_map {
+        flags.push("--source-map");
+    }
+    flags
+}
+
+/// Whether the wasm-bindgen CLI at `path` has `--source-map`: from its
+/// `version`, or for a `WASM_BINDGEN_BIN` override, which may be a
+/// development build whose version doesn't tell, from its `--help`.
+fn has_source_map_flag(path: &Path, version: &str, bindgen_override: bool) -> Result<bool> {
+    if !bindgen_override {
+        return Ok(semver::Version::parse(version)? >= *MIN_SOURCE_MAP_WASM_BINDGEN_VERSION);
+    }
+    let output = Command::new(path)
+        .arg("--help")
+        .output()
+        .with_context(|| format!("Failed to run {} --help", path.display()))?;
+    Ok(String::from_utf8_lossy(&output.stdout).contains("--source-map"))
 }
 
 /// Appends the wasm features worker-build always enables to the profile's `wasm-opt` args.
@@ -851,13 +954,35 @@ fn wasm_opt_args(mut args: Vec<String>) -> Vec<String> {
     args
 }
 
-/// Execute `wasm-opt` over wasm binaries found in `out_dir`, downloading if
-/// necessary into `cache`. Passes `args` to each invocation of `wasm-opt`.
-pub fn wasm_opt_run(out_dir: &Path, args: &[String]) -> Result<()> {
-    let wasm_opt_path = WasmOpt.get_binary(None)?.0;
+fn rename(from: &Path, to: &Path) -> Result<()> {
+    std::fs::rename(from, to)
+        .with_context(|| format!("Failed to rename {} to {}", from.display(), to.display()))
+}
 
+/// Remove the map beside the module at `wasm`, and the module's
+/// `sourceMappingURL`.
+fn remove_source_map(wasm: &Path) -> Result<()> {
+    let map = wasm.with_extension("wasm.map");
+    if map.is_file() {
+        std::fs::remove_file(&map)
+            .with_context(|| format!("Failed to remove {}", map.display()))?;
+    }
+    let updated = source_map::remove_source_mapping_url(&std::fs::read(wasm)?)?;
+    std::fs::write(wasm, updated).with_context(|| format!("Failed to write {}", wasm.display()))
+}
+
+/// Execute the `wasm-opt` at `wasm_opt` over wasm binaries found in
+/// `out_dir`. Passes `args` to each invocation of `wasm-opt`, and with
+/// `source_map`, updates each binary's `<name>.wasm.map` with it.
+pub fn wasm_opt_run(
+    wasm_opt: &Path,
+    out_dir: &Path,
+    args: &[String],
+    source_map: bool,
+) -> Result<()> {
     PBAR.info("Optimizing wasm binaries with `wasm-opt`...");
 
+    let (mut stripped, mut dropped_scopes) = (false, false);
     for file in out_dir.read_dir()? {
         let file = file?;
         let path = file.path();
@@ -866,11 +991,42 @@ pub fn wasm_opt_run(out_dir: &Path, args: &[String]) -> Result<()> {
         }
 
         let tmp = path.with_extension("wasm-opt.wasm");
-        let mut cmd = Command::new(&wasm_opt_path);
+        let mut cmd = Command::new(wasm_opt);
         cmd.arg(&path).arg("-o").arg(&tmp).args(args);
+        let map = path.with_extension("wasm.map");
+        let tmp_map = path.with_extension("wasm-opt.wasm.map");
+        let source_map = source_map && map.is_file();
+        let had_ranges = source_map && source_map::has_ranges(&std::fs::read_to_string(&map)?);
+        if source_map {
+            cmd.arg("--input-source-map")
+                .arg(&map)
+                .arg("--output-source-map")
+                .arg(&tmp_map);
+        }
         utils::run(cmd, "wasm-opt")?;
-        std::fs::rename(&tmp, &path)
-            .with_context(|| format!("Failed to rename {} to {}", tmp.display(), path.display()))?;
+        rename(&tmp, &path)?;
+        if source_map {
+            rename(&tmp_map, &map)?;
+            let json = std::fs::read_to_string(&map)?;
+            // The map named sources before (`check_source_map`).
+            if !source_map::has_sources(&json) {
+                stripped = true;
+                remove_source_map(&path)?;
+            }
+            dropped_scopes |= had_ranges && !source_map::has_ranges(&json);
+        }
+    }
+    if stripped {
+        PBAR.warn(
+            "The `wasm-opt` args strip debug info, which removes the source map's locations, so \
+             the build has no source map. To drop only the DWARF, use `--strip-dwarf` instead \
+             of `--strip-debug`.",
+        );
+    } else if dropped_scopes {
+        PBAR.info(
+            "wasm-opt dropped the source map's scopes, so stack traces show no frames for \
+             inlined calls.",
+        );
     }
 
     Ok(())
@@ -879,8 +1035,294 @@ pub fn wasm_opt_run(out_dir: &Path, args: &[String]) -> Result<()> {
 #[cfg(test)]
 mod test {
     use super::{
-        manifest::CargoWasmPackProfile, strip_names, wasm_opt_args, ArtifactDebuginfo, BuildProfile,
+        has_source_map_flag, manifest::CargoWasmPackProfile, strip_names, wasm_bindgen_flags,
+        wasm_opt_args, wasm_opt_run, ArtifactDebuginfo, Build, BuildOptions, BuildProfile,
     };
+    use crate::build::utils::TempDir;
+    use crate::versions::MIN_SOURCE_MAP_WASM_BINDGEN_VERSION;
+    use crate::wasm_util::{append_u32_leb128, append_wasm_name};
+    use std::path::{Path, PathBuf};
+
+    fn process_steps(no_opt: bool, emscripten: bool) -> Vec<&'static str> {
+        Build::get_process_steps(no_opt, emscripten)
+            .into_iter()
+            .map(|(name, _)| name)
+            .collect()
+    }
+
+    #[test]
+    fn test_source_map_finished_after_wasm_opt() {
+        assert_eq!(
+            process_steps(false, false)[2..],
+            [
+                "step_run_wasm_bindgen",
+                "step_run_wasm_opt",
+                "step_finish_source_map",
+                "step_create_json"
+            ]
+        );
+        assert_eq!(
+            process_steps(true, false)[2..],
+            [
+                "step_run_wasm_bindgen",
+                "step_finish_source_map",
+                "step_create_json"
+            ]
+        );
+        assert!(!process_steps(false, true).contains(&"step_finish_source_map"));
+    }
+
+    /// A release profile, with `dwarf-debug-info` set to `dwarf`.
+    fn profile(dwarf: bool) -> CargoWasmPackProfile {
+        toml::from_str(&format!(
+            "source-map = true\n\
+             [wasm-bindgen]\n\
+             debug-js-glue = false\n\
+             demangle-name-section = true\n\
+             dwarf-debug-info = {dwarf}\n\
+             omit-default-module-path = false\n\
+             split-linked-modules = false\n"
+        ))
+        .unwrap()
+    }
+
+    #[test]
+    fn test_wasm_bindgen_flags_source_map() {
+        assert_eq!(wasm_bindgen_flags(&profile(false), false), [] as [&str; 0]);
+        assert_eq!(wasm_bindgen_flags(&profile(false), true), ["--source-map"]);
+        // wasm-bindgen drops the DWARF unless asked to keep it.
+        assert_eq!(
+            wasm_bindgen_flags(&profile(true), true),
+            ["--keep-debug", "--source-map"]
+        );
+        assert_eq!(wasm_bindgen_flags(&profile(true), false), ["--keep-debug"]);
+    }
+
+    #[test]
+    fn test_has_source_map_flag_from_version() {
+        let unused = Path::new("wasm-bindgen");
+        assert!(!has_source_map_flag(unused, "0.2.130", false).unwrap());
+        let min = MIN_SOURCE_MAP_WASM_BINDGEN_VERSION.to_string();
+        assert!(has_source_map_flag(unused, &min, false).unwrap());
+        assert!(has_source_map_flag(unused, "1.0.0", false).unwrap());
+    }
+
+    /// A temporary directory for `name`.
+    fn temp_dir(name: &str) -> TempDir {
+        let dir = std::env::temp_dir().join(format!("wb-{name}-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&dir);
+        std::fs::create_dir_all(&dir).unwrap();
+        TempDir(dir)
+    }
+
+    /// Write a shell script running `script` to `path`.
+    #[cfg(unix)]
+    fn fake_exe(path: PathBuf, script: &str) -> PathBuf {
+        use std::os::unix::fs::PermissionsExt;
+        std::fs::write(&path, format!("#!/bin/sh\n{script}\n")).unwrap();
+        std::fs::set_permissions(&path, std::fs::Permissions::from_mode(0o755)).unwrap();
+        // A process another test forks may hold it open for writing for a
+        // moment, until which it can't run.
+        while std::process::Command::new(&path)
+            .output()
+            .is_err_and(|e| e.kind() == std::io::ErrorKind::ExecutableFileBusy)
+        {}
+        path
+    }
+
+    #[cfg(unix)]
+    #[test]
+    fn test_has_source_map_flag_asks_override() {
+        let dir = temp_dir("source-map-flag");
+        let with = fake_exe(
+            dir.0.join("with"),
+            "echo '      --source-map  Write a source map'",
+        );
+        let without = fake_exe(dir.0.join("without"), "echo '      --keep-debug'");
+        // The version of an override doesn't count.
+        assert!(has_source_map_flag(&with, "0.2.130", true).unwrap());
+        assert!(!has_source_map_flag(&without, "1.0.0", true).unwrap());
+        assert!(has_source_map_flag(&dir.0.join("missing"), "1.0.0", true).is_err());
+    }
+
+    /// A module whose `name` section names function 0 `f`, and whose
+    /// `sourceMappingURL` is `old.map`.
+    fn module() -> Vec<u8> {
+        let mut wasm = b"\0asm\x01\0\0\0".to_vec();
+        for (name, content) in [
+            ("name", &b"\x01\x04\x01\x00\x01f"[..]),
+            ("sourceMappingURL", b"\x07old.map"),
+        ] {
+            let mut payload = Vec::new();
+            append_wasm_name(&mut payload, name).unwrap();
+            payload.extend_from_slice(content);
+            wasm.push(0);
+            append_u32_leb128(&mut wasm, payload.len() as u32);
+            wasm.extend_from_slice(&payload);
+        }
+        wasm
+    }
+
+    fn contains(wasm: &[u8], text: &str) -> bool {
+        wasm.windows(text.len()).any(|w| w == text.as_bytes())
+    }
+
+    const MAP: &str = r#"{"version":3,"sources":["/w/src/lib.rs"],"names":[],"mappings":"gBAAA","scopes":["BFAAA,CBA"],"ranges":["EGgBAA,FC"]}"#;
+    const EMPTY_MAP: &str = r#"{"version":3,"sources":[],"names":[],"mappings":""}"#;
+
+    /// A wasm-opt that copies the module, and with `--output-source-map`
+    /// the map, which `--strip-debug` empties, as Binaryen does.
+    #[cfg(unix)]
+    const FAKE_WASM_OPT: &str = r#"in=$1; out=$3; shift 3
+cp "$in" "$out"
+while [ $# -gt 0 ]; do
+  case $1 in
+    --input-source-map) map=$2; shift ;;
+    --output-source-map) out_map=$2; shift ;;
+    --strip-debug) strip=1 ;;
+  esac
+  shift
+done
+if [ -n "$out_map" ]; then
+  if [ -n "$strip" ]; then echo '{"version":3,"sources":[],"names":[],"mappings":""}' > "$out_map"
+  else cp "$map" "$out_map"; fi
+fi"#;
+
+    #[cfg(unix)]
+    #[test]
+    fn test_wasm_opt_run_source_map() {
+        let dir = temp_dir("wasm-opt-run");
+        let wasm_opt = fake_exe(dir.0.join("wasm-opt"), FAKE_WASM_OPT);
+        let out = dir.0.join("out");
+        std::fs::create_dir(&out).unwrap();
+        let wasm = out.join("index_bg.wasm");
+        let map = out.join("index_bg.wasm.map");
+        let run = |args: &[&str], source_map| {
+            std::fs::write(&wasm, module()).unwrap();
+            std::fs::write(&map, MAP).unwrap();
+            let args: Vec<String> = args.iter().map(|arg| arg.to_string()).collect();
+            wasm_opt_run(&wasm_opt, &out, &args, source_map).unwrap();
+            let mut files: Vec<_> = std::fs::read_dir(&out)
+                .unwrap()
+                .map(|entry| entry.unwrap().file_name().into_string().unwrap())
+                .collect();
+            files.sort();
+            files
+        };
+
+        // wasm-opt updates the map in place.
+        assert_eq!(run(&["-O"], true), ["index_bg.wasm", "index_bg.wasm.map"]);
+        assert_eq!(std::fs::read_to_string(&map).unwrap(), MAP);
+        assert_eq!(std::fs::read(&wasm).unwrap(), module());
+
+        // `--strip-debug` empties the map, so the build has none.
+        assert_eq!(run(&["-O", "--strip-debug"], true), ["index_bg.wasm"]);
+        let stripped = std::fs::read(&wasm).unwrap();
+        assert!(!contains(&stripped, "sourceMappingURL"));
+        assert!(contains(&stripped, "name"));
+
+        // Without a source map, wasm-opt gets no map flags.
+        assert_eq!(
+            run(&["--strip-debug"], false),
+            ["index_bg.wasm", "index_bg.wasm.map"]
+        );
+        assert_eq!(std::fs::read_to_string(&map).unwrap(), MAP);
+    }
+
+    /// A `Build` of a crate in `dir` called `app`, as for `--release`, that
+    /// writes a source map.
+    fn build_in(dir: &Path) -> Build {
+        std::fs::create_dir_all(dir.join("src")).unwrap();
+        std::fs::write(dir.join("src/lib.rs"), "").unwrap();
+        std::fs::write(
+            dir.join("Cargo.toml"),
+            "[package]\nname = \"app\"\nversion = \"0.1.0\"\nedition = \"2021\"\n\
+             [lib]\ncrate-type = [\"cdylib\"]\n[workspace]\n",
+        )
+        .unwrap();
+        let mut build = Build::try_from_opts(BuildOptions {
+            path: Some(dir.to_path_buf()),
+            out_dir: "build".into(),
+            out_name: Some("index".into()),
+            ..Default::default()
+        })
+        .unwrap();
+        build.source_map = true;
+        std::fs::create_dir_all(&build.out_dir).unwrap();
+        build
+    }
+
+    #[test]
+    fn test_check_source_map() {
+        let dir = temp_dir("check-source-map");
+        let build = build_in(&dir.0);
+        let wasm = build.out_dir.join("index_bg.wasm");
+        let map = build.out_dir.join("index_bg.wasm.map");
+        std::fs::write(&wasm, module()).unwrap();
+        std::fs::write(&map, MAP).unwrap();
+        assert!(build.check_source_map().unwrap());
+        assert_eq!(std::fs::read(&wasm).unwrap(), module());
+
+        // A module without line tables gets an empty map.
+        std::fs::write(&map, EMPTY_MAP).unwrap();
+        assert!(!build.check_source_map().unwrap());
+        assert!(!map.exists());
+        assert!(!contains(
+            &std::fs::read(&wasm).unwrap(),
+            "sourceMappingURL"
+        ));
+
+        // Or none.
+        std::fs::write(&wasm, module()).unwrap();
+        assert!(!build.check_source_map().unwrap());
+        assert!(!contains(
+            &std::fs::read(&wasm).unwrap(),
+            "sourceMappingURL"
+        ));
+    }
+
+    #[test]
+    fn test_finish_source_map() {
+        let dir = temp_dir("finish-source-map");
+        let mut build = build_in(&dir.0);
+        let root = build.crate_data.workspace_root().to_path_buf();
+        let wasm = build.out_dir.join("index_bg.wasm");
+        let map = build.out_dir.join("index_bg.wasm.map");
+        std::fs::write(&wasm, module()).unwrap();
+        // An absolute source, and one relative to the workspace root, as
+        // from `--remap-path-prefix`.
+        let lib = root.join("src/lib.rs");
+        let json = serde_json::json!({
+            "version": 3,
+            "sources": [lib.to_str().unwrap(), "src/util.rs"],
+            "names": [],
+            "mappings": "gBAAA,CAAC",
+        });
+        std::fs::write(&map, json.to_string()).unwrap();
+        build.step_finish_source_map().unwrap();
+
+        let finished: serde_json::Value =
+            serde_json::from_str(&std::fs::read_to_string(&map).unwrap()).unwrap();
+        assert_eq!(
+            finished["sources"],
+            serde_json::json!(["src/lib.rs", "src/util.rs"])
+        );
+        assert_eq!(finished["file"], "index_bg.wasm");
+        assert_eq!(
+            finished["x_cloudflare_wasm_function_names"],
+            serde_json::json!(["f"])
+        );
+        let finished = std::fs::read(&wasm).unwrap();
+        assert!(contains(&finished, "index_bg.wasm.map"));
+        assert!(!contains(&finished, "old.map"));
+        assert!(contains(&finished, "name"));
+
+        // Without a map, e.g. after `check_source_map` removed it, there is
+        // nothing to finish.
+        std::fs::remove_file(&map).unwrap();
+        build.step_finish_source_map().unwrap();
+        assert!(!map.exists());
+    }
 
     #[test]
     fn test_strip_names() {

@@ -390,7 +390,7 @@ fn emscripten_link_args(source_map: bool) -> Vec<String> {
 
 /// Run `cargo build` targetting `wasm32-unknown-unknown`, or
 /// `wasm32-unknown-emscripten` with emcc as the linker. For builds with a
-/// source map, which pass `map_unit`, raises its debug level to line tables
+/// source map, which pass `map_unit`, raises its debug level to `limited`
 /// and returns the level as Cargo resolved it.
 pub fn cargo_build_wasm(
     path: &Path,
@@ -654,7 +654,7 @@ fn levels(graph: &[u8], map_unit: &MapUnit) -> Result<Levels> {
 }
 
 /// The environment to add to the build for the debug levels Cargo resolved.
-/// Below line tables, it raises the profile's `debug`, and keeps build
+/// Below `limited`, it raises the profile's `debug`, and keeps build
 /// scripts and proc macros at their level, so that the build compiles them
 /// as it would have.
 fn build_env(
@@ -662,11 +662,10 @@ fn build_env(
     profile: &BuildProfile,
     override_set: bool,
 ) -> Vec<(String, &'static str)> {
-    let Some(levels) = levels.filter(|c| c.wasm.as_ref().is_some_and(needs_line_tables)) else {
+    let Some(levels) = levels.filter(|c| c.wasm.as_ref().is_some_and(needs_limited)) else {
         return Vec::new();
     };
-    // The source map is built from DWARF line tables.
-    let mut env = vec![(profile_env_var(profile, "DEBUG"), "line-tables-only")];
+    let mut env = vec![(profile_env_var(profile, "DEBUG"), "limited")];
     if let Some(host) = levels.host.as_ref().and_then(debug_value) {
         if !override_set {
             env.push((profile_env_var(profile, "BUILD_OVERRIDE_DEBUG"), host));
@@ -675,11 +674,17 @@ fn build_env(
     env
 }
 
-/// Whether `debuginfo` is below the line tables a source map needs.
-fn needs_line_tables(debuginfo: &ArtifactDebuginfo) -> bool {
+/// Whether `debuginfo` is below the `limited` a source map needs: DWARF line
+/// tables, and an entry for every function so the map's scopes define each
+/// one. With line tables alone, rustc describes only functions that have
+/// calls inlined into them, and when Binaryen inlines into one of the others,
+/// it gives the range no definition, which Chrome DevTools hides.
+fn needs_limited(debuginfo: &ArtifactDebuginfo) -> bool {
     matches!(
         debuginfo,
-        ArtifactDebuginfo::None | ArtifactDebuginfo::LineDirectivesOnly
+        ArtifactDebuginfo::None
+            | ArtifactDebuginfo::LineDirectivesOnly
+            | ArtifactDebuginfo::LineTablesOnly
     )
 }
 
@@ -712,10 +717,12 @@ fn profile_env_var(profile: &BuildProfile, key: &str) -> String {
 #[cfg(test)]
 mod test {
     use super::{
-        build_env, debug_value, emscripten_link_args, levels, needs_line_tables, profile_env_var,
+        build_env, debug_value, emscripten_link_args, levels, needs_limited, profile_env_var,
         unit_graph_command, ArtifactDebuginfo, BuildProfile, Levels, MapUnit, WASM32_EMSCRIPTEN,
+        WASM32_UNKNOWN,
     };
-    use std::path::{Path, PathBuf};
+    use crate::build::utils::TempDir;
+    use std::path::Path;
     use std::process::Command;
 
     #[test]
@@ -749,12 +756,12 @@ mod test {
     }
 
     #[test]
-    fn test_needs_line_tables() {
-        assert!(needs_line_tables(&ArtifactDebuginfo::None));
-        assert!(needs_line_tables(&ArtifactDebuginfo::LineDirectivesOnly));
-        assert!(!needs_line_tables(&ArtifactDebuginfo::LineTablesOnly));
-        assert!(!needs_line_tables(&ArtifactDebuginfo::Limited));
-        assert!(!needs_line_tables(&ArtifactDebuginfo::Full));
+    fn test_needs_limited() {
+        assert!(needs_limited(&ArtifactDebuginfo::None));
+        assert!(needs_limited(&ArtifactDebuginfo::LineDirectivesOnly));
+        assert!(needs_limited(&ArtifactDebuginfo::LineTablesOnly));
+        assert!(!needs_limited(&ArtifactDebuginfo::Limited));
+        assert!(!needs_limited(&ArtifactDebuginfo::Full));
     }
 
     #[test]
@@ -781,12 +788,7 @@ mod test {
             wasm: Some(wasm),
             host,
         };
-        let raise = || {
-            (
-                "CARGO_PROFILE_RELEASE_DEBUG".to_string(),
-                "line-tables-only",
-            )
-        };
+        let raise = || ("CARGO_PROFILE_RELEASE_DEBUG".to_string(), "limited");
         let host = (
             "CARGO_PROFILE_RELEASE_BUILD_OVERRIDE_DEBUG".to_string(),
             "0",
@@ -807,11 +809,9 @@ mod test {
         assert_eq!(build_env(Some(&zero), &release, true), [raise()]);
         let mixed = levels(ArtifactDebuginfo::None, None);
         assert_eq!(build_env(Some(&mixed), &release, false), [raise()]);
-        for kept in [
-            ArtifactDebuginfo::LineTablesOnly,
-            ArtifactDebuginfo::Limited,
-            ArtifactDebuginfo::Full,
-        ] {
+        let line_tables = levels(ArtifactDebuginfo::LineTablesOnly, None);
+        assert_eq!(build_env(Some(&line_tables), &release, false), [raise()]);
+        for kept in [ArtifactDebuginfo::Limited, ArtifactDebuginfo::Full] {
             let levels = levels(kept, Some(ArtifactDebuginfo::None));
             assert!(build_env(Some(&levels), &release, false).is_empty());
         }
@@ -953,13 +953,34 @@ mod test {
         assert!(levels(b"error: no such command", &bin("app")).is_err());
     }
 
-    /// A temporary directory, removed when dropped.
-    struct TempDir(PathBuf);
-
-    impl Drop for TempDir {
-        fn drop(&mut self) {
-            let _ = std::fs::remove_dir_all(&self.0);
-        }
+    #[test]
+    fn test_levels_cdylib() {
+        // A `crate-type = ["cdylib", "rlib"]` lib.
+        let cdylib = |platform| {
+            unit("app", "cdylib", "build", platform, "0")
+                .replace(r#"["cdylib"]"#, r#"["cdylib","rlib"]"#)
+        };
+        let unknown = r#""wasm32-unknown-unknown""#;
+        let units = [
+            cdylib(unknown),
+            unit("worker", "lib", "build", unknown, "2"),
+            unit("worker_macros", "proc-macro", "build", "null", "0"),
+        ];
+        let app = MapUnit {
+            platform: WASM32_UNKNOWN,
+            kind: "cdylib",
+            name: "app",
+        };
+        assert_eq!(
+            levels(&graph(1, &units), &app).unwrap(),
+            Levels {
+                wasm: Some(ArtifactDebuginfo::None),
+                host: Some(ArtifactDebuginfo::None),
+            }
+        );
+        assert!(levels(&graph(1, &units), &bin("app")).is_err());
+        let emscripten = [cdylib(WASM)];
+        assert!(levels(&graph(1, &emscripten), &app).is_err());
     }
 
     /// Pins the unit graph's format and debug levels for each `debug`

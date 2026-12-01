@@ -36,18 +36,22 @@ wasm-opt = ["-O"]
 Use this instead of `strip = true` in the Cargo profile, which makes the linker drop every custom
 section that later steps and tools rely on.
 
-## Wasm source maps (`--emscripten`)
+## Wasm source maps
 
-An `--emscripten` build can write a source map of its Wasm module to `build/index_bg.wasm.map`,
-mapping offsets in Wasm stack frames to Rust files and lines:
+A build can write a source map of its Wasm module to `build/index_bg.wasm.map`, mapping offsets in
+Wasm stack frames to Rust files and lines:
 
 ```toml
 [package.metadata.wasm-pack.profile.release]
 source-map = true
 ```
 
-emcc builds the map from DWARF line tables before Binaryen optimizes and keeps them out of the
-module. Source maps need wasm-bindgen 0.2.129 or later.
+The map is built from DWARF before Binaryen optimizes, so worker-build raises the crate's `debug`
+to `limited`; the DWARF doesn't reach the deployed module. By default wasm-bindgen builds
+it with `--source-map`, with the scopes of inlined calls, and the module keeps the DWARF only with
+`dwarf-debug-info = true`. This needs wasm-bindgen 0.2.131 or later, or a `WASM_BINDGEN_BIN` that
+has `--source-map`; otherwise the build warns and has no map. `--emscripten` builds get the map
+from emcc and need wasm-bindgen 0.2.129 or later.
 
 ## Environment Variables
 

@@ -1,5 +1,5 @@
-//! Wasm source maps for `--emscripten` builds, which emcc writes beside the
-//! linked module when linking with `-gsource-map`.
+//! Wasm source maps, which wasm-bindgen writes beside its output with
+//! `--source-map`, or emcc beside the linked module with `-gsource-map`.
 
 use std::fs;
 use std::ops::Range;
@@ -36,7 +36,7 @@ fn custom_section(wasm: &[u8], name: &str) -> Result<Option<Range<usize>>> {
 }
 
 /// Point the module's `sourceMappingURL` custom section at `url`, replacing
-/// emcc's section or appending one.
+/// the one it has or appending one.
 pub(crate) fn set_source_mapping_url(wasm: &[u8], url: &str) -> Result<Vec<u8>> {
     let mut payload = Vec::new();
     append_wasm_name(&mut payload, SOURCE_MAPPING_URL)?;
@@ -109,6 +109,28 @@ pub(crate) fn remove_custom_section(wasm: &[u8], name: &str) -> Result<Vec<u8>> 
         Some(range) => [&wasm[..range.start], &wasm[range.end..]].concat(),
         None => wasm.to_vec(),
     })
+}
+
+/// The module without its `sourceMappingURL` custom section.
+pub(crate) fn remove_source_mapping_url(wasm: &[u8]) -> Result<Vec<u8>> {
+    remove_custom_section(wasm, SOURCE_MAPPING_URL)
+}
+
+fn non_empty(json: &str, field: &str) -> bool {
+    serde_json::from_str::<serde_json::Value>(json)
+        .is_ok_and(|map| map[field].as_array().is_some_and(|a| !a.is_empty()))
+}
+
+/// Whether a map names any source, which it doesn't for a module without
+/// DWARF line tables.
+pub(crate) fn has_sources(json: &str) -> bool {
+    non_empty(json, "sources")
+}
+
+/// Whether a map has generated ranges, the part of its scopes that
+/// optimizers must update and may drop instead.
+pub(crate) fn has_ranges(json: &str) -> bool {
+    non_empty(json, "ranges")
 }
 
 /// The source map field that holds the module's function names: entry `i`
@@ -214,7 +236,7 @@ fn relocate_source(path: &Path, roots: &SourceRoots) -> PathBuf {
     path.to_path_buf()
 }
 
-/// Rewrite emcc's map, whose sources are relative to `link_dir`, for use
+/// Rewrite a map, whose relative sources are relative to `link_dir`, for use
 /// under the name `file`, naming its sources as `relocate_source` does.
 pub(crate) fn relocate_map(
     json: &str,
@@ -223,7 +245,7 @@ pub(crate) fn relocate_map(
     file: &str,
 ) -> Result<RelocatedMap> {
     let mut map: serde_json::Value =
-        serde_json::from_str(json).context("Failed to parse the source map emcc wrote")?;
+        serde_json::from_str(json).context("Failed to parse the source map")?;
     let obj = map
         .as_object_mut()
         .ok_or_else(|| anyhow!("source map is not a JSON object"))?;
@@ -299,6 +321,27 @@ mod test {
         let name = custom_section(&updated, "name").unwrap().unwrap();
         assert_eq!(url.end, name.start);
         assert_eq!(updated[..24], wasm[..24]);
+    }
+
+    #[test]
+    fn test_remove_source_mapping_url() {
+        let wasm = module(&[(SOURCE_MAPPING_URL, b"\x07old.map"), ("name", b"\0")]);
+        let removed = remove_source_mapping_url(&wasm).unwrap();
+        assert_eq!(removed, module(&[("name", b"\0")]));
+        assert_eq!(remove_source_mapping_url(&removed).unwrap(), removed);
+    }
+
+    #[test]
+    fn test_has_sources_and_ranges() {
+        let empty =
+            r#"{"version":3,"sources":[],"names":[],"mappings":"","scopes":[],"ranges":[]}"#;
+        assert!(!has_sources(empty) && !has_ranges(empty));
+        let full = r#"{"version":3,"sources":["a.rs"],"names":[],"mappings":"gBAAA","scopes":[null],"ranges":["EAgB,FC"]}"#;
+        assert!(has_sources(full) && has_ranges(full));
+        // What a wasm-opt without Scopes support writes.
+        assert!(!has_ranges(
+            r#"{"version":3,"sources":["a.rs"],"names":[],"mappings":"gBAAA"}"#
+        ));
     }
 
     #[test]
@@ -515,6 +558,19 @@ mod test {
     }
 
     #[test]
+    fn test_relocate_map_remapped_workspace_member() {
+        // With `--remap-path-prefix=/w=`, DWARF names a member's sources
+        // relative to the workspace root, where Cargo runs rustc.
+        let json = r#"{"version":3,"sources":["app/src/main.rs","lib/src/lib.rs"],"names":[],"mappings":"gBAAA"}"#;
+        let map = relocate_map(json, Path::new("/w"), &roots("/w/app", "/w"), "x.wasm").unwrap();
+        assert!(map.has_crate_sources);
+        assert_eq!(
+            sources(&map),
+            serde_json::json!(["app/src/main.rs", "lib/src/lib.rs"])
+        );
+    }
+
+    #[test]
     fn test_relocate_map_without_crate_sources() {
         let json = r#"{"version":3,"sources":["/rustc/abc/library/core/src/panicking.rs"],"names":[],"mappings":"gBAAA"}"#;
         let map = relocate_map(
@@ -525,6 +581,24 @@ mod test {
         )
         .unwrap();
         assert!(!map.has_crate_sources);
+    }
+
+    #[test]
+    fn test_relocate_map_keeps_scopes() {
+        // wasm-bindgen names sources by their absolute DWARF paths.
+        let json = r#"{"version":3,"sources":["/w/crate/src/lib.rs"],"names":["f"],"mappings":"gBAAA","scopes":["BFAAA,CBA"],"ranges":["EGgBAA,FC"]}"#;
+        let map = relocate_map(
+            json,
+            Path::new("/w/crate"),
+            &roots("/w/crate", "/w/crate"),
+            "index_bg.wasm",
+        )
+        .unwrap();
+        assert!(map.has_crate_sources);
+        let value: serde_json::Value = serde_json::from_str(&map.json).unwrap();
+        assert_eq!(value["sources"], serde_json::json!(["src/lib.rs"]));
+        assert_eq!(value["scopes"], serde_json::json!(["BFAAA,CBA"]));
+        assert_eq!(value["ranges"], serde_json::json!(["EGgBAA,FC"]));
     }
 
     #[test]
