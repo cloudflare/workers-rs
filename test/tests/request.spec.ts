@@ -29,6 +29,18 @@ test("headers", async () => {
   expect(resp.headers.get("A")).toBe("B");
 });
 
+test("headers with a non-ASCII value", async () => {
+  const resp = await mf.dispatchFetch(`${mfUrl}headers`, {
+    method: "POST",
+    headers: {
+      Cookie: "lang=Portugu\u00eas",
+    },
+  });
+
+  expect(resp.status).toBe(200);
+  expect(resp.headers.get("Hello")).toBe("World!");
+});
+
 test("secret", async () => {
   const formData = new FormData();
   formData.append("secret", "EXAMPLE_SECRET");
