@@ -176,7 +176,7 @@ pub struct BuildOptions {
     pub no_opt: bool,
 
     #[clap(long = "no-wasm-opt", conflicts_with = "emscripten")]
-    /// Shrink the wasm binary with wasm-shrink instead of running wasm-opt.
+    /// Shrink the wasm binary with wasm-minify instead of running wasm-opt.
     pub no_wasm_opt: bool,
 
     /// List of extra options to pass to `cargo build`
@@ -688,8 +688,8 @@ impl Build {
             None => return Ok(()),
         };
         if self.no_wasm_opt {
-            info!("executing wasm-shrink");
-            return wasm_shrink_run(&self.out_dir);
+            info!("executing wasm-minify");
+            return wasm_minify_run(&self.out_dir);
         }
         info!("executing wasm-opt with {args:?}");
         wasm_opt_run(&self.out_dir, &args).map_err(|e| {
@@ -852,10 +852,10 @@ fn wasm_opt_args(mut args: Vec<String>) -> Vec<String> {
     args
 }
 
-/// Shrink every wasm binary in `out_dir` in place with wasm-shrink's default
+/// Shrink every wasm binary in `out_dir` in place with wasm-minify's default
 /// pipeline.
-pub fn wasm_shrink_run(out_dir: &Path) -> Result<()> {
-    PBAR.info("Optimizing wasm binaries with `wasm-shrink`...");
+pub fn wasm_minify_run(out_dir: &Path) -> Result<()> {
+    PBAR.info("Optimizing wasm binaries with `wasm-minify`...");
 
     for file in out_dir.read_dir()? {
         let path = file?.path();
@@ -865,8 +865,8 @@ pub fn wasm_shrink_run(out_dir: &Path) -> Result<()> {
 
         let wasm =
             std::fs::read(&path).with_context(|| format!("Failed to read {}", path.display()))?;
-        let out = wasm_shrink::shrink(&wasm)
-            .map_err(|e| anyhow!("wasm-shrink failed on {}: {e:#}", path.display()))?;
+        let out = wasm_minify::shrink(&wasm)
+            .map_err(|e| anyhow!("wasm-minify failed on {}: {e:#}", path.display()))?;
         std::fs::write(&path, out)
             .with_context(|| format!("Failed to write {}", path.display()))?;
     }

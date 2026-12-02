@@ -3503,9 +3503,9 @@ dependencies = [
 ]
 
 [[package]]
-name = "wasm-shrink"
-version = "0.1.2"
-source = "git+https://github.com/logan-gatlin/wasm-shrink?tag=v0.1.2#ae63d9dc9d96b53c4f366e5b1482c473b456920c"
+name = "wasm-minify"
+version = "0.1.3"
+source = "git+https://github.com/logan-gatlin/wasm-minify?tag=v0.1.3#82fd2f13833103100d5db3cb819b9886ffb3086d"
 dependencies = [
  "rayon",
  "walrus 0.28.0",
@@ -3959,7 +3959,7 @@ dependencies = [
  "toml",
  "ureq 3.5.1",
  "wasm-bindgen-cli-support",
- "wasm-shrink",
+ "wasm-minify",
  "which",
  "worker-codegen",
 ]
