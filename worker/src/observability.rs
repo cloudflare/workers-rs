@@ -38,7 +38,7 @@ use std::task::{Context, Poll};
 
 use pin_project::pin_project;
 use wasm_bindgen::closure::ScopedClosure;
-use wasm_bindgen::JsValue;
+use wasm_bindgen::{JsCast, JsValue};
 use worker_sys::{TracingSpan, TRACING};
 
 /// A handle to a span. Cheap to clone. Calls on a span that has ended are ignored. Two handles
@@ -65,15 +65,21 @@ impl Span {
         // unwind is caught here and resumed once `withActiveSpan` has returned, and `f` behaves as
         // if called directly. Without `panic = "unwind"` this is a plain call.
         let mut cb = || {
-            let f = f.take().expect("callback invoked twice");
-            out = Some(std::panic::catch_unwind(AssertUnwindSafe(f)));
+            if let Some(f) = f.take() {
+                out = Some(std::panic::catch_unwind(AssertUnwindSafe(f)));
+            }
         };
         let cb = ScopedClosure::<dyn FnMut()>::borrow_mut_aborting(&mut cb);
-        TRACING.with(|tracing| tracing.with_active_span(&self.0, &cb));
+        let result = TRACING.with(|tracing| tracing.with_active_span(&self.0, &cb));
         drop(cb);
-        match out.expect("withActiveSpan invokes its callback synchronously") {
-            Ok(value) => value,
-            Err(payload) => std::panic::resume_unwind(payload),
+        match (out, f, result) {
+            (Some(Ok(value)), _, _) => value,
+            (Some(Err(payload)), _, _) => std::panic::resume_unwind(payload),
+            (None, Some(f), _) => f(),
+            (None, None, Err(err)) => wasm_bindgen::throw_val(err),
+            (None, None, Ok(())) => {
+                unreachable!("withActiveSpan invokes its callback synchronously")
+            }
         }
     }
 
@@ -95,29 +101,35 @@ impl Span {
     /// Whether this span will be recorded: `false` when tracing is disabled, the invocation is
     /// not sampled, or the span has ended. Use it to skip building expensive attributes.
     pub fn is_traced(&self) -> bool {
-        self.0.is_traced()
+        self.0.is_traced().unwrap_or(false)
     }
 
     /// The span's identity, still valid after it ends. All zeros when tracing is disabled, in
     /// which case it must not be propagated.
     pub fn span_context(&self) -> SpanContext {
-        let ctx = self.0.span_context();
+        let ctx = self.0.span_context().ok();
         SpanContext {
-            trace_id: ctx.trace_id(),
-            span_id: ctx.span_id(),
-            trace_flags: ctx.trace_flags() as u8,
+            trace_id: ctx
+                .as_ref()
+                .and_then(|ctx| ctx.trace_id().ok())
+                .unwrap_or_else(|| "0".repeat(32)),
+            span_id: ctx
+                .as_ref()
+                .and_then(|ctx| ctx.span_id().ok())
+                .unwrap_or_else(|| "0".repeat(16)),
+            trace_flags: ctx.and_then(|ctx| ctx.trace_flags().ok()).unwrap_or(0.0) as u8,
         }
     }
 
     /// Record an exception event with `exception`'s `Display` output as the message. Does not
     /// change the span's status.
     pub fn record_exception(&self, exception: &(impl Display + ?Sized)) {
-        self.0.record_exception_with_str(&exception.to_string());
+        let _ = self.0.record_exception_with_str(&exception.to_string());
     }
 
     /// Record a JS exception: an `Error`, or an object with a `code`, `name`, or `message`.
     pub fn record_js_exception(&self, exception: &JsValue) {
-        self.0.record_exception(exception);
+        let _ = self.0.record_exception(exception);
     }
 
     /// Set the span's status. [`SpanStatus::Ok`] is final.
@@ -132,19 +144,19 @@ impl Span {
         if let Some(message) = message {
             let _ = js_sys::Reflect::set(&obj, &"message".into(), &message.into());
         }
-        self.0.set_status(&obj);
+        let _ = self.0.set_status(&obj);
         self
     }
 
     /// Rename the span, e.g. once the matched route is known.
     pub fn update_name(&self, name: impl AsRef<str>) -> &Self {
-        self.0.update_name(name.as_ref());
+        let _ = self.0.update_name(name.as_ref());
         self
     }
 
     /// End the span. Idempotent.
     pub fn end(&self) {
-        self.0.end();
+        let _ = self.0.end();
     }
 }
 
@@ -207,28 +219,28 @@ pub trait AttributeValue: sealed::Sealed {
 impl sealed::Sealed for bool {}
 impl AttributeValue for bool {
     fn set_on(self, span: &TracingSpan, key: &str) {
-        span.set_attribute(key, self);
+        let _ = span.set_attribute(key, self);
     }
 }
 
 impl sealed::Sealed for &str {}
 impl AttributeValue for &str {
     fn set_on(self, span: &TracingSpan, key: &str) {
-        span.set_attribute_with_str(key, self);
+        let _ = span.set_attribute_with_str(key, self);
     }
 }
 
 impl sealed::Sealed for String {}
 impl AttributeValue for String {
     fn set_on(self, span: &TracingSpan, key: &str) {
-        span.set_attribute_with_str(key, &self);
+        let _ = span.set_attribute_with_str(key, &self);
     }
 }
 
 impl sealed::Sealed for &String {}
 impl AttributeValue for &String {
     fn set_on(self, span: &TracingSpan, key: &str) {
-        span.set_attribute_with_str(key, self);
+        let _ = span.set_attribute_with_str(key, self);
     }
 }
 
@@ -237,7 +249,7 @@ macro_rules! attribute_value_num {
         impl sealed::Sealed for $t {}
         impl AttributeValue for $t {
             fn set_on(self, span: &TracingSpan, key: &str) {
-                span.set_attribute_with_f64(key, self as f64);
+                let _ = span.set_attribute_with_f64(key, self as f64);
             }
         }
     )*};
@@ -247,13 +259,21 @@ attribute_value_num!(i8, i16, i32, i64, isize, u8, u16, u32, u64, usize, f32, f6
 /// Open a span under the active span, without making it active. End it with [`Span::end`]; make
 /// it active with [`Span::in_scope`] or [`Span::instrument`].
 pub fn start_span(name: &str) -> Span {
-    Span(TRACING.with(|tracing| tracing.start_span(name)))
+    Span(
+        TRACING
+            .with(|tracing| tracing.start_span(name))
+            .unwrap_or_else(|_| JsValue::UNDEFINED.unchecked_into()),
+    )
 }
 
 /// The span active on the current async context, or the invocation's root span outside any
 /// custom span. `None` outside an invocation.
 pub fn active_span() -> Option<Span> {
-    TRACING.with(|tracing| tracing.get_active_span()).map(Span)
+    TRACING
+        .with(|tracing| tracing.get_active_span())
+        .ok()
+        .flatten()
+        .map(Span)
 }
 
 /// Wrap `future` so the span active now is active on every poll. Every `#[event]` handler,

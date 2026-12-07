@@ -1,4 +1,8 @@
 use super::SomeSharedData;
+use futures_channel::oneshot;
+use futures_util::future::{select, Either};
+use std::cell::RefCell;
+use std::pin::pin;
 use std::time::Duration;
 use worker::observability::{
     active_span, enter_span, enter_span_async, start_span, Span, SpanStatus,
@@ -106,4 +110,56 @@ pub async fn handle_concurrent_spans(
     let (a, b) = futures_util::future::join(task("task-a", 3), task("task-b", 7)).await;
 
     Response::from_json(&serde_json::json!({ "a": a, "b": b }))
+}
+
+thread_local! {
+    static STASHED_SPAN: RefCell<Option<Span>> = const { RefCell::new(None) };
+}
+
+pub fn handle_stash_span(_req: Request, _env: Env, _data: SomeSharedData) -> Result<Response> {
+    STASHED_SPAN.with(|stashed| *stashed.borrow_mut() = Some(start_span("stashed")));
+    Response::ok("stashed")
+}
+
+pub fn handle_foreign_span(_req: Request, _env: Env, _data: SomeSharedData) -> Result<Response> {
+    let span = STASHED_SPAN
+        .with(|stashed| stashed.borrow_mut().take())
+        .expect("a span stashed by an earlier request");
+    let value = span.in_scope(|| 42);
+    span.set_attribute("foreign", true)
+        .update_name("foreign")
+        .set_status(SpanStatus::Ok);
+    span.record_exception("foreign");
+    let traced = span.is_traced();
+    let _ = span.span_context();
+    span.end();
+    Response::from_json(&serde_json::json!({ "value": value, "traced": traced }))
+}
+
+thread_local! {
+    static PARKED: RefCell<Option<oneshot::Sender<()>>> = const { RefCell::new(None) };
+}
+
+/// Parks until another request runs `handle_wake_parked`, so the next poll of this handler, and
+/// of the `in_current_span` wrapper around it, happens in that request's context.
+#[worker::send]
+pub async fn handle_park(_req: Request, _env: Env, _data: SomeSharedData) -> Result<Response> {
+    let (tx, rx) = oneshot::channel();
+    PARKED.with(|parked| *parked.borrow_mut() = Some(tx));
+    // The pending timer keeps the runtime from cancelling the parked request as hung.
+    let timeout = pin!(Delay::from(Duration::from_secs(5)));
+    match select(rx, timeout).await {
+        Either::Left(_) => Response::empty(),
+        Either::Right(_) => Response::error("not woken", 504),
+    }
+}
+
+pub fn handle_wake_parked(_req: Request, _env: Env, _data: SomeSharedData) -> Result<Response> {
+    match PARKED.with(|parked| parked.borrow_mut().take()) {
+        Some(tx) => {
+            let _ = tx.send(());
+            Response::ok("woken")
+        }
+        None => Response::error("nothing parked", 404),
+    }
 }
