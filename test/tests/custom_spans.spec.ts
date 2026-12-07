@@ -39,4 +39,13 @@ describe("custom spans", () => {
       b: Array(4).fill(true),
     });
   });
+
+  test("a span used from another request is ignored instead of throwing", async () => {
+    const stash = await mf.dispatchFetch(`${mfUrl}tracing/stash-span`);
+    expect(stash.status).toBe(200);
+    await stash.text();
+    const resp = await mf.dispatchFetch(`${mfUrl}tracing/foreign-span`);
+    expect(resp.status).toBe(200);
+    expect(await resp.json()).toEqual({ value: 42, traced: false });
+  });
 });

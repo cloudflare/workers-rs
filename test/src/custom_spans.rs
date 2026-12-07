@@ -1,4 +1,5 @@
 use super::SomeSharedData;
+use std::cell::RefCell;
 use std::time::Duration;
 use worker::observability::{
     active_span, enter_span, enter_span_async, start_span, Span, SpanStatus,
@@ -106,4 +107,28 @@ pub async fn handle_concurrent_spans(
     let (a, b) = futures_util::future::join(task("task-a", 3), task("task-b", 7)).await;
 
     Response::from_json(&serde_json::json!({ "a": a, "b": b }))
+}
+
+thread_local! {
+    static STASHED_SPAN: RefCell<Option<Span>> = const { RefCell::new(None) };
+}
+
+pub fn handle_stash_span(_req: Request, _env: Env, _data: SomeSharedData) -> Result<Response> {
+    STASHED_SPAN.with(|stashed| *stashed.borrow_mut() = Some(start_span("stashed")));
+    Response::ok("stashed")
+}
+
+pub fn handle_foreign_span(_req: Request, _env: Env, _data: SomeSharedData) -> Result<Response> {
+    let span = STASHED_SPAN
+        .with(|stashed| stashed.borrow_mut().take())
+        .expect("a span stashed by an earlier request");
+    let value = span.in_scope(|| 42);
+    span.set_attribute("foreign", true)
+        .update_name("foreign")
+        .set_status(SpanStatus::Ok);
+    span.record_exception("foreign");
+    let traced = span.is_traced();
+    let _ = span.span_context();
+    span.end();
+    Response::from_json(&serde_json::json!({ "value": value, "traced": traced }))
 }
