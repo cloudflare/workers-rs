@@ -10,6 +10,22 @@ export const server = createServer(function (socket) {
     });
 }).listen(8080);
 
+let closedConnections = 0;
+
+export const closeTracker = createServer(function (socket) {
+    let queried = false;
+    socket.on('data', function (data) {
+        if (data.toString() === "?") {
+            queried = true;
+            socket.end(String(closedConnections));
+        }
+    });
+    socket.on('close', function () {
+        if (!queried) closedConnections++;
+    });
+    socket.on('error', function () {});
+}).listen(8081);
+
 export const mf = new Miniflare({
   workers: [{
     config: {

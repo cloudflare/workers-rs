@@ -1,4 +1,5 @@
 use crate::SomeSharedData;
+use std::future::Future;
 use std::sync::atomic::{AtomicUsize, Ordering};
 use tokio::io::AsyncReadExt;
 use tokio::io::AsyncWriteExt;
@@ -75,4 +76,33 @@ pub async fn handle_socket_read(
     socket.closed().await?;
 
     Response::ok("success")
+}
+
+#[worker::send]
+pub async fn handle_socket_drop(
+    _req: Request,
+    _env: Env,
+    _data: SomeSharedData,
+) -> Result<Response> {
+    let mut socket = ConnectionBuilder::new().connect("127.0.0.1", 8081)?;
+    socket.opened().await?;
+    let mut buf = [0; 1];
+    {
+        let mut read = std::pin::pin!(socket.read(&mut buf));
+        let pending =
+            std::future::poll_fn(|cx| std::task::Poll::Ready(read.as_mut().poll(cx).is_pending()))
+                .await;
+        assert!(pending);
+    }
+    drop(socket);
+
+    worker::Delay::from(std::time::Duration::from_millis(200)).await;
+
+    let mut query = ConnectionBuilder::new().connect("127.0.0.1", 8081)?;
+    query.opened().await?;
+    query.write_all(b"?").await?;
+    query.flush().await?;
+    let mut closed = String::new();
+    query.read_to_string(&mut closed).await?;
+    Response::ok(closed)
 }

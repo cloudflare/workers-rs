@@ -241,6 +241,7 @@ macro_rules! add_routes (
     add_route!($obj, delete, "/r2/delete", r2::delete);
     add_route!($obj, get, "/socket/failed",  socket::handle_socket_failed);
     add_route!($obj, get, "/socket/read",  socket::handle_socket_read);
+    add_route!($obj, get, "/socket/drop",  socket::handle_socket_drop);
     add_route!($obj, get, "/durable/auto-response", auto_response::handle_auto_response);
     add_route!($obj, get, "/durable/hello", durable::handle_hello);
     add_route!($obj, get, "/durable/ctor-name", durable::handle_ctor_name);
