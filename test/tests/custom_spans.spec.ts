@@ -48,4 +48,17 @@ describe("custom spans", () => {
     expect(resp.status).toBe(200);
     expect(await resp.json()).toEqual({ value: 42, traced: false });
   });
+
+  test("a handler woken by another request completes", async () => {
+    const parked = mf.dispatchFetch(`${mfUrl}tracing/park`);
+    let wake;
+    do {
+      wake = await mf.dispatchFetch(`${mfUrl}tracing/wake-parked`);
+      await wake.text();
+    } while (wake.status === 404);
+    expect(wake.status).toBe(200);
+    const resp = await parked;
+    expect(resp.status).toBe(200);
+    await resp.text();
+  });
 });
