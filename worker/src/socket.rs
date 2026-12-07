@@ -122,6 +122,7 @@ pub struct Socket {
     write: Option<Writing>,
     read: Option<Reading>,
     close: Option<Closing>,
+    close_on_drop: bool,
 }
 
 // This can only be done because workers are single threaded.
@@ -139,6 +140,7 @@ impl Socket {
             read: None,
             write: None,
             close: None,
+            close_on_drop: true,
         }
     }
 
@@ -152,6 +154,7 @@ impl Socket {
     }
 
     /// Closes the TCP socket. Both the readable and writable streams are forcibly closed.
+    /// Dropping the socket also closes it.
     pub async fn close(&mut self) -> Result<()> {
         JsFuture::from(self.inner.close()?).await?;
         Ok(())
@@ -174,7 +177,8 @@ impl Socket {
     /// you must set [`secure_transport`](SocketOptions::secure_transport)
     /// to [`StartTls`](SecureTransport::StartTls) when initially
     /// calling [`connect`](connect) to create the socket.
-    pub fn start_tls(self) -> Socket {
+    pub fn start_tls(mut self) -> Socket {
+        self.close_on_drop = false;
         let inner = self.inner.start_tls().unwrap();
         Socket::new(inner)
     }
@@ -349,6 +353,14 @@ impl AsyncWrite for Socket {
     }
 }
 
+impl Drop for Socket {
+    fn drop(&mut self) {
+        if self.close_on_drop {
+            let _ = self.inner.close();
+        }
+    }
+}
+
 /// Represents an inbound UDP socket connection.
 #[derive(Debug)]
 pub struct UdpSocket {
@@ -406,7 +418,7 @@ impl UdpSocket {
         (&mut self.receiver, &mut self.sender)
     }
 
-    /// Closes the UDP socket.
+    /// Closes the UDP socket. Dropping the socket also closes it.
     pub async fn close(&mut self) -> Result<()> {
         JsFuture::from(self.inner.close()?).await?;
         Ok(())
@@ -422,6 +434,12 @@ impl UdpSocket {
     pub async fn opened(&self) -> Result<SocketInfo> {
         let value = JsFuture::from(self.inner.opened()?).await?;
         value.try_into()
+    }
+}
+
+impl Drop for UdpSocket {
+    fn drop(&mut self) {
+        let _ = self.inner.close();
     }
 }
 
