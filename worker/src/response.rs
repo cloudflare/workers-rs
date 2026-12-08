@@ -8,6 +8,7 @@ use crate::WebSocket;
 #[cfg(feature = "http")]
 use bytes::Bytes;
 use futures_util::{TryStream, TryStreamExt};
+use js_sys::futures::JsFuture;
 use js_sys::Uint8Array;
 use serde::{de::DeserializeOwned, Serialize};
 #[cfg(feature = "http")]
@@ -183,13 +184,11 @@ impl Response {
         match &self.body {
             ResponseBody::Body(bytes) => Ok(bytes.clone()),
             ResponseBody::Empty => Ok(Vec::new()),
-            ResponseBody::Stream(_) => {
-                self.stream()?
-                    .try_fold(Vec::new(), |mut bytes, mut chunk| async move {
-                        bytes.append(&mut chunk);
-                        Ok(bytes)
-                    })
-                    .await
+            ResponseBody::Stream(stream) => {
+                // Let the runtime drain the stream rather than awaiting it chunk by chunk.
+                let buffer = web_sys::Response::new_with_opt_readable_stream(Some(stream))?
+                    .array_buffer()?;
+                Ok(Uint8Array::new(&JsFuture::from(buffer).await?).to_vec())
             }
         }
     }
