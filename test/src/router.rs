@@ -127,6 +127,8 @@ macro_rules! add_routes (
     add_route!($obj, get, "/async-request", request::handle_async_request);
     add_route!($obj, get, format_route!("/asset/{}", "name"), assets::handle_asset);
     add_route!($obj, get, "/websocket", ws::handle_websocket);
+    add_route!($obj, get, "/websocket/binary", ws::handle_websocket_binary);
+    add_route!($obj, get, "/websocket/blob", ws::handle_websocket_blob);
     add_route!($obj, get, "/got-close-event", handle_close_event);
     add_route!($obj, get, "/ws-client",ws::handle_websocket_client);
     add_route!($obj, get, "/test-data", request::handle_test_data);
