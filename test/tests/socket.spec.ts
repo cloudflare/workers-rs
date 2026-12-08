@@ -10,6 +10,11 @@ describe("socket", () => {
     const resp = await mf.dispatchFetch(`${mfUrl}socket/read`);
     expect(resp.status).toBe(200);
   });
+  test("dropping a socket closes it", async () => {
+    const resp = await mf.dispatchFetch(`${mfUrl}socket/drop`);
+    expect(resp.status).toBe(200);
+    expect(await resp.text()).toBe("1");
+  });
   test("inbound connection", async () => {
     expect(await roundtrip("ping")).toBe("ping");
   });
