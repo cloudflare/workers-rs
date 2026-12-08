@@ -45,7 +45,11 @@ http.workspace = true
 regex = "1.8.4"
 serde.workspace = true
 serde_json.workspace = true
-worker.workspace = true
+worker = { workspace = true, features = ["tracing"] }
+tracing = "0.1"
+tracing-subscriber = { version = "0.3", default-features = false, features = [
+    "registry",
+] }
 rand = "0.10.2"
 uuid = { version = "1.17", features = ["v4", "serde", "js"] }
 serde-wasm-bindgen.workspace = true

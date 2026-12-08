@@ -10,8 +10,33 @@ extern "C" {
 
 #[wasm_bindgen(inline_js = "
 import { tracing } from 'cloudflare:workers';
+// The span each span was started under, for spans started through `startSpan` below. The
+// platform does not expose a span's parent. Weak, so ended spans are not kept alive.
+const parents = new WeakMap();
+function activeSpan() {
+  try { return tracing.getActiveSpan(); } catch { return undefined; }
+}
 export function isActiveSpan(span) {
-  try { return tracing.getActiveSpan() === span; } catch { return false; }
+  return activeSpan() === span;
+}
+export function startSpan(name) {
+  const parent = activeSpan();
+  const span = tracing.startSpan(name);
+  if (parent !== undefined && typeof span === 'object' && span !== null) {
+    parents.set(span, parent);
+  }
+  return span;
+}
+export function isDescendant(span, ancestor) {
+  // Bounded in case of a cycle, which the platform should never produce.
+  for (let depth = 0; span !== undefined && depth < 1024; depth++) {
+    if (span === ancestor) return true;
+    span = parents.get(span);
+  }
+  return false;
+}
+export function isActiveWithin(ancestor) {
+  return isDescendant(activeSpan(), ancestor);
 }
 ")]
 extern "C" {
@@ -19,6 +44,21 @@ extern "C" {
     /// request, where `getActiveSpan` throws.
     #[wasm_bindgen(js_name = isActiveSpan)]
     pub fn is_active_span(span: &TracingSpan) -> bool;
+
+    /// `tracing.startSpan`, also recording the active span as the new span's parent for
+    /// [`is_descendant`] and [`is_active_within`].
+    #[wasm_bindgen(catch, js_name = startSpan)]
+    pub fn start_span_tracked(name: &str) -> Result<TracingSpan, JsValue>;
+
+    /// Whether `span` is `ancestor` or was started, through [`start_span_tracked`], under it or
+    /// under one of its descendants.
+    #[wasm_bindgen(js_name = isDescendant)]
+    pub fn is_descendant(span: &TracingSpan, ancestor: &TracingSpan) -> bool;
+
+    /// [`is_descendant`] for the active span. `false` when there is no active span or it belongs
+    /// to another request.
+    #[wasm_bindgen(js_name = isActiveWithin)]
+    pub fn is_active_within(ancestor: &TracingSpan) -> bool;
 }
 
 #[wasm_bindgen]
