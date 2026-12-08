@@ -4,6 +4,7 @@ use std::{
 };
 
 use futures_util::{Stream, TryStreamExt};
+use js_sys::futures::JsFuture;
 use js_sys::{BigInt, Uint8Array};
 use pin_project::pin_project;
 use wasm_bindgen::{JsCast, JsValue};
@@ -12,6 +13,15 @@ use web_sys::ReadableStream;
 use worker_sys::FixedLengthStream as FixedLengthStreamSys;
 
 use crate::{Error, Result};
+
+/// Reads a whole stream into memory with a single `arrayBuffer()` call. Pulling
+/// it through a reader instead costs a promise round trip per chunk, and the
+/// runtime hands out chunks of only a few KiB.
+pub(crate) async fn read_to_vec(stream: &ReadableStream) -> Result<Vec<u8>> {
+    let response = web_sys::Response::new_with_opt_readable_stream(Some(stream))?;
+    let buffer = JsFuture::from(response.array_buffer()?).await?;
+    Ok(Uint8Array::new(&buffer).to_vec())
+}
 
 #[pin_project]
 #[derive(Debug)]
