@@ -27,6 +27,12 @@
 //! future it instruments ([`Span::instrument`]), or for the duration of a closure
 //! ([`Span::in_scope`]). Concurrent futures each nest under their own span.
 //!
+//! ## `tracing`
+//!
+//! With the `tracing` feature, [`tracing_layer`] records [`tracing`](https://docs.rs/tracing)
+//! spans as custom spans. [`TracingSpanExt`] and [`WorkersInstrument`] make a `tracing` span's
+//! custom span active as well, which entering the `tracing` span alone does not.
+//!
 //! [api]: https://developers.cloudflare.com/workers/observability/traces/custom-spans/
 //! [`tracing::Instrument`]: https://docs.rs/tracing/latest/tracing/trait.Instrument.html
 
@@ -44,7 +50,9 @@ use worker_sys::{TracingSpan, TRACING};
 #[cfg(feature = "tracing")]
 mod tracing_layer;
 #[cfg(feature = "tracing")]
-pub use tracing_layer::{tracing_layer, TracingLayer, TracingSpanExt};
+pub use tracing_layer::{
+    tracing_layer, TracingLayer, TracingSpanExt, WorkersInstrument, WorkersInstrumented,
+};
 
 /// A handle to a span. Cheap to clone. Calls on a span that has ended are ignored. Two handles
 /// are equal when they refer to the same span.
@@ -163,6 +171,19 @@ impl Span {
     pub fn end(&self) {
         let _ = self.0.end();
     }
+
+    /// Whether this span is `ancestor` or nested under it, following the spans started through
+    /// this module. Not stable API: used by the test suite to observe span trees.
+    #[doc(hidden)]
+    pub fn is_descendant_of(&self, ancestor: &Span) -> bool {
+        worker_sys::is_descendant(&self.0, &ancestor.0)
+    }
+
+    /// Whether the active span is this span or nested under it.
+    #[cfg(feature = "tracing")]
+    fn is_active_within(&self) -> bool {
+        worker_sys::is_active_within(&self.0)
+    }
 }
 
 /// A future with a [`Span`] active on every poll, from [`Span::instrument`] or
@@ -265,8 +286,7 @@ attribute_value_num!(i8, i16, i32, i64, isize, u8, u16, u32, u64, usize, f32, f6
 /// it active with [`Span::in_scope`] or [`Span::instrument`].
 pub fn start_span(name: &str) -> Span {
     Span(
-        TRACING
-            .with(|tracing| tracing.start_span(name))
+        worker_sys::start_span_tracked(name)
             .unwrap_or_else(|_| JsValue::UNDEFINED.unchecked_into()),
     )
 }

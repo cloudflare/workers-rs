@@ -13,4 +13,4 @@ crate-type = ["cdylib"]
 futures-util = { version = "0.3", default-features = false }
 tracing = "0.1"
 tracing-subscriber = { version = "0.3", default-features = false, features = ["registry", "std"] }
-worker.workspace = true
+worker = { workspace = true, features = ["tracing"] }

@@ -25,6 +25,11 @@
 //! # }
 //! ```
 //!
+//! ## `tracing`
+//!
+//! Adds [`observability::tracing_layer`], a `tracing_subscriber::Layer` that mirrors
+//! [`tracing`](https://docs.rs/tracing) spans into [custom trace spans](crate::observability).
+//!
 //! ## `http`
 //! `worker` `0.0.21` introduced an `http` feature flag which starts to replace custom types with widely used types from the [`http`](https://docs.rs/http/latest/http/) crate.
 //!
