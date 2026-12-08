@@ -33,6 +33,8 @@ const mf_instance = new Miniflare({
       config: {
         name: "test",
         compatibilityDate: "2025-07-24",
+        // Binary WebSocket frames default to `Blob`, as they do from 2026-03-17.
+        compatibilityFlags: ["websocket_standard_binary_type"],
         cache: { enabled: true },
         manifest,
         env: {
