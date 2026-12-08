@@ -49,6 +49,26 @@ describe("custom spans", () => {
     expect(await resp.json()).toEqual({ value: 42, traced: false });
   });
 
+  test("the tracing layer gives each tracing span its own workers span", async () => {
+    const resp = await mf.dispatchFetch(`${mfUrl}tracing/layer`);
+    expect(resp.status).toBe(200);
+    expect(await resp.json()).toEqual({
+      outer: true,
+      inner_differs: true,
+      inner_stable: true,
+      inner_active: true,
+      none: true,
+      outside: true,
+      root_restored: true,
+    });
+  });
+
+  test("the tracing layer's spans follow an instrumented future across awaits", async () => {
+    const resp = await mf.dispatchFetch(`${mfUrl}tracing/async-layer`);
+    expect(resp.status).toBe(200);
+    expect(await resp.json()).toEqual({ some: true, before: true, after: true });
+  });
+
   test("a handler woken by another request completes", async () => {
     const parked = mf.dispatchFetch(`${mfUrl}tracing/park`);
     let wake;

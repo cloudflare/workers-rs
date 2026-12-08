@@ -122,6 +122,8 @@ macro_rules! add_routes (
     add_route!($obj, get, "/tracing/concurrent-spans", custom_spans::handle_concurrent_spans);
     add_route!($obj, get, sync, "/tracing/stash-span", custom_spans::handle_stash_span);
     add_route!($obj, get, sync, "/tracing/foreign-span", custom_spans::handle_foreign_span);
+    add_route!($obj, get, sync, "/tracing/layer", custom_spans::handle_tracing_layer);
+    add_route!($obj, get, "/tracing/async-layer", custom_spans::handle_async_tracing_layer);
     add_route!($obj, get, "/tracing/park", custom_spans::handle_park);
     add_route!($obj, get, sync, "/tracing/wake-parked", custom_spans::handle_wake_parked);
     add_route!($obj, get, "/async-request", request::handle_async_request);

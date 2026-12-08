@@ -4,8 +4,11 @@ use futures_util::future::{select, Either};
 use std::cell::RefCell;
 use std::pin::pin;
 use std::time::Duration;
+use tracing::Instrument;
+use tracing_subscriber::layer::SubscriberExt;
 use worker::observability::{
-    active_span, enter_span, enter_span_async, start_span, Span, SpanStatus,
+    active_span, enter_span, enter_span_async, start_span, tracing_layer, Span, SpanStatus,
+    TracingSpanExt,
 };
 use worker::{js_sys, Delay, Env, Request, Response, Result};
 
@@ -162,4 +165,74 @@ pub fn handle_wake_parked(_req: Request, _env: Env, _data: SomeSharedData) -> Re
         }
         None => Response::error("nothing parked", 404),
     }
+}
+
+pub fn handle_tracing_layer(_req: Request, _env: Env, _data: SomeSharedData) -> Result<Response> {
+    let root = active_span().expect("inside an invocation");
+    let outside = tracing::info_span!("outside");
+    let subscriber = tracing_subscriber::registry().with(tracing_layer());
+    let result = tracing::subscriber::with_default(subscriber, || {
+        let outer = tracing::info_span!(
+            "outer",
+            kind = "sync",
+            count = 7,
+            value = tracing::field::Empty
+        );
+        let outer_span = outer.workers_span();
+        let (inner_differs, inner_stable, inner_active) = outer.in_scope(|| {
+            let inner = tracing::info_span!("inner", ok = true);
+            let inner_span = inner
+                .workers_span()
+                .expect("a workers span for the inner span");
+            let active = inner_span.in_scope(|| is_active(&inner_span));
+            let _entered = inner.enter();
+            tracing::error!(error = "boom", "failed");
+            (
+                outer_span.as_ref() != Some(&inner_span),
+                inner.workers_span().as_ref() == Some(&inner_span),
+                active,
+            )
+        });
+        outer.record("value", 1.5);
+        drop(outer);
+        serde_json::json!({
+            "outer": outer_span.is_some(),
+            "inner_differs": inner_differs,
+            "inner_stable": inner_stable,
+            "inner_active": inner_active,
+            "none": tracing::Span::none().workers_span().is_none(),
+        })
+    });
+    let mut result = result;
+    result["outside"] = outside.workers_span().is_none().into();
+    result["root_restored"] = is_active(&root).into();
+    Response::from_json(&result)
+}
+
+#[worker::send]
+pub async fn handle_async_tracing_layer(
+    _req: Request,
+    _env: Env,
+    _data: SomeSharedData,
+) -> Result<Response> {
+    let subscriber = tracing_subscriber::registry().with(tracing_layer());
+    let dispatch = tracing::Dispatch::new(subscriber);
+    let span = tracing::dispatcher::with_default(&dispatch, || tracing::info_span!("async"));
+    let expected = span.workers_span();
+    let (before, after) = tracing::instrument::WithSubscriber::with_subscriber(
+        async {
+            let before = tracing::Span::current().workers_span();
+            Delay::from(Duration::from_millis(5)).await;
+            let after = tracing::Span::current().workers_span();
+            (before, after)
+        }
+        .instrument(span),
+        dispatch,
+    )
+    .await;
+    Response::from_json(&serde_json::json!({
+        "some": expected.is_some(),
+        "before": before == expected,
+        "after": after == expected,
+    }))
 }

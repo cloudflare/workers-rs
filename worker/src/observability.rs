@@ -41,6 +41,11 @@ use wasm_bindgen::closure::ScopedClosure;
 use wasm_bindgen::{JsCast, JsValue};
 use worker_sys::{TracingSpan, TRACING};
 
+#[cfg(feature = "tracing")]
+mod tracing_layer;
+#[cfg(feature = "tracing")]
+pub use tracing_layer::{tracing_layer, TracingLayer, TracingSpanExt};
+
 /// A handle to a span. Cheap to clone. Calls on a span that has ended are ignored. Two handles
 /// are equal when they refer to the same span.
 #[derive(Debug, Clone)]

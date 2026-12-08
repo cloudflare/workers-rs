@@ -34,6 +34,12 @@ serde-wasm-bindgen.workspace = true
 serde.workspace = true
 strum.workspace = true
 tokio = { version = "1.28", default-features = false }
+tracing = { version = "0.1", optional = true, default-features = false, features = [
+    "std",
+] }
+tracing-subscriber = { version = "0.3", optional = true, default-features = false, features = [
+    "registry",
+] }
 tokio-postgres = { version = "0.7", optional = true, default-features = false, features = [
     "js",
 ] }
@@ -55,6 +61,7 @@ d1 = ["worker-sys/d1"]
 http = ["worker-macros/http"]
 axum = ["dep:axum"]
 timezone = ["dep:chrono-tz"]
+tracing = ["dep:tracing", "dep:tracing-subscriber"]
 
 [dev-dependencies]
 trybuild.workspace = true
