@@ -21,6 +21,20 @@ fn deserialize_nullable<T: DeserializeOwned>(value: JsValue) -> Result<Option<T>
     }
 }
 
+/// Parses a possibly-null value fetched with `type: "arrayBuffer"`. This is a lot
+/// cheaper than `type: "json"`, whose parsed result has to be converted one JS
+/// property at a time, and than `type: "text"`, as passing a long string into
+/// Wasm is slow too. A stored `null` still reads as `None`.
+fn parse_nullable_json<T: DeserializeOwned>(value: JsValue) -> Result<Option<T>, KvError> {
+    match value.dyn_into::<ArrayBuffer>() {
+        Ok(buffer) => {
+            let bytes = Uint8Array::new(&buffer).to_vec();
+            Ok(serde_json::from_slice::<Option<T>>(&bytes)?)
+        }
+        Err(_) => Ok(None),
+    }
+}
+
 /// Extracts and deserializes metadata from a JS object with a "metadata" field.
 fn extract_metadata<M: DeserializeOwned>(entry: &JsValue) -> Result<Option<M>, KvError> {
     let metadata = kv::get(entry, "metadata")?;
@@ -223,8 +237,8 @@ impl GetOptionsBuilder {
     where
         T: DeserializeOwned,
     {
-        let value = self.value_type(GetValueType::Json).get().await?;
-        deserialize_nullable(value)
+        let value = self.value_type(GetValueType::ArrayBuffer).get().await?;
+        parse_nullable_json(value)
     }
 
     /// Gets the value as a byte slice.
@@ -285,10 +299,10 @@ impl GetOptionsBuilder {
         M: DeserializeOwned,
     {
         let (value, metadata) = self
-            .value_type(GetValueType::Json)
+            .value_type(GetValueType::ArrayBuffer)
             .get_with_metadata()
             .await?;
-        Ok((deserialize_nullable(value)?, metadata))
+        Ok((parse_nullable_json(value)?, metadata))
     }
 
     /// Gets the value as a byte slice and it's associated metadata.
