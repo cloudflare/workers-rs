@@ -11,17 +11,21 @@ export const server = createServer(function (socket) {
 }).listen(8080);
 
 let closedConnections = 0;
+let onClosed: (() => void) | undefined;
 
 export const closeTracker = createServer(function (socket) {
     let queried = false;
     socket.on('data', function (data) {
-        if (data.toString() === "?") {
-            queried = true;
-            socket.end(String(closedConnections));
-        }
+        if (data.toString() !== "?") return;
+        queried = true;
+        const reply = () => socket.end(String(closedConnections));
+        if (closedConnections > 0) reply();
+        else onClosed = reply;
     });
     socket.on('close', function () {
-        if (!queried) closedConnections++;
+        if (queried) return;
+        closedConnections++;
+        onClosed?.();
     });
     socket.on('error', function () {});
 }).listen(8081);

@@ -96,8 +96,6 @@ pub async fn handle_socket_drop(
     }
     drop(socket);
 
-    worker::Delay::from(std::time::Duration::from_millis(200)).await;
-
     let mut query = ConnectionBuilder::new().connect("127.0.0.1", 8081)?;
     query.opened().await?;
     query.write_all(b"?").await?;

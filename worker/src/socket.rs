@@ -566,6 +566,64 @@ mod shutdown_tests {
     }
 }
 
+#[cfg(all(test, target_arch = "wasm32"))]
+mod drop_tests {
+    use super::*;
+    use wasm_bindgen::prelude::*;
+    use wasm_bindgen_test::wasm_bindgen_test;
+
+    #[wasm_bindgen(inline_js = "
+        export function closeCountingSocket() {
+            const fixture = { closes: 0 };
+            fixture.readable = new ReadableStream();
+            fixture.writable = new WritableStream();
+            fixture.close = () => { fixture.closes++; return Promise.resolve(); };
+            fixture.startTls = () => fixture.upgraded = closeCountingSocket();
+            return fixture;
+        }
+        export function closeCount(fixture) { return fixture.closes; }
+        export function upgradedSocket(fixture) { return fixture.upgraded; }
+    ")]
+    extern "C" {
+        #[wasm_bindgen(js_name = closeCountingSocket)]
+        fn close_counting_socket() -> JsValue;
+        #[wasm_bindgen(js_name = closeCount)]
+        fn close_count(fixture: &JsValue) -> u32;
+        #[wasm_bindgen(js_name = upgradedSocket)]
+        fn upgraded_socket(fixture: &JsValue) -> JsValue;
+    }
+
+    #[wasm_bindgen_test]
+    fn drop_closes_socket() {
+        let fixture = close_counting_socket();
+        let socket = Socket::new(fixture.clone().unchecked_into());
+        assert_eq!(close_count(&fixture), 0);
+        drop(socket);
+        assert_eq!(close_count(&fixture), 1);
+    }
+
+    #[wasm_bindgen_test]
+    fn start_tls_leaves_original_open() {
+        let fixture = close_counting_socket();
+        let tls = Socket::new(fixture.clone().unchecked_into()).start_tls();
+        let upgraded = upgraded_socket(&fixture);
+        assert_eq!(close_count(&fixture), 0);
+        assert_eq!(close_count(&upgraded), 0);
+        drop(tls);
+        assert_eq!(close_count(&fixture), 0);
+        assert_eq!(close_count(&upgraded), 1);
+    }
+
+    #[wasm_bindgen_test]
+    fn drop_closes_udp_socket() {
+        let fixture = close_counting_socket();
+        let socket = UdpSocket::new(fixture.clone().unchecked_into());
+        assert_eq!(close_count(&fixture), 0);
+        drop(socket);
+        assert_eq!(close_count(&fixture), 1);
+    }
+}
+
 /// Secure transport options for outbound TCP connections.
 #[derive(Debug, Clone)]
 pub enum SecureTransport {
