@@ -165,6 +165,24 @@ test("api data", async () => {
   });
 });
 
+test("json echo", async () => {
+  // Past 2^53, which `JSON.parse` would round.
+  const body = '{"a":[1,2.5,null,true],"b":{"c":"dé"},"big":9007199254740993}';
+  let resp = await mf.dispatchFetch(`${mfUrl}json-echo`, {
+    method: "POST",
+    body,
+  });
+  expect(resp.status).toBe(200);
+  expect(await resp.text()).toBe(body);
+
+  resp = await mf.dispatchFetch(`${mfUrl}json-echo`, {
+    method: "POST",
+    body: "not json",
+  });
+  expect(resp.status).toBe(500);
+  await resp.text();
+});
+
 test("nonsense repeat", async () => {
   const resp = await mf.dispatchFetch(`${mfUrl}nonsense-repeat`, {
     method: "POST",
