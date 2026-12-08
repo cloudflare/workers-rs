@@ -1,4 +1,3 @@
-use futures_util::TryStreamExt;
 use wasm_bindgen::JsCast;
 
 pub use crate::bindings::email::*;
@@ -26,12 +25,7 @@ impl ForwardableEmailMessage {
 
     /// Convenience: collect the raw email content into a `Vec<u8>`.
     pub async fn raw_bytes(&self) -> Result<Vec<u8>> {
-        Into::<ByteStream>::into(self.raw())
-            .try_fold(Vec::new(), |mut bytes, mut chunk| async move {
-                bytes.append(&mut chunk);
-                Ok(bytes)
-            })
-            .await
+        crate::streams::read_to_vec(&self.raw()).await
     }
 }
 
