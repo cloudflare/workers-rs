@@ -33,9 +33,13 @@ strsim = "0.11.1"
 tar = "0.4"
 toml = "1.1.4"
 ureq = { version = "3.1", features = ["gzip", "json", "native-tls"] }
-wasm-minify = "0.1.3"
+wasm-minify = { version = "0.1.3", optional = true }
 which = "8.0.0"
 worker-codegen.workspace = true
+
+[features]
+# Enables `--no-wasm-opt`.
+wasm-minify = ["dep:wasm-minify"]
 
 [[bin]]
 name = "worker-codegen"
