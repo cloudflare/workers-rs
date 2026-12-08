@@ -172,6 +172,49 @@ pub async fn put_struct_map(mut req: Request, env: Env, _data: SomeSharedData) -
 }
 
 #[worker::send]
+pub async fn get_json(_req: Request, env: Env, _data: SomeSharedData) -> Result<Response> {
+    let store = env.kv(TEST_NAMESPACE)?;
+    store
+        .put("json_a", vec![1, 2, 3])?
+        .metadata(7)?
+        .execute()
+        .await?;
+    store.put("json_null", "null")?.execute().await?;
+
+    let a = Some(vec![1u32, 2, 3]);
+    kv_assert_eq!(store.get("json_a").json::<Vec<u32>>().await?, a)?;
+    kv_assert_eq!(store.get("json_null").json::<Vec<u32>>().await?, None)?;
+    kv_assert_eq!(store.get("json_missing").json::<Vec<u32>>().await?, None)?;
+    kv_assert_eq!(
+        store
+            .get("json_a")
+            .json_with_metadata::<Vec<u32>, u32>()
+            .await?,
+        (a.clone(), Some(7))
+    )?;
+
+    let keys = ["json_a", "json_null", "json_missing"];
+    let values = store.get_bulk(&keys).json::<Vec<u32>>().await?;
+    kv_assert_eq!(values.get("json_a").unwrap(), &a)?;
+    kv_assert_eq!(values.get("json_null").unwrap(), &None)?;
+    kv_assert_eq!(values.get("json_missing").unwrap(), &None)?;
+
+    let values = store
+        .get_bulk(&["json_a"])
+        .json_with_metadata::<Vec<u32>, u32>()
+        .await?;
+    kv_assert_eq!(values.get("json_a").unwrap(), &(a, Some(7)))?;
+
+    // A value that isn't JSON is an error, as it was with `type: "json"`.
+    store.put("json_bad", "not json")?.execute().await?;
+    if store.get("json_bad").json::<Vec<u32>>().await.is_ok() {
+        return Response::error("expected an error for a non-JSON value", 500);
+    }
+
+    Response::ok("passed")
+}
+
+#[worker::send]
 pub async fn get_bulk(_req: Request, env: Env, _data: SomeSharedData) -> Result<Response> {
     let store = env.kv(TEST_NAMESPACE)?;
     store.put("bulk_a", "value_a")?.execute().await?;
