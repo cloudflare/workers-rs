@@ -857,12 +857,6 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "4443176a9f2c162692bd3d352d745ef9413eec5782a80d8fd6f8a1ac692a07f7"
 
 [[package]]
-name = "fallible-iterator"
-version = "0.3.0"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "2acce4a10f12dc2fb14a218589d4f1f62ef011b2d0cc4b3cb1bba8e94da14649"
-
-[[package]]
 name = "fastrand"
 version = "2.5.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -1058,17 +1052,6 @@ dependencies = [
  "r-efi 6.0.0",
  "rand_core 0.10.1",
  "wasm-bindgen",
-]
-
-[[package]]
-name = "gimli"
-version = "0.32.3"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "e629b9b98ef3dd8afe6ca2bd0f89306cec16d43d907889945bc5d6687f2f13c7"
-dependencies = [
- "fallible-iterator 0.3.0",
- "indexmap",
- "stable_deref_trait",
 ]
 
 [[package]]
@@ -1475,12 +1458,6 @@ name = "lazy_static"
 version = "1.5.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "20870f649af7073d53e38067b2a84312175d56ea15217e1b15bc83506ec50afb"
-
-[[package]]
-name = "leb128"
-version = "0.2.7"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "c83bff1d572d6b9aeef67ddfc8448e4a3737909cb28e81f97c791b9018703e52"
 
 [[package]]
 name = "leb128fmt"
@@ -1943,7 +1920,7 @@ dependencies = [
  "base64 0.22.1",
  "byteorder",
  "bytes",
- "fallible-iterator 0.2.0",
+ "fallible-iterator",
  "getrandom 0.4.3",
  "hmac 0.13.0",
  "md-5",
@@ -1960,7 +1937,7 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "851ca9db4932932d69f3ea811b1abe63087a0f740a47692619dd40d4899b68be"
 dependencies = [
  "bytes",
- "fallible-iterator 0.2.0",
+ "fallible-iterator",
  "postgres-protocol",
 ]
 
@@ -2832,7 +2809,7 @@ dependencies = [
  "async-trait",
  "byteorder",
  "bytes",
- "fallible-iterator 0.2.0",
+ "fallible-iterator",
  "futures-channel",
  "futures-util",
  "log",
@@ -3295,52 +3272,26 @@ dependencies = [
 
 [[package]]
 name = "walrus"
-version = "0.27.3"
+version = "0.29.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "5691aeb3546554822fe2c13d63149c26a027cd07d900a72c7c7f37f4321bfaea"
+checksum = "66edfb5aaf62ab41ecf5ad14eb5baa6d443367e6e231648e073079b8b71981d7"
 dependencies = [
  "anyhow",
- "gimli 0.32.3",
- "id-arena",
- "leb128",
- "log",
- "rayon",
- "walrus-macro 0.26.0 (registry+https://github.com/rust-lang/crates.io-index)",
- "wasm-encoder",
- "wasmparser 0.245.1",
-]
-
-[[package]]
-name = "walrus"
-version = "0.28.0"
-source = "git+https://github.com/wasm-bindgen/walrus?rev=ed30b7ddb37a5e37576ff86e788d4d7a5302a9ac#ed30b7ddb37a5e37576ff86e788d4d7a5302a9ac"
-dependencies = [
- "anyhow",
- "gimli 0.34.0",
+ "gimli",
  "id-arena",
  "log",
  "rayon",
- "walrus-macro 0.26.0 (git+https://github.com/wasm-bindgen/walrus?rev=ed30b7ddb37a5e37576ff86e788d4d7a5302a9ac)",
+ "rustc-demangle",
+ "walrus-macro",
  "wasm-encoder",
  "wasmparser 0.245.1",
 ]
 
 [[package]]
 name = "walrus-macro"
-version = "0.26.0"
+version = "0.26.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "1a9b0525d7ea6e5f906aca581a172e5c91b4c595290dfa8ad4a2bc9ffef33b44"
-dependencies = [
- "heck",
- "proc-macro2",
- "quote",
- "syn 2.0.119",
-]
-
-[[package]]
-name = "walrus-macro"
-version = "0.26.0"
-source = "git+https://github.com/wasm-bindgen/walrus?rev=ed30b7ddb37a5e37576ff86e788d4d7a5302a9ac#ed30b7ddb37a5e37576ff86e788d4d7a5302a9ac"
+checksum = "7a0f2424640fc1b33330d462a22300e198287354fa305573cb6999aac4fbbb83"
 dependencies = [
  "heck",
  "proc-macro2",
@@ -3391,24 +3342,6 @@ dependencies = [
  "rustversion",
  "wasm-bindgen-macro",
  "wasm-bindgen-shared",
-]
-
-[[package]]
-name = "wasm-bindgen-cli-support"
-version = "0.2.130"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "2a0b02907e04196ef0148c858bb700aa3916630f8a6fb1dfed0924443239469b"
-dependencies = [
- "anyhow",
- "base64 0.22.1",
- "leb128",
- "log",
- "rustc-demangle",
- "serde",
- "serde_json",
- "walrus 0.27.3",
- "wasm-bindgen-shared",
- "wasmparser 0.245.1",
 ]
 
 [[package]]
@@ -3505,10 +3438,11 @@ dependencies = [
 [[package]]
 name = "wasm-minify"
 version = "0.1.3"
-source = "git+https://github.com/logan-gatlin/wasm-minify?tag=v0.1.3#82fd2f13833103100d5db3cb819b9886ffb3086d"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "9a3aacef0ad8c9907a5e9d0f08d8c82306940017367344914848d61a63f5a21c"
 dependencies = [
  "rayon",
- "walrus 0.28.0",
+ "walrus",
  "wasm-encoder",
  "wasmparser 0.245.1",
 ]
@@ -3958,7 +3892,6 @@ dependencies = [
  "tar",
  "toml",
  "ureq 3.5.1",
- "wasm-bindgen-cli-support",
  "wasm-minify",
  "which",
  "worker-codegen",
