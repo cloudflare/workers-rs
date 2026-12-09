@@ -457,7 +457,7 @@ pub fn do_work () {
 }
 ```
 
-See [Signal Example](examples/signals) for a full end-to-end workflow.
+See [Signal Example](examples/signal) for a full end-to-end workflow.
 
 ## Emscripten
 
