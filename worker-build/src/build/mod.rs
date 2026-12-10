@@ -42,6 +42,7 @@ pub struct Build {
     pub disable_dts: bool,
     pub target: Target,
     pub no_opt: bool,
+    pub no_wasm_opt: bool,
     pub profile: BuildProfile,
     pub out_dir: PathBuf,
     pub out_name: Option<String>,
@@ -174,6 +175,11 @@ pub struct BuildOptions {
     /// Option to skip optimization with wasm-opt
     pub no_opt: bool,
 
+    #[clap(long = "no-wasm-opt", conflicts_with = "emscripten")]
+    /// Shrink the wasm binary with wasm-minify instead of running wasm-opt.
+    /// Requires worker-build to be built with the `wasm-minify` feature.
+    pub no_wasm_opt: bool,
+
     /// List of extra options to pass to `cargo build`
     pub extra_options: Vec<String>,
 
@@ -245,6 +251,7 @@ impl Build {
             disable_dts: build_opts.disable_dts,
             target: build_opts.target,
             no_opt: build_opts.no_opt,
+            no_wasm_opt: build_opts.no_wasm_opt,
             profile,
             out_dir,
             out_name: build_opts.out_name,
@@ -266,6 +273,24 @@ impl Build {
     pub fn init(&mut self) -> Result<()> {
         if self.emscripten && self.panic_unwind {
             bail!("--panic-unwind is not supported with --emscripten");
+        }
+        if self.no_wasm_opt {
+            if !cfg!(feature = "wasm-minify") {
+                bail!(
+                    "--no-wasm-opt requires worker-build to be built with the `wasm-minify` feature:\n\
+                     cargo install worker-build --features wasm-minify"
+                );
+            }
+            if self
+                .crate_data
+                .configured_profile(self.profile.clone())
+                .wasm_opt_has_explicit_args()
+            {
+                bail!(
+                    "--no-wasm-opt cannot be combined with explicit `wasm-opt` args in \
+                     [package.metadata.wasm-pack.profile]. Remove the args or drop --no-wasm-opt."
+                );
+            }
         }
         let process_steps = Build::get_preprocess_steps(self.emscripten);
         for (_, process_step) in process_steps {
@@ -673,14 +698,20 @@ impl Build {
     }
 
     fn step_run_wasm_opt(&mut self) -> Result<()> {
-        let args = match self
-            .crate_data
-            .configured_profile(self.profile.clone())
-            .wasm_opt_args()
-        {
-            Some(args) => wasm_opt_args(args),
-            None => return Ok(()),
+        let profile = self.crate_data.configured_profile(self.profile.clone());
+        let Some(args) = profile.wasm_opt_args() else {
+            return Ok(());
         };
+        if self.no_wasm_opt {
+            #[cfg(feature = "wasm-minify")]
+            {
+                info!("executing wasm-minify");
+                return wasm_minify_run(&self.out_dir, profile.wasm_bindgen_dwarf_debug_info());
+            }
+            #[cfg(not(feature = "wasm-minify"))]
+            unreachable!("Build::init rejects --no-wasm-opt without the wasm-minify feature");
+        }
+        let args = wasm_opt_args(args);
         info!("executing wasm-opt with {args:?}");
         wasm_opt_run(&self.out_dir, &args).map_err(|e| {
             anyhow!(
@@ -842,6 +873,35 @@ fn wasm_opt_args(mut args: Vec<String>) -> Vec<String> {
     args
 }
 
+/// Shrink every wasm binary in `out_dir` in place with wasm-minify's default
+/// pipeline. `keep_dwarf` keeps the DWARF that `wasm-bindgen --keep-debug`
+/// left in, as `wasm-opt --debuginfo` does.
+#[cfg(feature = "wasm-minify")]
+pub fn wasm_minify_run(out_dir: &Path, keep_dwarf: bool) -> Result<()> {
+    PBAR.info("Optimizing wasm binaries with `wasm-minify`...");
+
+    for file in out_dir.read_dir()? {
+        let path = file?.path();
+        if path.extension().and_then(|s| s.to_str()) != Some("wasm") {
+            continue;
+        }
+
+        let wasm =
+            std::fs::read(&path).with_context(|| format!("Failed to read {}", path.display()))?;
+        let mut config = walrus::ModuleConfig::new();
+        config.generate_dwarf(keep_dwarf);
+        wasm_minify::reorder_functions(&mut config);
+        let mut module = config
+            .parse(&wasm)
+            .map_err(|e| anyhow!("wasm-minify failed on {}: {e:#}", path.display()))?;
+        wasm_minify::optimize(&mut module);
+        std::fs::write(&path, module.emit_wasm())
+            .with_context(|| format!("Failed to write {}", path.display()))?;
+    }
+
+    Ok(())
+}
+
 /// Execute `wasm-opt` over wasm binaries found in `out_dir`, downloading if
 /// necessary into `cache`. Passes `args` to each invocation of `wasm-opt`.
 pub fn wasm_opt_run(out_dir: &Path, args: &[String]) -> Result<()> {
@@ -915,5 +975,18 @@ mod test {
     #[test]
     fn test_wasm_opt_args_disabled() {
         assert_eq!(args("wasm-opt = false"), None);
+    }
+
+    #[test]
+    fn test_wasm_opt_has_explicit_args() {
+        let explicit = |profile| {
+            toml::from_str::<CargoWasmPackProfile>(profile)
+                .unwrap()
+                .wasm_opt_has_explicit_args()
+        };
+        assert!(explicit(r#"wasm-opt = ["-Oz"]"#));
+        assert!(!explicit("wasm-opt = true"));
+        assert!(!explicit("wasm-opt = false"));
+        assert!(!explicit(""));
     }
 }
