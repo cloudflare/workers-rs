@@ -698,18 +698,15 @@ impl Build {
     }
 
     fn step_run_wasm_opt(&mut self) -> Result<()> {
-        let Some(args) = self
-            .crate_data
-            .configured_profile(self.profile.clone())
-            .wasm_opt_args()
-        else {
+        let profile = self.crate_data.configured_profile(self.profile.clone());
+        let Some(args) = profile.wasm_opt_args() else {
             return Ok(());
         };
         if self.no_wasm_opt {
             #[cfg(feature = "wasm-minify")]
             {
                 info!("executing wasm-minify");
-                return wasm_minify_run(&self.out_dir);
+                return wasm_minify_run(&self.out_dir, profile.wasm_bindgen_dwarf_debug_info());
             }
             #[cfg(not(feature = "wasm-minify"))]
             unreachable!("Build::init rejects --no-wasm-opt without the wasm-minify feature");
@@ -877,9 +874,10 @@ fn wasm_opt_args(mut args: Vec<String>) -> Vec<String> {
 }
 
 /// Shrink every wasm binary in `out_dir` in place with wasm-minify's default
-/// pipeline.
+/// pipeline. `keep_dwarf` keeps the DWARF that `wasm-bindgen --keep-debug`
+/// left in, as `wasm-opt --debuginfo` does.
 #[cfg(feature = "wasm-minify")]
-pub fn wasm_minify_run(out_dir: &Path) -> Result<()> {
+pub fn wasm_minify_run(out_dir: &Path, keep_dwarf: bool) -> Result<()> {
     PBAR.info("Optimizing wasm binaries with `wasm-minify`...");
 
     for file in out_dir.read_dir()? {
@@ -890,9 +888,14 @@ pub fn wasm_minify_run(out_dir: &Path) -> Result<()> {
 
         let wasm =
             std::fs::read(&path).with_context(|| format!("Failed to read {}", path.display()))?;
-        let out = wasm_minify::shrink(&wasm)
+        let mut config = walrus::ModuleConfig::new();
+        config.generate_dwarf(keep_dwarf);
+        wasm_minify::reorder_functions(&mut config);
+        let mut module = config
+            .parse(&wasm)
             .map_err(|e| anyhow!("wasm-minify failed on {}: {e:#}", path.display()))?;
-        std::fs::write(&path, out)
+        wasm_minify::optimize(&mut module);
+        std::fs::write(&path, module.emit_wasm())
             .with_context(|| format!("Failed to write {}", path.display()))?;
     }
 

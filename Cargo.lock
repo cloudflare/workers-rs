@@ -3892,6 +3892,7 @@ dependencies = [
  "tar",
  "toml",
  "ureq 3.5.1",
+ "walrus",
  "wasm-minify",
  "which",
  "worker-codegen",
