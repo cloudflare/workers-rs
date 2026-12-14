@@ -461,12 +461,12 @@ impl UdpSocketReceiver {
         }
 
         let value = Reflect::get(&value, &JsValue::from_str("value"))?;
-        let datagram: worker_sys::Datagram = value.dyn_into().map_err(|value| {
+        let datagram: Uint8Array = value.dyn_into().map_err(|value| {
             Error::RustError(format!(
-                "UDP stream returned a non-Datagram value: {value:?}"
+                "UDP stream returned a non-Uint8Array value: {value:?}"
             ))
         })?;
-        Ok(Some(datagram.data().to_vec()))
+        Ok(Some(datagram.to_vec()))
     }
 }
 
@@ -474,9 +474,7 @@ impl UdpSocketSender {
     /// Sends one datagram.
     pub async fn send(&mut self, data: impl AsRef<[u8]>) -> Result<()> {
         let data = Uint8Array::from(data.as_ref());
-        let datagram = worker_sys::Datagram::new(&data);
-        let value: JsValue = datagram.into();
-        JsFuture::from(self.writer.write_with_chunk(&value)).await?;
+        JsFuture::from(self.writer.write_with_chunk(&data)).await?;
         Ok(())
     }
 }
@@ -573,6 +571,19 @@ mod drop_tests {
     use wasm_bindgen_test::wasm_bindgen_test;
 
     #[wasm_bindgen(inline_js = "
+        export function udpLoopback() {
+            let controller;
+            return {
+                readable: new ReadableStream({ start(c) { controller = c; } }),
+                writable: new WritableStream({ write(bytes) {
+                    if (!(bytes instanceof Uint8Array)) throw new TypeError();
+                    if (bytes[0] === 42) throw new Error('write failed');
+                    controller.enqueue(bytes);
+                    if (!bytes.length) controller.close();
+                }}),
+                close() { return Promise.resolve(); }
+            };
+        }
         export function closeCountingSocket() {
             const fixture = { closes: 0 };
             fixture.readable = new ReadableStream();
@@ -585,6 +596,8 @@ mod drop_tests {
         export function upgradedSocket(fixture) { return fixture.upgraded; }
     ")]
     extern "C" {
+        #[wasm_bindgen(js_name = udpLoopback)]
+        fn udp_loopback() -> JsValue;
         #[wasm_bindgen(js_name = closeCountingSocket)]
         fn close_counting_socket() -> JsValue;
         #[wasm_bindgen(js_name = closeCount)]
@@ -612,6 +625,22 @@ mod drop_tests {
         drop(tls);
         assert_eq!(close_count(&fixture), 0);
         assert_eq!(close_count(&upgraded), 1);
+    }
+
+    #[wasm_bindgen_test]
+    async fn udp_preserves_cancelled_reads_and_empty_packets() {
+        let mut socket = UdpSocket::new(udp_loopback().unchecked_into());
+        let (rx, tx) = socket.split();
+        {
+            let mut read = Box::pin(rx.recv());
+            assert!(futures_util::poll!(read.as_mut()).is_pending());
+        }
+        tx.send([0, 255]).await.unwrap();
+        tx.send([]).await.unwrap();
+        assert_eq!(rx.recv().await.unwrap(), Some(vec![0, 255]));
+        assert_eq!(rx.recv().await.unwrap(), Some(vec![]));
+        assert_eq!(rx.recv().await.unwrap(), None);
+        assert!(tx.send([42]).await.is_err());
     }
 
     #[wasm_bindgen_test]
