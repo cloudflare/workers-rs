@@ -540,7 +540,8 @@ impl Build {
     /// Write the map at `map_path`, whose relative sources are relative to
     /// `sources_dir`, to `<wasm_out>.map` in the output directory, and point
     /// `wasm_out`'s `sourceMappingURL` at it. The map gets the module's
-    /// function names, which stay in `wasm_out` unless `strip_names`.
+    /// function names, which stay in `wasm_out` unless `strip_names`, and for
+    /// a dev build, its sources' text.
     fn write_source_map(&self, map_path: &Path, sources_dir: &Path, wasm_out: &str) -> Result<()> {
         let roots = source_map::SourceRoots {
             crate_dir: self.crate_path.clone(),
@@ -548,12 +549,16 @@ impl Build {
             cargo_home: source_map::cargo_home(),
             rust_src: source_map::rust_src(&self.crate_path, self.panic_unwind),
         };
+        // Dev maps embed the sources' text, so that a debugger shows them
+        // where it can't read them.
+        let texts = matches!(self.profile, BuildProfile::Dev);
         let map = source_map::relocate_map(
             &std::fs::read_to_string(map_path)
                 .with_context(|| format!("Failed to read {}", map_path.display()))?,
             sources_dir,
             &roots,
             wasm_out,
+            texts,
         )
         .with_context(|| format!("Invalid source map {}", map_path.display()))?;
         if !map.has_crate_sources {
@@ -1293,10 +1298,29 @@ fi"#;
             finished["x_cloudflare_wasm_function_names"],
             serde_json::json!(["f"])
         );
+        // Release maps have no source text.
+        assert!(finished.get("sourcesContent").is_none());
         let finished = std::fs::read(&wasm).unwrap();
         assert!(contains(&finished, "index_bg.wasm.map"));
         assert!(!contains(&finished, "old.map"));
         assert!(contains(&finished, "name"));
+
+        // A dev map embeds the text of each source it can read.
+        build.profile = BuildProfile::Dev;
+        std::fs::write(&lib, "pub fn f() {}\n").unwrap();
+        std::fs::write(&wasm, module()).unwrap();
+        std::fs::write(&map, json.to_string()).unwrap();
+        build.step_finish_source_map().unwrap();
+        let finished: serde_json::Value =
+            serde_json::from_str(&std::fs::read_to_string(&map).unwrap()).unwrap();
+        assert_eq!(
+            finished["sources"],
+            serde_json::json!(["src/lib.rs", "src/util.rs"])
+        );
+        assert_eq!(
+            finished["sourcesContent"],
+            serde_json::json!(["pub fn f() {}\n", null])
+        );
 
         // Without a map, e.g. after `check_source_map` removed it, there is
         // nothing to finish.

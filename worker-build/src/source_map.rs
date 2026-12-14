@@ -310,13 +310,35 @@ fn source_path(source: &str, link_dir: &Path) -> PathBuf {
     }
 }
 
+/// The text of the source at `path`, or `None` if it can't be read. The
+/// standard library's `/rustc/<commit-hash>/…` comes from `rust_src`, only
+/// if that is the same commit, so the text matches the lines. Its vendored
+/// crates, `/rust/deps/<crate>-<version>/…`, come from `rust_src`'s
+/// `library/vendor`, whose versioned directory pins the text.
+fn source_text(path: &Path, rust_src: Option<&RustSrc>) -> Option<String> {
+    if let Ok(path) = path.strip_prefix("/rustc") {
+        let mut parts = path.components();
+        let hash = parts.next()?.as_os_str();
+        let rust_src = rust_src.filter(|src| hash == src.commit_hash.as_str())?;
+        return fs::read_to_string(rust_src.dir.join(parts.as_path())).ok();
+    }
+    if let Ok(path) = path.strip_prefix("/rust/deps") {
+        let vendor = rust_src?.dir.join("library/vendor");
+        return fs::read_to_string(vendor.join(path)).ok();
+    }
+    fs::read_to_string(path).ok()
+}
+
 /// Rewrite a map, whose relative sources are relative to `link_dir`, for use
-/// under the name `file`, naming its sources as `relocate_source` does.
+/// under the name `file`, naming its sources as `relocate_source` does. With
+/// `texts`, the map embeds each source's text, read from its path before
+/// renaming, in `sourcesContent`.
 pub(crate) fn relocate_map(
     json: &str,
     link_dir: &Path,
     roots: &SourceRoots,
     file: &str,
+    texts: bool,
 ) -> Result<RelocatedMap> {
     let mut map: serde_json::Value =
         serde_json::from_str(json).context("Failed to parse the source map")?;
@@ -330,16 +352,24 @@ pub(crate) fn relocate_map(
         .ok_or_else(|| anyhow!("source map has no sources"))?;
 
     let mut has_crate_sources = false;
+    let mut contents = Vec::new();
     for source in sources.iter_mut() {
         let Some(path) = source.as_str() else {
+            contents.push(None);
             continue;
         };
         let path = source_path(path, link_dir);
         has_crate_sources |= strip_dir(&path, &roots.crate_dir).is_some();
+        if texts {
+            contents.push(source_text(&path, roots.rust_src.as_ref()));
+        }
         *source = relocate_source(&path, roots)
             .to_string_lossy()
             .replace('\\', "/")
             .into();
+    }
+    if texts {
+        obj.insert("sourcesContent".into(), contents.into());
     }
     obj.insert("file".into(), file.into());
 
@@ -601,6 +631,7 @@ mod test {
             Path::new("/w/crate/target/out"),
             &roots("/w/crate", "/w/crate"),
             "index_bg.wasm",
+            false,
         )
         .unwrap();
         assert!(map.has_crate_sources);
@@ -657,6 +688,7 @@ mod test {
             Path::new("/w/target/out"),
             &roots("/w/app", "/w"),
             "x.wasm",
+            false,
         )
         .unwrap();
         assert!(map.has_crate_sources);
@@ -671,7 +703,14 @@ mod test {
         // With `--remap-path-prefix=/w=`, DWARF names a member's sources
         // relative to the workspace root, where Cargo runs rustc.
         let json = r#"{"version":3,"sources":["app/src/main.rs","lib/src/lib.rs"],"names":[],"mappings":"gBAAA"}"#;
-        let map = relocate_map(json, Path::new("/w"), &roots("/w/app", "/w"), "x.wasm").unwrap();
+        let map = relocate_map(
+            json,
+            Path::new("/w"),
+            &roots("/w/app", "/w"),
+            "x.wasm",
+            false,
+        )
+        .unwrap();
         assert!(map.has_crate_sources);
         assert_eq!(
             sources(&map),
@@ -687,6 +726,7 @@ mod test {
             Path::new("/w/out"),
             &roots("/w/crate", "/w/crate"),
             "x.wasm",
+            false,
         )
         .unwrap();
         assert!(!map.has_crate_sources);
@@ -701,6 +741,7 @@ mod test {
             Path::new("/w/crate"),
             &roots("/w/crate", "/w/crate"),
             "index_bg.wasm",
+            false,
         )
         .unwrap();
         assert!(map.has_crate_sources);
@@ -708,6 +749,114 @@ mod test {
         assert_eq!(value["sources"], serde_json::json!(["src/lib.rs"]));
         assert_eq!(value["scopes"], serde_json::json!(["BFAAA,CBA"]));
         assert_eq!(value["ranges"], serde_json::json!(["EGgBAA,FC"]));
+        // Without texts, as for release builds, the map is as before.
+        assert_eq!(
+            map.json,
+            r#"{"file":"index_bg.wasm","mappings":"gBAAA","names":["f"],"ranges":["EGgBAA,FC"],"scopes":["BFAAA,CBA"],"sources":["src/lib.rs"],"version":3}"#
+        );
+    }
+
+    #[test]
+    fn test_relocate_map_embeds_texts() {
+        let dir = std::env::temp_dir().join(format!("wb-texts-{}", std::process::id()));
+        let _ = fs::remove_dir_all(&dir);
+        let _guard = crate::build::utils::TempDir(dir.clone());
+        let file = |path: &str, text: &str| {
+            let path = dir.join(path);
+            fs::create_dir_all(path.parent().unwrap()).unwrap();
+            fs::write(&path, text).unwrap();
+            // With `/`, as the map's labels have it on Windows too.
+            path.to_str().unwrap().replace('\\', "/")
+        };
+        let lib = file("w/src/lib.rs", "workspace");
+        let registry = file(
+            "cargo/registry/src/index.crates.io-1949cf8c6b5b557f/js-sys-0.3.106/src/lib.rs",
+            "registry",
+        );
+        let path_dep = file("dep/src/lib.rs", "path dependency");
+        file("rust-src/library/core/src/panicking.rs", "std");
+        // As `-Z build-std` names the sources it compiles.
+        let build_std = file("rust-src/library/core/src/option.rs", "build-std");
+        file(
+            "rust-src/library/vendor/dlmalloc-0.2.14/src/dlmalloc.rs",
+            "vendored",
+        );
+        let json = serde_json::json!({
+            "version": 3,
+            "sources": [
+                lib,
+                registry,
+                path_dep,
+                // On Windows, these must not take the drive of `dir`.
+                "/rustc/abc/library/core/src/panicking.rs",
+                "/rustc/def/library/core/src/panicking.rs",
+                build_std,
+                "src/missing.rs",
+                // The precompiled std's vendored crates.
+                "/rust/deps/dlmalloc-0.2.14/src/dlmalloc.rs",
+                "/rust/deps/hashbrown-0.17.1/src/map.rs",
+            ],
+            "names": [],
+            "mappings": "gBAAA",
+        })
+        .to_string();
+        let roots = |rust_src: bool| SourceRoots {
+            crate_dir: dir.join("w"),
+            workspace_root: dir.join("w"),
+            cargo_home: Some(dir.join("cargo")),
+            rust_src: rust_src.then(|| RustSrc {
+                commit_hash: "abc".into(),
+                dir: dir.join("rust-src"),
+            }),
+        };
+        let relocate = |rust_src, texts| {
+            relocate_map(&json, &dir.join("w"), &roots(rust_src), "x.wasm", texts)
+        };
+        let map = relocate(true, true).unwrap();
+        let value: serde_json::Value = serde_json::from_str(&map.json).unwrap();
+        // The labels are as without the texts, with the build-std source
+        // named like the precompiled std's. The std source of another commit,
+        // the missing file and the vendored crate rust-src lacks have no text.
+        let release = relocate(true, false).unwrap();
+        assert_eq!(value["sources"], sources(&release));
+        assert_eq!(
+            value["sources"],
+            serde_json::json!([
+                "src/lib.rs",
+                "js-sys-0.3.106/src/lib.rs",
+                path_dep,
+                "/rustc/abc/library/core/src/panicking.rs",
+                "/rustc/def/library/core/src/panicking.rs",
+                "/rustc/abc/library/core/src/option.rs",
+                "src/missing.rs",
+                "/rust/deps/dlmalloc-0.2.14/src/dlmalloc.rs",
+                "/rust/deps/hashbrown-0.17.1/src/map.rs"
+            ])
+        );
+        assert_eq!(
+            value["sourcesContent"],
+            serde_json::json!([
+                "workspace",
+                "registry",
+                "path dependency",
+                "std",
+                null,
+                "build-std",
+                null,
+                "vendored",
+                null
+            ])
+        );
+        // Without the component, `/rustc/…` sources have no text, and other
+        // paths stay as they are.
+        let map = relocate(false, true).unwrap();
+        let value: serde_json::Value = serde_json::from_str(&map.json).unwrap();
+        assert_eq!(value["sourcesContent"][3], serde_json::Value::Null);
+        assert_eq!(value["sourcesContent"][7], serde_json::Value::Null);
+        assert_eq!(value["sources"][5], build_std);
+        // A map without texts has no `sourcesContent`.
+        let release: serde_json::Value = serde_json::from_str(&release.json).unwrap();
+        assert!(release.get("sourcesContent").is_none());
     }
 
     #[test]
@@ -715,7 +864,7 @@ mod test {
         let json = r#"{"version":3,"sources":["/home/u/.rustup/toolchains/beta/lib/rustlib/src/rust/library/core/src/option.rs"],"names":[],"mappings":"gBAAA"}"#;
         let mut roots = roots("/w/crate", "/w/crate");
         roots.rust_src = None;
-        let map = relocate_map(json, Path::new("/w/out"), &roots, "x.wasm").unwrap();
+        let map = relocate_map(json, Path::new("/w/out"), &roots, "x.wasm", false).unwrap();
         assert_eq!(
             sources(&map),
             serde_json::json!([
@@ -750,7 +899,8 @@ mod test {
             json,
             Path::new("/w/out"),
             &roots("/w/crate", "/w/crate"),
-            "x.wasm"
+            "x.wasm",
+            false
         )
         .is_err());
     }

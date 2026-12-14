@@ -55,6 +55,12 @@ warns and has no map. A `WASM_BINDGEN_BIN` is trusted to have `--source-map`, an
 fails the build if it doesn't. `--emscripten` builds get the map from emcc and need wasm-bindgen
 0.2.129 or later; emcc's map has no scopes, so their `debug` is raised only to `line-tables-only`.
 
+`--dev` maps, from `source-map = true` in `[package.metadata.wasm-pack.profile.dev]`, also embed
+each source's text, so a debugger can show it without the files. For the standard library's,
+install the toolchain's `rust-src` component (`rustup component add rust-src`). The text makes dev
+maps several times larger, mostly the standard library's; to leave it out, leave the dev profile's
+`source-map` off. Other profiles' maps have no text.
+
 ## Environment Variables
 
 You can override the default binary lookup/download behavior by setting these environment variables:
