@@ -236,6 +236,18 @@ fn relocate_source(path: &Path, roots: &SourceRoots) -> PathBuf {
     path.to_path_buf()
 }
 
+/// A map's `source` as a path, relative to `link_dir` if it is relative. One
+/// with a root but no drive, such as the precompiled standard library's
+/// `/rustc/<commit-hash>/…`, stays as it is: on Windows, joining it would put
+/// it on `link_dir`'s drive.
+fn source_path(source: &str, link_dir: &Path) -> PathBuf {
+    if source.starts_with(['/', '\\']) {
+        Path::new(source).clean()
+    } else {
+        link_dir.join(source).clean()
+    }
+}
+
 /// Rewrite a map, whose relative sources are relative to `link_dir`, for use
 /// under the name `file`, naming its sources as `relocate_source` does.
 pub(crate) fn relocate_map(
@@ -260,7 +272,7 @@ pub(crate) fn relocate_map(
         let Some(path) = source.as_str() else {
             continue;
         };
-        let path = link_dir.join(path).clean();
+        let path = source_path(path, link_dir);
         has_crate_sources |= strip_dir(&path, &roots.crate_dir).is_some();
         *source = relocate_source(&path, roots)
             .to_string_lossy()
@@ -537,6 +549,31 @@ mod test {
         let value: serde_json::Value = serde_json::from_str(&map.json).unwrap();
         assert_eq!(value["file"], "index_bg.wasm");
         assert_eq!(value["mappings"], "gBAAA");
+    }
+
+    #[test]
+    fn test_source_path() {
+        let path = |source, link_dir| {
+            source_path(source, Path::new(link_dir))
+                .to_string_lossy()
+                .replace('\\', "/")
+        };
+        // A root without a drive stays, whichever separator it uses.
+        for link_dir in ["/w/out", r"C:\w\out"] {
+            for source in [
+                "/rustc/abc/library/core/src/lib.rs",
+                r"\rustc\abc\library\core\src\lib.rs",
+            ] {
+                assert_eq!(path(source, link_dir), "/rustc/abc/library/core/src/lib.rs");
+            }
+        }
+        assert_eq!(path("/w/a/../src/lib.rs", "/w/out"), "/w/src/lib.rs");
+        assert_eq!(path("../src/lib.rs", "/w/out"), "/w/src/lib.rs");
+        #[cfg(windows)]
+        {
+            assert_eq!(path(r"..\src\lib.rs", r"C:\w\out"), "C:/w/src/lib.rs");
+            assert_eq!(path(r"D:\u\..\src\lib.rs", r"C:\w\out"), "D:/src/lib.rs");
+        }
     }
 
     #[test]
