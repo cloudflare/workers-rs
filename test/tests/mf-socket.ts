@@ -48,7 +48,7 @@ export const mfExperimental = new Miniflare({
     config: {
       name: "socket-test-experimental",
       compatibilityDate: "2024-12-05",
-      compatibilityFlags: ["experimental"],
+      compatibilityFlags: ["udp_ingress"],
       manifest,
       triggers: [
         { type: "connect", protocol: "tcp", port: 0 },
