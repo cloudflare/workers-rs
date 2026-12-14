@@ -390,8 +390,9 @@ fn emscripten_link_args(source_map: bool) -> Vec<String> {
 
 /// Run `cargo build` targetting `wasm32-unknown-unknown`, or
 /// `wasm32-unknown-emscripten` with emcc as the linker. For builds with a
-/// source map, which pass `map_unit`, raises its debug level to `limited`
-/// and returns the level as Cargo resolved it.
+/// source map, which pass `map_unit`, raises the profile's debug level to
+/// `limited` if that unit's is lower, and returns the unit's level as Cargo
+/// resolved it.
 pub fn cargo_build_wasm(
     path: &Path,
     profile: BuildProfile,
@@ -984,29 +985,50 @@ mod test {
     }
 
     /// Pins the unit graph's format and debug levels for each `debug`
-    /// setting on stable Cargo with `RUSTC_BOOTSTRAP=1`, that the profile's
-    /// environment variable raises the level, and that `--config` beats that.
+    /// setting on stable Cargo with `RUSTC_BOOTSTRAP=1`, for an
+    /// `--emscripten` bin and a default build's cdylib, and that the
+    /// profile's environment variable raises the level, for dependencies
+    /// too, while a per-package `debug` and `--config` beat it.
     #[test]
     fn test_cargo_unit_graph_debuginfo() {
         let dir =
             TempDir(std::env::temp_dir().join(format!("wb-unit-graph-{}", std::process::id())));
         let dir = &dir.0;
         std::fs::create_dir_all(dir.join("src")).unwrap();
+        std::fs::create_dir_all(dir.join("dep/src")).unwrap();
         std::fs::write(dir.join("src/main.rs"), "fn main() {}\n").unwrap();
+        std::fs::write(dir.join("src/lib.rs"), "").unwrap();
+        std::fs::write(dir.join("dep/src/lib.rs"), "").unwrap();
+        std::fs::write(
+            dir.join("dep/Cargo.toml"),
+            "[package]\nname = \"dep\"\nversion = \"0.1.0\"\nedition = \"2021\"\n",
+        )
+        .unwrap();
         let cargo = std::env::var_os("CARGO").unwrap_or_else(|| "cargo".into());
-        let levels = |debug: &str, env: Option<&str>, args: &[&str]| {
+        let cdylib = MapUnit {
+            platform: WASM32_UNKNOWN,
+            kind: "cdylib",
+            name: "app",
+        };
+        // The levels of `unit` and of the `dep` it depends on.
+        let levels = |unit: &MapUnit, profile: &str, env: Option<&str>, args: &[&str]| {
             std::fs::write(
                 dir.join("Cargo.toml"),
                 format!(
                     "[package]\nname = \"app\"\nversion = \"0.1.0\"\nedition = \"2021\"\n\
-                     [workspace]\n[profile.release]\ndebug = {debug}\n"
+                     [workspace]\n[lib]\ncrate-type = [\"cdylib\", \"rlib\"]\n\
+                     [dependencies]\ndep = {{ path = \"dep\" }}\n[profile.release]\n{profile}\n"
                 ),
             )
             .unwrap();
             let mut build = Command::new(&cargo);
             build
-                .args(["build", "--release", "--offline"])
-                .args(["--target", "wasm32-unknown-emscripten"])
+                .args(["build", "--release", "--offline", "--target", unit.platform])
+                .args(if unit.kind == "bin" {
+                    &["--bin", "app"][..]
+                } else {
+                    &["--lib"]
+                })
                 .args(args)
                 .current_dir(dir)
                 .env("CARGO_TARGET_DIR", dir.join("target"))
@@ -1018,27 +1040,54 @@ mod test {
                 build.env("CARGO_PROFILE_RELEASE_DEBUG", env);
             }
             let output = unit_graph_command(&build).output().unwrap();
-            assert!(output.status.success(), "{debug}");
-            levels(&output.stdout, &bin("app")).unwrap().wasm
+            assert!(output.status.success(), "{profile}");
+            let dep = MapUnit {
+                platform: unit.platform,
+                kind: "lib",
+                name: "dep",
+            };
+            let level = |unit| levels(&output.stdout, unit).unwrap().wasm.unwrap();
+            (level(unit), level(&dep))
         };
-        for (debug, expected) in [
-            ("0", ArtifactDebuginfo::None),
-            (
-                "\"line-directives-only\"",
-                ArtifactDebuginfo::LineDirectivesOnly,
-            ),
-            ("\"line-tables-only\"", ArtifactDebuginfo::LineTablesOnly),
-            ("1", ArtifactDebuginfo::Limited),
-            ("2", ArtifactDebuginfo::Full),
-        ] {
-            assert_eq!(levels(debug, None, &[]), Some(expected), "{debug}");
+        for unit in [bin("app"), cdylib] {
+            for (debug, expected) in [
+                ("0", ArtifactDebuginfo::None),
+                (
+                    "\"line-directives-only\"",
+                    ArtifactDebuginfo::LineDirectivesOnly,
+                ),
+                ("\"line-tables-only\"", ArtifactDebuginfo::LineTablesOnly),
+                ("1", ArtifactDebuginfo::Limited),
+                ("2", ArtifactDebuginfo::Full),
+            ] {
+                let profile = format!("debug = {debug}");
+                assert_eq!(
+                    levels(&unit, &profile, None, &[]),
+                    (expected.clone(), expected),
+                    "{debug}"
+                );
+            }
+            for (env, expected) in [
+                ("line-tables-only", ArtifactDebuginfo::LineTablesOnly),
+                ("limited", ArtifactDebuginfo::Limited),
+            ] {
+                assert_eq!(
+                    levels(&unit, "debug = 0", Some(env), &[]),
+                    (expected.clone(), expected),
+                    "{env}"
+                );
+            }
+            let none = ArtifactDebuginfo::None;
+            let package = "debug = 0\n[profile.release.package.app]\ndebug = 0";
+            assert_eq!(
+                levels(&unit, package, Some("limited"), &[]),
+                (none.clone(), ArtifactDebuginfo::Limited)
+            );
+            let config = ["--config", "profile.release.debug=0"];
+            assert_eq!(
+                levels(&unit, "debug = 0", Some("limited"), &config),
+                (none.clone(), none)
+            );
         }
-        let raised = Some(ArtifactDebuginfo::LineTablesOnly);
-        assert_eq!(levels("0", Some("line-tables-only"), &[]), raised);
-        let config = ["--config", "profile.release.debug=0"];
-        assert_eq!(
-            levels("0", Some("line-tables-only"), &config),
-            Some(ArtifactDebuginfo::None)
-        );
     }
 }
