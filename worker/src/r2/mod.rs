@@ -336,10 +336,7 @@ impl ObjectBody<'_> {
         }
 
         let stream = self.inner.body()?;
-        let stream = wasm_streams::ReadableStream::from_raw(stream.unchecked_into());
-        Ok(ByteStream {
-            inner: stream.into_stream(),
-        })
+        Ok(ByteStream::from(stream))
     }
 
     /// Returns a [ResponseBody] containing the data in the [Object].
