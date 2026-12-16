@@ -71,7 +71,9 @@ impl From<&RequestInit> for web_sys::RequestInit {
             inner.set_headers(req.headers.as_ref());
         }
 
-        inner.set_method(req.method.as_ref());
+        if req.method != Method::Get {
+            inner.set_method(req.method.as_ref());
+        }
         if req.redirect != RequestRedirect::Follow {
             inner.set_redirect(req.redirect.into());
         }

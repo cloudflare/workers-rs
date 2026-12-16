@@ -352,6 +352,11 @@ impl Request {
             .map_err(|e| Error::RustError(format!("failed to parse Url from {e}: {url}")))
     }
 
+    /// The raw URL string of this `Request`, without parsing it into a [`url::Url`].
+    pub fn url_str(&self) -> String {
+        self.edge_request.url()
+    }
+
     /// The [`AbortSignal`] of this `Request`. For an incoming request it is aborted when the
     /// client disconnects before the response is complete, so long-running work can stop or
     /// clean up.
