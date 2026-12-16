@@ -217,7 +217,10 @@ impl CargoWasmPackProfile {
                 split_linked_modules: Some(false),
             },
             // Profiling builds optimize for execution speed (-O3) while keeping
-            // the Wasm names section (--debuginfo) for readable CPU profiles.
+            // the Wasm names section (--debuginfo), matching `Enabled(true)`'s
+            // default behavior on `wasm32-unknown-unknown` builds (out-of-binary
+            // source-map function names are currently only supported for
+            // `--emscripten` builds).
             wasm_opt: Some(CargoWasmPackProfileWasmOpt::ExplicitArgs(vec![
                 "-O3".to_string(),
                 "--debuginfo".to_string(),
