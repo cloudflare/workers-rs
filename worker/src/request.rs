@@ -110,11 +110,12 @@ fn path_from_url(url: &str) -> String {
     let host_start = match url.find("://") {
         Some(i) => i + 3,
         None => {
-            return if url.starts_with('/') {
-                url.to_string()
+            let path = &url[..url.find(['?', '#']).unwrap_or(url.len())];
+            return if path.starts_with('/') {
+                path.to_string()
             } else {
-                "/".to_string() + url
-            }
+                "/".to_string() + path
+            };
         }
     };
     match url[host_start..].find('/') {
@@ -474,6 +475,15 @@ mod test {
         // non-absolute fallbacks retain prior behavior
         assert_eq!(path_from_url("/already/a/path"), "/already/a/path");
         assert_eq!(path_from_url("no-scheme"), "/no-scheme");
+    }
+
+    #[test]
+    fn path_from_url_strips_query_and_fragment() {
+        assert_eq!(path_from_url("https://example.com/a/b?x=1#y"), "/a/b");
+        assert_eq!(path_from_url("https://example.com"), "/");
+        assert_eq!(path_from_url("foo?bar=1"), "/foo");
+        assert_eq!(path_from_url("/foo/bar#frag"), "/foo/bar");
+        assert_eq!(path_from_url("?only=query"), "/");
     }
 
     #[test]
