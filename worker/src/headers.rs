@@ -14,9 +14,9 @@ export function headers_is_empty(h) {
 
 export function headers_entries_packed(h) {
     let out = '';
-    for (const [k, v] of h) {
+    h.forEach((v, k) => {
         out += k.length + ':' + k + v.length + ':' + v;
-    }
+    });
     return out;
 }
 
