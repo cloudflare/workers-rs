@@ -5,12 +5,12 @@ use crate::Result;
 use crate::WebSocket;
 use bytes::Bytes;
 
-use crate::http::body::BodyStream;
+use crate::http::body::ImmediateBody;
 use crate::response::EncodeBody;
 use crate::CfResponseProperties;
 use crate::Headers;
 use crate::ResponseBuilder;
-use js_sys::BigInt;
+use js_sys::{BigInt, Uint8Array};
 use wasm_bindgen::JsCast;
 use worker_sys::ext::ResponseExt;
 
@@ -36,30 +36,40 @@ where
     }
 
     let body = res.into_body();
-    // I'm not sure how we are supposed to determine if there is no
-    // body for an `http::Response`, seems like this may be the only
-    // option given the trait? This appears to work for things like
-    // `hyper::Empty`.
-    let readable_stream = if body.is_end_stream() {
-        None
-    } else {
-        let exact_length = body.size_hint().exact();
-        let stream = wasm_streams::ReadableStream::from_stream(BodyStream::new(body)).into_raw();
-        // workerd only emits Content-Length for a FixedLengthStream body, which also
-        // errors the response if the body yields a different number of bytes.
-        match exact_length {
-            Some(length) => {
-                let fixed = worker_sys::FixedLengthStream::new_big_int(BigInt::from(length))?;
-                Some(stream.pipe_through(fixed.unchecked_ref()))
-            }
-            None => Some(stream),
-        }
-    };
+    let exact_length = body.size_hint().exact();
+    let edge_init: web_sys::ResponseInit = init.into();
 
-    Ok(web_sys::Response::new_with_opt_readable_stream_and_init(
-        readable_stream.as_ref(),
-        &init.into(),
-    )?)
+    match ImmediateBody::from_body(body) {
+        ImmediateBody::Empty => Ok(web_sys::Response::new_with_opt_str_and_init(
+            None, &edge_init,
+        )?),
+        ImmediateBody::Single(bytes) => {
+            // SAFETY: `edge_init` is already constructed and no Wasm allocations occur
+            // between creating the view and `new Response(view, init)`, which copies the
+            // BufferSource synchronously per the Fetch spec.
+            let view = unsafe { Uint8Array::view(&bytes) };
+            Ok(web_sys::Response::new_with_opt_buffer_source_and_init(
+                Some(&view),
+                &edge_init,
+            )?)
+        }
+        ImmediateBody::Stream(body_stream) => {
+            let stream = wasm_streams::ReadableStream::from_stream(body_stream).into_raw();
+            // workerd only emits Content-Length for a FixedLengthStream body, which also
+            // errors the response if the body yields a different number of bytes.
+            let readable_stream = match exact_length {
+                Some(length) => {
+                    let fixed = worker_sys::FixedLengthStream::new_big_int(BigInt::from(length))?;
+                    stream.pipe_through(fixed.unchecked_ref())
+                }
+                None => stream,
+            };
+            Ok(web_sys::Response::new_with_opt_readable_stream_and_init(
+                Some(&readable_stream),
+                &edge_init,
+            )?)
+        }
+    }
 }
 
 /// **Requires** `http` feature. Convert [`web_sys::Response`](web_sys::Response)
