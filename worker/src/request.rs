@@ -42,6 +42,8 @@ impl std::fmt::Debug for Request {
     }
 }
 
+// SAFETY: Workers run in a single-threaded wasm32 isolate, so `Request` (including its
+// lazy `OnceCell` caches and JS handles) is never accessed concurrently across threads.
 unsafe impl Send for Request {}
 unsafe impl Sync for Request {}
 
