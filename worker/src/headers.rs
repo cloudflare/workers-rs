@@ -221,21 +221,21 @@ impl Headers {
     /// Returns an iterator allowing you to go through all keys of the key/value pairs contained in
     /// this object.
     pub fn keys(&self) -> impl Iterator<Item = String> {
-        self.0
-            .keys()
+        let packed = headers_entries_packed(&self.0);
+        unpack_header_entries(&packed)
+            .map(|(k, _)| k.to_owned())
+            .collect::<Vec<_>>()
             .into_iter()
-            // The keys iterator.next() will always return a proper value containing a string
-            .map(|a| a.unwrap().as_string().unwrap())
     }
 
     /// Returns an iterator allowing you to go through all values of the key/value pairs contained
     /// in this object.
     pub fn values(&self) -> impl Iterator<Item = String> {
-        self.0
-            .values()
+        let packed = headers_entries_packed(&self.0);
+        unpack_header_entries(&packed)
+            .map(|(_, v)| v.to_owned())
+            .collect::<Vec<_>>()
             .into_iter()
-            // The values iterator.next() will always return a proper value containing a string
-            .map(|a| a.unwrap().as_string().unwrap())
     }
 
     /// Returns all the values of a header within a `Headers` object with a given name.
