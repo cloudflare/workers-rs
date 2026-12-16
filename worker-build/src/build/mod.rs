@@ -546,6 +546,7 @@ impl Build {
             crate_dir: self.crate_path.clone(),
             workspace_root: self.crate_data.workspace_root().to_path_buf(),
             cargo_home: source_map::cargo_home(),
+            rust_src: source_map::rust_src(&self.crate_path, self.panic_unwind),
         };
         let map = source_map::relocate_map(
             &std::fs::read_to_string(map_path)
