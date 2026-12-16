@@ -1,8 +1,8 @@
 use js_sys::futures::JsFuture;
-use js_sys::{Map, Object, Reflect};
+use js_sys::{Array, Map, Object, Reflect};
 use wasm_bindgen::prelude::*;
 
-use crate::{Fetcher, Result};
+use crate::{Error, Fetcher, Result};
 
 #[derive(Debug)]
 pub struct Container {
@@ -16,7 +16,7 @@ impl Container {
 
     pub fn start(&self, options: Option<ContainerStartupOptions>) -> Result<()> {
         let options = match options {
-            Some(o) => o.into(),
+            Some(options) => startup_options_to_js(options)?,
             None => JsValue::undefined(),
         };
         self.inner.start(&options).map_err(|e| e.into())
@@ -113,18 +113,102 @@ impl ContainerStartupOptions {
     }
 }
 
+// Containers expects env as a plain record, not a JavaScript Map.
+fn startup_options_to_js(options: ContainerStartupOptions) -> Result<JsValue> {
+    let startup_options = Object::new();
+
+    if !options.entrypoint.is_empty() {
+        let entrypoint = Array::new();
+        for argument in options.entrypoint {
+            entrypoint.push(&JsValue::from_str(&argument));
+        }
+        set_option(&startup_options, "entrypoint", entrypoint.as_ref())?;
+    }
+
+    if let Some(enable_internet) = options.enable_internet {
+        set_option(
+            &startup_options,
+            "enableInternet",
+            &JsValue::from_bool(enable_internet),
+        )?;
+    }
+
+    if options.env.size() != 0 {
+        let env = Object::new();
+        let mut conversion_error = None;
+        options.env.for_each(&mut |value: JsValue, key: JsValue| {
+            if conversion_error.is_some() {
+                return;
+            }
+
+            match Reflect::set(env.as_ref(), &key, &value) {
+                Ok(true) => {}
+                Ok(false) => {
+                    conversion_error = Some(Error::RustError(
+                        "Failed to set a container environment variable".to_string(),
+                    ));
+                }
+                Err(error) => conversion_error = Some(error.into()),
+            }
+        });
+
+        if let Some(error) = conversion_error {
+            return Err(error);
+        }
+
+        set_option(&startup_options, "env", env.as_ref())?;
+    }
+
+    Ok(startup_options.into())
+}
+
+fn set_option(target: &Object, key: &str, value: &JsValue) -> Result<()> {
+    if Reflect::set(target.as_ref(), &JsValue::from_str(key), value)? {
+        Ok(())
+    } else {
+        Err(Error::RustError(format!(
+            "Failed to set container startup option `{key}`"
+        )))
+    }
+}
+
 impl From<ContainerStartupOptions> for Object {
     fn from(options: ContainerStartupOptions) -> Self {
-        let obj = options.clone().into();
-        if !options.entrypoint.is_empty() {
-            Reflect::delete_property(&obj, &JsValue::from_str("entrypoint")).unwrap();
-        }
-        if options.enable_internet.is_some() {
-            Reflect::delete_property(&obj, &JsValue::from_str("enableInternet")).unwrap();
-        }
-        if options.env.size() != 0 {
-            Reflect::delete_property(&obj, &JsValue::from_str("env")).unwrap();
-        }
-        obj
+        Object::from(
+            startup_options_to_js(options).expect("container startup options must be serializable"),
+        )
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use wasm_bindgen_test::*;
+
+    #[wasm_bindgen_test]
+    fn startup_options_include_plain_env_record_and_other_set_options() {
+        let mut options = ContainerStartupOptions::new();
+        options.set_entrypoint(&["/app/server"]);
+        options.enable_internet(true);
+        options.add_env("APP_ENV", "test");
+
+        let options = startup_options_to_js(options).unwrap();
+        let env = Reflect::get(&options, &"env".into()).unwrap();
+        let entrypoint = Array::from(&Reflect::get(&options, &"entrypoint".into()).unwrap());
+
+        assert_eq!(
+            Reflect::get(&env, &"APP_ENV".into()).unwrap().as_string(),
+            Some("test".to_string())
+        );
+        assert_eq!(
+            entrypoint.get(0).as_string(),
+            Some("/app/server".to_string())
+        );
+        assert_eq!(
+            Reflect::get(&options, &"enableInternet".into())
+                .unwrap()
+                .as_bool(),
+            Some(true)
+        );
     }
 }
