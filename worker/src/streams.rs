@@ -119,13 +119,7 @@ impl From<FixedLengthStream> for FixedLengthStreamSys {
         };
 
         let js_stream = stream
-            .map_ok(|item| -> Vec<u8> { item })
-            .map_ok(|chunk| {
-                let array = Uint8Array::new_with_length(chunk.len() as _);
-                array.copy_from(&chunk);
-
-                array.into()
-            })
+            .map_ok(|chunk| Uint8Array::from(chunk.as_slice()).into())
             .map_err(JsValue::from);
 
         let stream: ReadableStream = wasm_streams::ReadableStream::from_stream(js_stream)

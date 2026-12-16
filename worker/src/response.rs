@@ -10,10 +10,12 @@ use bytes::Bytes;
 use futures_util::{TryStream, TryStreamExt};
 use js_sys::Uint8Array;
 use serde::{de::DeserializeOwned, Serialize};
+use std::cell::OnceCell;
 #[cfg(feature = "http")]
 use std::convert::TryFrom;
 use wasm_bindgen::JsCast;
 use wasm_bindgen::JsValue;
+use wasm_bindgen_futures::JsFuture;
 use web_sys::ReadableStream;
 use worker_sys::ext::{ResponseExt, ResponseInitExt};
 
@@ -30,8 +32,13 @@ const CONTENT_TYPE: &str = "content-type";
 /// working with or returning a response to a `Request`.
 #[derive(Debug)]
 pub struct Response {
-    body: ResponseBody,
+    body: OnceCell<ResponseBody>,
     init: ResponseBuilder,
+    edge_response: Option<web_sys::Response>,
+    edge_body_available: bool,
+    headers_loaded: bool,
+    websocket_loaded: bool,
+    cf_loaded: bool,
 }
 
 #[cfg(feature = "http")]
@@ -156,17 +163,22 @@ impl Response {
 
     /// Access this response's body
     pub fn body(&self) -> &ResponseBody {
-        &self.body
+        self.body.get_or_init(
+            || match self.edge_response.as_ref().and_then(|res| res.body()) {
+                Some(stream) => ResponseBody::Stream(stream),
+                None => ResponseBody::Empty,
+            },
+        )
     }
 
     /// Access this response's body as plaintext.
     pub async fn text(&mut self) -> Result<String> {
-        match &self.body {
-            ResponseBody::Body(bytes) => {
+        match self.body.get() {
+            Some(ResponseBody::Body(bytes)) => {
                 Ok(String::from_utf8(bytes.clone()).map_err(|e| Error::from(e.to_string()))?)
             }
-            ResponseBody::Empty => Ok(String::new()),
-            ResponseBody::Stream(_) => {
+            Some(ResponseBody::Empty) => Ok(String::new()),
+            _ => {
                 let bytes = self.bytes().await?;
                 String::from_utf8(bytes).map_err(|e| Error::RustError(e.to_string()))
             }
@@ -175,12 +187,23 @@ impl Response {
 
     /// Access this response's body encoded as JSON.
     pub async fn json<B: DeserializeOwned>(&mut self) -> Result<B> {
-        serde_json::from_str(&self.text().await?).map_err(Error::from)
+        if let Some(ResponseBody::Body(bytes)) = self.body.get() {
+            return serde_json::from_slice(bytes).map_err(Error::from);
+        }
+        serde_json::from_slice(&self.bytes().await?).map_err(Error::from)
     }
 
     /// Access this response's body encoded as raw bytes.
     pub async fn bytes(&mut self) -> Result<Vec<u8>> {
-        match &self.body {
+        if self.edge_body_available {
+            self.edge_body_available = false;
+            if let Some(edge_resp) = self.edge_response.as_ref() {
+                let promise = edge_resp.array_buffer()?;
+                let ab = JsFuture::from(promise).await?;
+                return Ok(Uint8Array::new(&ab).to_vec());
+            }
+        }
+        match self.body() {
             ResponseBody::Body(bytes) => Ok(bytes.clone()),
             ResponseBody::Empty => Ok(Vec::new()),
             ResponseBody::Stream(_) => {
@@ -196,7 +219,8 @@ impl Response {
 
     /// Access this response's body as a [`Stream`](futures::stream::Stream) of bytes.
     pub fn stream(&mut self) -> Result<ByteStream> {
-        let stream = match &self.body {
+        self.edge_body_available = false;
+        let stream = match self.body() {
             ResponseBody::Stream(edge_request) => edge_request.clone(),
             _ => return Err(Error::RustError("body is not streamable".into())),
         };
@@ -210,12 +234,18 @@ impl Response {
 
     // Get the WebSocket returned by the the server.
     pub fn websocket(self) -> Option<WebSocket> {
-        self.init.websocket
+        if self.websocket_loaded {
+            self.init.websocket
+        } else {
+            self.edge_response
+                .and_then(|res| res.websocket().map(Into::into))
+        }
     }
 
     /// Set this response's `Headers`.
     pub fn with_headers(mut self, headers: Headers) -> Self {
         self.init = self.init.with_headers(headers);
+        self.headers_loaded = true;
         self
     }
 
@@ -238,7 +268,9 @@ impl Response {
     /// }
     /// ```
     pub fn with_cors(mut self, cors: &Cors) -> Result<Self> {
+        self.materialize_edge_headers();
         self.init = self.init.with_cors(cors)?;
+        self.headers_loaded = true;
         Ok(self)
     }
 
@@ -246,6 +278,7 @@ impl Response {
     /// This will require a status code 101 to work.
     pub fn with_websocket(mut self, websocket: Option<WebSocket>) -> Self {
         self.init.websocket = websocket;
+        self.websocket_loaded = true;
         self
     }
 
@@ -264,10 +297,12 @@ impl Response {
 
     /// Read the `cf` information for this `Response`.
     pub fn cf<T: serde::de::DeserializeOwned>(&self) -> Result<Option<T>> {
-        self.init
-            .cf
-            .clone()
-            .map(|cf| serde_wasm_bindgen::from_value(cf.unchecked_into()))
+        let cf = if self.cf_loaded {
+            self.init.cf.clone()
+        } else {
+            self.edge_response.as_ref().and_then(|res| res.cf())
+        };
+        cf.map(|cf| serde_wasm_bindgen::from_value(cf.unchecked_into()))
             .transpose()
             .map_err(Error::SerdeWasmBindgenError)
     }
@@ -279,27 +314,74 @@ impl Response {
             Some(cf) => self.init = self.init.with_cf(cf)?,
             None => self.init.cf = None,
         }
+        self.cf_loaded = true;
         Ok(self)
     }
 
     /// Read the `Headers` on this response.
     pub fn headers(&self) -> &Headers {
-        &self.init.headers
+        if !self.headers_loaded {
+            if let Some(edge_resp) = self.edge_response.as_ref() {
+                return self
+                    .init
+                    .headers
+                    .get_or_init(|| Headers(edge_resp.headers()));
+            }
+        }
+        self.init.headers()
     }
 
     /// Get a mutable reference to the `Headers` on this response.
     pub fn headers_mut(&mut self) -> &mut Headers {
-        &mut self.init.headers
+        self.materialize_edge_headers();
+        self.init.headers_mut()
+    }
+
+    fn materialize_edge_headers(&mut self) {
+        if !self.headers_loaded {
+            if let Some(edge_resp) = self.edge_response.as_ref() {
+                let _ = self
+                    .init
+                    .headers
+                    .get_or_init(|| Headers(edge_resp.headers()));
+            }
+            self.headers_loaded = true;
+        }
+    }
+
+    fn materialize_edge_metadata(&mut self) {
+        self.materialize_edge_headers();
+        if let Some(edge_resp) = self.edge_response.as_ref() {
+            if !self.websocket_loaded {
+                self.init.websocket = edge_resp.websocket().map(Into::into);
+                self.websocket_loaded = true;
+            }
+            if !self.cf_loaded {
+                self.init.cf = edge_resp.cf();
+                self.cf_loaded = true;
+            }
+        }
     }
 
     /// Split the response into `ResponseBuilder` and `ResponseBody` so that it
     /// can be modified.
-    pub fn into_parts(self) -> (ResponseBuilder, ResponseBody) {
-        (self.init, self.body)
+    pub fn into_parts(mut self) -> (ResponseBuilder, ResponseBody) {
+        self.materialize_edge_metadata();
+        let init = self.init;
+        let body = if let Some(body) = self.body.into_inner() {
+            body
+        } else {
+            match self.edge_response.as_ref().and_then(|res| res.body()) {
+                Some(stream) => ResponseBody::Stream(stream),
+                None => ResponseBody::Empty,
+            }
+        };
+        (init, body)
     }
 
     /// Clones the response so it can be used multiple times.
     pub fn cloned(&mut self) -> Result<Self> {
+        self.materialize_edge_metadata();
         if self.init.websocket.is_some() {
             return Err(Error::RustError("WebSockets cannot be cloned".into()));
         }
@@ -307,12 +389,14 @@ impl Response {
         let edge = web_sys::Response::from(&*self);
         let cloned = edge.clone()?;
 
-        // Cloning a response might modify it's body as it might need to tee the stream, so we'll
-        // need to update it.
-        self.body = match edge.body() {
+        // Cloning a response might modify its body as it might need to tee the stream, so we'll
+        // need to update it and detach any original edge response handle.
+        self.edge_response = None;
+        self.edge_body_available = false;
+        self.body = OnceCell::from(match edge.body() {
             Some(stream) => ResponseBody::Stream(stream),
             None => ResponseBody::Empty,
-        };
+        });
 
         let clone: Response = cloned.into();
 
@@ -344,7 +428,8 @@ pub enum EncodeBody {
 #[derive(Debug, Clone)]
 pub struct ResponseBuilder {
     status_code: u16,
-    headers: Headers,
+    headers: OnceCell<Headers>,
+    default_content_type: Option<&'static str>,
     websocket: Option<WebSocket>,
     encode_body: EncodeBody,
     cf: Option<js_sys::Object>,
@@ -354,11 +439,51 @@ impl ResponseBuilder {
     pub fn new() -> Self {
         Self {
             status_code: 200,
-            headers: Headers::new(),
+            headers: OnceCell::new(),
+            default_content_type: None,
             websocket: None,
             encode_body: EncodeBody::default(),
             cf: None,
         }
+    }
+
+    fn build_default_headers(&self) -> Headers {
+        let headers = Headers::new();
+        if let Some(ct) = self.default_content_type {
+            // Static valid header name and ASCII content-type value cannot fail.
+            let _ = headers.set(CONTENT_TYPE, ct);
+        }
+        headers
+    }
+
+    fn headers(&self) -> &Headers {
+        self.headers.get_or_init(|| self.build_default_headers())
+    }
+
+    fn headers_mut(&mut self) -> &mut Headers {
+        let _ = self.headers();
+        self.headers.get_mut().unwrap()
+    }
+
+    fn into_headers(self) -> Option<Headers> {
+        if let Some(headers) = self.headers.into_inner() {
+            Some(headers)
+        } else {
+            self.default_content_type.map(|ct| {
+                let headers = Headers::new();
+                let _ = headers.set(CONTENT_TYPE, ct);
+                headers
+            })
+        }
+    }
+
+    fn set_content_type(&mut self, value: &'static str) -> Result<()> {
+        if let Some(headers) = self.headers.get() {
+            headers.set(CONTENT_TYPE, value)?;
+        } else {
+            self.default_content_type = Some(value);
+        }
+        Ok(())
     }
 
     /// Set this response's status code.
@@ -371,13 +496,14 @@ impl ResponseBuilder {
 
     /// Set this response's `Headers`.
     pub fn with_headers(mut self, headers: Headers) -> Self {
-        self.headers = headers;
+        self.headers = OnceCell::from(headers);
+        self.default_content_type = None;
         self
     }
 
     /// Set a single header on this response.
     pub fn with_header(self, key: &str, value: &str) -> Result<Self> {
-        self.headers.set(key, value)?;
+        self.headers().set(key, value)?;
         Ok(self)
     }
 
@@ -392,8 +518,11 @@ impl ResponseBuilder {
     ///         .empty())
     /// }
     /// ```
-    pub fn with_cors(self, cors: &Cors) -> Result<Self> {
-        let mut headers = self.headers.clone();
+    pub fn with_cors(mut self, cors: &Cors) -> Result<Self> {
+        let mut headers = match self.headers.take() {
+            Some(headers) => headers.clone(),
+            None => self.build_default_headers(),
+        };
         cors.apply_headers(&mut headers)?;
         Ok(self.with_headers(headers))
     }
@@ -432,38 +561,37 @@ impl ResponseBuilder {
 
     /// Build a response with a fixed-length body.
     pub fn fixed(self, body: Vec<u8>) -> Response {
-        Response {
-            body: ResponseBody::Body(body),
-            init: self,
-        }
+        self.body(ResponseBody::Body(body))
     }
 
     /// Build a response with a stream body.
     pub fn stream(self, stream: ReadableStream) -> Response {
-        Response {
-            body: ResponseBody::Stream(stream),
-            init: self,
-        }
+        self.body(ResponseBody::Stream(stream))
     }
 
     /// Build a response from a [`ResponseBody`].
     pub fn body(self, body: ResponseBody) -> Response {
-        Response { body, init: self }
+        Response {
+            body: OnceCell::from(body),
+            init: self,
+            edge_response: None,
+            edge_body_available: false,
+            headers_loaded: true,
+            websocket_loaded: true,
+            cf_loaded: true,
+        }
     }
 
     /// Build a response with an empty body.
     pub fn empty(self) -> Response {
-        Response {
-            body: ResponseBody::Empty,
-            init: self,
-        }
+        self.body(ResponseBody::Empty)
     }
 
     /// Create a `Response` using `B` as the body encoded as JSON. Sets the associated
     /// `Content-Type` header for the `Response` as `application/json`.
-    pub fn from_json<B: Serialize>(self, value: &B) -> Result<Response> {
+    pub fn from_json<B: Serialize>(mut self, value: &B) -> Result<Response> {
         if let Ok(data) = serde_json::to_string(value) {
-            self.headers.set(CONTENT_TYPE, "application/json")?;
+            self.set_content_type("application/json")?;
             Ok(self.fixed(data.into_bytes()))
         } else {
             Err(Error::Json(("Failed to encode data to json".into(), 500)))
@@ -472,16 +600,16 @@ impl ResponseBuilder {
 
     /// Create a `Response` using the body encoded as HTML. Sets the associated `Content-Type`
     /// header for the `Response` as `text/html; charset=utf-8`.
-    pub fn from_html(self, html: impl AsRef<str>) -> Result<Response> {
-        self.headers.set(CONTENT_TYPE, "text/html; charset=utf-8")?;
+    pub fn from_html(mut self, html: impl AsRef<str>) -> Result<Response> {
+        self.set_content_type("text/html; charset=utf-8")?;
         let data = html.as_ref().as_bytes().to_vec();
         Ok(self.fixed(data))
     }
 
     /// Create a `Response` using unprocessed bytes provided. Sets the associated `Content-Type`
     /// header for the `Response` as `application/octet-stream`.
-    pub fn from_bytes(self, bytes: Vec<u8>) -> Result<Response> {
-        self.headers.set(CONTENT_TYPE, "application/octet-stream")?;
+    pub fn from_bytes(mut self, bytes: Vec<u8>) -> Result<Response> {
+        self.set_content_type("application/octet-stream")?;
         Ok(self.fixed(bytes))
     }
 
@@ -496,12 +624,7 @@ impl ResponseBuilder {
     {
         let js_stream = stream
             .map_ok(|item| -> Vec<u8> { item.into() })
-            .map_ok(|chunk| {
-                let array = Uint8Array::new_with_length(chunk.len() as _);
-                array.copy_from(&chunk);
-
-                array.into()
-            })
+            .map_ok(|chunk| Uint8Array::from(chunk.as_slice()).into())
             .map_err(|err| -> crate::Error { err.into() })
             .map_err(|e| JsValue::from(e.to_string()));
 
@@ -513,9 +636,8 @@ impl ResponseBuilder {
 
     /// Create a `Response` using unprocessed text provided. Sets the associated `Content-Type`
     /// header for the `Response` as `text/plain; charset=utf-8`.
-    pub fn ok(self, body: impl Into<String>) -> Result<Response> {
-        self.headers
-            .set(CONTENT_TYPE, "text/plain; charset=utf-8")?;
+    pub fn ok(mut self, body: impl Into<String>) -> Result<Response> {
+        self.set_content_type("text/plain; charset=utf-8")?;
 
         Ok(self.fixed(body.into().into_bytes()))
     }
@@ -537,7 +659,6 @@ impl From<ResponseBuilder> for web_sys::ResponseInit {
     fn from(init: ResponseBuilder) -> Self {
         let mut edge_init = web_sys::ResponseInit::new();
         edge_init.set_status(init.status_code);
-        edge_init.set_headers(&init.headers.0);
         if let Some(websocket) = &init.websocket {
             edge_init
                 .websocket(websocket.as_ref())
@@ -548,34 +669,44 @@ impl From<ResponseBuilder> for web_sys::ResponseInit {
                 .encode_body("manual")
                 .expect("failed to set encode_body");
         }
-        if let Some(cf) = init.cf {
-            edge_init.cf(&cf).expect("failed to set cf");
+        if let Some(cf) = &init.cf {
+            edge_init.cf(cf).expect("failed to set cf");
+        }
+        if let Some(headers) = init.into_headers() {
+            edge_init.set_headers(&headers.0);
         }
         edge_init
     }
 }
 
 impl From<Response> for web_sys::Response {
-    fn from(res: Response) -> Self {
-        match res.body {
+    fn from(mut res: Response) -> Self {
+        res.materialize_edge_metadata();
+        let edge_init: web_sys::ResponseInit = res.init.into();
+        let body = if let Some(body) = res.body.into_inner() {
+            body
+        } else {
+            match res.edge_response.as_ref().and_then(|edge| edge.body()) {
+                Some(stream) => ResponseBody::Stream(stream),
+                None => ResponseBody::Empty,
+            }
+        };
+        match body {
             ResponseBody::Body(bytes) => {
-                let array = Uint8Array::new_with_length(bytes.len() as u32);
-                array.copy_from(&bytes);
-                web_sys::Response::new_with_opt_buffer_source_and_init(
-                    Some(&array),
-                    &res.init.into(),
-                )
-                .unwrap()
+                // SAFETY: `edge_init` was already constructed above so no Wasm allocations
+                // (which could grow linear memory and detach the view) occur while `view` is
+                // live. `bytes` outlives `view`, and `new Response(...)` copies the buffer
+                // synchronously without re-entering Wasm.
+                let view = unsafe { Uint8Array::view(&bytes) };
+                web_sys::Response::new_with_opt_buffer_source_and_init(Some(&view), &edge_init)
+                    .unwrap()
             }
             ResponseBody::Stream(stream) => {
-                web_sys::Response::new_with_opt_readable_stream_and_init(
-                    Some(&stream),
-                    &res.init.into(),
-                )
-                .unwrap()
+                web_sys::Response::new_with_opt_readable_stream_and_init(Some(&stream), &edge_init)
+                    .unwrap()
             }
             ResponseBody::Empty => {
-                web_sys::Response::new_with_opt_str_and_init(None, &res.init.into()).unwrap()
+                web_sys::Response::new_with_opt_str_and_init(None, &edge_init).unwrap()
             }
         }
     }
@@ -583,20 +714,35 @@ impl From<Response> for web_sys::Response {
 
 impl From<&Response> for web_sys::Response {
     fn from(res: &Response) -> Self {
-        let init = res.init.clone();
-        match &res.body {
+        let mut init = res.init.clone();
+        if let Some(edge_resp) = res.edge_response.as_ref() {
+            if !res.headers_loaded && init.headers.get().is_none() {
+                let _ = init.headers.set(Headers(edge_resp.headers()));
+            }
+            if !res.websocket_loaded {
+                init.websocket = edge_resp.websocket().map(Into::into);
+            }
+            if !res.cf_loaded {
+                init.cf = edge_resp.cf();
+            }
+        }
+        let edge_init: web_sys::ResponseInit = init.into();
+        match res.body() {
             ResponseBody::Body(bytes) => {
-                let array = Uint8Array::new_with_length(bytes.len() as u32);
-                array.copy_from(bytes);
-                web_sys::Response::new_with_opt_buffer_source_and_init(Some(&array), &init.into())
+                // SAFETY: `edge_init` was already constructed above so no Wasm allocations
+                // (which could grow linear memory and detach the view) occur while `view` is
+                // live. `bytes` outlives `view`, and `new Response(...)` copies the buffer
+                // synchronously without re-entering Wasm.
+                let view = unsafe { Uint8Array::view(bytes) };
+                web_sys::Response::new_with_opt_buffer_source_and_init(Some(&view), &edge_init)
                     .unwrap()
             }
             ResponseBody::Stream(stream) => {
-                web_sys::Response::new_with_opt_readable_stream_and_init(Some(stream), &init.into())
+                web_sys::Response::new_with_opt_readable_stream_and_init(Some(stream), &edge_init)
                     .unwrap()
             }
             ResponseBody::Empty => {
-                web_sys::Response::new_with_opt_str_and_init(None, &init.into()).unwrap()
+                web_sys::Response::new_with_opt_str_and_init(None, &edge_init).unwrap()
             }
         }
     }
@@ -605,15 +751,21 @@ impl From<&Response> for web_sys::Response {
 impl From<web_sys::Response> for Response {
     fn from(res: web_sys::Response) -> Self {
         let builder = ResponseBuilder {
-            headers: Headers(res.headers()),
             status_code: res.status(),
-            websocket: res.websocket().map(|ws| ws.into()),
+            headers: OnceCell::new(),
+            default_content_type: None,
+            websocket: None,
             encode_body: EncodeBody::Automatic,
-            cf: res.cf(),
+            cf: None,
         };
-        match res.body() {
-            Some(stream) => builder.stream(stream),
-            None => builder.empty(),
+        Response {
+            body: OnceCell::new(),
+            init: builder,
+            edge_response: Some(res),
+            edge_body_available: true,
+            headers_loaded: false,
+            websocket_loaded: false,
+            cf_loaded: false,
         }
     }
 }
@@ -651,5 +803,106 @@ where
         self,
     ) -> std::result::Result<web_sys::Response, impl Into<Box<dyn std::error::Error>>> {
         crate::http::response::to_wasm(self)
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use std::future::Future;
+    use std::pin::Pin;
+    use std::task::{Context, Poll, Waker};
+
+    fn poll_ready<F: Future>(fut: F) -> F::Output {
+        let mut fut = Box::pin(fut);
+        let waker = Waker::noop();
+        let mut cx = Context::from_waker(waker);
+        match Pin::as_mut(&mut fut).poll(&mut cx) {
+            Poll::Ready(out) => out,
+            Poll::Pending => panic!("expected future to resolve immediately"),
+        }
+    }
+
+    #[test]
+    fn lazy_headers_avoid_eager_allocation() {
+        let resp = Response::from_bytes(vec![1, 2, 3]).unwrap();
+        assert!(resp.init.headers.get().is_none());
+        assert_eq!(
+            resp.init.default_content_type,
+            Some("application/octet-stream")
+        );
+
+        let resp = Response::ok("hello").unwrap();
+        assert!(resp.init.headers.get().is_none());
+        assert_eq!(
+            resp.init.default_content_type,
+            Some("text/plain; charset=utf-8")
+        );
+
+        let resp = Response::from_html("<p>hi</p>").unwrap();
+        assert!(resp.init.headers.get().is_none());
+        assert_eq!(
+            resp.init.default_content_type,
+            Some("text/html; charset=utf-8")
+        );
+
+        let resp = Response::from_json(&serde_json::json!({"a": 1})).unwrap();
+        assert!(resp.init.headers.get().is_none());
+        assert_eq!(resp.init.default_content_type, Some("application/json"));
+
+        let resp = Response::empty().unwrap();
+        assert!(resp.init.headers.get().is_none());
+        assert_eq!(resp.init.default_content_type, None);
+
+        let resp = Response::error("bad request", 400).unwrap();
+        assert!(resp.init.headers.get().is_none());
+        assert_eq!(resp.init.default_content_type, None);
+        assert_eq!(resp.status_code(), 400);
+
+        let (builder, _) = Response::from_bytes(vec![42]).unwrap().into_parts();
+        let cloned_builder = builder.clone();
+        assert!(cloned_builder.headers.get().is_none());
+        assert_eq!(
+            cloned_builder.default_content_type,
+            Some("application/octet-stream")
+        );
+    }
+
+    #[test]
+    fn response_json_and_bytes_from_memory_and_empty() {
+        #[derive(Debug, PartialEq, serde::Serialize, serde::Deserialize)]
+        struct Payload {
+            hello: String,
+            count: u32,
+        }
+
+        let expected = Payload {
+            hello: "world".into(),
+            count: 7,
+        };
+        let mut resp = Response::from_json(&expected).unwrap();
+        assert_eq!(poll_ready(resp.json::<Payload>()).unwrap(), expected);
+        assert_eq!(
+            poll_ready(resp.bytes()).unwrap(),
+            serde_json::to_vec(&expected).unwrap()
+        );
+        assert_eq!(
+            poll_ready(resp.text()).unwrap(),
+            serde_json::to_string(&expected).unwrap()
+        );
+
+        let mut empty = Response::empty().unwrap();
+        assert!(poll_ready(empty.bytes()).unwrap().is_empty());
+        assert!(poll_ready(empty.text()).unwrap().is_empty());
+        assert!(matches!(
+            poll_ready(empty.json::<Payload>()),
+            Err(Error::SerdeJsonError(_))
+        ));
+
+        let mut invalid = Response::from_bytes(b"not json".to_vec()).unwrap();
+        assert!(matches!(
+            poll_ready(invalid.json::<Payload>()),
+            Err(Error::SerdeJsonError(_))
+        ));
     }
 }
