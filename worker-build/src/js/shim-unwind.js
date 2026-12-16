@@ -9,6 +9,13 @@ class Entrypoint extends WorkerEntrypoint {}
 $HANDLERS
 
 const instanceProxyHooks = {
+  get(target, prop, receiver) {
+    if (target.instanceId !== initState.instanceId) {
+      target.instance = Reflect.construct(target.ctor, target.args, target.newTarget);
+      target.instanceId = initState.instanceId;
+    }
+    return Reflect.get(target.instance, prop, receiver);
+  },
   set: (target, prop, value, receiver) => Reflect.set(target.instance, prop, value, receiver),
   has: (target, prop) => Reflect.has(target.instance, prop),
   deleteProperty: (target, prop) => Reflect.deleteProperty(target.instance, prop),
@@ -32,17 +39,8 @@ const classProxyHooks = {
       args,
       newTarget
     };
-    return new Proxy(instance, {
-      ...instanceProxyHooks,
-      get(target, prop, receiver) {
-        if (target.instanceId !== initState.instanceId) {
-          target.instance = Reflect.construct(target.ctor, target.args, target.newTarget);
-          target.instanceId = initState.instanceId;
-        }
-        return Reflect.get(target.instance, prop, receiver);
-      }
-    });
+    return new Proxy(instance, instanceProxyHooks);
   }
 };
 
-export default new Proxy(Entrypoint, classProxyHooks);
+export default Entrypoint;

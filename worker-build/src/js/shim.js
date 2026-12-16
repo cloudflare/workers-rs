@@ -24,11 +24,51 @@ function handleMaybeCritical(e) {
   }
 }
 
+function onReject(e) {
+  handleMaybeCritical(e);
+  throw e;
+}
+
+function handleResult(result) {
+  if (result && typeof result.then === 'function') {
+    return result.then(undefined, onReject);
+  }
+  return result;
+}
+
 class Entrypoint extends WorkerEntrypoint {}
 
 $HANDLERS
 
+const wrappedMethods = new WeakMap();
+
+function wrapMethod(fn) {
+  let wrapped = wrappedMethods.get(fn);
+  if (wrapped === undefined) {
+    wrapped = function(...args) {
+      checkReinitialize();
+      try {
+        return handleResult(fn.apply(this, args));
+      } catch (e) {
+        handleMaybeCritical(e);
+        throw e;
+      }
+    };
+    wrappedMethods.set(fn, wrapped);
+  }
+  return wrapped;
+}
+
 const instanceProxyHooks = {
+  get(target, prop, receiver) {
+    if (target.instanceId !== initState.instanceId) {
+      target.instance = Reflect.construct(target.ctor, target.args, target.newTarget);
+      target.instanceId = initState.instanceId;
+    }
+    const original = Reflect.get(target.instance, prop, receiver);
+    if (typeof original !== 'function' || prop === 'constructor') return original;
+    return wrapMethod(original);
+  },
   set: (target, prop, value, receiver) => Reflect.set(target.instance, prop, value, receiver),
   has: (target, prop) => Reflect.has(target.instance, prop),
   deleteProperty: (target, prop) => Reflect.deleteProperty(target.instance, prop),
@@ -54,42 +94,7 @@ const classProxyHooks = {
         args,
         newTarget
       };
-      return new Proxy(instance, {
-        ...instanceProxyHooks,
-        get(target, prop, receiver) {
-          if (target.instanceId !== initState.instanceId) {
-            target.instance = Reflect.construct(target.ctor, target.args, target.newTarget);
-            target.instanceId = initState.instanceId;
-          }
-          const original = Reflect.get(target.instance, prop, receiver);
-          if (typeof original !== 'function') return original;
-          if (original.constructor === Function) {
-            return new Proxy(original, {
-              apply(target, thisArg, argArray) {
-                checkReinitialize();
-                try {
-                  return target.apply(thisArg, argArray);
-                } catch (e) {
-                  handleMaybeCritical(e);
-                  throw e;
-                }
-              }
-            });
-          } else {
-            return new Proxy(original, {
-              async apply(target, thisArg, argArray) {
-                checkReinitialize();
-                try {
-                  return await target.apply(thisArg, argArray);
-                } catch (e) {
-                  handleMaybeCritical(e);
-                  throw e;
-                }
-              }
-            });
-          }
-        }
-      });
+      return new Proxy(instance, instanceProxyHooks);
     } catch (e) {
       initState.criticalError = true;
       throw e;
@@ -97,4 +102,4 @@ const classProxyHooks = {
   }
 };
 
-export default new Proxy(Entrypoint, classProxyHooks);
+export default Entrypoint;
