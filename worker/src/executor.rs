@@ -30,12 +30,12 @@ pub mod __js_sys {
 
 /// Converts a Rust `Future` into a JavaScript `Promise` driven by the direct-poll executor.
 ///
-/// The future is polled once synchronously before returning:
-/// - If it completes immediately, a pre-settled `Promise` is returned without allocating
-///   JS resolver/rejector handles.
-/// - If it returns `Poll::Pending`, subsequent external wakes (e.g. `Promise.then` or
-///   `setTimeout`) poll the task directly inside the caller's turn when `POLL_DEPTH == 0`.
-///   Re-entrant wakes (`POLL_DEPTH > 0`) are deduplicated and deferred via `queueMicrotask`.
+/// The initial poll is deferred to a microtask (matching `wasm_bindgen_futures::future_to_promise`
+/// so panics/aborts/JS errors during the first poll behave identically with the Workers panic
+/// recovery shim). All subsequent external wakes (e.g. `Promise.then` or `setTimeout`) poll the
+/// task directly inside the caller's turn when `POLL_DEPTH == 0`, eliminating the extra
+/// `queueMicrotask` + `Queue` double-hop on every `.await`. Re-entrant wakes (`POLL_DEPTH > 0`)
+/// are deduplicated and deferred via `queueMicrotask`.
 #[cfg(all(target_family = "wasm", not(target_os = "wasi"), panic = "unwind"))]
 pub fn future_to_promise<F>(future: F) -> js_sys::Promise
 where
@@ -107,14 +107,14 @@ mod core {
             }
         }
 
-        /// Allocates a slot in the checked-out state (`future: None`) for the initial poll.
-        fn alloc(&mut self) -> (usize, u16) {
+        /// Allocates a slot storing `future` queued for its initial microtask poll.
+        fn alloc_queued(&mut self, future: TaskFuture) -> (usize, u16) {
             if let Some(idx) = self.free_list.pop() {
                 let slot = &mut self.slots[idx];
                 debug_assert!(slot.task.is_none());
                 slot.task = Some(TaskState {
-                    future: None,
-                    wake_queued: false,
+                    future: Some(future),
+                    wake_queued: true,
                 });
                 (idx, slot.generation)
             } else {
@@ -126,8 +126,8 @@ mod core {
                 self.slots.push(Slot {
                     generation: 0,
                     task: Some(TaskState {
-                        future: None,
-                        wake_queued: false,
+                        future: Some(future),
+                        wake_queued: true,
                     }),
                 });
                 (idx, 0)
@@ -303,57 +303,8 @@ mod core {
     }
 
     pub(super) fn spawn_future(future: TaskFuture) -> PromiseHandle {
-        let (slot, gen) = SLAB.with(|slab| slab.borrow_mut().alloc());
-        // Drop order on unwind: `future` -> `poll_guard` -> `cleanup`.
-        let mut cleanup = SlotCleanupGuard::new(slot, false);
-        let poll_guard = PollDepthGuard::enter();
-        let mut future = future;
-
-        let waker = make_waker(slot, gen);
-        let mut cx = Context::from_waker(&waker);
-        let outcome = poll_future(&mut future, &mut cx);
-
-        match outcome {
-            PollOutcome::Pending => {
-                drop(poll_guard);
-                let promise = runtime::create_promise(slot as u32);
-                cleanup.has_promise = true;
-                let needs_wake = SLAB.with(|slab| {
-                    let mut slab = slab.borrow_mut();
-                    let task = slab.slots[slot]
-                        .task
-                        .as_mut()
-                        .expect("checked-out task missing from slab");
-                    task.future = Some(future);
-                    task.wake_queued
-                });
-                cleanup.disarm();
-                if needs_wake {
-                    runtime::schedule_wake(slot as u32, gen);
-                }
-                promise
-            }
-            settled => {
-                // Drop future while `poll_guard` is active so any wakes in `Drop` defer safely.
-                drop(future);
-                drop(poll_guard);
-                SLAB.with(|slab| slab.borrow_mut().free(slot));
-                cleanup.disarm();
-                match settled {
-                    PollOutcome::Ready(Ok(val)) => runtime::resolve_immediate(val),
-                    PollOutcome::Ready(Err(err)) => runtime::reject_immediate(err),
-                    #[cfg(any(
-                        all(target_family = "wasm", not(target_os = "wasi"), panic = "unwind"),
-                        all(test, not(target_arch = "wasm32"))
-                    ))]
-                    PollOutcome::Panicked(payload) => {
-                        let err = runtime::panic_to_error(payload);
-                        runtime::reject_immediate(err)
-                    }
-                    PollOutcome::Pending => unreachable!(),
-                }
-            }
-        }
+        let (slot, gen) = SLAB.with(|slab| slab.borrow_mut().alloc_queued(future));
+        runtime::spawn_promise(slot as u32, gen)
     }
 
     fn poll_checked_out_task(slot: usize, gen: u16, future: TaskFuture) {
@@ -496,11 +447,18 @@ const REJECTORS = [];
 let wake_cb = null;
 let instance_id = 0;
 
-export function create_promise(slot) {
-    return new Promise((resolve, reject) => {
+export function spawn_promise(slot, gen) {
+    const id = instance_id;
+    const p = new Promise((resolve, reject) => {
         RESOLVERS[slot] = resolve;
         REJECTORS[slot] = reject;
     });
+    queueMicrotask(() => {
+        if (id === instance_id && wake_cb !== null) {
+            wake_cb(slot, gen);
+        }
+    });
+    return p;
 }
 
 export function resolve_promise(slot, val) {
@@ -543,7 +501,8 @@ export function reset_js_state() {
 }
 ")]
     extern "C" {
-        pub(super) fn create_promise(slot: u32) -> js_sys::Promise;
+        #[wasm_bindgen(js_name = spawn_promise)]
+        fn js_spawn_promise(slot: u32, gen: u32) -> js_sys::Promise;
         pub(super) fn resolve_promise(slot: u32, val: JsValue);
         pub(super) fn reject_promise(slot: u32, err: JsValue);
         pub(super) fn clear_promise(slot: u32);
@@ -559,16 +518,7 @@ export function reset_js_state() {
     }
 
     #[inline]
-    pub(super) fn resolve_immediate(val: JsValue) -> js_sys::Promise {
-        js_sys::Promise::resolve(&val)
-    }
-
-    #[inline]
-    pub(super) fn reject_immediate(err: JsValue) -> js_sys::Promise {
-        js_sys::Promise::reject(&err)
-    }
-
-    pub(super) fn schedule_wake(slot: u32, gen: u16) {
+    fn ensure_trampoline() {
         WAKE_TRAMPOLINE_INIT.with(|init| {
             if !init.get() {
                 let cb = Closure::<dyn Fn(u32, u32)>::new(|slot: u32, gen: u32| {
@@ -578,6 +528,15 @@ export function reset_js_state() {
                 init.set(true);
             }
         });
+    }
+
+    pub(super) fn spawn_promise(slot: u32, gen: u16) -> js_sys::Promise {
+        ensure_trampoline();
+        js_spawn_promise(slot, u32::from(gen))
+    }
+
+    pub(super) fn schedule_wake(slot: u32, gen: u16) {
+        ensure_trampoline();
         js_schedule_wake(slot, u32::from(gen));
     }
 
@@ -625,10 +584,8 @@ mod runtime {
     #[derive(Default)]
     pub(super) struct MockJs {
         resolvers: Vec<Option<Rc<RefCell<Settlement>>>>,
-        microtasks: VecDeque<(u32, u16)>,
-        pub(super) create_promise_calls: usize,
-        pub(super) immediate_resolve_calls: usize,
-        pub(super) immediate_reject_calls: usize,
+        pub(super) microtasks: VecDeque<(u32, u16)>,
+        pub(super) spawn_promise_calls: usize,
         pub(super) microtask_calls: usize,
     }
 
@@ -659,12 +616,12 @@ mod runtime {
         drained
     }
 
-    pub(super) fn create_promise(slot: u32) -> TestPromise {
+    pub(super) fn spawn_promise(slot: u32, gen: u16) -> TestPromise {
         let idx = slot as usize;
         let cell = Rc::new(RefCell::new(Settlement::Pending));
         MOCK_JS.with(|m| {
             let mut m = m.borrow_mut();
-            m.create_promise_calls += 1;
+            m.spawn_promise_calls += 1;
             if m.resolvers.len() <= idx {
                 m.resolvers.resize(idx + 1, None);
             }
@@ -673,6 +630,7 @@ mod runtime {
                 "resolver slot {idx} overwritten before settle"
             );
             m.resolvers[idx] = Some(cell.clone());
+            m.microtasks.push_back((slot, gen));
         });
         TestPromise(cell)
     }
@@ -702,16 +660,6 @@ mod runtime {
                 *entry = None;
             }
         });
-    }
-
-    pub(super) fn resolve_immediate(val: String) -> TestPromise {
-        MOCK_JS.with(|m| m.borrow_mut().immediate_resolve_calls += 1);
-        TestPromise(Rc::new(RefCell::new(Settlement::Resolved(val))))
-    }
-
-    pub(super) fn reject_immediate(err: String) -> TestPromise {
-        MOCK_JS.with(|m| m.borrow_mut().immediate_reject_calls += 1);
-        TestPromise(Rc::new(RefCell::new(Settlement::Rejected(err))))
     }
 
     pub(super) fn schedule_wake(slot: u32, gen: u16) {
@@ -812,14 +760,15 @@ mod tests {
     }
 
     #[test]
-    fn sync_ok_completes_without_creating_promise() {
+    fn initial_poll_defers_and_resolves_ok() {
         reset_all();
         let p = spawn_future(Box::pin(async { Ok("hello".to_string()) }));
+        assert_eq!(p.state(), Settlement::Pending);
+        assert_eq!(drain_microtasks(), 1);
         assert_eq!(p.state(), Settlement::Resolved("hello".to_string()));
         MOCK_JS.with(|m| {
             let m = m.borrow();
-            assert_eq!(m.create_promise_calls, 0);
-            assert_eq!(m.immediate_resolve_calls, 1);
+            assert_eq!(m.spawn_promise_calls, 1);
             assert_eq!(m.microtask_calls, 0);
         });
         assert_eq!(POLL_DEPTH.with(Cell::get), 0);
@@ -832,25 +781,28 @@ mod tests {
     }
 
     #[test]
-    fn sync_err_completes_without_creating_promise() {
+    fn initial_poll_defers_and_rejects_err() {
         reset_all();
         let p = spawn_future(Box::pin(async { Err("bad".to_string()) }));
+        assert_eq!(p.state(), Settlement::Pending);
+        assert_eq!(drain_microtasks(), 1);
         assert_eq!(p.state(), Settlement::Rejected("bad".to_string()));
         MOCK_JS.with(|m| {
             let m = m.borrow();
-            assert_eq!(m.create_promise_calls, 0);
-            assert_eq!(m.immediate_reject_calls, 1);
+            assert_eq!(m.spawn_promise_calls, 1);
             assert_eq!(m.microtask_calls, 0);
         });
         assert_eq!(POLL_DEPTH.with(Cell::get), 0);
     }
 
     #[test]
-    fn sync_panic_rejects_and_frees_slot() {
+    fn initial_poll_panic_rejects_and_frees_slot() {
         reset_all();
         let p = spawn_future(Box::pin(async {
             panic!("boom on initial poll");
         }));
+        assert_eq!(p.state(), Settlement::Pending);
+        assert_eq!(drain_microtasks(), 1);
         assert_eq!(
             p.state(),
             Settlement::Rejected("PanicError: boom on initial poll".to_string())
@@ -864,13 +816,14 @@ mod tests {
     }
 
     #[test]
-    fn async_direct_poll_uses_zero_microtasks() {
+    fn async_direct_poll_uses_zero_extra_microtasks() {
         reset_all();
         let (fut, ready, waker, polls) = ManualFuture::new();
         let p = spawn_future(Box::pin(fut));
         assert_eq!(p.state(), Settlement::Pending);
+        assert_eq!(drain_microtasks(), 1);
         assert_eq!(polls.get(), 1);
-        MOCK_JS.with(|m| assert_eq!(m.borrow().create_promise_calls, 1));
+        MOCK_JS.with(|m| assert_eq!(m.borrow().spawn_promise_calls, 1));
 
         // External wake at POLL_DEPTH == 0 polls directly and resolves immediately.
         ready.set(Some(Ok("done".to_string())));
@@ -913,6 +866,7 @@ mod tests {
             step: step_c,
             waker: waker_c,
         }));
+        assert_eq!(drain_microtasks(), 1);
         assert_eq!(step.get(), 1);
         assert_eq!(p.state(), Settlement::Pending);
 
@@ -953,9 +907,8 @@ mod tests {
 
         let p = spawn_future(Box::pin(YieldOnce(false)));
         assert_eq!(p.state(), Settlement::Pending);
+        assert_eq!(drain_microtasks(), 2);
         MOCK_JS.with(|m| assert_eq!(m.borrow().microtask_calls, 1));
-
-        assert_eq!(drain_microtasks(), 1);
         assert_eq!(p.state(), Settlement::Resolved("yielded".to_string()));
     }
 
@@ -972,10 +925,11 @@ mod tests {
         }
 
         let p = spawn_future(Box::pin(WakeThenReady));
+        assert_eq!(drain_microtasks(), 1);
         assert_eq!(p.state(), Settlement::Resolved("immediate".to_string()));
         MOCK_JS.with(|m| {
             let m = m.borrow();
-            assert_eq!(m.create_promise_calls, 0);
+            assert_eq!(m.spawn_promise_calls, 1);
             assert_eq!(m.microtask_calls, 0);
         });
     }
@@ -985,6 +939,7 @@ mod tests {
         reset_all();
         let (fut_b, ready_b, waker_b, polls_b) = ManualFuture::new();
         let p_b = spawn_future(Box::pin(fut_b));
+        assert_eq!(drain_microtasks(), 1);
         assert_eq!(polls_b.get(), 1);
         assert_eq!(p_b.state(), Settlement::Pending);
 
@@ -1006,14 +961,12 @@ mod tests {
             Ok("a-done".to_string())
         }));
 
+        assert_eq!(drain_microtasks(), 2);
         assert_eq!(p_a.state(), Settlement::Resolved("a-done".to_string()));
         assert_eq!(polls_b_during_a.get(), 1);
-        assert_eq!(p_b.state(), Settlement::Pending);
-        MOCK_JS.with(|m| assert_eq!(m.borrow().microtask_calls, 1));
-
-        assert_eq!(drain_microtasks(), 1);
         assert_eq!(polls_b.get(), 2);
         assert_eq!(p_b.state(), Settlement::Resolved("from-a".to_string()));
+        MOCK_JS.with(|m| assert_eq!(m.borrow().microtask_calls, 1));
     }
 
     #[test]
@@ -1024,17 +977,14 @@ mod tests {
         let inner_promise_c = inner_promise.clone();
 
         let outer = spawn_future(Box::pin(async move {
-            // Spawn both a sync-completing task and an async task inside an active poll.
             let sync_p = spawn_future(Box::pin(async { Ok("nested-sync".to_string()) }));
-            assert_eq!(
-                sync_p.state(),
-                Settlement::Resolved("nested-sync".to_string())
-            );
+            assert_eq!(sync_p.state(), Settlement::Pending);
             let async_p = spawn_future(Box::pin(inner_fut));
             *inner_promise_c.borrow_mut() = Some(async_p);
             Ok("outer".to_string())
         }));
 
+        assert_eq!(drain_microtasks(), 3);
         assert_eq!(outer.state(), Settlement::Resolved("outer".to_string()));
         assert_eq!(POLL_DEPTH.with(Cell::get), 0);
         assert_eq!(inner_polls.get(), 1);
@@ -1052,6 +1002,7 @@ mod tests {
         reset_all();
         let (fut1, ready1, waker1, _) = ManualFuture::new();
         let p1 = spawn_future(Box::pin(fut1));
+        assert_eq!(drain_microtasks(), 1);
         let stale_waker = waker1.borrow().clone().unwrap();
 
         ready1.set(Some(Ok("first".to_string())));
@@ -1061,6 +1012,7 @@ mod tests {
         // Reuse slot 0 with a new generation.
         let (fut2, ready2, waker2, polls2) = ManualFuture::new();
         let p2 = spawn_future(Box::pin(fut2));
+        assert_eq!(drain_microtasks(), 1);
         assert_eq!(polls2.get(), 1);
         SLAB.with(|s| {
             let s = s.borrow();
@@ -1085,6 +1037,7 @@ mod tests {
         reset_all();
         let (fut_b, ready_b, waker_b, polls_b) = ManualFuture::new();
         let p_b = spawn_future(Box::pin(fut_b));
+        assert_eq!(drain_microtasks(), 1);
         assert_eq!(polls_b.get(), 1);
 
         // Queue a microtask for Task B from inside Task A's poll.
@@ -1093,6 +1046,9 @@ mod tests {
             w.wake();
             Ok("a".to_string())
         }));
+        // Run ONLY Task A's initial microtask (not Task B's queued microtask yet).
+        let first = MOCK_JS.with(|m| m.borrow_mut().microtasks.pop_front().unwrap());
+        super::core::poll_scheduled(first.0 as usize, first.1);
         MOCK_JS.with(|m| assert_eq!(m.borrow().microtask_calls, 1));
 
         // Before the microtask runs, wake Task B externally (direct-poll).
@@ -1137,6 +1093,7 @@ mod tests {
             polled: false,
             waker: waker_c,
         }));
+        assert_eq!(drain_microtasks(), 1);
         assert_eq!(p.state(), Settlement::Pending);
 
         waker.borrow_mut().take().unwrap().wake();
@@ -1157,6 +1114,7 @@ mod tests {
         reset_all();
         let (fut_b, ready_b, waker_b, polls_b) = ManualFuture::new();
         let p_b = spawn_future(Box::pin(fut_b));
+        assert_eq!(drain_microtasks(), 1);
         assert_eq!(polls_b.get(), 1);
 
         struct WakeOnDrop(Option<Waker>, Rc<Cell<Option<Result<String, String>>>>);
@@ -1175,8 +1133,10 @@ mod tests {
             Ok("a-done".to_string())
         }));
 
+        // Run Task A's microtask only first: wake happens during Drop while POLL_DEPTH == 1.
+        let first = MOCK_JS.with(|m| m.borrow_mut().microtasks.pop_front().unwrap());
+        super::core::poll_scheduled(first.0 as usize, first.1);
         assert_eq!(p_a.state(), Settlement::Resolved("a-done".to_string()));
-        // Wake happened during Drop while POLL_DEPTH == 1, so Task B was deferred.
         assert_eq!(polls_b.get(), 1);
         MOCK_JS.with(|m| assert_eq!(m.borrow().microtask_calls, 1));
 
@@ -1191,6 +1151,7 @@ mod tests {
         let iterations = usize::from(GEN_MASK) + 5;
         for _ in 0..iterations {
             let p = spawn_future(Box::pin(async { Ok("ok".to_string()) }));
+            assert_eq!(drain_microtasks(), 1);
             assert_eq!(p.state(), Settlement::Resolved("ok".to_string()));
         }
         SLAB.with(|s| {
