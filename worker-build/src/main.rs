@@ -194,7 +194,8 @@ fn generate_handlers_from_content_with_options(
     // Export a plain handler object when only standard module handlers are present so
     // workerd invokes `Entrypoint.<handler>(arg, env, ctx)` directly instead of
     // constructing a new `WorkerEntrypoint` subclass instance on every request.
-    let use_plain_object = !has_tcp_connect
+    let use_plain_object = !func_names.is_empty()
+        && !has_tcp_connect
         && !has_udp_connect
         && func_names
             .iter()
