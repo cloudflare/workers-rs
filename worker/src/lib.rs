@@ -125,6 +125,24 @@
 //! # }
 //! ```
 //!
+//! ## `talc-allocator`
+//!
+//! Opt-in replacement of the default `dlmalloc` WebAssembly global allocator with
+//! [`talc`](https://crates.io/crates/talc) (`talc::TalckWasm`) on `wasm32` targets.
+//!
+//! `talc` can significantly reduce allocation overhead on allocation-heavy workloads
+//! (such as `serde`, `axum`, HTML/Markdown parsing, etc.). Because Rust allows only
+//! a single `#[global_allocator]` per binary, this feature is strictly opt-in and
+//! never enabled by default:
+//!
+//! ```toml
+//! [dependencies]
+//! worker = { version = "0.9", features = ["talc-allocator"] }
+//! ```
+//!
+//! Do not enable this feature if your crate (or another dependency) already defines a
+//! `#[global_allocator]`, or if you target multi-threaded WebAssembly (`atomics`).
+//!
 //! # RPC Support
 //! `workers-rs` has experimental support for [Workers RPC](https://developers.cloudflare.com/workers/runtime-apis/rpc/).
 //! For now, this relies on JavaScript bindings and may require some manual usage of `wasm-bindgen`.
@@ -242,6 +260,8 @@ mod bindings;
 
 mod abort;
 mod ai;
+#[cfg(all(feature = "talc-allocator", target_arch = "wasm32"))]
+mod allocator;
 mod analytics_engine;
 mod cache;
 mod cf;

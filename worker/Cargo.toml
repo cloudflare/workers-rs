@@ -45,6 +45,9 @@ web-sys.workspace = true
 worker-macros.workspace = true
 worker-sys.workspace = true
 
+[target.'cfg(target_arch = "wasm32")'.dependencies]
+talc = { version = "4.4", default-features = false, features = ["lock_api"], optional = true }
+
 [features]
 queue = ["worker-macros/queue", "worker-sys/queue"]
 # Handlers run on a Tokio event loop driven by the host; `worker-build
@@ -55,6 +58,7 @@ d1 = ["worker-sys/d1"]
 http = ["worker-macros/http"]
 axum = ["dep:axum"]
 timezone = ["dep:chrono-tz"]
+talc-allocator = ["dep:talc"]
 
 [dev-dependencies]
 trybuild.workspace = true
