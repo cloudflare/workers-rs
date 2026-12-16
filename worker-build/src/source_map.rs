@@ -4,6 +4,7 @@
 use std::fs;
 use std::ops::Range;
 use std::path::{Path, PathBuf};
+use std::process::Command;
 
 use anyhow::{anyhow, bail, Context, Result};
 use path_clean::PathClean;
@@ -179,6 +180,60 @@ pub(crate) struct SourceRoots {
     /// Registry sources under here become `<crate>-<version>/…`, and git
     /// sources drop the `git/checkouts/` prefix.
     pub cargo_home: Option<PathBuf>,
+    /// Sources in the toolchain's `rust-src` component become
+    /// `/rustc/<commit-hash>/…`, as rustc names the precompiled standard
+    /// library's.
+    pub rust_src: Option<RustSrc>,
+}
+
+/// The `rust-src` component of a toolchain. With it installed, rustc names
+/// the standard library code it compiles into a crate, and all of it with
+/// `-Z build-std`, by its path there.
+pub(crate) struct RustSrc {
+    /// `rustc -vV`'s `commit-hash`.
+    pub commit_hash: String,
+    /// `<sysroot>/lib/rustlib/src/rust`.
+    pub dir: PathBuf,
+}
+
+/// The `rust-src` component of the toolchain that builds in `dir`, or of
+/// nightly.
+pub(crate) fn rust_src(dir: &Path, nightly: bool) -> Option<RustSrc> {
+    let rustc = |args: &[&str]| {
+        let mut cmd = Command::new("rustc");
+        if nightly {
+            cmd.arg("+nightly");
+        }
+        let output = cmd.current_dir(dir).args(args).output().ok()?;
+        output
+            .status
+            .success()
+            .then(|| String::from_utf8(output.stdout).ok())?
+    };
+    let sysroot = PathBuf::from(rustc(&["--print", "sysroot"])?.trim());
+    rust_src_in(&sysroot, &rustc(&["-vV"])?)
+}
+
+/// The `rust-src` component in `sysroot`, of the rustc whose `-vV` printed
+/// `version`, if it was installed from that rustc's release, so its commit
+/// is the one `version` names. A locally built toolchain's `rust-src` links
+/// to its checkout instead, and its commit can be unknown.
+fn rust_src_in(sysroot: &Path, version: &str) -> Option<RustSrc> {
+    let commit_hash = version
+        .lines()
+        .find_map(|line| line.strip_prefix("commit-hash: "))?
+        .trim();
+    if commit_hash.is_empty() || !commit_hash.bytes().all(|b| b.is_ascii_hexdigit()) {
+        return None;
+    }
+    let rustlib = sysroot.join("lib/rustlib");
+    rustlib
+        .join("manifest-rust-src")
+        .is_file()
+        .then(|| RustSrc {
+            commit_hash: commit_hash.to_string(),
+            dir: rustlib.join("src/rust"),
+        })
 }
 
 /// `$CARGO_HOME`, or `~/.cargo` when it is not set.
@@ -197,8 +252,15 @@ fn strip_dir<'a>(path: &'a Path, dir: &Path) -> Option<&'a Path> {
 }
 
 /// How the map names `path`, so it carries no machine-specific directories
-/// for the workspace and Cargo's dependency sources.
+/// for the workspace, Cargo's dependency sources and the standard library.
 fn relocate_source(path: &Path, roots: &SourceRoots) -> PathBuf {
+    if let Some(rust_src) = &roots.rust_src {
+        if let Some(relative) = strip_dir(path, &rust_src.dir) {
+            return Path::new("/rustc")
+                .join(&rust_src.commit_hash)
+                .join(relative);
+        }
+    }
     if let Some(relative) = strip_dir(path, &roots.workspace_root) {
         return relative.to_path_buf();
     }
@@ -457,6 +519,10 @@ mod test {
             crate_dir: crate_dir.into(),
             workspace_root: workspace_root.into(),
             cargo_home: Some("/home/u/.cargo".into()),
+            rust_src: Some(RustSrc {
+                commit_hash: "abc".into(),
+                dir: "/home/u/.rustup/toolchains/beta/lib/rustlib/src/rust".into(),
+            }),
         }
     }
 
@@ -471,7 +537,9 @@ mod test {
             "../../../../rustc/abc/library/core/src/panicking.rs",
             "/home/u/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/js-sys-0.3.106/src/lib.rs",
             "/home/u/.cargo/git/checkouts/workers-rs-3f1c/1d668cf/worker/src/lib.rs",
-            "/opt/vendor/src/lib.rs"
+            "/opt/vendor/src/lib.rs",
+            "/home/u/.rustup/toolchains/beta/lib/rustlib/src/rust/library/core/src/option.rs",
+            "/home/u/.rustup/toolchains/nightly/lib/rustlib/src/rust/library/core/src/option.rs"
         ],"names":[],"mappings":"gBAAA"}"#;
         let map = relocate_map(
             json,
@@ -488,7 +556,11 @@ mod test {
                 "/rustc/abc/library/core/src/panicking.rs",
                 "js-sys-0.3.106/src/lib.rs",
                 "workers-rs-3f1c/1d668cf/worker/src/lib.rs",
-                "/opt/vendor/src/lib.rs"
+                "/opt/vendor/src/lib.rs",
+                // The building toolchain's `rust-src`, named like the
+                // precompiled standard library's sources, but not another's.
+                "/rustc/abc/library/core/src/option.rs",
+                "/home/u/.rustup/toolchains/nightly/lib/rustlib/src/rust/library/core/src/option.rs"
             ])
         );
         let value: serde_json::Value = serde_json::from_str(&map.json).unwrap();
@@ -525,6 +597,39 @@ mod test {
         )
         .unwrap();
         assert!(!map.has_crate_sources);
+    }
+
+    #[test]
+    fn test_relocate_map_without_rust_src() {
+        let json = r#"{"version":3,"sources":["/home/u/.rustup/toolchains/beta/lib/rustlib/src/rust/library/core/src/option.rs"],"names":[],"mappings":"gBAAA"}"#;
+        let mut roots = roots("/w/crate", "/w/crate");
+        roots.rust_src = None;
+        let map = relocate_map(json, Path::new("/w/out"), &roots, "x.wasm").unwrap();
+        assert_eq!(
+            sources(&map),
+            serde_json::json!([
+                "/home/u/.rustup/toolchains/beta/lib/rustlib/src/rust/library/core/src/option.rs"
+            ])
+        );
+    }
+
+    #[test]
+    fn test_rust_src_in() {
+        let sysroot = std::env::temp_dir().join(format!("wb-rust-src-{}", std::process::id()));
+        fs::create_dir_all(sysroot.join("lib/rustlib/src/rust")).unwrap();
+        let version = |hash: &str| format!("rustc 1.99.0\nbinary: rustc\n{hash}host: x\n");
+        let release = version("commit-hash: b940084d7eb6\n");
+        // Without a component installed from a release, e.g. a locally
+        // built toolchain's link to its checkout, nothing is renamed.
+        assert!(rust_src_in(&sysroot, &release).is_none());
+        fs::write(sysroot.join("lib/rustlib/manifest-rust-src"), "").unwrap();
+        let rust_src = rust_src_in(&sysroot, &release).unwrap();
+        assert_eq!(rust_src.commit_hash, "b940084d7eb6");
+        assert_eq!(rust_src.dir, sysroot.join("lib/rustlib/src/rust"));
+        // Nor without a commit.
+        assert!(rust_src_in(&sysroot, &version("commit-hash: unknown\n")).is_none());
+        assert!(rust_src_in(&sysroot, &version("")).is_none());
+        fs::remove_dir_all(&sysroot).unwrap();
     }
 
     #[test]
