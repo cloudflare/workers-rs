@@ -1,0 +1,17 @@
+[package]
+name = "worker-compat-module"
+version = "0.0.0"
+edition = "2021"
+publish = false
+
+[package.metadata.release]
+release = false
+
+[lib]
+crate-type = ["cdylib"]
+
+[dependencies]
+worker-compat = { path = ".." }
+
+[features]
+http = ["worker-compat/http"]

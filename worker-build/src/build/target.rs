@@ -492,7 +492,14 @@ pub fn cargo_build_wasm(
         );
     }
 
-    if !rustflags.is_empty() {
+    if rustflags.is_empty() && std::env::var_os("RUSTFLAGS").is_none() {
+        // Extend the project's target flags rather than replacing them with RUSTFLAGS.
+        cmd.args([
+            "--config",
+            "target.wasm32-unknown-unknown.rustflags=['--cfg=js_sys_unstable_apis']",
+        ]);
+    } else {
+        rustflags.push("--cfg=js_sys_unstable_apis".into());
         cmd.env("RUSTFLAGS", append_env("RUSTFLAGS", rustflags.join(" ")));
     }
 

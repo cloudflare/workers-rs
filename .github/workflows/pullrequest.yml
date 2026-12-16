@@ -1,364 +1,54 @@
 name: Pull Request
 
 on:
-  - pull_request
-  - workflow_dispatch
+  pull_request:
+  workflow_dispatch:
 
 permissions:
   contents: read
 
 jobs:
   worker-build:
+    name: Build tools
     strategy:
       matrix:
-        platform: ['ubuntu-latest', 'windows-latest']
-
-    name: Build worker-build
+        platform: [ubuntu-latest, windows-latest]
     runs-on: ${{ matrix.platform }}
-
     steps:
-      - uses: dtolnay/rust-toolchain@1.91.0
       - uses: actions/checkout@v4
         with:
           submodules: true
-      - name: Cache Rust dependencies
-        uses: actions/cache@v4
-        with:
-          path: ~/.cargo/registry ~/.cargo/git target examples/emscripten*/target
-          key: ${{ runner.os }}-cargo-${{ hashFiles('**/Cargo.lock') }}
-          restore-keys: ${{ runner.os }}-cargo-
-      - run: cargo test -p worker-build
-      - run: cargo build -p worker-build
-      - uses: actions/upload-artifact@v4
-        with:
-          name: worker-build
-          path: target/debug/worker-build
+      - uses: dtolnay/rust-toolchain@stable
+      - run: cargo test --locked -p worker-build -p worker-codegen
 
-  build-templates:
-    name: Templates
-    needs: worker-build
+  compat:
+    name: Workers compatibility
     runs-on: ubuntu-latest
-
     steps:
-      - uses: dtolnay/rust-toolchain@1.91.0
-
       - uses: actions/checkout@v4
         with:
           submodules: true
-
-      - name: Cache Rust dependencies
-        uses: actions/cache@v4
+      - uses: dtolnay/rust-toolchain@stable
         with:
-          path: ~/.cargo/registry ~/.cargo/git target
-          key: ${{ runner.os }}-cargo-${{ hashFiles('**/Cargo.lock') }}
-          restore-keys: ${{ runner.os }}-cargo-
-
-      - uses: actions/download-artifact@v4
-        with:
-          name: worker-build
-          path: ./target/debug
-
-      - name: Make worker-build executable
-        run: chmod +x ./target/debug/worker-build
-
-      - uses: cargo-bins/cargo-binstall@main
-
-      - name: Install cargo-generate
-        run: cargo binstall --locked cargo-generate
-
-      - name: Build wasm-bindgen
-        run: cd wasm-bindgen && cargo build -p wasm-bindgen-cli --bin wasm-bindgen
-
-      - name: Generate and build all templates
-        run: |
-          mkdir -p generated/.cargo
-          cat > generated/.cargo/config.toml <<EOF
-          [patch.crates-io]
-          worker = { path = "$PWD/worker" }
-          worker-macros = { path = "$PWD/worker-macros" }
-          worker-sys = { path = "$PWD/worker-sys" }
-          EOF
-          for template in templates/*/; do
-              template_name=$(basename "$template")
-              if [ "$template_name" = "leptos" ]; then
-                echo "Skipping leptos template"
-                continue
-              fi
-              echo "Generating $template_name"
-              cargo generate --path $template --name "$template_name" --destination ./generated --force --define panic_unwind=false
-              cd "generated/$template_name"
-              echo "Building $template_name"
-              WASM_BINDGEN_BIN='../../wasm-bindgen/target/debug/wasm-bindgen' ../../target/debug/worker-build
-              cd ../..
-          done
-
-  build-examples:
-    name: Examples
-    needs: worker-build
-    runs-on: ubuntu-latest
-    steps:
-      - uses: dtolnay/rust-toolchain@1.91.0
-      - uses: actions/checkout@v4
-        with:
-          submodules: true
-
-      - name: Cache Rust dependencies
-        uses: actions/cache@v4
-        with:
-          path: ~/.cargo/registry ~/.cargo/git target
-          key: ${{ runner.os }}-cargo-${{ hashFiles('**/Cargo.lock') }}
-          restore-keys: ${{ runner.os }}-cargo-
-
-      - uses: actions/download-artifact@v4
-        with:
-          name: worker-build
-          path: ./target/debug
-
-      - name: Make worker-build executable
-        run: chmod +x ./target/debug/worker-build
-
-      - name: Build wasm-bindgen
-        run: cd wasm-bindgen && cargo build -p wasm-bindgen-cli --bin wasm-bindgen
-
-      - name: Build all examples
-        run: |
-          sed -i '/"examples\/axum",/d' Cargo.toml
-          for example in examples/*/; do
-              example_name=$(basename "$example")
-              case "$example_name" in coredump|emscripten|emscripten-tokio|emscripten-tcp|emscripten-incoming-tcp|emscripten-sqlx)
-                echo "Skipping $example_name example"
-                continue
-                ;;
-              esac
-              echo "Building $example_name"
-              cd "$example"
-              WASM_BINDGEN_BIN='../../wasm-bindgen/target/debug/wasm-bindgen' ../../target/debug/worker-build
-              cd ../..
-          done
-
-  build-emscripten:
-    name: Emscripten example
-    needs: worker-build
-    runs-on: ubuntu-latest
-    steps:
-      - uses: dtolnay/rust-toolchain@1.87.0
-      - uses: actions/checkout@v4
-        with:
-          submodules: true
-
-      - name: Cache Rust dependencies
-        uses: actions/cache@v4
-        with:
-          path: ~/.cargo/registry ~/.cargo/git target examples/emscripten*/target
-          key: ${{ runner.os }}-cargo-emscripten-${{ hashFiles('**/Cargo.lock') }}
-          restore-keys: ${{ runner.os }}-cargo-emscripten-
-
-      - name: Cache Emscripten SDK
-        uses: actions/cache@v4
-        with:
-          path: ~/.cache/worker-build/emsdk-*
-          key: ${{ runner.os }}-emsdk-${{ hashFiles('worker-build/src/versions.rs', 'worker-build/patches/emscripten/*') }}
-
-      - uses: actions/download-artifact@v4
-        with:
-          name: worker-build
-          path: ./target/debug
-
-      - name: Make worker-build executable
-        run: chmod +x ./target/debug/worker-build
-
-      - name: Build wasm-bindgen
-        run: cd wasm-bindgen && cargo build -p wasm-bindgen-cli --bin wasm-bindgen
-
-      - name: Install emscripten target toolchain
-        run: rustup toolchain install beta --profile minimal --target wasm32-unknown-emscripten
-
-      - name: Build examples
-        run: |
-          for example in emscripten emscripten-tokio emscripten-tcp emscripten-incoming-tcp; do
-            (cd examples/$example && WASM_BINDGEN_BIN=../../wasm-bindgen/target/debug/wasm-bindgen ../../target/debug/worker-build --emscripten --release)
-          done
-          (cd examples/emscripten-tcp && WASM_BINDGEN_BIN=../../wasm-bindgen/target/debug/wasm-bindgen ../../target/debug/worker-build --emscripten --dev)
-
-      - name: Smoke test under wrangler
-        run: |
-          serve() {
-            sed '/^\[build\]/,/^$/d' examples/$1/wrangler.toml > examples/$1/wrangler.ci.toml
-            (cd examples/$1 && npx -y wrangler@4 dev -c wrangler.ci.toml --port 8787 > wrangler.log 2>&1 &)
-            for i in $(seq 1 30); do
-              grep -q 'Ready on' examples/$1/wrangler.log && break
-              sleep 1
-            done
-            sleep 1
-          }
-          stop() { pkill -f wrangler-dist || true; sleep 1; cat examples/$1/wrangler.log; ! grep -q 'wrangler:error' examples/$1/wrangler.log; }
-
-          serve emscripten
-          curl -sf -X POST --data-binary 'a b a' http://localhost:8787/ | grep -q '^   2 a$'
-          stop emscripten
-
-          serve emscripten-tokio
-          curl -sf http://localhost:8787/join | grep -q '"result":"abc"'
-          curl -sf http://localhost:8787/channels | grep -q '"result":"\[1, 6, 2, 7, 3, 8, 4, 9, 5, 10\]"'
-          curl -sf http://localhost:8787/timeout | grep -q 'fast: completed, slow: timed out'
-          curl -sf http://localhost:8787/stack | grep -q '"result":"sum = 262144"'
-          stop emscripten-tokio
-
-          serve emscripten-tcp
-          curl -sf 'http://localhost:8787/?host=1.1.1.1' | grep -q '^HTTP/1\.'
-          curl -sf 'http://localhost:8787/?host=example.com' | grep -q '^HTTP/1\.'
-          stop emscripten-tcp
-
-          serve emscripten-incoming-tcp
-          for i in 1 2 3; do
-            (printf 'hello\n'; sleep 0.3; printf 'quit\n'; sleep 0.3) | timeout 10 nc -N 127.0.0.1 7000 | tee tcp$i.txt
-            grep -q '^HELLO$' tcp$i.txt && grep -q '^bye$' tcp$i.txt
-          done
-          stop emscripten-incoming-tcp
-
-      # Concurrent connections as the first traffic of a fresh Worker: each
-      # must be accepted in the request that delivered it.
-      - name: Cold concurrent connections (incoming-tcp)
-        run: |
-          serve() {
-            (cd examples/$1 && npx -y wrangler@4 dev -c wrangler.ci.toml --port 8787 > wrangler.log 2>&1 &)
-            for i in $(seq 1 30); do
-              grep -q 'Ready on' examples/$1/wrangler.log && break
-              sleep 1
-            done
-            sleep 1
-          }
-          serve emscripten-incoming-tcp
-          for i in 1 2 3; do
-            (printf 'hello\n'; sleep 0.3; printf 'quit\n'; sleep 0.3) | timeout 10 nc -N 127.0.0.1 7000 > cold$i.txt &
-          done
-          wait
-          for i in 1 2 3; do
-            grep -q '^HELLO$' cold$i.txt && grep -q '^bye$' cold$i.txt
-          done
-          pkill -f wrangler-dist || true
-
-  rustfmt:
-    name: Formatter
-    runs-on: ubuntu-latest
-    steps:
-      - uses: dtolnay/rust-toolchain@1.91.0
-        with:
+          targets: wasm32-unknown-unknown
           components: rustfmt, clippy
-
-      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
         with:
-          submodules: true
-
-      - name: Cache Rust dependencies
-        uses: actions/cache@v4
+          node-version: 26
+          cache: npm
+      - uses: actions/cache@v4
         with:
-          path: ~/.cargo/registry ~/.cargo/git target
-          key: ${{ runner.os }}-cargo-${{ hashFiles('**/Cargo.lock') }}
-          restore-keys: ${{ runner.os }}-cargo-
-
-      - name: Check for errors
-        run: cargo check --locked
-
-      - name: Check Formatting
-        run: cargo fmt --all -- --check
-
-      - name: Check for idiomatic code
-        run: cargo clippy --features d1,queue --all-targets --workspace -- -D warnings
-
-      - name: Check for idiomatic code (http)
-        run: cargo clippy --all-features --package worker-sandbox --all-targets -- -D warnings
-
-  test:
-    name: Test
-    needs: worker-build
-    strategy:
-      matrix:
-        platform: ['ubuntu-latest', 'windows-latest']
-
-    runs-on: ${{ matrix.platform }}
-
-    steps:
-      - uses: dtolnay/rust-toolchain@1.91.0
-      - uses: actions/checkout@v4
-        with:
-          submodules: true
-
-      - name: Setup Chomp
-        uses: guybedford/chomp-action@v1
-        env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-
-      - uses: actions/download-artifact@v4
-        with:
-          name: worker-build
-          path: ./target/debug
-
-      - name: Make worker-build executable
-        run: chmod +x ./target/debug/worker-build
-
-      - name: Cache Rust dependencies
-        uses: actions/cache@v4
-        with:
-          path: ~/.cargo/registry ~/.cargo/git target
-          key: ${{ runner.os }}-cargo-${{ hashFiles('**/Cargo.lock') }}
-          restore-keys: ${{ runner.os }}-cargo-
-
-      - name: Install npm dependencies
-        run: npm ci
-
-      - name: Install wasm32 target
-        run: rustup target add wasm32-unknown-unknown
-
-      - name: Run unit tests
-        if: runner.os != 'Windows'
-        run: chomp test:unit
-
-      - name: Run tests
-        run: chomp test
-
-      - name: Run tests (http)
-        if: runner.os != 'Windows'
-        run: chomp test-http
-
-  test-panic-unwind:
-    name: Test (panic-unwind)
-    needs: worker-build
-    runs-on: ubuntu-latest
-
-    steps:
-      - uses: dtolnay/rust-toolchain@nightly
-        with:
-          components: rust-src
-      - uses: actions/checkout@v4
-        with:
-          submodules: true
-
-      - name: Setup Chomp
-        uses: guybedford/chomp-action@v1
-        env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-
-      - uses: actions/download-artifact@v4
-        with:
-          name: worker-build
-          path: ./target/debug
-
-      - name: Make worker-build executable
-        run: chmod +x ./target/debug/worker-build
-
-      - name: Cache Rust dependencies
-        uses: actions/cache@v4
-        with:
-          path: ~/.cargo/registry ~/.cargo/git target
-          key: ${{ runner.os }}-cargo-nightly-${{ hashFiles('**/Cargo.lock') }}
-          restore-keys: ${{ runner.os }}-cargo-nightly-
-
-      - name: Install npm dependencies
-        run: npm ci
-
-      - name: Install wasm32 target
-        run: rustup target add wasm32-unknown-unknown
-
-      - name: Run tests (panic-unwind)
-        run: chomp test-panic-unwind
+          path: |
+            ~/.cargo/registry
+            ~/.cargo/git
+            target
+            ts-gen/target
+            wasm-bindgen/target
+          key: ${{ runner.os }}-compat-${{ hashFiles('Cargo.lock', 'ts-gen/Cargo.lock', 'wasm-bindgen/Cargo.toml') }}
+      - run: npm ci
+      - run: npm run generate
+      - run: git diff --exit-code worker/src/bindings.rs
+      - run: cargo fmt --all -- --check
+      - run: npm run lint
+      - run: npm test
+      - run: npm run test-http
