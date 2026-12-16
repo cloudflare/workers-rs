@@ -47,7 +47,7 @@ fn init() {
         s.set_instance_id(id + 1);
     });
 
-    #[cfg(target_arch = "wasm32")]
+    #[cfg(all(target_arch = "wasm32", not(target_os = "emscripten")))]
     crate::executor::reset_js_state();
 
     #[cfg(not(target_os = "emscripten"))]

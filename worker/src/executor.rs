@@ -6,12 +6,12 @@
 //! - Per-task `Rc` waker allocations and refcount traffic.
 //! - Promise executor closure / JS resolver allocation for sync-completing handlers.
 
-#[cfg(any(target_arch = "wasm32", test))]
+#[cfg(any(all(target_arch = "wasm32", not(target_os = "emscripten")), test))]
 use std::cell::{Cell, RefCell};
 use std::future::Future;
-#[cfg(any(target_arch = "wasm32", test))]
+#[cfg(any(all(target_arch = "wasm32", not(target_os = "emscripten")), test))]
 use std::pin::Pin;
-#[cfg(any(target_arch = "wasm32", test))]
+#[cfg(any(all(target_arch = "wasm32", not(target_os = "emscripten")), test))]
 use std::task::{Context, Poll, RawWaker, RawWakerVTable, Waker};
 
 use wasm_bindgen::JsValue;
@@ -30,6 +30,10 @@ pub mod __js_sys {
 
 /// Converts a Rust `Future` into a JavaScript `Promise` driven by the direct-poll executor.
 ///
+/// On `wasm32-unknown-emscripten`, delegates directly to `js_sys::futures::future_to_promise` so
+/// `wait_until` / Durable Object bridges never mix direct-poll with Emscripten's hosted Tokio
+/// event loop.
+///
 /// The initial poll is deferred to a microtask (matching `wasm_bindgen_futures::future_to_promise`
 /// so panics/aborts/JS errors during the first poll behave identically with the Workers panic
 /// recovery shim). All subsequent external wakes (e.g. `Promise.then` or `setTimeout`) poll the
@@ -41,7 +45,14 @@ pub fn future_to_promise<F>(future: F) -> js_sys::Promise
 where
     F: Future<Output = Result<JsValue, JsValue>> + 'static + std::panic::UnwindSafe,
 {
-    spawn_future(Box::pin(future))
+    #[cfg(target_os = "emscripten")]
+    {
+        js_sys::futures::future_to_promise(future)
+    }
+    #[cfg(not(target_os = "emscripten"))]
+    {
+        spawn_future(Box::pin(future))
+    }
 }
 
 /// Converts a Rust `Future` into a JavaScript `Promise` driven by the direct-poll executor.
@@ -50,7 +61,11 @@ pub fn future_to_promise<F>(future: F) -> js_sys::Promise
 where
     F: Future<Output = Result<JsValue, JsValue>> + 'static,
 {
-    #[cfg(target_arch = "wasm32")]
+    #[cfg(target_os = "emscripten")]
+    {
+        js_sys::futures::future_to_promise(future)
+    }
+    #[cfg(all(target_arch = "wasm32", not(target_os = "emscripten")))]
     {
         spawn_future(Box::pin(future))
     }
@@ -63,12 +78,12 @@ where
 
 /// Resets JS-side resolver arrays and invalidates any pending pre-reset microtasks.
 /// Called from `worker::init` on every Wasm instantiation / reinitialization.
-#[cfg(target_arch = "wasm32")]
+#[cfg(all(target_arch = "wasm32", not(target_os = "emscripten")))]
 pub(crate) fn reset_js_state() {
     runtime::reset_js_state();
 }
 
-#[cfg(any(target_arch = "wasm32", test))]
+#[cfg(any(all(target_arch = "wasm32", not(target_os = "emscripten")), test))]
 mod core {
     use super::*;
 
@@ -427,14 +442,14 @@ mod core {
     }
 }
 
-#[cfg(target_arch = "wasm32")]
+#[cfg(all(target_arch = "wasm32", not(target_os = "emscripten")))]
 use core::spawn_future;
-#[cfg(target_arch = "wasm32")]
+#[cfg(all(target_arch = "wasm32", not(target_os = "emscripten")))]
 type OutputVal = JsValue;
-#[cfg(target_arch = "wasm32")]
+#[cfg(all(target_arch = "wasm32", not(target_os = "emscripten")))]
 type PromiseHandle = js_sys::Promise;
 
-#[cfg(target_arch = "wasm32")]
+#[cfg(all(target_arch = "wasm32", not(target_os = "emscripten")))]
 mod runtime {
     use std::cell::Cell;
     use wasm_bindgen::prelude::*;
