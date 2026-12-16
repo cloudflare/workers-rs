@@ -332,6 +332,14 @@ impl CargoWasmPackProfile {
             CargoWasmPackProfileWasmOpt::ExplicitArgs(s) => Some(s.clone()),
         }
     }
+
+    /// Whether `wasm-opt` is set to an explicit list of args.
+    pub fn wasm_opt_has_explicit_args(&self) -> bool {
+        matches!(
+            self.wasm_opt,
+            Some(CargoWasmPackProfileWasmOpt::ExplicitArgs(_))
+        )
+    }
 }
 
 struct NpmData {
