@@ -69,10 +69,12 @@ jobs:
         with:
           package: worker
           verbose: true
-      - name: Build workspace
-        run: cargo build --workspace
-      - name: Build workspace (http)
-        run: cargo build --package worker-sandbox --all-features
+      - name: Build CLI and SDK
+        run: |
+          rustup target add wasm32-unknown-unknown
+          cargo build -p worker-build
+          cargo build --target wasm32-unknown-unknown -p worker
+          cargo build --target wasm32-unknown-unknown -p worker --features http
       - name: Create Pull Request
         uses: peter-evans/create-pull-request@v6
         with:

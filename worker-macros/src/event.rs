@@ -1,359 +1,202 @@
-use crate::async_export::async_export_mod;
-use proc_macro::TokenStream;
+use proc_macro2::{Span, TokenStream};
 use quote::{format_ident, quote};
-use syn::{parse_macro_input, punctuated::Punctuated, token::Comma, Ident, ItemFn, Meta};
+use syn::punctuated::Punctuated;
+use syn::spanned::Spanned;
+use syn::{Error, FnArg, Ident, ItemFn, Meta, Result, Token, Type};
 
-#[derive(strum::EnumString, strum::Display)]
-#[strum(serialize_all = "snake_case")]
-enum HandlerType {
+use crate::async_export::{self, Tokio};
+
+#[derive(Clone, Copy, PartialEq)]
+enum Kind {
     Fetch,
     Scheduled,
-    Start,
-    #[cfg(feature = "queue")]
     Queue,
     Email,
     Connect,
+    Start,
 }
 
-fn validate_event_fn(
-    input_fn: &ItemFn,
-    handler_type: HandlerType,
-    expected_params: usize,
-    must_be_async: bool,
-) {
-    let sig = &input_fn.sig;
-
-    if must_be_async != sig.asyncness.is_some() {
-        let not = if must_be_async { "" } else { " not" };
-        panic!("the `{handler_type}` handler must{not} be an async function");
+impl Kind {
+    fn parse(ident: &Ident) -> Option<Kind> {
+        Some(match ident.to_string().as_str() {
+            "fetch" => Kind::Fetch,
+            "scheduled" => Kind::Scheduled,
+            "queue" => Kind::Queue,
+            "email" => Kind::Email,
+            "connect" => Kind::Connect,
+            "start" => Kind::Start,
+            _ => return None,
+        })
     }
 
-    let argument_word_form = if expected_params == 1 {
-        "argument"
+    fn js_name(self) -> &'static str {
+        match self {
+            Kind::Fetch => "fetch",
+            Kind::Scheduled => "scheduled",
+            Kind::Queue => "queue",
+            Kind::Email => "email",
+            Kind::Connect => "connect",
+            Kind::Start => "start",
+        }
+    }
+}
+
+pub fn expand(attr: TokenStream, item: TokenStream) -> Result<TokenStream> {
+    let metas = syn::parse::Parser::parse2(Punctuated::<Meta, Token![,]>::parse_terminated, attr)?;
+    let mut kind = None;
+    let mut respond_with_errors = false;
+    for meta in &metas {
+        let ident = match meta {
+            Meta::Path(path) => path.get_ident(),
+            Meta::List(list) if list.path.is_ident("connect") => {
+                return Err(Error::new(
+                    meta.span(),
+                    "`connect` has no protocol option: one export serves TCP and UDP, \
+                     dispatch on the socket's protocol in the handler",
+                ))
+            }
+            _ => None,
+        };
+        match ident {
+            Some(ident) if ident == "respond_with_errors" => respond_with_errors = true,
+            Some(ident) if Kind::parse(ident).is_some() && kind.is_none() => {
+                kind = Kind::parse(ident);
+            }
+            _ => {
+                return Err(Error::new(
+                    meta.span(),
+                    "expected one of `fetch`, `scheduled`, `queue`, `email`, `connect`, \
+                     `start`, optionally with `respond_with_errors`",
+                ))
+            }
+        }
+    }
+    let Some(kind) = kind else {
+        return Err(Error::new(
+            Span::call_site(),
+            "#[event] needs a handler kind, e.g. #[event(fetch)]",
+        ));
+    };
+    if respond_with_errors && kind != Kind::Fetch {
+        return Err(Error::new(
+            Span::call_site(),
+            "`respond_with_errors` only applies to `fetch` handlers",
+        ));
+    }
+
+    let func: ItemFn = syn::parse2(item)?;
+    let sig = &func.sig;
+    let name = &sig.ident;
+
+    if kind == Kind::Start {
+        if sig.asyncness.is_some() || !sig.inputs.is_empty() {
+            return Err(Error::new(
+                sig.span(),
+                "a `start` handler is a synchronous function with no arguments",
+            ));
+        }
+        return Ok(quote! {
+            #[::worker::wasm_bindgen::prelude::wasm_bindgen(
+                start,
+                wasm_bindgen = ::worker::wasm_bindgen
+            )]
+            #func
+        });
+    }
+
+    if sig.asyncness.is_none() {
+        return Err(Error::new(
+            sig.span(),
+            format!("the `{}` handler must be an async function", kind.js_name()),
+        ));
+    }
+    let types = sig
+        .inputs
+        .iter()
+        .map(|arg| match arg {
+            FnArg::Typed(pat) => Ok((*pat.ty).clone()),
+            FnArg::Receiver(recv) => Err(Error::new(recv.span(), "handlers cannot be methods")),
+        })
+        .collect::<Result<Vec<Type>>>()?;
+    if types.len() != 3 {
+        return Err(Error::new(
+            sig.inputs.span(),
+            format!(
+                "the `{}` handler takes 3 arguments (event, env, ctx), found {}",
+                kind.js_name(),
+                types.len()
+            ),
+        ));
+    }
+    let args: Vec<Ident> = (0..3).map(|i| format_ident!("arg{i}")).collect();
+    let mut types = types;
+    if kind == Kind::Fetch {
+        types[0] = syn::parse_quote!(::worker::Request);
+    }
+    let js_name = kind.js_name();
+    let wrapper = format_ident!("__worker_{js_name}");
+
+    let message = if respond_with_errors {
+        quote! { ::core::option::Option::Some(::std::string::ToString::to_string(&err)) }
     } else {
-        "arguments"
+        quote! { ::core::option::Option::None }
+    };
+    let failed = quote! {
+        Err(err) => {
+            let message = #message;
+            ::worker::__macro::error_response(
+                ::core::convert::Into::<::worker::wasm_bindgen::JsValue>::into(err),
+                message,
+            )
+        }
+    };
+    let (output, body) = match kind {
+        Kind::Fetch => (
+            quote! { ::worker::Response },
+            quote! {
+                match ::worker::FromRequest::from_request(arg0) {
+                    Ok(req) => match #name(req, arg1, arg2).await {
+                        Ok(res) => match ::worker::IntoResponse::into_response(res) {
+                            Ok(res) => res,
+                            #failed
+                        },
+                        #failed
+                    },
+                    #failed
+                }
+            },
+        ),
+        Kind::Scheduled => (quote! { () }, quote! { #name(#(#args),*).await }),
+        Kind::Queue | Kind::Email | Kind::Connect => (
+            quote! { ::core::result::Result<(), ::worker::wasm_bindgen::JsValue> },
+            quote! {
+                #name(#(#args),*).await.map_err(
+                    ::core::convert::Into::<::worker::wasm_bindgen::JsValue>::into,
+                )
+            },
+        ),
+        Kind::Start => unreachable!(),
     };
 
-    let actual_params = sig.inputs.len();
-    if actual_params != expected_params {
-        panic!(
-            "the `{handler_type}` handler should be a function with {expected_params} {argument_word_form} but found {actual_params}"
-        );
-    }
-}
-
-pub fn expand_macro(attr: TokenStream, item: TokenStream) -> TokenStream {
-    let attrs: Punctuated<Meta, Comma> = parse_macro_input!(attr with Punctuated::parse_terminated);
-
-    use HandlerType::*;
-
-    let mut handler_type = None;
-    let mut respond_with_errors = false;
-    let mut udp_connect = false;
-
-    for attr in attrs {
-        match attr {
-            Meta::Path(path) => {
-                let attr = path
-                    .get_ident()
-                    .unwrap_or_else(|| panic!("Invalid event attribute"));
-                let attr_str = attr.to_string();
-                if attr_str == "respond_with_errors" {
-                    respond_with_errors = true;
-                } else if let Ok(ht) = attr_str.parse() {
-                    handler_type = Some(ht);
-                } else {
-                    panic!("Invalid attribute: {attr}");
-                }
-            }
-            Meta::List(list) if list.path.is_ident("connect") => {
-                let protocols = list
-                    .parse_args_with(Punctuated::<Ident, Comma>::parse_terminated)
-                    .unwrap_or_else(|_| panic!("invalid connect protocol"));
-                if protocols.len() != 1 || (protocols[0] != "tcp" && protocols[0] != "udp") {
-                    panic!("the supported connect protocols are `tcp` and `udp`");
-                }
-                handler_type = Some(Connect);
-                udp_connect = protocols[0] == "udp";
-            }
-            _ => panic!("Invalid event attribute"),
-        }
-    }
-    let handler_type = handler_type.expect(
-        "must have either 'fetch', 'scheduled', 'queue', 'email', 'connect', or 'start' attribute, e.g. #[event(fetch)]",
+    let export = async_export::attribute(
+        quote! { ::worker::wasm_bindgen::prelude::wasm_bindgen },
+        quote! {
+            js_name = #js_name,
+            js_namespace = "default",
+            wasm_bindgen = ::worker::wasm_bindgen,
+            wasm_bindgen_futures = ::worker::wasm_bindgen_futures,
+            js_sys = ::worker::js_sys
+        },
+        Tokio::Isolated,
     );
+    Ok(quote! {
+        #func
 
-    let rejection = quote! {{
-        use ::worker::{
-            HandlerErrorViaJsValue as _, HandlerErrorViaLocalStdError as _,
-            HandlerErrorViaStdError as _,
+        const _: () = {
+            #export
+            pub async fn #wrapper(#(#args: #types),*) -> #output {
+                ::std::panic::AssertUnwindSafe(async move { #body }).await
+            }
         };
-        (&mut &mut &mut ::worker::HandlerError(Some(e))).take_rejection()
-    }};
-
-    // create new var using syn item of the attributed fn
-    let mut input_fn = parse_macro_input!(item as ItemFn);
-
-    match handler_type {
-        Fetch => {
-            validate_event_fn(&input_fn, Fetch, 3, true);
-            // save original fn name for re-use in the wrapper fn
-            let input_fn_ident = Ident::new(
-                &(input_fn.sig.ident.to_string() + "_fetch_glue"),
-                input_fn.sig.ident.span(),
-            );
-            let wrapper_fn_ident = Ident::new("fetch", input_fn.sig.ident.span());
-            // rename the original attributed fn
-            input_fn.sig.ident = input_fn_ident.clone();
-
-            let error_handling = if respond_with_errors {
-                quote! { ::worker::Response::error(e.to_string(), 500).unwrap().into() }
-            } else {
-                quote! { ::worker::Response::error("INTERNAL SERVER ERROR", 500).unwrap().into() }
-            };
-
-            // create a new "main" function that takes the worker_sys::Request, and calls the
-            // original attributed function, passing in a converted worker::Request.
-            let glue = async_export_mod(
-                &format_ident!("_worker_fetch"),
-                quote! {
-                    use ::worker::wasm_bindgen;
-                    use super::#input_fn_ident;
-                },
-                quote! {
-                    #wrapper_fn_ident(
-                        req: ::worker::worker_sys::web_sys::Request,
-                        env: ::worker::Env,
-                        ctx: ::worker::worker_sys::Context
-                    )
-                },
-                quote! {
-                    let ctx = worker::Context::new(ctx);
-                    let response: ::worker::worker_sys::web_sys::Response = match ::worker::FromRequest::from_raw(req) {
-                        Ok(req) => {
-                            let result = #input_fn_ident(req, env, ctx).await;
-                            // get the worker::Result<worker::Response> by calling the original fn
-                            match result {
-                                Ok(raw_res) => {
-                                    match ::worker::IntoResponse::into_raw(raw_res) {
-                                        Ok(res) => res,
-                                        Err(err) => {
-                                            let e: Box<dyn std::error::Error> = err.into();
-                                            ::worker::console_error!("Error converting response: {}", &e);
-                                            #error_handling
-                                        }
-                                    }
-                                },
-                                Err(err) => {
-                                    let e: Box<dyn std::error::Error> = err.into();
-                                    ::worker::console_error!("{}", &e);
-                                    #error_handling
-                                }
-                            }
-                        },
-                        Err(err) => {
-                            let e: Box<dyn std::error::Error> = err.into();
-                            ::worker::console_error!("Error converting request: {}", &e);
-                            #error_handling
-                        }
-                    };
-                    Ok(::worker::wasm_bindgen::JsValue::from(response))
-                },
-            );
-
-            let output = quote! {
-                #input_fn
-                #glue
-            };
-
-            TokenStream::from(output)
-        }
-        Scheduled => {
-            validate_event_fn(&input_fn, Scheduled, 3, true);
-            // save original fn name for re-use in the wrapper fn
-            let input_fn_ident = Ident::new(
-                &(input_fn.sig.ident.to_string() + "_scheduled_glue"),
-                input_fn.sig.ident.span(),
-            );
-            let wrapper_fn_ident = Ident::new("scheduled", input_fn.sig.ident.span());
-            // rename the original attributed fn
-            input_fn.sig.ident = input_fn_ident.clone();
-
-            let glue = async_export_mod(
-                &format_ident!("_worker_scheduled"),
-                quote! {
-                    use ::worker::wasm_bindgen;
-                    use super::#input_fn_ident;
-                },
-                quote! {
-                    #wrapper_fn_ident(event: ::worker::worker_sys::ScheduledEvent, env: ::worker::Env, ctx: ::worker::worker_sys::ScheduleContext)
-                },
-                quote! {
-                    // call the original fn
-                    #input_fn_ident(::worker::ScheduledEvent::from(event), env, ::worker::ScheduleContext::from(ctx)).await;
-                    Ok(::worker::wasm_bindgen::JsValue::UNDEFINED)
-                },
-            );
-
-            let output = quote! {
-                #input_fn
-                #glue
-            };
-
-            TokenStream::from(output)
-        }
-        #[cfg(feature = "queue")]
-        Queue => {
-            validate_event_fn(&input_fn, Queue, 3, true);
-            // save original fn name for re-use in the wrapper fn
-            let input_fn_ident = Ident::new(
-                &(input_fn.sig.ident.to_string() + "_queue_glue"),
-                input_fn.sig.ident.span(),
-            );
-            let wrapper_fn_ident = Ident::new("queue", input_fn.sig.ident.span());
-            // rename the original attributed fn
-            input_fn.sig.ident = input_fn_ident.clone();
-
-            let glue = async_export_mod(
-                &format_ident!("_worker_queue"),
-                quote! {
-                    use ::worker::wasm_bindgen;
-                    use super::#input_fn_ident;
-                },
-                quote! {
-                    #wrapper_fn_ident(event: ::worker::worker_sys::MessageBatch, env: ::worker::Env, ctx: ::worker::worker_sys::Context)
-                },
-                quote! {
-                    // call the original fn
-                    let ctx = worker::Context::new(ctx);
-                    // A failed batch rejects, so the runtime retries it.
-                    match #input_fn_ident(::worker::MessageBatch::from(event), env, ctx).await {
-                        Ok(()) => Ok(::worker::wasm_bindgen::JsValue::UNDEFINED),
-                        Err(e) => Err(#rejection),
-                    }
-                },
-            );
-
-            let output = quote! {
-                #input_fn
-                #glue
-            };
-
-            TokenStream::from(output)
-        }
-        Start => {
-            validate_event_fn(&input_fn, Start, 0, false);
-
-            let mod_name = Ident::new(
-                &format!("_worker_start_{}", input_fn.sig.ident),
-                input_fn.sig.ident.span(),
-            );
-
-            let wasm_bindgen_code =
-                wasm_bindgen_macro_support::expand(quote! { start }, quote! { #input_fn })
-                    .expect("wasm_bindgen macro failed to expand");
-
-            let output = quote! {
-                mod #mod_name {
-                    pub use ::worker::wasm_bindgen;
-                }
-                use #mod_name::*;
-                #wasm_bindgen_code
-            };
-
-            TokenStream::from(output)
-        }
-        Email => {
-            validate_event_fn(&input_fn, Email, 3, true);
-            let input_fn_ident = Ident::new(
-                &(input_fn.sig.ident.to_string() + "_email_glue"),
-                input_fn.sig.ident.span(),
-            );
-            let wrapper_fn_ident = Ident::new("email", input_fn.sig.ident.span());
-            // rename the original attributed fn
-            input_fn.sig.ident = input_fn_ident.clone();
-
-            let glue = async_export_mod(
-                &format_ident!("_worker_email"),
-                quote! {
-                    use ::worker::wasm_bindgen;
-                    use super::#input_fn_ident;
-                },
-                quote! {
-                    #wrapper_fn_ident(message: ::worker::ForwardableEmailMessage, env: ::worker::Env, ctx: ::worker::worker_sys::Context)
-                },
-                quote! {
-                    let ctx = worker::Context::new(ctx);
-                    match #input_fn_ident(message, env, ctx).await {
-                        Ok(()) => Ok(::worker::wasm_bindgen::JsValue::UNDEFINED),
-                        Err(e) => Err(#rejection),
-                    }
-                },
-            );
-
-            let output = quote! {
-                #input_fn
-                #glue
-            };
-            TokenStream::from(output)
-        }
-        Connect => {
-            validate_event_fn(&input_fn, Connect, 3, true);
-            // save original fn name for re-use in the wrapper fn
-            let input_fn_ident = Ident::new(
-                &(input_fn.sig.ident.to_string() + "_connect_glue"),
-                input_fn.sig.ident.span(),
-            );
-            let wrapper_fn_ident = Ident::new(
-                if udp_connect {
-                    "connect_udp"
-                } else {
-                    "connect"
-                },
-                input_fn.sig.ident.span(),
-            );
-            let module_ident = Ident::new(
-                &format!("_worker_{wrapper_fn_ident}"),
-                input_fn.sig.ident.span(),
-            );
-            // rename the original attributed fn
-            input_fn.sig.ident = input_fn_ident.clone();
-
-            let glue = async_export_mod(
-                &module_ident,
-                quote! {
-                    use ::worker::wasm_bindgen;
-                    use super::#input_fn_ident;
-                },
-                quote! {
-                    #wrapper_fn_ident(
-                        socket: ::worker::worker_sys::Socket,
-                        env: ::worker::Env,
-                        ctx: ::worker::worker_sys::Context
-                    )
-                },
-                quote! {
-                    let ctx = worker::Context::new(ctx);
-                    // A failed connection rejects, closing only that socket.
-                    match ::worker::FromSocket::from_raw(socket) {
-                        Ok(socket) => match #input_fn_ident(socket, env, ctx).await {
-                            Ok(()) => Ok(::worker::wasm_bindgen::JsValue::UNDEFINED),
-                            Err(e) => Err(#rejection),
-                        },
-                        Err(err) => {
-                            let e: Box<dyn std::error::Error> = err.into();
-                            Err(::worker::js_sys::Error::new(&format!("Error converting socket: {e}")).into())
-                        }
-                    }
-                },
-            );
-
-            let output = quote! {
-                #input_fn
-                #glue
-            };
-
-            TokenStream::from(output)
-        }
-    }
+    })
 }

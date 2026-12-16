@@ -1,29 +1,16 @@
 version = 0.1
 
 [[task]]
-name = 'build:types'
-deps = ['install:ts-gen']
-# `Env` / `ExecutionContext` are project-specific re-exports that ts-gen
-# can't infer; everything else (`ReadableStream`, `Headers`, `Event`, …)
-# resolves through ts-gen's built-in web_sys defaults.
-#
-# `--export cloudflare:email` lifts the module's declarations to global
-# scope so consumers see `worker::EmailMessage` directly (rather than
-# `worker::bindings::email::email::EmailMessage`). The file `--export`
-# is required alongside because once any `--export` is specified the
-# implicit "every input is its own export" default is disabled.
-run = '''ts-gen --input types/email.d.ts --output worker/src/bindings/email.rs \
-  --errors-as-error \
-  --export types/email.d.ts \
-  --export cloudflare:email \
-  --external "Env=crate::Env" \
-  --external "ExecutionContext=crate::Context"'''
+name = 'build'
+run = 'npm run build'
 
 [[task]]
-name = 'install:ts-gen'
-# ts-gen pulls in oxc which needs a newer rustc than the workspace's pinned 1.91;
-# build with the user's stable toolchain instead so it ignores rust-toolchain.toml.
-run = 'cargo +stable install --path ts-gen'
+name = 'build:types'
+run = 'npm run generate'
+
+[[task]]
+name = 'build:worker-build'
+run = 'cargo build --locked -p worker-build'
 
 [[task]]
 name = 'build:wasm-bindgen'
@@ -31,73 +18,25 @@ cwd = 'wasm-bindgen'
 run = 'cargo build -p wasm-bindgen-cli --bin wasm-bindgen'
 
 [[task]]
-name = 'build:wasm-bindgen-test-runner'
-cwd = 'wasm-bindgen'
-run = 'cargo build -p wasm-bindgen-cli --bin wasm-bindgen-test-runner'
-
-[[task]]
-name = 'build:worker-build'
-run = 'cargo build -p worker-build'
-
-[[task]]
-name = 'build'
-serial = true
-deps = ['build:wasm-bindgen', 'build:worker-build']
-
-[[task]]
 name = 'lint'
-run = 'cargo clippy --features d1,queue --all-targets --workspace -- -D warnings'
+run = 'npm run lint'
 
 [[task]]
 name = 'fmt'
-run = 'cargo fmt'
-
-[[task]]
-name = 'lint:fix'
-dep = 'fmt'
-run = 'cargo clippy --features d1,queue --all-targets --workspace --fix -- -D warnings'
+run = 'cargo fmt --all'
 
 [[task]]
 name = 'test:unit'
-serial = true
-deps = ['build', 'build:wasm-bindgen-test-runner']
-env.CARGO_TARGET_WASM32_UNKNOWN_UNKNOWN_RUNNER = 'wasm-bindgen/target/debug/wasm-bindgen-test-runner'
-run = 'cargo test -p worker --target wasm32-unknown-unknown'
+run = 'cargo test --locked -p worker-build -p worker-codegen'
 
 [[task]]
 name = 'test'
-deps = ['build']
-cwd = 'test'
-env.WASM_BINDGEN_BIN = '../wasm-bindgen/target/debug/wasm-bindgen'
-env.WORKERD_ALL_AUTOGATES = '1'
-run = '''
-../target/debug/worker-build --dev
-npx vitest run --testTimeout 60000
-'''
+run = 'npm test'
 
 [[task]]
 name = 'test-http'
-deps = ['build']
-cwd = 'test'
-env.WASM_BINDGEN_BIN = '../wasm-bindgen/target/debug/wasm-bindgen'
-env.WORKERD_ALL_AUTOGATES = '1'
-run = '''
-../target/debug/worker-build --release --features http
-npx vitest run --testTimeout 60000
-'''
+run = 'npm run test-http'
 
 [[task]]
 name = 'test-panic-unwind'
-deps = ['build']
-cwd = 'test'
-env.WASM_BINDGEN_BIN = '../wasm-bindgen/target/debug/wasm-bindgen'
-env.WORKERD_ALL_AUTOGATES = '1'
-run = '''
-../target/debug/worker-build --dev --panic-unwind
-npx vitest run --testTimeout 60000
-'''
-
-[[task]]
-name = 'test-mem'
-cwd = 'test'
-run = 'npx wrangler dev --enable-containers=false'
+run = 'npm run test-panic-unwind'
