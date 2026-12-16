@@ -1,6 +1,6 @@
 use std::ops::Deref;
 
-use js_sys::futures::JsFuture;
+use crate::js_future::JsFuture;
 use wasm_bindgen::JsCast;
 
 use crate::{request::Request, response::Response, AbortSignal, Result};

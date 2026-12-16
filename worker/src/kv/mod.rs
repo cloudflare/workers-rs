@@ -20,7 +20,7 @@ mod builder;
 
 pub use builder::*;
 
-use js_sys::futures::JsFuture;
+use crate::js_future::JsFuture;
 use js_sys::{global, Array, Function, Object, Promise, Reflect, Uint8Array};
 use serde::{Deserialize, Serialize};
 use serde_json::Value;

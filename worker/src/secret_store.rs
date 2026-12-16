@@ -1,9 +1,9 @@
+use crate::js_future::JsFuture;
 use crate::{
     error::Error,
     send::{SendFuture, SendWrapper},
     EnvBinding, Result,
 };
-use js_sys::futures::JsFuture;
 use wasm_bindgen::{JsCast, JsValue};
 
 /// A binding to a Cloudflare Secret Store secret.

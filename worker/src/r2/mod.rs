@@ -2,7 +2,7 @@ use std::{collections::HashMap, convert::TryInto, ops::Deref};
 
 pub use builder::*;
 
-use js_sys::futures::JsFuture;
+use crate::js_future::JsFuture;
 use js_sys::{JsString, Reflect, Uint8Array};
 use wasm_bindgen::{JsCast, JsValue};
 use worker_sys::{

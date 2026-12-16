@@ -5,7 +5,7 @@ use crate::Date;
 use crate::DateInit;
 use crate::Result;
 
-use js_sys::futures::JsFuture;
+use crate::js_future::JsFuture;
 use js_sys::Array;
 use js_sys::Uint8Array;
 use wasm_bindgen::prelude::*;

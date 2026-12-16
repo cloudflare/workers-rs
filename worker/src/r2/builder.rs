@@ -1,6 +1,6 @@
 use std::{collections::HashMap, convert::TryFrom};
 
-use js_sys::futures::JsFuture;
+use crate::js_future::JsFuture;
 use js_sys::{Array, Date as JsDate, JsString, Object as JsObject, Uint8Array};
 use wasm_bindgen::{JsCast, JsValue};
 use worker_sys::{
