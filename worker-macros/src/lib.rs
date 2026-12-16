@@ -1,3 +1,6 @@
+//! Proc macros for `worker`. The bindings are generated; this crate holds the one
+//! piece that cannot be, the handler exports.
+
 mod async_export;
 mod durable_object;
 mod event;
@@ -5,141 +8,59 @@ mod send;
 
 use proc_macro::TokenStream;
 
-/// Integrate the struct with the Workers Runtime as Durable Object.\
-/// Requires the `DurableObject` trait with the durable_object attribute macro on the struct.
+/// Exports the function as a Worker handler.
 ///
-/// ## Example
+/// * `fetch`: `async fn(Request, Env, ExecutionContext) -> Result<Response, E>`; the request
+///   and response types may be anything `FromRequest`/`IntoResponse` cover, such as the
+///   `http` crate's under that feature
+/// * `scheduled`: `async fn(ScheduledController, Env, ExecutionContext)`
+/// * `queue`: `async fn(MessageBatch<_>, Env, ExecutionContext) -> Result<(), E>`
+/// * `email`: `async fn(ForwardableEmailMessage, Env, ExecutionContext) -> Result<(), E>`
+/// * `connect`: `async fn(Socket, Env, ExecutionContext) -> Result<(), E>`; one export
+///   serves TCP and UDP, so a handler for both dispatches on the socket's protocol
+/// * `start`: `fn()`, run once at module initialization
 ///
-/// ```rust
-/// #[durable_object]
-/// pub struct Chatroom {
-///     users: Vec<User>,
-///     messages: Vec<Message>,
-///     state: State,
-///     env: Env, // access `Env` across requests, use inside `fetch`
-/// }
+/// Parameter types are taken verbatim from the signature, so the app's generated `Env`
+/// (or any other type) works. The error type needs `Into<JsValue>`; `worker::Error`
+/// and `JsValue` both qualify.
 ///
-/// impl DurableObject for Chatroom {
-///     fn new(state: State, env: Env) -> Self {
-///         Self {
-///             users: vec![],
-///             messages: vec![],
-///             state,
-///             env,
-///         }
-///     }
-///
-///     async fn fetch(&self, _req: Request) -> Result<Response> {
-///         // do some work when a worker makes a request to this DO
-///         Response::ok(&format!("{} active users.", self.users.len()))
-///     }
-/// }
-/// ```
-///
-/// ## Note
-///
-/// By default all durable object events are enabled.
-/// Arguments may be provided to the macro to only generate the desired events, and reduce the generated JS & Wasm output:
-///
-/// * `fetch`: simple `fetch` target
-/// * `alarm`: with [Alarms API](https://developers.cloudflare.com/durable-objects/examples/alarms-api/)
-/// * `websocket`: [WebSocket server](https://developers.cloudflare.com/durable-objects/examples/websocket-hibernation-server/)
-///
-/// ```rust
-/// #[durable_object(fetch)]
-/// pub struct Chatroom {
-///     users: Vec<User>,
-///     messages: Vec<Message>,
-///     state: State,
-///     env: Env, // access `Env` across requests, use inside `fetch`
-/// }
-/// ```
+/// A failed `fetch` logs the error and responds `500 INTERNAL SERVER ERROR`;
+/// `#[event(fetch, respond_with_errors)]` puts the error's `Display` text in the body
+/// instead, which additionally requires `Display` on the error type.
+/// Failed `queue` and `email` handlers reject, so the runtime retries the batch or
+/// bounces the message; a failed `connect` handler rejects, closing only that socket.
 #[proc_macro_attribute]
-pub fn durable_object(attr: TokenStream, item: TokenStream) -> TokenStream {
-    durable_object::expand_macro(attr.into(), item.into())
+pub fn event(attr: TokenStream, item: TokenStream) -> TokenStream {
+    event::expand(attr.into(), item.into())
         .unwrap_or_else(syn::Error::into_compile_error)
         .into()
 }
 
-/// The `event` macro is used to denote a [Worker handler](https://developers.cloudflare.com/workers/runtime-apis/handlers/), essentially binding from
-/// the JS runtime to a Rust function.
+/// Exports the struct as a Durable Object class. The struct must implement
+/// `worker::DurableObject`; its `Env` associated type is the constructor's `env`
+/// parameter type.
 ///
-/// As of right now, the following attributes are supported:
-/// * `fetch`: [Fetch Handler](https://developers.cloudflare.com/workers/runtime-apis/handlers/fetch/)
-/// * `scheduled`: [Scheduled Handler](https://developers.cloudflare.com/workers/runtime-apis/handlers/scheduled/)
-/// * `queue`: [Queue Handler](https://developers.cloudflare.com/queues/reference/javascript-apis/#consumer)
-///   * This attribute is only available when the `queue` feature is enabled.
-/// * `connect`: [TCP Socket Connect Handler](https://developers.cloudflare.com/workers/runtime-apis/tcp-sockets/)
-/// * `connect(tcp)`: Explicit TCP Socket Connect Handler
-/// * `connect(udp)`: UDP Socket Connect Handler
-/// * `start`: merely creates a [wasm-bindgen start function](https://rustwasm.github.io/wasm-bindgen/reference/attributes/on-rust-exports/start.html)
-/// * `respond_with_errors`: if this attribute is present, the function will return a `Response` object with a 500 status code and the status text of the error message, if an error occurs
-///
-/// The macro is expanded into a different function signature, depending on the attributes used
-///
-/// # Fetch
-///
-/// At a high-level, the `fetch` handler is used to handle incoming HTTP requests. The function signature for a `fetch` handler is conceptually something like:
-///  
-/// ```rust
-/// async fn fetch(req: impl From<web_sys::Request>, env: Env, ctx: Context) -> Result<impl Into<web_sys::Response>, impl Into<Box<dyn Error>>>
-/// ```
-///
-/// In other words, it takes some "request" object that can be derived *from* a `web_sys::Request` (into whatever concrete Request type you like),
-/// and returns some "response" object that can be converted *into* a `web_sys::Response` (from whatever concrete Response type you like).
-/// Error types can be any type that implements [`std::error::Error`].
-///
-/// In practice, the "request" and "response" objects are usually one of these concrete types, supported out of the box:
-///
-/// ### worker::{Request, Response}
-///
-/// ```rust
-/// #[event(fetch, respond_with_errors)]
-/// async fn main(req: worker::Request, env: Env, ctx: Context) -> Result<worker::Response> {
-///   worker::Response::ok("Hello World (worker type)")
-/// }
-/// ```
-///
-/// ### web_sys::{Request, Response}
-///
-/// ```rust
-/// #[event(fetch, respond_with_errors)]
-/// async fn main(req: web_sys::Request, env: Env, ctx: Context) -> Result<web_sys::Response> {
-///   Ok(web_sys::Response::new_with_opt_str(Some("Hello World (native type)".into())).unwrap())
-/// }
-/// ```
-///
-/// ### axum (with `http` feature)
-///
-/// ```rust
-///  #[event(fetch)]
-/// async fn fetch(req: HttpRequest, env: Env, ctx: Context) -> Result<http::Response<axum::body::Body>> {
-///   Ok(router().call(req).await?)
-/// }
-/// ```
+/// By default `fetch`, `alarm` and the `webSocket*` hibernation callbacks are exported;
+/// `#[durable_object(fetch)]`, `(alarm)` or `(websocket)` export only `fetch` plus the
+/// named group.
 #[proc_macro_attribute]
-pub fn event(attr: TokenStream, item: TokenStream) -> TokenStream {
-    event::expand_macro(attr, item)
+pub fn durable_object(attr: TokenStream, item: TokenStream) -> TokenStream {
+    durable_object::expand(attr.into(), item.into())
+        .unwrap_or_else(syn::Error::into_compile_error)
+        .into()
 }
 
+/// Makes the future an `async fn` returns `Send` by running its body inside
+/// `worker::send::SendFuture`, for frameworks whose handler bounds require it.
 #[proc_macro_attribute]
-/// Convert an async function which is `!Send` to be `Send`.
-///
-/// This is useful for implementing async handlers in frameworks which
-/// expect the handler to be `Send`, such as `axum`.
-///
-/// ```rust
-/// #[worker::send]
-/// async fn foo() {
-///     // JsFuture is !Send
-///     let fut = JsFuture::from(promise);
-///     fut.await
-/// }
-/// ```
-pub fn send(attr: TokenStream, stream: TokenStream) -> TokenStream {
-    send::expand_macro(attr, stream)
+pub fn send(_attr: TokenStream, item: TokenStream) -> TokenStream {
+    send::expand(item.into())
+        .unwrap_or_else(syn::Error::into_compile_error)
+        .into()
 }
 
+/// Removes the item it is attached to; lets `#[wasm_bindgen]` see a struct that is
+/// defined elsewhere.
 #[doc(hidden)]
 #[proc_macro_attribute]
 pub fn consume(_: TokenStream, _: TokenStream) -> TokenStream {

@@ -1,209 +1,163 @@
-use proc_macro2::{Ident, TokenStream};
+use proc_macro2::TokenStream;
 use quote::quote;
-use syn::{Error, ItemImpl, ItemStruct};
+use syn::{Error, Ident, ItemStruct, Result};
 
-enum DurableObjectType {
+use crate::async_export::{self, Tokio};
+
+#[derive(Clone, Copy)]
+enum Methods {
+    All,
     Fetch,
     Alarm,
     WebSocket,
-    Connect,
-}
-impl syn::parse::Parse for DurableObjectType {
-    fn parse(input: syn::parse::ParseStream) -> syn::Result<Self> {
-        let ident = input.parse::<Ident>()?;
-        match &*ident.to_string() {
-            "fetch" => Ok(Self::Fetch),
-            "alarm" => Ok(Self::Alarm),
-            "websocket" => Ok(Self::WebSocket),
-            "connect" => Ok(Self::Connect),
-            _ => Err(Error::new(ident.span(), "must have either 'fetch', 'alarm', 'websocket' or 'connect' attribute, e.g. #[durable_object(websocket)]"))
-        }
-    }
 }
 
-mod bindgen_methods {
-    use crate::async_export::{async_export, Tokio};
-    use proc_macro2::TokenStream;
-    use quote::quote;
-
-    pub fn core() -> TokenStream {
-        let fetch = async_export(
-            Tokio::Ambient,
-            quote! { js_name = fetch },
-            quote! { fetch(&self, req: ::worker::worker_sys::web_sys::Request) },
-            quote! {
-                <Self as ::worker::DurableObject>::fetch(self, req.into()).await
-                    .map(::worker::worker_sys::web_sys::Response::from)
-                    .map(::worker::wasm_bindgen::JsValue::from)
-                    .map_err(::worker::wasm_bindgen::JsValue::from)
-            },
-        );
-        quote! {
-            #[wasm_bindgen(constructor, wasm_bindgen=::worker::wasm_bindgen)]
-            pub fn new(
-                state: ::worker::worker_sys::DurableObjectState,
-                env:   ::worker::Env
-            ) -> Self {
-                <Self as ::worker::DurableObject>::new(
-                    ::worker::durable::State::from(state),
-                    env
-                )
+pub fn expand(attr: TokenStream, item: TokenStream) -> Result<TokenStream> {
+    let methods = if attr.is_empty() {
+        Methods::All
+    } else {
+        let ident: Ident = syn::parse2(attr)?;
+        match ident.to_string().as_str() {
+            "fetch" => Methods::Fetch,
+            "alarm" => Methods::Alarm,
+            "websocket" => Methods::WebSocket,
+            _ => {
+                return Err(Error::new(
+                    ident.span(),
+                    "expected `fetch`, `alarm` or `websocket`, e.g. #[durable_object(alarm)]",
+                ))
             }
-
-            #fetch
-        }
-    }
-
-    pub fn alarm() -> TokenStream {
-        async_export(
-            Tokio::Ambient,
-            quote! { js_name = alarm },
-            quote! { alarm(&self) },
-            quote! {
-                <Self as ::worker::DurableObject>::alarm(self).await
-                    .map(::worker::worker_sys::web_sys::Response::from)
-                    .map(::worker::wasm_bindgen::JsValue::from)
-                    .map_err(::worker::wasm_bindgen::JsValue::from)
-            },
-        )
-    }
-
-    pub fn connect() -> TokenStream {
-        async_export(
-            Tokio::Ambient,
-            quote! { js_name = connect },
-            quote! { connect(&self, socket: ::worker::worker_sys::Socket) },
-            quote! {
-                <Self as ::worker::DurableObject>::connect(self, ::worker::Socket::from(socket)).await
-                    .map(|_| ::worker::wasm_bindgen::JsValue::UNDEFINED)
-                    .map_err(::worker::wasm_bindgen::JsValue::from)
-            },
-        )
-    }
-
-    pub fn websocket() -> TokenStream {
-        let message = async_export(
-            Tokio::Ambient,
-            quote! { js_name = webSocketMessage },
-            quote! {
-                websocket_message(
-                    &self,
-                    ws: ::worker::worker_sys::web_sys::WebSocket,
-                    message: ::worker::wasm_bindgen::JsValue
-                )
-            },
-            quote! {
-                let message = match message.as_string() {
-                    Some(message) => ::worker::WebSocketIncomingMessage::String(message),
-                    None => ::worker::WebSocketIncomingMessage::Binary(
-                        ::worker::js_sys::Uint8Array::new(&message).to_vec()
-                    )
-                };
-                <Self as ::worker::DurableObject>::websocket_message(self, ws.into(), message).await
-                    .map(|_| ::worker::wasm_bindgen::JsValue::NULL)
-                    .map_err(::worker::wasm_bindgen::JsValue::from)
-            },
-        );
-        let close = async_export(
-            Tokio::Ambient,
-            quote! { js_name = webSocketClose },
-            quote! {
-                websocket_close(
-                    &self,
-                    ws: ::worker::worker_sys::web_sys::WebSocket,
-                    code: usize,
-                    reason: String,
-                    was_clean: bool
-                )
-            },
-            quote! {
-                <Self as ::worker::DurableObject>::websocket_close(self, ws.into(), code, reason, was_clean).await
-                    .map(|_| ::worker::wasm_bindgen::JsValue::NULL)
-                    .map_err(::worker::wasm_bindgen::JsValue::from)
-            },
-        );
-        let error = async_export(
-            Tokio::Ambient,
-            quote! { js_name = webSocketError },
-            quote! {
-                websocket_error(
-                    &self,
-                    ws: ::worker::worker_sys::web_sys::WebSocket,
-                    error: ::worker::wasm_bindgen::JsValue
-                )
-            },
-            quote! {
-                <Self as ::worker::DurableObject>::websocket_error(self, ws.into(), error.into()).await
-                    .map(|_| ::worker::wasm_bindgen::JsValue::NULL)
-                    .map_err(::worker::wasm_bindgen::JsValue::from)
-            },
-        );
-        quote! {
-            #message
-            #close
-            #error
-        }
-    }
-}
-
-pub fn expand_macro(attr: TokenStream, tokens: TokenStream) -> syn::Result<TokenStream> {
-    // Try to give a nice error for previous impl usage
-    if syn::parse2::<ItemImpl>(tokens.clone()).is_ok() {
-        return Err(syn::Error::new(
-            proc_macro2::Span::call_site(),
-            "The #[durable_object] macro is no longer required for `impl` blocks, and can be removed"
-        ));
-    }
-
-    let target = syn::parse2::<ItemStruct>(tokens)?;
-
-    let durable_object_type = (!attr.is_empty())
-        .then(|| syn::parse2::<DurableObjectType>(attr))
-        .transpose()?;
-
-    let bindgen_methods = match durable_object_type {
-        // if not specified, bindgen all.
-        // this is expected behavior, and is also required for #[durable_object] to compile and work
-        None => vec![
-            bindgen_methods::core(),
-            bindgen_methods::alarm(),
-            bindgen_methods::websocket(),
-            bindgen_methods::connect(),
-        ],
-
-        // if specified, bindgen only related methods.
-        Some(DurableObjectType::Fetch) => vec![bindgen_methods::core()],
-        Some(DurableObjectType::Alarm) => vec![bindgen_methods::core(), bindgen_methods::alarm()],
-        Some(DurableObjectType::WebSocket) => {
-            vec![bindgen_methods::core(), bindgen_methods::websocket()]
-        }
-        Some(DurableObjectType::Connect) => {
-            vec![bindgen_methods::core(), bindgen_methods::connect()]
         }
     };
+    let target: ItemStruct = syn::parse2(item)?;
+    let name = &target.ident;
 
-    let target_name = &target.ident;
+    // The methods of one object share the thread's event loop.
+    let export = |name: TokenStream| {
+        async_export::attribute(
+            quote! { wasm_bindgen },
+            quote! { js_name = #name },
+            Tokio::Ambient,
+        )
+    };
+    let export_fetch = export(quote! { fetch });
+    let export_alarm = export(quote! { alarm });
+    let export_message = export(quote! { webSocketMessage });
+    let export_close = export(quote! { webSocketClose });
+    let export_error = export(quote! { webSocketError });
+
+    let alarm = match methods {
+        Methods::All | Methods::Alarm => quote! {
+            #export_alarm
+            pub async fn alarm(&self) -> ::core::result::Result<(), JsValue> {
+                ::std::panic::AssertUnwindSafe(async move {
+                    <Self as ::worker::DurableObject>::alarm(self).await.map_err(JsValue::from)
+                })
+                .await
+            }
+        },
+        Methods::Fetch | Methods::WebSocket => quote! {},
+    };
+    let websocket = match methods {
+        Methods::All | Methods::WebSocket => quote! {
+            #export_message
+            pub async fn websocket_message(
+                &self,
+                ws: ::worker::WebSocket,
+                message: ::worker::DataKind,
+            ) -> ::core::result::Result<(), JsValue> {
+                ::std::panic::AssertUnwindSafe(async move {
+                    <Self as ::worker::DurableObject>::websocket_message(self, ws, message)
+                        .await
+                        .map_err(JsValue::from)
+                })
+                .await
+            }
+
+            #export_close
+            pub async fn websocket_close(
+                &self,
+                ws: ::worker::WebSocket,
+                code: usize,
+                reason: String,
+                was_clean: bool,
+            ) -> ::core::result::Result<(), JsValue> {
+                ::std::panic::AssertUnwindSafe(async move {
+                    <Self as ::worker::DurableObject>::websocket_close(
+                        self, ws, code, reason, was_clean,
+                    )
+                    .await
+                    .map_err(JsValue::from)
+                })
+                .await
+            }
+
+            #export_error
+            pub async fn websocket_error(
+                &self,
+                ws: ::worker::WebSocket,
+                error: JsValue,
+            ) -> ::core::result::Result<(), JsValue> {
+                ::std::panic::AssertUnwindSafe(async move {
+                    <Self as ::worker::DurableObject>::websocket_error(
+                        self, ws, ::worker::Error::from(error),
+                    )
+                    .await
+                    .map_err(JsValue::from)
+                })
+                .await
+            }
+        },
+        Methods::Fetch | Methods::Alarm => quote! {},
+    };
+
     Ok(quote! {
         #target
 
-        impl ::worker::has_durable_object_attribute for #target_name {}
+        impl ::worker::__macro::has_durable_object_attribute for #name {}
 
         const _: () = {
             use ::worker::wasm_bindgen::prelude::*;
-            #[allow(unused_imports)]
-            use ::worker::DurableObject;
 
-            #[wasm_bindgen(wasm_bindgen=::worker::wasm_bindgen)]
-            #[::worker::consume]
+            // After a trap the glue reinstantiates the module; the runtime keeps
+            // calling the Durable Object instances it already constructed, so
+            // they are rebuilt from their `(state, env)` on next use.
+            #[wasm_bindgen(wasm_bindgen = ::worker::wasm_bindgen, reinit = "reconstruct")]
+            #[::worker::__macro::consume]
             #target
 
+            // Each body is asserted unwind-safe, which wasm-bindgen requires of an
+            // exported future under `panic = "unwind"`: these hold `worker::Error`.
             #[wasm_bindgen(
-                wasm_bindgen=::worker::wasm_bindgen,
-                wasm_bindgen_futures=::worker::wasm_bindgen_futures,
-                js_sys=::worker::js_sys
+                wasm_bindgen = ::worker::wasm_bindgen,
+                wasm_bindgen_futures = ::worker::wasm_bindgen_futures,
+                js_sys = ::worker::js_sys
             )]
-            impl #target_name {
-                #(#bindgen_methods)*
+            impl #name {
+                #[wasm_bindgen(constructor)]
+                pub fn new(
+                    state: ::worker::DurableObjectState,
+                    env: <#name as ::worker::DurableObject>::Env,
+                ) -> Self {
+                    <Self as ::worker::DurableObject>::new(state, env)
+                }
+
+                #export_fetch
+                pub async fn fetch(
+                    &self,
+                    req: ::worker::Request,
+                ) -> ::core::result::Result<::worker::Response, JsValue> {
+                    ::std::panic::AssertUnwindSafe(async move {
+                        <Self as ::worker::DurableObject>::fetch(self, req)
+                            .await
+                            .map_err(JsValue::from)
+                    })
+                    .await
+                }
+
+                #alarm
+
+                #websocket
             }
         };
     })

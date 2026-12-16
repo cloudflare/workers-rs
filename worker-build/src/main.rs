@@ -9,8 +9,6 @@ use std::{
 use anyhow::{Context, Result};
 use clap::Parser;
 
-const SHIM_FILE: &str = include_str!("./js/shim.js");
-
 pub(crate) mod binary;
 mod build;
 mod build_lock;
@@ -34,16 +32,15 @@ fn update_package_json(out_dir: &Path) -> Result<()> {
         .with_context(|| format!("Failed to read {}", package_json_path.display()))?;
     let mut package_json: serde_json::Value = serde_json::from_str(&original_content)?;
 
-    package_json["files"] = serde_json::json!([
-        "index_bg.wasm",
-        "index.js",
-        "index_bg.js",
-        "snippets",
-        "index.d.ts"
-    ]);
+    let mut files = vec!["index_bg.wasm", "index.js", "snippets", "index.d.ts"];
+    let mut side_effects = vec!["./index.js", "./snippets/*"];
+    if out_dir.join("index_bg.js").exists() {
+        files.push("index_bg.js");
+        side_effects.push("./index_bg.js");
+    }
+    package_json["files"] = serde_json::json!(files);
     package_json["main"] = serde_json::Value::String("index.js".to_string());
-    package_json["sideEffects"] =
-        serde_json::json!(["./index.js", "./index_bg.js", "./snippets/*"]);
+    package_json["sideEffects"] = serde_json::json!(side_effects);
 
     let updated_content = serde_json::to_string_pretty(&package_json)?;
     fs::write(&package_json_path, updated_content)
@@ -59,9 +56,7 @@ pub fn main() -> Result<()> {
         println!("{VERSION}");
         return Ok(());
     }
-    if args.iter().any(|a| a == "--no-panic-recovery") {
-        build::PBAR.warn("--no-panic-recovery is deprecated and has no effect");
-    }
+    let no_panic_recovery = args.iter().any(|a| a == "--no-panic-recovery");
 
     let wasm_pack_opts = parse_wasm_pack_opts(env::args().skip(1))?;
     let mut builder = Build::try_from_opts(wasm_pack_opts)?;
@@ -81,9 +76,7 @@ pub fn main() -> Result<()> {
     builder.init()?;
 
     let emscripten = builder.emscripten;
-    // With panic=abort, wasm-bindgen only calls the abort handler that
-    // condemns the isolate when it is forced to.
-    if !emscripten {
+    if !emscripten && !no_panic_recovery {
         builder
             .extra_args
             .push("--force-enable-abort-handler".into());
@@ -98,237 +91,22 @@ pub fn main() -> Result<()> {
 
     producers::inject_workers_rs_sdk_metadata(&staging_dir, VERSION)?;
 
-    let wrappers = if emscripten {
-        ExportWrappers::DurableObject
-    } else {
-        ExportWrappers::Plain
-    };
-    let shim = SHIM_FILE.replace("$HANDLERS", &generate_handlers(&staging_dir)?);
-    let shim_path = output_path(&staging_dir, "shim.js");
-    fs::write(&shim_path, shim)
-        .with_context(|| format!("Failed to write {}", shim_path.display()))?;
-
-    add_export_wrappers(&staging_dir, wrappers)?;
-
+    if emscripten {
+        fs::rename(
+            staging_dir.join("index.js"),
+            staging_dir.join("index_bg.js"),
+        )?;
+        fs::write(
+            staging_dir.join("index.js"),
+            include_str!("shim-emscripten.js"),
+        )?;
+    }
     update_package_json(&staging_dir)?;
-
-    // The shim becomes the entry point, importing the generated module.
-    fs::rename(
-        output_path(&staging_dir, "index.js"),
-        output_path(&staging_dir, "index_bg.js"),
-    )?;
-    fs::rename(shim_path, output_path(&staging_dir, "index.js"))?;
-
-    create_wrapper_alias(&staging_dir)?;
 
     remove_stale_sidecars(&out_dir, &staging_dir)?;
     // Swap staging entries into the real output directory and clean up.
     lock.finish()?;
 
-    Ok(())
-}
-
-fn generate_handlers(out_dir: &Path) -> Result<String> {
-    let index_path = output_path(out_dir, "index.js");
-    let content = fs::read_to_string(&index_path)
-        .with_context(|| format!("Failed to read {}", index_path.display()))?;
-
-    Ok(generate_handlers_from_content(&content))
-}
-
-fn generate_handlers_from_content(content: &str) -> String {
-    // Extract ESM function exports from the wasm-bindgen generated output.
-    // This code is specialized to what wasm-bindgen outputs for ESM and is therefore
-    // brittle to upstream changes. It is comprehensive to current output patterns though.
-    // TODO: Convert this to Wasm binary exports analysis for entry point detection instead.
-    // Emscripten output indents (or minifies) the wasm-bindgen exports.
-    let mut func_names = Vec::new();
-    for line in export_decls(content) {
-        if let Some(rest) = line
-            .strip_prefix("export function")
-            .or_else(|| line.strip_prefix("export async function"))
-        {
-            if let Some(bracket_pos) = rest.find("(") {
-                let func_name = rest[..bracket_pos].trim();
-                func_names.push(func_name);
-            }
-        } else if let Some(rest) = line.strip_prefix("export {") {
-            if let Some(as_pos) = rest.find(" as ") {
-                let rest = &rest[as_pos + 4..];
-                if let Some(brace_pos) = rest.find("}") {
-                    let func_name = rest[..brace_pos].trim();
-                    func_names.push(func_name);
-                }
-            }
-        }
-    }
-
-    let has_tcp_connect = func_names.contains(&"connect");
-    let has_udp_connect = func_names.contains(&"connect_udp");
-    let mut handlers = String::new();
-    for func_name in func_names {
-        if func_name == "connect" || func_name == "connect_udp" {
-            continue;
-        }
-        if func_name == "fetch" && env::var("RUN_TO_COMPLETION").is_ok() {
-            handlers += "Entrypoint.prototype.fetch = async function fetch(request) {
-  let response = exports.fetch(request, this.env, this.ctx);
-  this.ctx.waitUntil(response);
-  return response;
-}
-";
-        } else if func_name == "fetch"
-            || func_name == "queue"
-            || func_name == "scheduled"
-            || func_name == "email"
-        {
-            // TODO: Switch these over to https://github.com/wasm-bindgen/wasm-bindgen/pull/4757
-            // once that lands.
-            handlers += &format!(
-                "Entrypoint.prototype.{func_name} = function {func_name} (arg) {{
-  return exports.{func_name}.call(this, arg, this.env, this.ctx);
-}}
-"
-            );
-        } else {
-            handlers += &format!("Entrypoint.prototype.{func_name} = exports.{func_name};\n");
-        }
-    }
-
-    // TCP and UDP connections share a single `connect` entrypoint, dispatched by socket protocol.
-    match (has_tcp_connect, has_udp_connect) {
-        (true, true) => {
-            handlers += "Entrypoint.prototype.connect = function connect (arg) {
-  if (arg.protocol === \"udp\") {
-    return exports.connect_udp.call(this, arg, this.env, this.ctx);
-  } else {
-    return exports.connect.call(this, arg, this.env, this.ctx);
-  }
-}
-";
-        }
-        (true, false) => {
-            handlers += "Entrypoint.prototype.connect = function connect (arg) {
-  if (arg.protocol === \"udp\") {
-    throw new TypeError(\"No UDP connect handler is defined\");
-  } else {
-    return exports.connect.call(this, arg, this.env, this.ctx);
-  }
-}
-";
-        }
-        (false, true) => {
-            handlers += "Entrypoint.prototype.connect = function connect (arg) {
-  if (arg.protocol === \"udp\") {
-    return exports.connect_udp.call(this, arg, this.env, this.ctx);
-  } else {
-    throw new TypeError(\"No TCP connect handler is defined\");
-  }
-}
-";
-        }
-        (false, false) => {}
-    }
-
-    handlers
-}
-
-#[cfg(test)]
-mod handler_tests {
-    use super::generate_handlers_from_content;
-
-    #[test]
-    fn generates_tcp_and_udp_connect_dispatch() {
-        let handlers = generate_handlers_from_content(
-            "export function connect() {}\nexport function connect_udp() {}\n",
-        );
-        assert!(handlers.contains("arg.protocol === \"udp\""));
-        assert!(handlers.contains("exports.connect_udp.call"));
-        assert!(handlers.contains("exports.connect.call"));
-        assert!(!handlers.contains("Entrypoint.prototype.connect_udp"));
-    }
-
-    #[test]
-    fn generates_udp_only_connect_handler() {
-        let handlers = generate_handlers_from_content("export function connect_udp() {}\n");
-        assert!(handlers.contains("Entrypoint.prototype.connect ="));
-        assert!(handlers.contains("arg.protocol === \"udp\""));
-        assert!(handlers.contains("No TCP connect handler is defined"));
-        assert!(handlers.contains("exports.connect_udp.call"));
-    }
-
-    #[test]
-    fn generates_tcp_only_connect_handler() {
-        let handlers = generate_handlers_from_content("export function connect() {}\n");
-        assert!(handlers.contains("arg.protocol === \"udp\""));
-        assert!(handlers.contains("No UDP connect handler is defined"));
-        assert!(handlers.contains("exports.connect.call"));
-    }
-}
-
-/// Each `export` declaration in the module text, starting at the keyword,
-/// whether the module is one declaration per line or minified.
-fn export_decls(content: &str) -> impl Iterator<Item = &str> {
-    content.match_indices("export ").filter_map(move |(i, _)| {
-        let boundary = i == 0
-            || content[..i]
-                .chars()
-                .next_back()
-                .is_some_and(|c| c.is_whitespace() || c == ';' || c == '}');
-        boundary.then(|| &content[i..])
-    })
-}
-
-/// How the shim re-exports the classes of the generated module.
-#[derive(Clone, Copy)]
-enum ExportWrappers {
-    Plain,
-    /// The runtime only exposes RPC on classes deriving from DurableObject.
-    DurableObject,
-}
-
-fn add_export_wrappers(out_dir: &Path, wrappers: ExportWrappers) -> Result<()> {
-    let index_path = output_path(out_dir, "index.js");
-    let content = fs::read_to_string(&index_path)
-        .with_context(|| format!("Failed to read {}", index_path.display()))?;
-
-    let mut class_names = Vec::new();
-    for line in export_decls(&content) {
-        // Emscripten output declares classes as `export var Name = class Name {`.
-        if let Some(rest) = line.strip_prefix("export class ") {
-            if let Some(brace_pos) = rest.find("{") {
-                let class_name = rest[..brace_pos].trim();
-                class_names.push(class_name.to_string());
-            }
-        } else if let Some(rest) = line.strip_prefix("export var ") {
-            if let Some((class_name, def)) = rest.split_once("=") {
-                if def.trim_start().starts_with("class") {
-                    class_names.push(class_name.trim().to_string());
-                }
-            }
-        }
-    }
-
-    let shim_path = output_path(out_dir, "shim.js");
-    let mut output = fs::read_to_string(&shim_path)
-        .with_context(|| format!("Failed to read {}", shim_path.display()))?;
-    if matches!(wrappers, ExportWrappers::DurableObject) {
-        output.push_str("import { DurableObject } from \"cloudflare:workers\";\n");
-    }
-    for class_name in class_names {
-        output.push_str(&match wrappers {
-            ExportWrappers::Plain => {
-                format!("export const {class_name} = exports.{class_name};\n")
-            }
-            ExportWrappers::DurableObject => format!(
-                "Object.setPrototypeOf(exports.{class_name}.prototype, DurableObject.prototype);\n\
-                 Object.setPrototypeOf(exports.{class_name}, DurableObject);\n\
-                 export const {class_name} = exports.{class_name};\n"
-            ),
-        });
-    }
-    fs::write(&shim_path, output)
-        .with_context(|| format!("Failed to write {}", shim_path.display()))?;
     Ok(())
 }
 
@@ -397,21 +175,6 @@ fn wasm_coredump(out_dir: &Path) -> Result<()> {
     }
 }
 
-fn create_wrapper_alias(out_dir: &Path) -> Result<()> {
-    let shim_content = "// Use index.js directly, this file provided for backwards compat
-// with former shim.mjs only.
-export * from '../index.js';
-export { default } from '../index.js';
-";
-    let worker_dir = output_path(out_dir, "worker");
-    fs::create_dir_all(&worker_dir)
-        .with_context(|| format!("Failed to create directory {}", worker_dir.display()))?;
-    let shim_path = output_path(out_dir, "worker/shim.mjs");
-    fs::write(&shim_path, shim_content)
-        .with_context(|| format!("Failed to write {}", shim_path.display()))?;
-    Ok(())
-}
-
 #[derive(Parser)]
 struct BuildArgs {
     #[clap(flatten)]
@@ -445,7 +208,8 @@ where
 fn remove_stale_sidecars(out_dir: &Path, staging_dir: &Path) -> Result<()> {
     for entry in fs::read_dir(out_dir)? {
         let name = entry?.file_name();
-        if name.to_string_lossy().starts_with("index_bg.wasm.") && !staging_dir.join(&name).exists()
+        if (name.to_string_lossy().starts_with("index_bg.wasm.") || name == "index_bg.js")
+            && !staging_dir.join(&name).exists()
         {
             fs::remove_file(out_dir.join(&name))?;
         }
@@ -467,7 +231,12 @@ mod test {
         let dir = std::env::temp_dir().join(format!("wb-sidecars-{}", std::process::id()));
         let staging = dir.join(".tmp");
         fs::create_dir_all(&staging).unwrap();
-        for name in ["index_bg.wasm", "index_bg.wasm.map", "index_bg.wasm.names"] {
+        for name in [
+            "index_bg.wasm",
+            "index_bg.js",
+            "index_bg.wasm.map",
+            "index_bg.wasm.names",
+        ] {
             fs::write(dir.join(name), "").unwrap();
         }
         fs::write(staging.join("index_bg.wasm.map"), "").unwrap();
@@ -475,6 +244,7 @@ mod test {
         assert!(dir.join("index_bg.wasm").exists());
         assert!(dir.join("index_bg.wasm.map").exists());
         assert!(!dir.join("index_bg.wasm.names").exists());
+        assert!(!dir.join("index_bg.js").exists());
         fs::remove_dir_all(&dir).unwrap();
     }
 

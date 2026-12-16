@@ -1,27 +1,21 @@
-//! This module provides utilities for working with JavaScript types
-//! which do not implement `Send`, in contexts where `Send` is required.
-//! Workers is guaranteed to be single-threaded, so it is safe to
-//! wrap any type with `Send` and `Sync` traits.
+//! `Send` wrappers for JS handles. Workers run single-threaded, so a value that is only
+//! ever touched on this thread can be marked `Send + Sync` for frameworks (`axum`,
+//! `tower`) whose bounds demand it.
+//!
+//! The `Send`/`Sync` impls here are sound only because `wasm32-unknown-unknown` has no
+//! threads: nothing can move the wrapped value or poll the wrapped future from another
+//! thread. Building this crate for a target with threads (or wasm with `atomics`)
+//! would make them unsound, and the wrappers must not be used with a multi-threaded
+//! executor.
 
-use futures_util::future::Future;
-use pin_project::pin_project;
-use std::fmt::Debug;
-use std::fmt::Display;
+use std::fmt::{Debug, Display};
+use std::future::Future;
 use std::pin::Pin;
-use std::task::Context;
-use std::task::Poll;
+use std::task::{Context, Poll};
 
+/// Wraps any future to make it `Send`.
 #[derive(Debug)]
-#[pin_project]
-/// Wrap any future to make it `Send`.
-///
-/// ```rust
-/// # use worker::{js_sys, send::SendFuture, wasm_bindgen::JsValue, wasm_bindgen_futures::JsFuture};
-/// # async fn example(promise: js_sys::Promise) -> Result<JsValue, JsValue> {
-/// let fut = SendFuture::new(JsFuture::from(promise));
-/// fut.await
-/// # }
-/// ```
+#[pin_project::pin_project]
 pub struct SendFuture<F> {
     #[pin]
     inner: F,
@@ -33,27 +27,20 @@ impl<F> SendFuture<F> {
     }
 }
 
+// SAFETY: single-threaded target; see the module docs.
 unsafe impl<F> Send for SendFuture<F> {}
+// SAFETY: as above.
 unsafe impl<F> Sync for SendFuture<F> {}
 
 impl<F: Future> Future for SendFuture<F> {
     type Output = F::Output;
 
     fn poll(self: Pin<&mut Self>, cx: &mut Context<'_>) -> Poll<Self::Output> {
-        let this = self.project();
-        this.inner.poll(cx)
+        self.project().inner.poll(cx)
     }
 }
 
-/// Trait for SendFuture. Implemented for any type that implements Future.
-///
-/// ```rust
-/// # use worker::{js_sys, send::IntoSendFuture, wasm_bindgen::JsValue, wasm_bindgen_futures::JsFuture};
-/// # async fn example(promise: js_sys::Promise) -> Result<JsValue, JsValue> {
-/// let fut = JsFuture::from(promise).into_send();
-/// fut.await
-/// # }
-/// ```
+/// `fut.into_send()` for any future.
 pub trait IntoSendFuture {
     type Output;
     fn into_send(self) -> SendFuture<Self>
@@ -61,28 +48,20 @@ pub trait IntoSendFuture {
         Self: Sized;
 }
 
-impl<F, T> IntoSendFuture for F
-where
-    F: Future<Output = T>,
-{
-    type Output = T;
+impl<F: Future> IntoSendFuture for F {
+    type Output = F::Output;
+
     fn into_send(self) -> SendFuture<Self> {
         SendFuture::new(self)
     }
 }
 
-/// Wrap any type to make it `Send`.
-///
-/// ```rust
-/// # use worker::{js_sys, send::SendWrapper};
-/// # fn example(promise: js_sys::Promise) {
-/// // js_sys::Promise is !Send
-/// let send_promise = SendWrapper::new(promise);
-/// # }
-/// ```
+/// Wraps any value to make it `Send + Sync`; derefs to the inner value.
 pub struct SendWrapper<T>(pub T);
 
+// SAFETY: single-threaded target; see the module docs.
 unsafe impl<T> Send for SendWrapper<T> {}
+// SAFETY: as above.
 unsafe impl<T> Sync for SendWrapper<T> {}
 
 impl<T> SendWrapper<T> {
@@ -94,13 +73,13 @@ impl<T> SendWrapper<T> {
 impl<T> std::ops::Deref for SendWrapper<T> {
     type Target = T;
 
-    fn deref(&self) -> &Self::Target {
+    fn deref(&self) -> &T {
         &self.0
     }
 }
 
 impl<T> std::ops::DerefMut for SendWrapper<T> {
-    fn deref_mut(&mut self) -> &mut Self::Target {
+    fn deref_mut(&mut self) -> &mut T {
         &mut self.0
     }
 }
