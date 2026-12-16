@@ -67,12 +67,14 @@ impl From<&RequestInit> for web_sys::RequestInit {
     fn from(req: &RequestInit) -> Self {
         let inner = web_sys::RequestInit::new();
 
-        if !req.headers.is_empty() {
+        if req.headers.0.keys().next().is_ok_and(|next| !next.done()) {
             inner.set_headers(req.headers.as_ref());
         }
 
         inner.set_method(req.method.as_ref());
-        inner.set_redirect(req.redirect.into());
+        if req.redirect != RequestRedirect::Follow {
+            inner.set_redirect(req.redirect.into());
+        }
         if let Some(cache) = req.cache {
             inner.set_cache(cache.into());
         }
@@ -542,7 +544,7 @@ pub struct ResizeTrim {
     pub height: Option<usize>,
 }
 
-#[derive(Clone, Copy, Debug, Default, Serialize)]
+#[derive(Clone, Copy, Debug, Default, Eq, PartialEq, Serialize)]
 #[serde(rename_all = "kebab-case")]
 pub enum RequestRedirect {
     Error,

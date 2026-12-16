@@ -32,24 +32,32 @@ impl Fetch {
 }
 
 async fn fetch_with_str(url: &str, signal: Option<&AbortSignal>) -> Result<Response> {
-    let init = web_sys::RequestInit::new();
-    init.set_signal(signal.map(|x| x.deref()));
-
     let worker: web_sys::WorkerGlobalScope = js_sys::global().unchecked_into();
-    let promise = worker.fetch_with_str_and_init(url, &init);
+    let promise = match signal {
+        Some(signal) => {
+            let init = web_sys::RequestInit::new();
+            init.set_signal(Some(signal.deref()));
+            worker.fetch_with_str_and_init(url, &init)
+        }
+        None => worker.fetch_with_str(url),
+    };
     let resp = JsFuture::from(promise).await?;
-    let resp: web_sys::Response = resp.dyn_into()?;
+    let resp: web_sys::Response = resp.unchecked_into();
     Ok(resp.into())
 }
 
 async fn fetch_with_request(request: &Request, signal: Option<&AbortSignal>) -> Result<Response> {
-    let init = web_sys::RequestInit::new();
-    init.set_signal(signal.map(|x| x.deref()));
-
     let worker: web_sys::WorkerGlobalScope = js_sys::global().unchecked_into();
     let req = request.inner();
-    let promise = worker.fetch_with_request_and_init(req, &init);
+    let promise = match signal {
+        Some(signal) => {
+            let init = web_sys::RequestInit::new();
+            init.set_signal(Some(signal.deref()));
+            worker.fetch_with_request_and_init(req, &init)
+        }
+        None => worker.fetch_with_request(req),
+    };
     let resp = JsFuture::from(promise).await?;
-    let edge_response: web_sys::Response = resp.dyn_into()?;
+    let edge_response: web_sys::Response = resp.unchecked_into();
     Ok(edge_response.into())
 }
