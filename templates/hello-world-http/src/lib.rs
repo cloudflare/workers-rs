@@ -3,10 +3,10 @@ use worker::*;
 #[event(fetch)]
 async fn fetch(
     _req: HttpRequest,
-    _env: Env,
-    _ctx: Context,
+    _env: wasm_bindgen::JsValue,
+    _ctx: ExecutionContext,
 ) -> Result<HttpResponse> {
     Ok(http::Response::builder()
         .status(http::StatusCode::OK)
-        .body(Body::empty())?)
+        .body(ByteStream::empty())?)
 }

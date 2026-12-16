@@ -3,8 +3,8 @@ use worker::*;
 #[event(fetch)]
 async fn fetch(
     _req: Request,
-    _env: Env,
-    _ctx: Context,
+    _env: wasm_bindgen::JsValue,
+    _ctx: ExecutionContext,
 ) -> Result<Response> {
-    Response::ok("Hello World!")
+    Response::builder().ok("Hello World!")
 }

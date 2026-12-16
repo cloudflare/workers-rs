@@ -4,20 +4,14 @@ This is a tool to be used as a custom build command for a Cloudflare Workers pro
 
 ```toml
 # wrangler.toml
-# ...
+main = "build/index.js"
 
 [build]
 command = "cargo install -q worker-build && worker-build --release"
-
-[build.upload]
-dir    = "build/worker"
-format = "modules"
-main   = "./shim.mjs"
-
-[[build.upload.rules]]
-globs = ["**/*.wasm"]
-type  = "CompiledWasm"
 ```
+
+For a source checkout, use the matching wasm-bindgen and worker-build
+binaries described in the [workspace README](../README.md).
 
 ## Smaller release builds without Wasm names
 

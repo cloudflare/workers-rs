@@ -1,27 +1,27 @@
-use proc_macro::TokenStream;
+use proc_macro2::TokenStream;
 use quote::quote;
-use syn::{parse_macro_input, ItemFn};
+use syn::ItemFn;
 
-pub fn expand_macro(_attr: TokenStream, stream: TokenStream) -> TokenStream {
-    let stream_clone = stream.clone();
-    let input = parse_macro_input!(stream_clone as ItemFn);
-
+pub fn expand(item: TokenStream) -> syn::Result<TokenStream> {
     let ItemFn {
         attrs,
         vis,
         sig,
         block,
         ..
-    } = input;
+    } = syn::parse2(item)?;
+    if sig.asyncness.is_none() {
+        return Err(syn::Error::new_spanned(
+            sig.fn_token,
+            "#[send] applies to async functions",
+        ));
+    }
     let stmts = &block.stmts;
-
-    let tokens = quote! {
+    Ok(quote! {
         #(#attrs)* #vis #sig {
-            worker::send::SendFuture::new(async {
+            ::worker::send::SendFuture::new(async {
                 #(#stmts)*
             }).await
         }
-    };
-
-    TokenStream::from(tokens)
+    })
 }
