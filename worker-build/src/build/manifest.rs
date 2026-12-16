@@ -216,7 +216,15 @@ impl CargoWasmPackProfile {
                 omit_default_module_path: Some(false),
                 split_linked_modules: Some(false),
             },
-            wasm_opt: Some(CargoWasmPackProfileWasmOpt::Enabled(true)),
+            // Profiling builds optimize for execution speed (-O3) while keeping
+            // the Wasm names section (--debuginfo), matching `Enabled(true)`'s
+            // default behavior on `wasm32-unknown-unknown` builds (out-of-binary
+            // source-map function names are currently only supported for
+            // `--emscripten` builds).
+            wasm_opt: Some(CargoWasmPackProfileWasmOpt::ExplicitArgs(vec![
+                "-O3".to_string(),
+                "--debuginfo".to_string(),
+            ])),
             source_map: Some(false),
         }
     }
@@ -322,15 +330,25 @@ impl CargoWasmPackProfile {
 
     /// Get this profile's configured arguments for `wasm-opt`, if enabled.
     /// `wasm-opt = true` keeps the Wasm names section; explicit args are used
-    /// as written, so they keep names only if they include `-g`.
+    /// as written, so they keep names only if they include `-g` / `--debuginfo`.
+    /// `--enable-simd` is appended unless SIMD is already explicitly configured,
+    /// since `worker-build` compiles `wasm32-unknown-unknown` with `+simd128`
+    /// by default and `wasm-opt` otherwise rejects SIMD instructions.
     pub fn wasm_opt_args(&self) -> Option<Vec<String>> {
-        match self.wasm_opt.as_ref()? {
-            CargoWasmPackProfileWasmOpt::Enabled(false) => None,
+        let mut args = match self.wasm_opt.as_ref()? {
+            CargoWasmPackProfileWasmOpt::Enabled(false) => return None,
             CargoWasmPackProfileWasmOpt::Enabled(true) => {
-                Some(vec!["-O".to_string(), "--debuginfo".to_string()])
+                vec!["-O".to_string(), "--debuginfo".to_string()]
             }
-            CargoWasmPackProfileWasmOpt::ExplicitArgs(s) => Some(s.clone()),
+            CargoWasmPackProfileWasmOpt::ExplicitArgs(s) => s.clone(),
+        };
+        if !args
+            .iter()
+            .any(|arg| arg == "--enable-simd" || arg == "--disable-simd")
+        {
+            args.push("--enable-simd".to_string());
         }
+        Some(args)
     }
 }
 
@@ -723,5 +741,76 @@ mod tests {
         let deps =
             wasm_bindgen_npm_dependencies(r#"{"type": "module", "dependencies": {}}"#).unwrap();
         assert!(deps.is_none());
+    }
+
+    #[test]
+    fn default_profile_wasm_opt_args() {
+        let profiles = CargoWasmPackProfiles::default();
+        assert_eq!(profiles.dev.wasm_opt_args(), None);
+        assert_eq!(
+            profiles.release.wasm_opt_args(),
+            Some(vec![
+                "-O".to_string(),
+                "--debuginfo".to_string(),
+                "--enable-simd".to_string(),
+            ])
+        );
+        assert_eq!(
+            profiles.profiling.wasm_opt_args(),
+            Some(vec![
+                "-O3".to_string(),
+                "--debuginfo".to_string(),
+                "--enable-simd".to_string(),
+            ])
+        );
+        assert_eq!(
+            profiles.custom.wasm_opt_args(),
+            Some(vec![
+                "-O".to_string(),
+                "--debuginfo".to_string(),
+                "--enable-simd".to_string(),
+            ])
+        );
+    }
+
+    #[test]
+    fn explicit_wasm_opt_args_and_overrides() {
+        let disabled: CargoWasmPackProfile = toml::from_str("wasm-opt = false").unwrap();
+        assert_eq!(disabled.wasm_opt_args(), None);
+
+        let custom: CargoWasmPackProfile = toml::from_str(r#"wasm-opt = ["-O2"]"#).unwrap();
+        assert_eq!(
+            custom.wasm_opt_args(),
+            Some(vec!["-O2".to_string(), "--enable-simd".to_string()])
+        );
+
+        let already_simd: CargoWasmPackProfile =
+            toml::from_str(r#"wasm-opt = ["-O3", "--enable-simd"]"#).unwrap();
+        assert_eq!(
+            already_simd.wasm_opt_args(),
+            Some(vec!["-O3".to_string(), "--enable-simd".to_string()])
+        );
+
+        let opt_out_simd: CargoWasmPackProfile =
+            toml::from_str(r#"wasm-opt = ["-O", "--disable-simd"]"#).unwrap();
+        assert_eq!(
+            opt_out_simd.wasm_opt_args(),
+            Some(vec!["-O".to_string(), "--disable-simd".to_string()])
+        );
+
+        let profiles: CargoWasmPackProfiles = toml::from_str(
+            r#"
+            [profiling]
+            wasm-opt = false
+            [release]
+            wasm-opt = ["-O3"]
+            "#,
+        )
+        .unwrap();
+        assert_eq!(profiles.profiling.wasm_opt_args(), None);
+        assert_eq!(
+            profiles.release.wasm_opt_args(),
+            Some(vec!["-O3".to_string(), "--enable-simd".to_string()])
+        );
     }
 }

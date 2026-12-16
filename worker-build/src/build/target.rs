@@ -324,12 +324,63 @@ pub fn check_rustc_version() -> Result<String> {
     }
 }
 
+const ENCODED_RUSTFLAGS_SEP: &str = "\x1f";
+const SIMD128_TARGET_FEATURE: &str = "target-feature=+simd128";
+
 /// Append to a space-separated environment variable, preserving user flags.
 fn append_env(name: &str, extra: String) -> String {
     match std::env::var(name) {
         Ok(existing) if !existing.is_empty() => format!("{existing} {extra}"),
         _ => extra,
     }
+}
+
+/// Resolve the `CARGO_ENCODED_RUSTFLAGS` or `RUSTFLAGS` value for `cargo build`.
+///
+/// Combines any `extra_flags` (e.g. from `--panic-unwind` or `--emscripten`)
+/// with `-C target-feature=+simd128` when `enable_simd128` is set and the
+/// caller's flags do not already mention `simd128` (preserving explicit
+/// opt-outs such as `-C target-feature=-simd128`).
+///
+/// Returns `None` when the existing environment should be left untouched.
+fn resolve_rustflags(
+    encoded_rustflags: Option<&str>,
+    rustflags_env: Option<&str>,
+    extra_flags: &[String],
+    enable_simd128: bool,
+) -> Option<(&'static str, String)> {
+    if let Some(encoded) = encoded_rustflags {
+        let mut to_append: Vec<&str> = extra_flags.iter().map(String::as_str).collect();
+        if enable_simd128 && !encoded.contains("simd128") {
+            to_append.push("-C");
+            to_append.push(SIMD128_TARGET_FEATURE);
+        }
+        if to_append.is_empty() {
+            return None;
+        }
+        let appended = to_append.join(ENCODED_RUSTFLAGS_SEP);
+        let value = if encoded.is_empty() {
+            appended
+        } else {
+            format!("{encoded}{ENCODED_RUSTFLAGS_SEP}{appended}")
+        };
+        return Some(("CARGO_ENCODED_RUSTFLAGS", value));
+    }
+
+    let existing = rustflags_env.filter(|s| !s.trim().is_empty());
+    let mut to_append: Vec<&str> = extra_flags.iter().map(String::as_str).collect();
+    if enable_simd128 && !existing.is_some_and(|s| s.contains("simd128")) {
+        to_append.push("-C target-feature=+simd128");
+    }
+    if to_append.is_empty() {
+        return None;
+    }
+    let appended = to_append.join(" ");
+    let value = match existing {
+        Some(existing) => format!("{existing} {appended}"),
+        None => appended,
+    };
+    Some(("RUSTFLAGS", value))
 }
 
 // from https://github.com/alexcrichton/proc-macro2/blob/79e40a113b51836f33214c6d00228934b41bd4ad/build.rs#L44-L61
@@ -492,8 +543,20 @@ pub fn cargo_build_wasm(
         );
     }
 
-    if !rustflags.is_empty() {
-        cmd.env("RUSTFLAGS", append_env("RUSTFLAGS", rustflags.join(" ")));
+    // Enable Wasm SIMD128 by default for `wasm32-unknown-unknown` builds
+    // (V8/workerd has unconditionally supported SIMD128 for years) while
+    // preserving explicit user overrides in `CARGO_ENCODED_RUSTFLAGS` or
+    // `RUSTFLAGS` (e.g. `-C target-feature=-simd128`) and any flags added
+    // above for `--panic-unwind` or `--emscripten`.
+    let encoded_rustflags = std::env::var("CARGO_ENCODED_RUSTFLAGS").ok();
+    let env_rustflags = std::env::var("RUSTFLAGS").ok();
+    if let Some((var, value)) = resolve_rustflags(
+        encoded_rustflags.as_deref(),
+        env_rustflags.as_deref(),
+        &rustflags,
+        emscripten.is_none(),
+    ) {
+        cmd.env(var, value);
     }
 
     // The `cargo` command is executed inside the directory at `path`, so relative paths set via extra options won't work.
@@ -697,10 +760,151 @@ fn profile_env_var(profile: &BuildProfile, key: &str) -> String {
 mod test {
     use super::{
         build_env, debug_value, emscripten_link_args, levels, needs_line_tables, profile_env_var,
-        unit_graph_command, ArtifactDebuginfo, BuildProfile, Levels,
+        resolve_rustflags, unit_graph_command, ArtifactDebuginfo, BuildProfile, Levels,
     };
     use std::path::{Path, PathBuf};
     use std::process::Command;
+
+    #[test]
+    fn test_resolve_rustflags_empty_env() {
+        assert_eq!(
+            resolve_rustflags(None, None, &[], true),
+            Some(("RUSTFLAGS", "-C target-feature=+simd128".to_string()))
+        );
+        assert_eq!(
+            resolve_rustflags(None, Some(""), &[], true),
+            Some(("RUSTFLAGS", "-C target-feature=+simd128".to_string()))
+        );
+        assert_eq!(
+            resolve_rustflags(None, Some("   "), &[], true),
+            Some(("RUSTFLAGS", "-C target-feature=+simd128".to_string()))
+        );
+        assert_eq!(resolve_rustflags(None, None, &[], false), None);
+    }
+
+    #[test]
+    fn test_resolve_rustflags_existing_rustflags() {
+        assert_eq!(
+            resolve_rustflags(None, Some("-C opt-level=3"), &[], true),
+            Some((
+                "RUSTFLAGS",
+                "-C opt-level=3 -C target-feature=+simd128".to_string()
+            ))
+        );
+    }
+
+    #[test]
+    fn test_resolve_rustflags_respects_disable_simd128() {
+        assert_eq!(
+            resolve_rustflags(None, Some("-C target-feature=-simd128"), &[], true),
+            None
+        );
+        assert_eq!(
+            resolve_rustflags(
+                None,
+                Some("-C opt-level=3 -C target-feature=+bulk-memory,-simd128"),
+                &[],
+                true
+            ),
+            None
+        );
+    }
+
+    #[test]
+    fn test_resolve_rustflags_respects_existing_enable_simd128() {
+        assert_eq!(
+            resolve_rustflags(None, Some("-C target-feature=+simd128"), &[], true),
+            None
+        );
+    }
+
+    #[test]
+    fn test_resolve_rustflags_encoded_rustflags() {
+        assert_eq!(
+            resolve_rustflags(Some("-C\x1fopt-level=3"), None, &[], true),
+            Some((
+                "CARGO_ENCODED_RUSTFLAGS",
+                "-C\x1fopt-level=3\x1f-C\x1ftarget-feature=+simd128".to_string()
+            ))
+        );
+        // CARGO_ENCODED_RUSTFLAGS takes precedence over RUSTFLAGS.
+        assert_eq!(
+            resolve_rustflags(
+                Some("-C\x1fopt-level=3"),
+                Some("-C target-feature=-simd128"),
+                &[],
+                true
+            ),
+            Some((
+                "CARGO_ENCODED_RUSTFLAGS",
+                "-C\x1fopt-level=3\x1f-C\x1ftarget-feature=+simd128".to_string()
+            ))
+        );
+        // Empty CARGO_ENCODED_RUSTFLAGS avoids a leading separator.
+        assert_eq!(
+            resolve_rustflags(Some(""), Some("-C opt-level=3"), &[], true),
+            Some((
+                "CARGO_ENCODED_RUSTFLAGS",
+                "-C\x1ftarget-feature=+simd128".to_string()
+            ))
+        );
+        // Explicit opt-out or opt-in in CARGO_ENCODED_RUSTFLAGS is preserved.
+        assert_eq!(
+            resolve_rustflags(Some("-C\x1ftarget-feature=-simd128"), None, &[], true),
+            None
+        );
+        assert_eq!(
+            resolve_rustflags(Some("-C\x1ftarget-feature=+simd128"), None, &[], true),
+            None
+        );
+    }
+
+    #[test]
+    fn test_resolve_rustflags_preserves_extra_flags() {
+        let unwind = vec!["-Cpanic=unwind".to_string()];
+        assert_eq!(
+            resolve_rustflags(None, None, &unwind, true),
+            Some((
+                "RUSTFLAGS",
+                "-Cpanic=unwind -C target-feature=+simd128".to_string()
+            ))
+        );
+        assert_eq!(
+            resolve_rustflags(None, Some("-C target-feature=-simd128"), &unwind, true),
+            Some((
+                "RUSTFLAGS",
+                "-C target-feature=-simd128 -Cpanic=unwind".to_string()
+            ))
+        );
+        assert_eq!(
+            resolve_rustflags(Some("-C\x1fopt-level=3"), None, &unwind, true),
+            Some((
+                "CARGO_ENCODED_RUSTFLAGS",
+                "-C\x1fopt-level=3\x1f-Cpanic=unwind\x1f-C\x1ftarget-feature=+simd128".to_string()
+            ))
+        );
+
+        // Emscripten builds pass their own flags without injecting simd128.
+        let em = vec!["-Crelocation-model=static".to_string()];
+        assert_eq!(
+            resolve_rustflags(None, None, &em, false),
+            Some(("RUSTFLAGS", "-Crelocation-model=static".to_string()))
+        );
+        assert_eq!(
+            resolve_rustflags(None, Some("-C opt-level=2"), &em, false),
+            Some((
+                "RUSTFLAGS",
+                "-C opt-level=2 -Crelocation-model=static".to_string()
+            ))
+        );
+        assert_eq!(
+            resolve_rustflags(Some("-C\x1fopt-level=2"), None, &em, false),
+            Some((
+                "CARGO_ENCODED_RUSTFLAGS",
+                "-C\x1fopt-level=2\x1f-Crelocation-model=static".to_string()
+            ))
+        );
+    }
 
     #[test]
     fn test_emscripten_link_args_source_map_off() {
