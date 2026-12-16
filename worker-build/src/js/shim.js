@@ -1,5 +1,4 @@
-import { WorkerEntrypoint } from "cloudflare:workers";
-import * as exports from "./index_bg.js";
+$IMPORTSimport * as exports from "./index_bg.js";
 
 Error.stackTraceLimit = 100;
 const initState = exports.__worker_init_state();
@@ -35,8 +34,6 @@ function handleResult(result) {
   }
   return result;
 }
-
-class Entrypoint extends WorkerEntrypoint {}
 
 $HANDLERS
 
