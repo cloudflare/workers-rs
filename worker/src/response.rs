@@ -199,6 +199,10 @@ impl Response {
             self.edge_body_available = false;
             if let Some(edge_resp) = self.edge_response.as_ref() {
                 let promise = edge_resp.array_buffer()?;
+                // Calling `arrayBuffer()` immediately locks/disturbs the JS Response body;
+                // mark the cached body as empty so subsequent `.body()`, `.stream()`,
+                // `.into_parts()`, or `.cloned()` calls do not expose a disturbed stream.
+                self.body = OnceCell::from(ResponseBody::Empty);
                 let ab = JsFuture::from(promise).await?;
                 return Ok(Uint8Array::new(&ab).to_vec());
             }
