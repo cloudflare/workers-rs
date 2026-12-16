@@ -200,6 +200,15 @@ impl Headers {
         self.0.delete(name).map_err(Error::from)
     }
 
+    /// Visits every `(name, value)` header pair borrowed from a single batched JS FFI buffer,
+    /// avoiding per-header `String` allocations.
+    pub fn for_each_entry(&self, mut f: impl FnMut(&str, &str)) {
+        let packed = headers_entries_packed(&self.0);
+        for (k, v) in unpack_header_entries(&packed) {
+            f(k, v);
+        }
+    }
+
     /// Returns an iterator allowing to go through all key/value pairs contained in this object.
     pub fn entries(&self) -> HeaderIterator {
         let packed = headers_entries_packed(&self.0);
