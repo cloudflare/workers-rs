@@ -535,7 +535,12 @@ pub fn cargo_build_wasm(
         let levels = read_levels(&cmd, &unit);
         let override_set =
             std::env::var_os(profile_env_var(&profile, "BUILD_OVERRIDE_DEBUG")).is_some();
-        cmd.envs(build_env(levels.as_ref(), &profile, override_set));
+        cmd.envs(build_env(
+            levels.as_ref(),
+            &profile,
+            override_set,
+            emscripten.is_some(),
+        ));
         debuginfo = levels.and_then(|levels| levels.wasm);
     }
 
@@ -655,18 +660,22 @@ fn levels(graph: &[u8], map_unit: &MapUnit) -> Result<Levels> {
 }
 
 /// The environment to add to the build for the debug levels Cargo resolved.
-/// Below `limited`, it raises the profile's `debug`, and keeps build
-/// scripts and proc macros at their level, so that the build compiles them
-/// as it would have.
+/// Below the level the map needs (see [`raised_debug`]), it raises the
+/// profile's `debug`, and keeps build scripts and proc macros at their level,
+/// so that the build compiles them as it would have.
 fn build_env(
     levels: Option<&Levels>,
     profile: &BuildProfile,
     override_set: bool,
+    emscripten: bool,
 ) -> Vec<(String, &'static str)> {
-    let Some(levels) = levels.filter(|c| c.wasm.as_ref().is_some_and(needs_limited)) else {
+    let Some((levels, debug)) = levels.and_then(|levels| {
+        let debug = raised_debug(levels.wasm.as_ref()?, emscripten)?;
+        Some((levels, debug))
+    }) else {
         return Vec::new();
     };
-    let mut env = vec![(profile_env_var(profile, "DEBUG"), "limited")];
+    let mut env = vec![(profile_env_var(profile, "DEBUG"), debug)];
     if let Some(host) = levels.host.as_ref().and_then(debug_value) {
         if !override_set {
             env.push((profile_env_var(profile, "BUILD_OVERRIDE_DEBUG"), host));
@@ -675,18 +684,23 @@ fn build_env(
     env
 }
 
-/// Whether `debuginfo` is below the `limited` a source map needs: DWARF line
-/// tables, and an entry for every function so the map's scopes define each
-/// one. With line tables alone, rustc describes only functions that have
-/// calls inlined into them, and when Binaryen inlines into one of the others,
-/// it gives the range no definition, which Chrome DevTools hides.
-fn needs_limited(debuginfo: &ArtifactDebuginfo) -> bool {
-    matches!(
-        debuginfo,
-        ArtifactDebuginfo::None
-            | ArtifactDebuginfo::LineDirectivesOnly
-            | ArtifactDebuginfo::LineTablesOnly
-    )
+/// The `debug` to raise `debuginfo` to, if it is below what the source map
+/// needs. For wasm-bindgen's map that is `limited`: DWARF line tables, and an
+/// entry for every function so the map's scopes define each one. With line
+/// tables alone, rustc describes only functions that have calls inlined into
+/// them, and when Binaryen inlines into one of the others, it gives the range
+/// no definition, which Chrome DevTools hides. emcc's map has no scopes, so
+/// `--emscripten` builds need only `line-tables-only`.
+fn raised_debug(debuginfo: &ArtifactDebuginfo, emscripten: bool) -> Option<&'static str> {
+    match debuginfo {
+        ArtifactDebuginfo::None | ArtifactDebuginfo::LineDirectivesOnly => Some(if emscripten {
+            "line-tables-only"
+        } else {
+            "limited"
+        }),
+        ArtifactDebuginfo::LineTablesOnly if !emscripten => Some("limited"),
+        _ => None,
+    }
 }
 
 /// `debuginfo` as a Cargo profile's `debug` value.
@@ -718,7 +732,7 @@ fn profile_env_var(profile: &BuildProfile, key: &str) -> String {
 #[cfg(test)]
 mod test {
     use super::{
-        build_env, debug_value, emscripten_link_args, levels, needs_limited, profile_env_var,
+        build_env, debug_value, emscripten_link_args, levels, profile_env_var, raised_debug,
         unit_graph_command, ArtifactDebuginfo, BuildProfile, Levels, MapUnit, WASM32_EMSCRIPTEN,
         WASM32_UNKNOWN,
     };
@@ -757,12 +771,22 @@ mod test {
     }
 
     #[test]
-    fn test_needs_limited() {
-        assert!(needs_limited(&ArtifactDebuginfo::None));
-        assert!(needs_limited(&ArtifactDebuginfo::LineDirectivesOnly));
-        assert!(needs_limited(&ArtifactDebuginfo::LineTablesOnly));
-        assert!(!needs_limited(&ArtifactDebuginfo::Limited));
-        assert!(!needs_limited(&ArtifactDebuginfo::Full));
+    fn test_raised_debug() {
+        use ArtifactDebuginfo::*;
+        for (debuginfo, default, emscripten) in [
+            (None, Some("limited"), Some("line-tables-only")),
+            (
+                LineDirectivesOnly,
+                Some("limited"),
+                Some("line-tables-only"),
+            ),
+            (LineTablesOnly, Some("limited"), Option::None),
+            (Limited, Option::None, Option::None),
+            (Full, Option::None, Option::None),
+        ] {
+            assert_eq!(raised_debug(&debuginfo, false), default, "{debuginfo}");
+            assert_eq!(raised_debug(&debuginfo, true), emscripten, "{debuginfo}");
+        }
     }
 
     #[test]
@@ -799,26 +823,43 @@ mod test {
             build_env(
                 Some(&levels(ArtifactDebuginfo::None, none.clone())),
                 &release,
+                false,
                 false
             ),
             [raise(), host]
         );
         let directives = levels(ArtifactDebuginfo::LineDirectivesOnly, None);
-        assert_eq!(build_env(Some(&directives), &release, false), [raise()]);
+        assert_eq!(
+            build_env(Some(&directives), &release, false, false),
+            [raise()]
+        );
         // A build override the user set, or host units at several levels.
         let zero = levels(ArtifactDebuginfo::None, none);
-        assert_eq!(build_env(Some(&zero), &release, true), [raise()]);
+        assert_eq!(build_env(Some(&zero), &release, true, false), [raise()]);
         let mixed = levels(ArtifactDebuginfo::None, None);
-        assert_eq!(build_env(Some(&mixed), &release, false), [raise()]);
+        assert_eq!(build_env(Some(&mixed), &release, false, false), [raise()]);
         let line_tables = levels(ArtifactDebuginfo::LineTablesOnly, None);
-        assert_eq!(build_env(Some(&line_tables), &release, false), [raise()]);
+        assert_eq!(
+            build_env(Some(&line_tables), &release, false, false),
+            [raise()]
+        );
         for kept in [ArtifactDebuginfo::Limited, ArtifactDebuginfo::Full] {
             let levels = levels(kept, Some(ArtifactDebuginfo::None));
-            assert!(build_env(Some(&levels), &release, false).is_empty());
+            assert!(build_env(Some(&levels), &release, false, false).is_empty());
         }
+        // `--emscripten` builds need only line tables.
+        let emscripten_raise = (
+            "CARGO_PROFILE_RELEASE_DEBUG".to_string(),
+            "line-tables-only",
+        );
+        assert_eq!(
+            build_env(Some(&directives), &release, false, true),
+            [emscripten_raise]
+        );
+        assert!(build_env(Some(&line_tables), &release, false, true).is_empty());
         // The probe failed, or didn't report the bin.
-        assert!(build_env(None, &release, false).is_empty());
-        assert!(build_env(Some(&Levels::default()), &release, false).is_empty());
+        assert!(build_env(None, &release, false, false).is_empty());
+        assert!(build_env(Some(&Levels::default()), &release, false, false).is_empty());
     }
 
     #[test]

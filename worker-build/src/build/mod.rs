@@ -559,9 +559,14 @@ impl Build {
         if !map.has_crate_sources {
             // worker-build raises the debug level itself, so this means it
             // couldn't read the profile, or something overrode the level.
+            let debug = if self.emscripten {
+                "line-tables-only"
+            } else {
+                "limited"
+            };
             PBAR.warn(&format!(
                 "The source map has no locations in {}, which was compiled without DWARF line \
-                 tables. Set `debug = \"limited\"` in the Cargo profile so stack traces \
+                 tables. Set `debug = \"{debug}\"` in the Cargo profile so stack traces \
                  map to your code, and check that no per-package profile, `--config` or \
                  `-Cdebuginfo` in `RUSTFLAGS` turns them off.",
                 self.crate_path.display()
@@ -611,8 +616,8 @@ impl Build {
         Ok(false)
     }
 
-    /// Finish the map wasm-bindgen wrote, which wasm-opt has updated, as for
-    /// `--emscripten`.
+    /// Finish the map wasm-bindgen wrote, and wasm-opt updated if it ran, as
+    /// for `--emscripten`.
     fn step_finish_source_map(&mut self) -> Result<()> {
         let wasm_out = self.wasm_out();
         let map_path = self.out_dir.join(format!("{wasm_out}.map"));
