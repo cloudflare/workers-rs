@@ -706,18 +706,10 @@ impl Build {
         // Without emcc, wasm-bindgen builds the map with `--source-map`. This
         // runs before the build, so without it the build is as without
         // `source-map`.
-        if !self.emscripten
-            && self.source_map
-            && !has_source_map_flag(&bindgen, version, bindgen_override)?
-        {
-            let reason = if bindgen_override {
-                format!("{} has no `--source-map`", bindgen.display())
-            } else {
-                format!("this crate uses {version}")
-            };
+        if !self.emscripten && self.source_map && !has_source_map_flag(version, bindgen_override)? {
             PBAR.warn(&format!(
-                "`source-map` needs wasm-bindgen {} or later, but {reason}, so the build has \
-                 no source map. Update the crate's wasm-bindgen dependency, or set \
+                "`source-map` needs wasm-bindgen {} or later, but this crate uses {version}, so \
+                 the build has no source map. Update the crate's wasm-bindgen dependency, or set \
                  WASM_BINDGEN_BIN to a wasm-bindgen CLI with `--source-map`.",
                 *MIN_SOURCE_MAP_WASM_BINDGEN_VERSION
             ));
@@ -920,18 +912,15 @@ fn wasm_bindgen_flags(profile: &CargoWasmPackProfile, source_map: bool) -> Vec<&
     flags
 }
 
-/// Whether the wasm-bindgen CLI at `path` has `--source-map`: from its
-/// `version`, or for a `WASM_BINDGEN_BIN` override, which may be a
-/// development build whose version doesn't tell, from its `--help`.
-fn has_source_map_flag(path: &Path, version: &str, bindgen_override: bool) -> Result<bool> {
-    if !bindgen_override {
-        return Ok(semver::Version::parse(version)? >= *MIN_SOURCE_MAP_WASM_BINDGEN_VERSION);
+/// Whether the wasm-bindgen CLI has `--source-map`: for the one worker-build
+/// installs, from the crate's wasm-bindgen `version`, which it matches. A
+/// `WASM_BINDGEN_BIN` override is trusted, as for the other version checks;
+/// one without `--source-map` fails with wasm-bindgen's own error.
+fn has_source_map_flag(version: &str, bindgen_override: bool) -> Result<bool> {
+    if bindgen_override {
+        return Ok(true);
     }
-    let output = Command::new(path)
-        .arg("--help")
-        .output()
-        .with_context(|| format!("Failed to run {} --help", path.display()))?;
-    Ok(String::from_utf8_lossy(&output.stdout).contains("--source-map"))
+    Ok(semver::Version::parse(version)? >= *MIN_SOURCE_MAP_WASM_BINDGEN_VERSION)
 }
 
 /// Appends the wasm features worker-build always enables to the profile's `wasm-opt` args.
@@ -1099,12 +1088,13 @@ mod test {
     }
 
     #[test]
-    fn test_has_source_map_flag_from_version() {
-        let unused = Path::new("wasm-bindgen");
-        assert!(!has_source_map_flag(unused, "0.2.130", false).unwrap());
+    fn test_has_source_map_flag() {
+        assert!(!has_source_map_flag("0.2.130", false).unwrap());
         let min = MIN_SOURCE_MAP_WASM_BINDGEN_VERSION.to_string();
-        assert!(has_source_map_flag(unused, &min, false).unwrap());
-        assert!(has_source_map_flag(unused, "1.0.0", false).unwrap());
+        assert!(has_source_map_flag(&min, false).unwrap());
+        assert!(has_source_map_flag("1.0.0", false).unwrap());
+        // An override is trusted, whatever the crate's version.
+        assert!(has_source_map_flag("0.2.130", true).unwrap());
     }
 
     /// A temporary directory for `name`.
@@ -1128,21 +1118,6 @@ mod test {
             .is_err_and(|e| e.kind() == std::io::ErrorKind::ExecutableFileBusy)
         {}
         path
-    }
-
-    #[cfg(unix)]
-    #[test]
-    fn test_has_source_map_flag_asks_override() {
-        let dir = temp_dir("source-map-flag");
-        let with = fake_exe(
-            dir.0.join("with"),
-            "echo '      --source-map  Write a source map'",
-        );
-        let without = fake_exe(dir.0.join("without"), "echo '      --keep-debug'");
-        // The version of an override doesn't count.
-        assert!(has_source_map_flag(&with, "0.2.130", true).unwrap());
-        assert!(!has_source_map_flag(&without, "1.0.0", true).unwrap());
-        assert!(has_source_map_flag(&dir.0.join("missing"), "1.0.0", true).is_err());
     }
 
     /// A module whose `name` section names function 0 `f`, and whose

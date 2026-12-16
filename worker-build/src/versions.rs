@@ -16,9 +16,8 @@ pub(crate) static MIN_WASM_BINDGEN_LIB_VERSION: LazyLock<semver::Version> = vers
 // First release whose --keep-debug output binaryen accepts (wasm-bindgen/wasm-bindgen#5328)
 pub(crate) static MIN_EMSCRIPTEN_DEBUG_WASM_BINDGEN_VERSION: LazyLock<semver::Version> =
     version!("0.2.129");
-// First release with `--source-map`, which builds the source map of
-// non-emscripten builds. PLACEHOLDER: no release has it yet (latest is
-// 0.2.130); set this to the first one with wasm-bindgen/wasm-bindgen#5495.
+// The upcoming, not yet released wasm-bindgen that adds `--source-map`
+// (wasm-bindgen/wasm-bindgen#5495).
 pub(crate) static MIN_SOURCE_MAP_WASM_BINDGEN_VERSION: LazyLock<semver::Version> =
     version!("0.2.131");
 pub(crate) static MIN_RUSTC_VERSION: LazyLock<semver::Version> = version!("1.77.0"); // workers-rs MSRV
