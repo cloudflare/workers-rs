@@ -39,7 +39,8 @@ pub mod __js_sys {
 /// recovery shim). All subsequent external wakes (e.g. `Promise.then` or `setTimeout`) poll the
 /// task directly inside the caller's turn when `POLL_DEPTH == 0`, eliminating the extra
 /// `queueMicrotask` + `Queue` double-hop on every `.await`. Re-entrant wakes (`POLL_DEPTH > 0`)
-/// are deduplicated and deferred via `queueMicrotask`.
+/// and initial polls are batched into a single `Promise.resolve().then(drain)` V8 microtask
+/// (avoiding `workerd`'s JSG `queueMicrotask` C++ crossing and per-wake closure allocation).
 #[cfg(all(target_family = "wasm", not(target_os = "wasi"), panic = "unwind"))]
 pub fn future_to_promise<F>(future: F) -> js_sys::Promise
 where
@@ -391,7 +392,7 @@ mod core {
                 poll_checked_out_task(slot, gen, future);
             }
         } else {
-            // Re-entrant wake from inside an active poll: defer via queueMicrotask.
+            // Re-entrant wake from inside an active poll: defer via the batched Promise microtask.
             let should_schedule = SLAB.with(|slab| {
                 let mut slab = slab.borrow_mut();
                 let Some(entry) = slab.slots.get_mut(slot) else {
@@ -457,22 +458,67 @@ mod runtime {
     use super::core::poll_scheduled;
 
     #[wasm_bindgen(inline_js = "
+const RESOLVED = Promise.resolve();
 const RESOLVERS = [];
 const REJECTORS = [];
+const PENDING = [];
+let drain_scheduled = false;
 let wake_cb = null;
 let instance_id = 0;
 
-export function spawn_promise(slot, gen) {
+function drain() {
+    const len = PENDING.length;
+    if (len === 0) {
+        drain_scheduled = false;
+        return;
+    }
     const id = instance_id;
+    let i = 0;
+    while (i < len) {
+        const slot = PENDING[i++];
+        const gen = PENDING[i++];
+        if (id !== instance_id || wake_cb === null) {
+            PENDING.length = 0;
+            drain_scheduled = false;
+            return;
+        }
+        try {
+            wake_cb(slot, gen);
+        } catch (e) {
+            if (e instanceof WebAssembly.RuntimeError && globalThis.__worker_init_state) {
+                globalThis.__worker_init_state.criticalError = true;
+            }
+            if (i < PENDING.length && id === instance_id) {
+                PENDING.splice(0, i);
+                drain_scheduled = true;
+                RESOLVED.then(drain);
+            } else {
+                PENDING.length = 0;
+                drain_scheduled = false;
+            }
+            throw e;
+        }
+    }
+    if (PENDING.length > len) {
+        PENDING.splice(0, len);
+        drain_scheduled = true;
+        RESOLVED.then(drain);
+    } else {
+        PENDING.length = 0;
+        drain_scheduled = false;
+    }
+}
+
+export function spawn_promise(slot, gen) {
     const p = new Promise((resolve, reject) => {
         RESOLVERS[slot] = resolve;
         REJECTORS[slot] = reject;
     });
-    queueMicrotask(() => {
-        if (id === instance_id && wake_cb !== null) {
-            wake_cb(slot, gen);
-        }
-    });
+    PENDING.push(slot, gen);
+    if (!drain_scheduled) {
+        drain_scheduled = true;
+        RESOLVED.then(drain);
+    }
     return p;
 }
 
@@ -500,16 +546,17 @@ export function init_wake_trampoline(cb) {
 }
 
 export function schedule_wake(slot, gen) {
-    const id = instance_id;
-    queueMicrotask(() => {
-        if (id === instance_id && wake_cb !== null) {
-            wake_cb(slot, gen);
-        }
-    });
+    PENDING.push(slot, gen);
+    if (!drain_scheduled) {
+        drain_scheduled = true;
+        RESOLVED.then(drain);
+    }
 }
 
 export function reset_js_state() {
     instance_id++;
+    PENDING.length = 0;
+    drain_scheduled = false;
     RESOLVERS.length = 0;
     REJECTORS.length = 0;
     wake_cb = null;
