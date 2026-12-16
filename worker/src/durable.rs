@@ -14,6 +14,7 @@ use std::{
     cell::RefCell, fmt::Display, ops::Deref, panic::AssertUnwindSafe, rc::Rc, time::Duration,
 };
 
+use crate::executor::future_to_promise;
 use crate::r2::js_object;
 use crate::{
     container::Container,
@@ -28,7 +29,7 @@ use js_sys::{Boolean as JsBoolean, JsString, Object as JsObject};
 
 use chrono::{DateTime, Utc};
 use futures_util::Future;
-use js_sys::futures::{future_to_promise, JsFuture};
+use js_sys::futures::JsFuture;
 use js_sys::{Map, Number, Object};
 use serde::{de::DeserializeOwned, Serialize};
 use wasm_bindgen::{prelude::*, JsCast};

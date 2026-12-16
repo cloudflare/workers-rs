@@ -56,8 +56,8 @@ impl Future for Delay {
                 let callback_ref = this.closure.get_or_insert_with(move || {
                     let waker = cx.waker().clone();
                     let wake = Box::new(move || {
-                        waker.wake_by_ref();
                         awoken.set(true);
+                        waker.wake_by_ref();
                     });
 
                     Closure::wrap_assert_unwind_safe(wake as _)

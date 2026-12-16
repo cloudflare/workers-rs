@@ -1,10 +1,10 @@
 use std::future::Future;
 use std::panic::AssertUnwindSafe;
 
+use crate::executor::future_to_promise;
 use crate::worker_sys::Context as JsContext;
 use crate::Result;
 
-use js_sys::futures::future_to_promise;
 use serde::de::DeserializeOwned;
 use wasm_bindgen::JsValue;
 

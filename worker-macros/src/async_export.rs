@@ -18,36 +18,52 @@ pub enum Tokio {
     Ambient,
 }
 
+fn async_export_with_target_opts(
+    tokio: Tokio,
+    emscripten_opts: TokenStream,
+    non_emscripten_opts: TokenStream,
+    sig: TokenStream,
+    body: TokenStream,
+) -> TokenStream {
+    let em_opts = if emscripten_opts.is_empty() {
+        emscripten_opts
+    } else {
+        quote! { #emscripten_opts, }
+    };
+    let non_em_opts = if non_emscripten_opts.is_empty() {
+        non_emscripten_opts
+    } else {
+        quote! { #non_emscripten_opts, }
+    };
+    let emscripten_attr = if cfg!(feature = "experimental_tokio") {
+        let mode = match tokio {
+            Tokio::Isolated => quote! { experimental_tokio = "isolated" },
+            Tokio::Ambient => quote! { experimental_tokio },
+        };
+        // The event loop exists on emscripten alone; elsewhere the feature is inert.
+        quote! { #[cfg_attr(target_os = "emscripten", wasm_bindgen(#em_opts #mode))] }
+    } else {
+        quote! { #[cfg_attr(target_os = "emscripten", wasm_bindgen(#em_opts))] }
+    };
+    let non_emscripten_attr = quote! {
+        #[cfg_attr(not(target_os = "emscripten"), wasm_bindgen(#non_em_opts))]
+    };
+    quote! {
+        #emscripten_attr
+        #non_emscripten_attr
+        pub async fn #sig -> ::std::result::Result<::worker::wasm_bindgen::JsValue, ::worker::wasm_bindgen::JsValue> {
+            ::std::panic::AssertUnwindSafe(::worker::observability::in_current_span(async move { #body })).await
+        }
+    }
+}
+
 pub fn async_export(
     tokio: Tokio,
     opts: TokenStream,
     sig: TokenStream,
     body: TokenStream,
 ) -> TokenStream {
-    let opts = if opts.is_empty() {
-        opts
-    } else {
-        quote! { #opts, }
-    };
-    let attr = if cfg!(feature = "experimental_tokio") {
-        let mode = match tokio {
-            Tokio::Isolated => quote! { experimental_tokio = "isolated" },
-            Tokio::Ambient => quote! { experimental_tokio },
-        };
-        // The event loop exists on emscripten alone; elsewhere the feature is inert.
-        quote! {
-            #[cfg_attr(target_os = "emscripten", wasm_bindgen(#opts #mode))]
-            #[cfg_attr(not(target_os = "emscripten"), wasm_bindgen(#opts))]
-        }
-    } else {
-        quote! { #[wasm_bindgen(#opts)] }
-    };
-    quote! {
-        #attr
-        pub async fn #sig -> ::std::result::Result<::worker::wasm_bindgen::JsValue, ::worker::wasm_bindgen::JsValue> {
-            ::std::panic::AssertUnwindSafe(::worker::observability::in_current_span(async move { #body })).await
-        }
-    }
+    async_export_with_target_opts(tokio, opts.clone(), opts, sig, body)
 }
 
 /// The same for a free function, placed in `mod_name` with `uses` in scope.
@@ -57,12 +73,17 @@ pub fn async_export_mod(
     sig: TokenStream,
     body: TokenStream,
 ) -> TokenStream {
-    let export = async_export(
+    let export = async_export_with_target_opts(
         Tokio::Isolated,
         quote! {
             wasm_bindgen=::worker::wasm_bindgen,
             wasm_bindgen_futures=::worker::wasm_bindgen_futures,
             js_sys=::worker::js_sys
+        },
+        quote! {
+            wasm_bindgen=::worker::wasm_bindgen,
+            wasm_bindgen_futures=::worker::executor,
+            js_sys=::worker::executor::__js_sys
         },
         sig,
         body,

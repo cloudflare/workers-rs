@@ -47,6 +47,9 @@ fn init() {
         s.set_instance_id(id + 1);
     });
 
+    #[cfg(target_arch = "wasm32")]
+    crate::executor::reset_js_state();
+
     #[cfg(not(target_os = "emscripten"))]
     wasm_bindgen::handler::set_on_abort(on_abort);
 }
