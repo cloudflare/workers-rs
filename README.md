@@ -685,9 +685,36 @@ pub async fn main(req: Request, env: Env, _ctx: Context) -> Result<Response> {
 Spans nest the way `tracing` spans do: a span is made active again on every poll of the future it
 instruments, so concurrent futures each nest under their own span. `start_span` opens a span
 without making it active, `Span::in_scope` and `Span::instrument` make an existing span active for
-a closure or a future, and `active_span` returns the span active right now. See the
-[`custom-spans` example](./examples/custom-spans) for a `tracing_subscriber::Layer` that records
-`tracing` spans and events as platform spans.
+a closure or a future, and `active_span` returns the span active right now.
+
+### `tracing` integration
+
+With the `tracing` feature, `worker::observability::tracing_layer()` is a
+`tracing_subscriber::Layer` that records every [`tracing`](https://docs.rs/tracing) span as a custom
+span, so `#[instrument]` and `info_span!` show up in the waterfall with their fields as attributes.
+`ERROR` events (so also `#[instrument(err)]`) mark their span as failed, and the
+`tracing-opentelemetry` fields `otel.name`, `otel.status_code` and `otel.status_description` are
+honoured. A `tracing` span nests under its `tracing` parent, or under the active custom span when
+that span is nested inside the parent's, as with an `enter_span` around an `#[instrument]` call.
+Opt-in settings record source locations (`with_location`) and `#[instrument(ret)]` values
+(`with_return_values`), change which events count as errors (`with_error_level`), and apply events
+outside any `tracing` span to the active span (`with_orphan_events`).
+
+```rust
+use tracing_subscriber::prelude::*;
+use worker::observability::{tracing_layer, WorkersInstrument};
+
+#[event(start)]
+fn start() {
+    let _ = tracing_subscriber::registry().with(tracing_layer()).try_init();
+}
+
+// Entering a `tracing` span does not make its custom span active, so runtime spans such as
+// `fetch` nest under it only with `instrument_workers` (or `TracingSpanExt::in_workers_scope`).
+let resp = Fetch::Url(url).send().instrument_workers(tracing::info_span!("upstream")).await?;
+```
+
+See the [`custom-spans` example](./examples/custom-spans).
 
 # Notes and FAQ
 

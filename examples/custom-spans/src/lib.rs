@@ -1,18 +1,20 @@
 //! Custom trace spans in Rust. Deploy with `observability.traces` enabled (see `wrangler.toml`)
 //! and the spans appear in the trace waterfall alongside the automatic `fetch` span.
 
-mod layer;
-
 use futures_util::future::join;
-use layer::WorkersLayer;
-use tracing::{info, instrument};
+use tracing::{info, info_span, instrument};
 use tracing_subscriber::prelude::*;
-use worker::observability::{active_span, enter_span, enter_span_async, SpanStatus};
+use worker::observability::{
+    active_span, enter_span, enter_span_async, tracing_layer, SpanStatus, WorkersInstrument,
+};
 use worker::{event, Context, Env, Error, Fetch, Request, Response, Result};
 
 #[event(start)]
 fn start() {
-    let _ = tracing_subscriber::registry().with(WorkersLayer).try_init();
+    // Mirrors `tracing` spans into custom spans (the `tracing` feature of `worker`).
+    let _ = tracing_subscriber::registry()
+        .with(tracing_layer().with_location(true))
+        .try_init();
 }
 
 #[event(fetch)]
@@ -26,13 +28,15 @@ async fn fetch(req: Request, _env: Env, _ctx: Context) -> Result<Response> {
 
     enter_span_async("handle_request", |span| async move {
         span.set_attribute("http.path", path.as_str());
-        // Recorded by the layer as an attribute on `handle_request`.
         info!(user_id = 42, "request received");
 
-        // Two upstream fetches run concurrently, each nested under its own span.
+        // Two upstream fetches run concurrently, each nested under its own span: one a workers
+        // span, the other a `tracing` span made active with `instrument_workers` so the `fetch`
+        // span nests under it.
         let (a, b) = join(
             enter_span_async("upstream_a", |_| fetch_len("https://example.com/")),
-            enter_span_async("upstream_b", |_| fetch_len("https://example.org/")),
+            fetch_len("https://example.org/")
+                .instrument_workers(info_span!("upstream_b", url = "https://example.org/")),
         )
         .await;
         let (a, b) = match (a, b) {
@@ -65,7 +69,8 @@ async fn fetch_len(url: &str) -> Result<usize> {
     Ok(resp.bytes().await?.len())
 }
 
-/// A plain `tracing` span: the layer records it as a child of `summarize`.
+/// A plain `tracing` span: the layer records it as a child of `summarize`, with `a` and `b` as
+/// attributes.
 #[instrument]
 fn summarize(a: usize, b: usize) -> usize {
     info!("summarizing");
