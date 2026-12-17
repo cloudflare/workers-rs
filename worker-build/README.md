@@ -19,6 +19,28 @@ globs = ["**/*.wasm"]
 type  = "CompiledWasm"
 ```
 
+## cf projects (`cloudflare.config.ts`)
+
+When the crate root has a `cloudflare.config.ts`, the config of the
+[cf](https://www.npmjs.com/package/cf) CLI, worker-build also writes the Worker it built as cf's
+Build Output, `.cloudflare/output/v1`, which `cf deploy --prebuilt` deploys. It loads the config
+with the cf the project installs, through node, so the project needs node and
+`npm install --save-dev cf`. The config's entrypoint is the `index.js` worker-build writes there:
+
+```ts
+// cloudflare.config.ts
+import { defineConfig } from "cf/config";
+import * as entrypoint from "./.cloudflare/output/v1/workers/default/bundle/index.js" with { type: "cf-worker" };
+
+export default defineConfig({
+  worker: { name: "my-worker", entrypoint, compatibilityDate: "2026-11-01" },
+});
+```
+
+`--mode <mode>` evaluates the config in that mode and records it in the Build Output, as
+`cf deploy --prebuilt --mode <mode>` expects. `cf dev` serves the Worker through wrangler, with
+worker-build as its custom build; the `hello-world-cf` template shows the setup.
+
 ## Smaller release builds without Wasm names
 
 Release builds keep Wasm function names, which CPU profiles and stack traces show. Explicit

@@ -68,6 +68,17 @@ npx wrangler deploy
 
 If you would like to have `wrangler` installed on your machine, see instructions in [wrangler repository](https://github.com/cloudflare/workers-sdk/tree/main/packages/wrangler).
 
+To use [cf](https://www.npmjs.com/package/cf), the Cloudflare CLI, instead, start from the
+`hello-world-cf` template, which configures the Worker in `cloudflare.config.ts`:
+
+```bash
+cargo generate cloudflare/workers-rs templates/hello-world-cf
+npm install
+npx cf dev
+```
+
+Its [README](templates/hello-world-cf/README.md) covers building and deploying with cf.
+
 ## `http` Feature
 
 `worker` `0.0.21` introduced an `http` feature flag which starts to replace custom types with widely used types from the [`http`](https://docs.rs/http/latest/http/) crate.
