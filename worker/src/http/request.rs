@@ -5,8 +5,10 @@ use crate::{http::redirect::RequestRedirect, AbortSignal};
 use worker_sys::ext::RequestExt;
 
 use crate::http::body::BodyStream;
-use crate::http::header::{header_map_from_web_sys_headers, web_sys_headers_from_header_map};
+use crate::http::header::web_sys_headers_from_header_map;
+use crate::packed_ffi::{request_meta_packed, unpack_request_meta};
 use bytes::Bytes;
+use http::header::{HeaderName, HeaderValue};
 
 fn version_from_string(version: &str) -> http::Version {
     match version {
@@ -22,14 +24,21 @@ fn version_from_string(version: &str) -> http::Version {
 /// **Requires** `http` feature. Convert [`web_sys::Request`](web_sys::Request)
 /// to [`worker::HttpRequest`](crate::HttpRequest)
 pub fn from_wasm(req: web_sys::Request) -> Result<http::Request<Body>> {
+    let packed = request_meta_packed(&req);
+    let (method, url, headers_iter) = unpack_request_meta(&packed);
     let mut builder = http::request::Builder::new()
-        .uri(req.url())
+        .uri(url)
         .extension(AbortSignal::from(req.signal()))
         .extension(RequestRedirect::from(req.redirect()))
-        .method(&*req.method());
+        .method(method);
 
     if let Some(headers) = builder.headers_mut() {
-        header_map_from_web_sys_headers(req.headers(), headers)?;
+        for (key, value) in headers_iter {
+            headers.append(
+                HeaderName::from_bytes(key.as_bytes())?,
+                HeaderValue::from_bytes(value.as_bytes())?,
+            );
+        }
     }
 
     if let Some(cf) = req.cf() {

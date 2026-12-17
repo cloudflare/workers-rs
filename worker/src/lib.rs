@@ -206,7 +206,7 @@ pub use crate::error::{
 };
 pub use crate::fetcher::Fetcher;
 pub use crate::formdata::*;
-pub use crate::global::Fetch;
+pub use crate::global::{Fetch, FetchBytesResponse};
 pub use crate::headers::Headers;
 pub use crate::http::Method;
 pub use crate::hyperdrive::*;
@@ -269,6 +269,7 @@ mod http;
 mod hyperdrive;
 pub mod kv;
 pub mod observability;
+mod packed_ffi;
 #[cfg(feature = "queue")]
 mod queue;
 mod r2;

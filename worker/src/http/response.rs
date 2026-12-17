@@ -1,5 +1,6 @@
 use super::header::{header_map_from_web_sys_headers, web_sys_headers_from_header_map};
 use crate::http::body::Body;
+use crate::packed_ffi::{new_response_empty_packed, new_response_stream_packed, pack_entry};
 use crate::HttpResponse;
 use crate::Result;
 use crate::WebSocket;
@@ -20,18 +21,52 @@ pub fn to_wasm<B>(mut res: http::Response<B>) -> Result<web_sys::Response>
 where
     B: http_body::Body<Data = Bytes> + 'static,
 {
+    let status = res.status().as_u16();
+    let ws = res.extensions_mut().remove::<WebSocket>();
+    let encode_body = res.extensions_mut().remove::<EncodeBody>();
+    let cf = res.extensions_mut().remove::<CfResponseProperties>();
+
+    let use_fused =
+        ws.is_none() && cf.is_none() && !matches!(encode_body, Some(EncodeBody::Manual));
+
+    if use_fused {
+        let mut packed = String::with_capacity(res.headers().len() * 48);
+        for (key, value) in res.headers().iter() {
+            let value = std::str::from_utf8(value.as_bytes())?;
+            pack_entry(&mut packed, key.as_str(), value);
+        }
+        let body = res.into_body();
+        if body.is_end_stream() {
+            return Ok(new_response_empty_packed(status, &packed)?);
+        }
+        let exact_length = body.size_hint().exact();
+        let stream = wasm_streams::ReadableStream::from_stream(BodyStream::new(body)).into_raw();
+        let readable_stream = match exact_length {
+            Some(length) => {
+                let fixed = worker_sys::FixedLengthStream::new_big_int(BigInt::from(length))?;
+                stream.pipe_through(fixed.unchecked_ref())
+            }
+            None => stream,
+        };
+        return Ok(new_response_stream_packed(
+            &readable_stream,
+            status,
+            &packed,
+        )?);
+    }
+
     let headers = web_sys_headers_from_header_map(res.headers())?;
     let mut init = ResponseBuilder::new()
-        .with_status(res.status().as_u16())
+        .with_status(status)
         .with_headers(Headers(headers));
 
-    if let Some(ws) = res.extensions_mut().remove::<WebSocket>() {
+    if let Some(ws) = ws {
         init = init.with_websocket(ws);
     }
-    if let Some(encode_body) = res.extensions_mut().remove::<EncodeBody>() {
+    if let Some(encode_body) = encode_body {
         init = init.with_encode_body(encode_body);
     }
-    if let Some(CfResponseProperties(obj)) = res.extensions_mut().remove::<CfResponseProperties>() {
+    if let Some(CfResponseProperties(obj)) = cf {
         init = init.with_cf_raw(obj);
     }
 
