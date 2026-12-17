@@ -245,6 +245,16 @@ pub async fn handle(
             builder.from_bytes(bytes)
         }
 
+        ("POST", ["stream-error"]) => {
+            let error = Error::from(req.text().await?);
+            let source = futures_util::stream::iter([Err::<Vec<u8>, _>(error)]);
+            let mut stream = ByteStream::from(readable_stream_from(source));
+            match stream.next().await.transpose()? {
+                None => Response::builder().status(204).empty(),
+                Some(chunk) => Response::builder().from_bytes(chunk),
+            }
+        }
+
         ("GET", ["html"]) => Response::builder().status(201).from_html("<b>hi</b>"),
         ("GET", ["empty"]) => Response::builder().status(204).empty(),
         ("GET", ["teapot"]) => Response::builder().error("short and stout", 418),
