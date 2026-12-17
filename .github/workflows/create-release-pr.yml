@@ -25,12 +25,14 @@ jobs:
           # The release notes look up the PR that added each changeset.
           fetch-depth: 0
       - name: Check for unreleased SDK dependencies
+        shell: python
         run: |
-          if grep -q 'path = "vendor-patches/' Cargo.toml; then
-            echo "::error::Release requires published js-sys-compatible dependencies. Replace the vendored patches first."
-            exit 1
-          fi
-          rustup toolchain install
+          import tomllib
+          with open("Cargo.toml", "rb") as manifest:
+              patches = tomllib.load(manifest).get("patch", {}).get("crates-io", {})
+          if patches:
+              raise SystemExit("Replace workspace patches with published dependencies before release: " + ", ".join(patches))
+      - run: rustup toolchain install
       - uses: chainguard-dev/actions/setup-gitsign@main
       - uses: cargo-bins/cargo-binstall@main
       - name: Install cargo-release
@@ -59,9 +61,6 @@ jobs:
           fi
           echo "version=$NEW_VERSION" >> "$GITHUB_OUTPUT"
           find .changeset -name '*.md' ! -name README.md -exec git rm -q {} +
-      - name: Remove local patch references
-        run: |
-          sed -i '/\[patch\.crates-io\]/,$d' Cargo.toml
       - name: Check semver
         uses: obi1kenobi/cargo-semver-checks-action@v2
         continue-on-error: true
