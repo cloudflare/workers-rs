@@ -435,11 +435,12 @@ pub fn cargo_build_wasm(
         }
     }
 
-    cmd.arg("--target").arg(if emscripten.is_some() {
+    let target = if emscripten.is_some() {
         WASM32_EMSCRIPTEN
     } else {
         WASM32_UNKNOWN
-    });
+    };
+    cmd.arg("--target").arg(target);
 
     // Tell wasm-bindgen's proc-macro to use `js_sys::futures` instead of
     // `wasm_bindgen_futures`. We pass this as an environment variable rather
@@ -448,21 +449,25 @@ pub fn cargo_build_wasm(
     // env var at expansion time.
     cmd.env("WASM_BINDGEN_USE_JS_SYS", "1");
 
-    // When panic_unwind is enabled, rebuild std with panic=unwind and pass
-    // `-Cpanic=unwind`. Combine with any user-provided RUSTFLAGS so we
-    // don't clobber their flags.
-    let mut rustflags: Vec<String> = Vec::new();
+    // Cargo takes flags from only one source. Resolve that choice before adding ours.
+    let config = cargo_config2::Config::load_with_cwd(std::path::absolute(path)?)?;
+    let mut rustflags = config.rustflags(target)?.unwrap_or_default();
+    rustflags.push("--cfg=js_sys_unstable_apis");
     if panic_unwind {
         cmd.arg("-Z").arg("build-std=std,panic_unwind");
-        rustflags.push("-Cpanic=unwind".into());
+        rustflags.push("-Cpanic=unwind");
     }
 
     if let Some(em) = &emscripten {
-        rustflags.extend(emscripten::RUSTFLAGS.iter().map(|f| f.to_string()));
+        rustflags
+            .flags
+            .extend(emscripten::RUSTFLAGS.iter().map(|f| f.to_string()));
         if em.tokio {
-            rustflags.extend(emscripten::TOKIO_RUSTFLAGS.iter().map(|f| f.to_string()));
+            rustflags
+                .flags
+                .extend(emscripten::TOKIO_RUSTFLAGS.iter().map(|f| f.to_string()));
         }
-        rustflags.extend(emscripten_link_args(em.source_map));
+        rustflags.flags.extend(emscripten_link_args(em.source_map));
         cmd.env(
             "CARGO_TARGET_WASM32_UNKNOWN_EMSCRIPTEN_LINKER",
             em.toolchain.emcc(),
@@ -492,16 +497,7 @@ pub fn cargo_build_wasm(
         );
     }
 
-    if rustflags.is_empty() && std::env::var_os("RUSTFLAGS").is_none() {
-        // Extend the project's target flags rather than replacing them with RUSTFLAGS.
-        cmd.args([
-            "--config",
-            "target.wasm32-unknown-unknown.rustflags=['--cfg=js_sys_unstable_apis']",
-        ]);
-    } else {
-        rustflags.push("--cfg=js_sys_unstable_apis".into());
-        cmd.env("RUSTFLAGS", append_env("RUSTFLAGS", rustflags.join(" ")));
-    }
+    cmd.env("CARGO_ENCODED_RUSTFLAGS", rustflags.encode()?);
 
     // The `cargo` command is executed inside the directory at `path`, so relative paths set via extra options won't work.
     // To remedy the situation, all detected paths are converted to absolute paths.
@@ -938,6 +934,33 @@ mod test {
     impl Drop for TempDir {
         fn drop(&mut self) {
             let _ = std::fs::remove_dir_all(&self.0);
+        }
+    }
+
+    #[test]
+    fn test_project_rustflags() {
+        let dir = TempDir(std::env::temp_dir().join(format!("wb-flags-{}", std::process::id())));
+        let dir = &dir.0;
+        std::fs::create_dir_all(dir.join(".cargo")).unwrap();
+        std::fs::write(
+            dir.join("Cargo.toml"),
+            "[package]\nname='flags'\nversion='0.1.0'\nedition='2021'\n[lib]\npath='lib.rs'\n[workspace]\n",
+        )
+        .unwrap();
+        std::fs::write(
+            dir.join("lib.rs"),
+            r#"#![allow(unexpected_cfgs)]
+               #[cfg(not(project))] compile_error!("missing project flag");
+               #[cfg(not(js_sys_unstable_apis))] compile_error!("missing SDK flag");"#,
+        )
+        .unwrap();
+        for table in ["build", "target.wasm32-unknown-unknown"] {
+            std::fs::write(
+                dir.join(".cargo/config.toml"),
+                format!("[{table}]\nrustflags=['--cfg=project']\n"),
+            )
+            .unwrap();
+            super::cargo_build_wasm(dir, BuildProfile::Dev, &[], false, None).unwrap();
         }
     }
 

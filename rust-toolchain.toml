@@ -1,4 +1,5 @@
 [toolchain]
-channel = "stable"
+channel = "1.100.1"
 profile = "default"
 components = ["rust-analyzer"]
+targets = ["wasm32-unknown-unknown"]

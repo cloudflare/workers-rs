@@ -18,7 +18,7 @@ jobs:
       - uses: actions/checkout@v4
         with:
           submodules: true
-      - uses: dtolnay/rust-toolchain@stable
+      - run: rustup toolchain install
       - run: cargo test --locked -p worker-build -p worker-codegen
 
   compat:
@@ -28,10 +28,7 @@ jobs:
       - uses: actions/checkout@v4
         with:
           submodules: true
-      - uses: dtolnay/rust-toolchain@stable
-        with:
-          targets: wasm32-unknown-unknown
-          components: rustfmt, clippy
+      - run: rustup toolchain install
       - uses: actions/setup-node@v4
         with:
           node-version: 26
@@ -44,7 +41,7 @@ jobs:
             target
             ts-gen/target
             wasm-bindgen/target
-          key: ${{ runner.os }}-compat-${{ hashFiles('Cargo.lock', 'ts-gen/Cargo.lock', 'wasm-bindgen/Cargo.toml') }}
+          key: ${{ runner.os }}-compat-${{ hashFiles('rust-toolchain.toml', 'Cargo.lock', 'ts-gen/Cargo.lock', 'wasm-bindgen/Cargo.toml') }}
       - run: npm ci
       - run: npm run generate
       - run: git diff --exit-code worker/src/bindings.rs
