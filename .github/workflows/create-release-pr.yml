@@ -54,7 +54,6 @@ jobs:
           find .changeset -name '*.md' ! -name README.md -exec git rm -q {} +
       - name: Remove local patch references
         run: |
-          sed -i 's|, path = "./wasm-bindgen[^"]*"||g' Cargo.toml
           sed -i '/\[patch\.crates-io\]/,$d' Cargo.toml
       - name: Check semver
         uses: obi1kenobi/cargo-semver-checks-action@v2

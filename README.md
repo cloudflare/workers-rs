@@ -22,11 +22,11 @@ other binding types. An `http` handler can take `HttpRequest` and return
 
 ## Development
 
-Use stable Rust with the `wasm32-unknown-unknown` target, Node 26 and npm 11.
+Use rustup, Node 26 and npm 11. `rust-toolchain.toml` pins the compiler and Wasm target.
 
 ```sh
 git submodule update --init
-rustup target add wasm32-unknown-unknown
+rustup toolchain install
 npm ci
 npm run generate
 npm run lint

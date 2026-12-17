@@ -1168,6 +1168,7 @@ mod test {
             dir.join("lib.rs"),
             r#"#![allow(unexpected_cfgs)]
                #[cfg(not(project))] compile_error!("missing project flag");
+               #[cfg(not(js_sys_unstable_apis))] compile_error!("missing SDK flag");
                #[cfg(not(target_feature = "simd128"))] compile_error!("missing simd128");"#,
         )
         .unwrap();
