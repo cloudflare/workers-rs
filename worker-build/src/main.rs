@@ -466,14 +466,14 @@ mod handler_tests {
     #[test]
     fn generates_plain_object_for_standard_handlers() {
         let (imports, with_recovery) = generate_handlers_from_content_with_options(
-            "export function fetch() {}\nexport function queue() {}\nexport function scheduled() {}\n",
+            "export function fetch() {}\nexport function queue() {}\nexport function scheduled() {}\nexport function email() {}\n",
             true,
             false,
         );
         assert!(imports.is_empty());
         assert!(with_recovery.contains("const Entrypoint = {};"));
         assert!(!with_recovery.contains("WorkerEntrypoint"));
-        for name in ["fetch", "queue", "scheduled"] {
+        for name in ["fetch", "queue", "scheduled", "email"] {
             assert!(with_recovery.contains(&format!(
                 "Entrypoint.{name} = function {name}(arg, env, ctx)"
             )));
