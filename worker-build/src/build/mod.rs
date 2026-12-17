@@ -559,14 +559,9 @@ impl Build {
         if !map.has_crate_sources {
             // worker-build raises the debug level itself, so this means it
             // couldn't read the profile, or something overrode the level.
-            let debug = if self.emscripten {
-                "line-tables-only"
-            } else {
-                "limited"
-            };
             PBAR.warn(&format!(
                 "The source map has no locations in {}, which was compiled without DWARF line \
-                 tables. Set `debug = \"{debug}\"` in the Cargo profile so stack traces \
+                 tables. Set `debug = \"limited\"` in the Cargo profile so stack traces \
                  map to your code, and check that no per-package profile, `--config` or \
                  `-Cdebuginfo` in `RUSTFLAGS` turns them off.",
                 self.crate_path.display()
