@@ -390,9 +390,9 @@ fn emscripten_link_args(source_map: bool) -> Vec<String> {
 
 /// Run `cargo build` targetting `wasm32-unknown-unknown`, or
 /// `wasm32-unknown-emscripten` with emcc as the linker. For builds with a
-/// source map, which pass `map_unit`, raises the profile's debug level to
-/// `limited` if that unit's is lower, and returns the unit's level as Cargo
-/// resolved it.
+/// source map, which pass `map_unit`, raises the profile's debug level if that
+/// unit's is lower, to `limited`, or `line-tables-only` for `--emscripten`
+/// (see [`raised_debug`]), and returns the unit's level as Cargo resolved it.
 pub fn cargo_build_wasm(
     path: &Path,
     profile: BuildProfile,
