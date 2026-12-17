@@ -48,8 +48,8 @@ source-map = true
 
 For default builds, wasm-bindgen builds the map from DWARF with `--source-map`, including the
 scopes of inlined calls. For the scopes to describe every function, worker-build raises the Cargo
-profile's `debug` to `limited`, dependencies included; build scripts and proc macros keep theirs,
-and a per-package `debug` for the crate still wins. The deployed module keeps the DWARF only with
+profile's `debug` to `limited`, dependencies included, and warns that it did; build scripts and
+proc macros keep theirs, and a per-package `debug` for the crate still wins. The deployed module keeps the DWARF only with
 `dwarf-debug-info = true`. This needs wasm-bindgen 0.2.131 or later; with an older one the build
 warns and has no map. A `WASM_BINDGEN_BIN` is trusted to have `--source-map`, and wasm-bindgen
 fails the build if it doesn't. `--emscripten` builds get the map from emcc and need wasm-bindgen

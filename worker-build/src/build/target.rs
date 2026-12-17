@@ -535,6 +535,12 @@ pub fn cargo_build_wasm(
         let levels = read_levels(&cmd, &unit);
         let override_set =
             std::env::var_os(profile_env_var(&profile, "BUILD_OVERRIDE_DEBUG")).is_some();
+        let warning = levels
+            .as_ref()
+            .and_then(|levels| raise_warning(levels.wasm.as_ref()?, emscripten.is_some()));
+        if let Some(warning) = warning {
+            PBAR.warn(&warning);
+        }
         cmd.envs(build_env(
             levels.as_ref(),
             &profile,
@@ -703,6 +709,21 @@ fn raised_debug(debuginfo: &ArtifactDebuginfo, emscripten: bool) -> Option<&'sta
     }
 }
 
+/// The warning for a build whose `debug` worker-build raises for the source
+/// map, so that it isn't compiled at another level than the profile says
+/// without saying so, even at Cargo's default.
+fn raise_warning(debuginfo: &ArtifactDebuginfo, emscripten: bool) -> Option<String> {
+    let to = raised_debug(debuginfo, emscripten)?;
+    let from = match debug_value(debuginfo)? {
+        value if value.parse::<u8>().is_ok() => value.to_string(),
+        value => format!("\"{value}\""),
+    };
+    Some(format!(
+        "`source-map = true` needs `debug = \"{to}\"`, so worker-build compiles this build, \
+         dependencies included, with it instead of the profile's `debug = {from}`."
+    ))
+}
+
 /// `debuginfo` as a Cargo profile's `debug` value.
 fn debug_value(debuginfo: &ArtifactDebuginfo) -> Option<&'static str> {
     Some(match debuginfo {
@@ -732,9 +753,9 @@ fn profile_env_var(profile: &BuildProfile, key: &str) -> String {
 #[cfg(test)]
 mod test {
     use super::{
-        build_env, debug_value, emscripten_link_args, levels, profile_env_var, raised_debug,
-        unit_graph_command, ArtifactDebuginfo, BuildProfile, Levels, MapUnit, WASM32_EMSCRIPTEN,
-        WASM32_UNKNOWN,
+        build_env, debug_value, emscripten_link_args, levels, profile_env_var, raise_warning,
+        raised_debug, unit_graph_command, ArtifactDebuginfo, BuildProfile, Levels, MapUnit,
+        WASM32_EMSCRIPTEN, WASM32_UNKNOWN,
     };
     use crate::build::utils::TempDir;
     use std::path::Path;
@@ -787,6 +808,29 @@ mod test {
             assert_eq!(raised_debug(&debuginfo, false), default, "{debuginfo}");
             assert_eq!(raised_debug(&debuginfo, true), emscripten, "{debuginfo}");
         }
+    }
+
+    #[test]
+    fn test_raise_warning() {
+        let warning = raise_warning(&ArtifactDebuginfo::None, false).unwrap();
+        assert!(warning.contains("`debug = \"limited\"`"), "{warning}");
+        assert!(warning.contains("`debug = 0`"), "{warning}");
+        let warning = raise_warning(&ArtifactDebuginfo::LineTablesOnly, false).unwrap();
+        assert!(
+            warning.contains("`debug = \"line-tables-only\"`"),
+            "{warning}"
+        );
+        let warning = raise_warning(&ArtifactDebuginfo::None, true).unwrap();
+        assert!(
+            warning.contains("`debug = \"line-tables-only\"`"),
+            "{warning}"
+        );
+        // No warning without a raise.
+        assert_eq!(
+            raise_warning(&ArtifactDebuginfo::LineTablesOnly, true),
+            None
+        );
+        assert_eq!(raise_warning(&ArtifactDebuginfo::Limited, false), None);
     }
 
     #[test]
