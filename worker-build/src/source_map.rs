@@ -2,39 +2,17 @@
 //! linked module when linking with `-gsource-map`.
 
 use std::fs;
-use std::ops::Range;
 use std::path::{Path, PathBuf};
 use std::process::Command;
 
-use anyhow::{anyhow, bail, Context, Result};
+use anyhow::{anyhow, Context, Result};
 use path_clean::PathClean;
 
 use crate::wasm_util::{
-    append_u32_leb128, append_wasm_name, ensure_wasm_header, read_u32_leb128, read_wasm_name,
+    append_u32_leb128, append_wasm_name, custom_section, function_names, remove_custom_section,
 };
 
 const SOURCE_MAPPING_URL: &str = "sourceMappingURL";
-
-/// The byte range of the custom section called `name`, if the module has one.
-fn custom_section(wasm: &[u8], name: &str) -> Result<Option<Range<usize>>> {
-    let mut pos = 0;
-    ensure_wasm_header(wasm, &mut pos)?;
-    while pos < wasm.len() {
-        let start = pos;
-        let id = wasm[pos];
-        pos += 1;
-        let len = read_u32_leb128(wasm, &mut pos)? as usize;
-        let end = pos
-            .checked_add(len)
-            .filter(|end| *end <= wasm.len())
-            .ok_or_else(|| anyhow!("invalid wasm section length"))?;
-        if id == 0 && read_wasm_name(wasm, &mut pos, end)? == name {
-            return Ok(Some(start..end));
-        }
-        pos = end;
-    }
-    Ok(None)
-}
 
 /// Point the module's `sourceMappingURL` custom section at `url`, replacing
 /// emcc's section or appending one.
@@ -59,57 +37,6 @@ pub(crate) fn set_source_mapping_url(wasm: &[u8], url: &str) -> Result<Vec<u8>> 
         }
     }
     Ok(output)
-}
-
-/// V8's limit on the functions in a module (`kV8MaxWasmFunctions`); a module
-/// with more can't run.
-const MAX_FUNCTIONS: usize = 1_000_000;
-
-/// The names in the function-names subsection of the module's `name`
-/// section, by function index: `""` for functions without one, up to the
-/// highest named index. Empty when the module has no `name` section.
-pub(crate) fn function_names(wasm: &[u8]) -> Result<Vec<String>> {
-    let mut names = Vec::new();
-    let Some(section) = custom_section(wasm, "name")? else {
-        return Ok(names);
-    };
-    let wasm = &wasm[..section.end];
-    let mut pos = section.start + 1;
-    read_u32_leb128(wasm, &mut pos)?;
-    read_wasm_name(wasm, &mut pos, section.end)?;
-    while pos < section.end {
-        let id = wasm[pos];
-        pos += 1;
-        let len = read_u32_leb128(wasm, &mut pos)? as usize;
-        let end = pos
-            .checked_add(len)
-            .filter(|end| *end <= section.end)
-            .ok_or_else(|| anyhow!("invalid name subsection length"))?;
-        if id == 1 {
-            let subsection = &wasm[..end];
-            for _ in 0..read_u32_leb128(subsection, &mut pos)? {
-                let index = read_u32_leb128(subsection, &mut pos)? as usize;
-                if index >= MAX_FUNCTIONS {
-                    bail!("function index {index} in the name section is out of range");
-                }
-                let name = read_wasm_name(subsection, &mut pos, end)?;
-                if index >= names.len() {
-                    names.resize(index + 1, String::new());
-                }
-                names[index] = name.to_string();
-            }
-        }
-        pos = end;
-    }
-    Ok(names)
-}
-
-/// The module without its custom section called `name`.
-pub(crate) fn remove_custom_section(wasm: &[u8], name: &str) -> Result<Vec<u8>> {
-    Ok(match custom_section(wasm, name)? {
-        Some(range) => [&wasm[..range.start], &wasm[range.end..]].concat(),
-        None => wasm.to_vec(),
-    })
 }
 
 /// The source map field that holds the module's function names: entry `i`
@@ -318,6 +245,7 @@ pub(crate) fn relocate_map(
 #[cfg(test)]
 mod test {
     use super::*;
+    use crate::wasm_util::{read_u32_leb128, read_wasm_name};
 
     /// A module with a type, a function and a code section, then `custom`.
     fn module(custom: &[(&str, &[u8])]) -> Vec<u8> {
