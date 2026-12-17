@@ -123,7 +123,8 @@ impl Stream for ByteStream {
             Ok(None) => None,
             // The platform rejects pending reads with "aborted" when the other side goes
             // away; that is the end of the stream, not an error.
-            Err(e) if e.to_string() == "aborted" => None,
+            Err(Error::Js(crate::JsException::Error(e))) if e.message() == "aborted" => None,
+            Err(Error::Js(crate::JsException::Other(value))) if value == "aborted" => None,
             Err(e) => Some(Err(e)),
         };
         if !matches!(item, Some(Ok(_))) {

@@ -24,6 +24,7 @@ use crate::{clear_timeout, set_timeout_with_ms_delay};
 pub struct Delay {
     duration: Duration,
     closure: Option<Closure<dyn FnMut(JsValue)>>,
+    // With Node.js timers the f64 conversion uses Timeout's numeric id, which clearTimeout accepts.
     timeout_id: Option<f64>,
     fired: Rc<Cell<bool>>,
     #[cfg(all(target_os = "emscripten", feature = "experimental_tokio"))]
