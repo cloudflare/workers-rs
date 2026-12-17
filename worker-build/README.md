@@ -13,6 +13,12 @@ command = "cargo install -q worker-build && worker-build --release"
 For a source checkout, use the matching wasm-bindgen and worker-build
 binaries described in the [workspace README](../README.md).
 
+`worker-build` resolves the project's Cargo configuration and environment
+before adding the `js_sys_unstable_apis` cfg. Set compiler flags in
+`.cargo/config.toml`, `RUSTFLAGS` or `CARGO_ENCODED_RUSTFLAGS`. A `--config`
+override for `rustflags` passed through to `cargo build` comes too late:
+the combined `CARGO_ENCODED_RUSTFLAGS` takes precedence.
+
 ## Smaller release builds without Wasm names
 
 Release builds keep Wasm function names, which CPU profiles and stack traces show. Explicit

@@ -6,14 +6,12 @@ impl Default for Headers {
     }
 }
 
+/// Skips invalid pairs. Use `append` to handle the error instead.
 impl<K: AsRef<str>, V: AsRef<str>> FromIterator<(K, V)> for Headers {
     fn from_iter<I: IntoIterator<Item = (K, V)>>(iter: I) -> Self {
         let headers = Headers::default();
         for (name, value) in iter {
-            // `collect` has no error channel: an invalid header rethrows the TypeError.
-            if let Err(err) = headers.append(name.as_ref(), value.as_ref()) {
-                wasm_bindgen::throw_val(err.into());
-            }
+            let _ = headers.append(name.as_ref(), value.as_ref());
         }
         headers
     }
@@ -35,18 +33,15 @@ mod http_impls {
 
     use crate::{Error, Headers, Result};
 
-    /// A header `http` holds as bytes but JS cannot (a non-ASCII value), or a name or
-    /// value the platform rejects, is an error rather than a silently dropped entry.
+    /// Decode header bytes as UTF-8, replacing invalid sequences as the runtime does.
     impl TryFrom<&HeaderMap> for Headers {
         type Error = Error;
 
         fn try_from(map: &HeaderMap) -> Result<Self> {
             let headers = Headers::default();
             for (name, value) in map {
-                let value = value.to_str().map_err(|e| {
-                    Error::Rust(format!("header `{name}` has a non-ASCII value: {e}"))
-                })?;
-                headers.append(name.as_str(), value)?;
+                let value = String::from_utf8_lossy(value.as_bytes());
+                headers.append(name.as_str(), value.as_ref())?;
             }
             Ok(headers)
         }
@@ -69,7 +64,7 @@ mod http_impls {
                 let (name, value) = (String::from(name), String::from(value));
                 let name = HeaderName::from_str(&name)
                     .map_err(|e| Error::Rust(format!("invalid header name `{name}`: {e}")))?;
-                let value = HeaderValue::from_str(&value).map_err(|e| {
+                let value = HeaderValue::from_bytes(value.as_bytes()).map_err(|e| {
                     Error::Rust(format!("header `{name}` has an invalid value: {e}"))
                 })?;
                 map.append(name, value);
