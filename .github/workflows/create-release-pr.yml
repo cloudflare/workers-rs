@@ -24,6 +24,13 @@ jobs:
           submodules: true
           # The release notes look up the PR that added each changeset.
           fetch-depth: 0
+      - name: Check for unreleased SDK dependencies
+        run: |
+          if grep -q 'path = "vendor-patches/' Cargo.toml; then
+            echo "::error::Release requires published js-sys-compatible dependencies. Replace the vendored patches first."
+            exit 1
+          fi
+          rustup toolchain install
       - uses: chainguard-dev/actions/setup-gitsign@main
       - uses: cargo-bins/cargo-binstall@main
       - name: Install cargo-release
@@ -70,7 +77,6 @@ jobs:
           verbose: true
       - name: Build CLI and SDK
         run: |
-          rustup target add wasm32-unknown-unknown
           cargo build -p worker-build
           cargo build --target wasm32-unknown-unknown -p worker
           cargo build --target wasm32-unknown-unknown -p worker --features http

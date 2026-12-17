@@ -20,6 +20,35 @@ to generate its `Env`, reusing the SDK's `KVNamespace`, `D1Database` and
 other binding types. An `http` handler can take `HttpRequest` and return
 `Result<HttpResponse>`.
 
+## Migrating an app
+
+* Remove `worker-sys` and import the generated types from `worker`. For
+  example, use `worker::Headers` directly and `Headers::new()?` to construct
+  one. Fallible methods such as `headers.append(name, value)?` report errors;
+  `collect::<Headers>()` skips invalid entries.
+* Replace the old `worker::Env` parameter with your generated `Env`. For
+  dynamic lookup, take `env: js_sys::Object` and use `EnvExt`, for example
+  `let images: R2Bucket = env.get("IMAGES")?`. Use `ExecutionContext` for the
+  third argument.
+* Point Wrangler's `main` at `build/index.js`. The SDK handles reinitialization
+  after an abort. To log panics, install a hook in `#[event(start)]` as in
+  [the example](compat/src/lib.rs).
+
+To try the SDK before release, add your app as a member of this workspace
+so it inherits the dependency patches. For a crate at `my-app/`, put the
+handler above in `my-app/src/lib.rs` and include this in `my-app/Cargo.toml`:
+
+```toml
+[lib]
+crate-type = ["cdylib"]
+
+[dependencies]
+worker = { path = "../worker" }
+```
+
+Build with the matching tools below, substituting `my-app` for `compat/module`.
+Use the [hello-world template](templates/hello-world) for the Wrangler layout.
+
 ## Development
 
 Use rustup, Node 26 and npm 11. `rust-toolchain.toml` pins the compiler and Wasm target.
