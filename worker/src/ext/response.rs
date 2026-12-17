@@ -87,12 +87,13 @@ impl ResponseInitBuilder {
         Ok(Response::new_with_str_and_init(html, &init)?)
     }
 
-    /// A body of raw bytes.
+    /// A body of raw bytes, defaulting to `application/octet-stream`.
     pub fn from_bytes(self, bytes: impl AsRef<[u8]>) -> Result<Response> {
+        let init = self.with_content_type("application/octet-stream")?;
         // Copied: a view would alias wasm memory, which can move before the body is read.
         Ok(Response::new_with_buffer_and_init(
             Uint8Array::from(bytes.as_ref()),
-            &self.build(),
+            &init,
         )?)
     }
 

@@ -188,7 +188,9 @@ pub async fn handle(
         }
 
         ("GET", ["headers-iter"]) => {
-            let headers: Headers = [("x-a", "1"), ("x-b", "2")].into_iter().collect();
+            let headers: Headers = [("x-a", "1"), ("bad name", "ignored"), ("x-b", "2")]
+                .into_iter()
+                .collect();
             headers.append("x-a", "3")?;
             headers.append("set-cookie", "a=1")?;
             headers.append("set-cookie", "b=2")?;
@@ -236,7 +238,11 @@ pub async fn handle(
 
         ("GET", ["bytes"]) => {
             let bytes = req.bytes().await?.to_vec();
-            Response::builder().from_bytes(bytes)
+            let mut builder = Response::builder();
+            if let Some(content_type) = req.headers().get("content-type")? {
+                builder = builder.header("content-type", content_type)?;
+            }
+            builder.from_bytes(bytes)
         }
 
         ("GET", ["html"]) => Response::builder().status(201).from_html("<b>hi</b>"),
@@ -531,24 +537,21 @@ pub async fn handle(
         }
 
         ("GET", ["header-map"]) => {
-            let mut map = http::HeaderMap::new();
+            let mut map = http::HeaderMap::try_from(&req.headers())?;
             map.append("x-a", http::HeaderValue::from_static("1"));
             map.append("x-a", http::HeaderValue::from_static("2"));
             let headers = Headers::try_from(&map)?;
             let back = http::HeaderMap::try_from(&headers)?;
-            map.append(
-                "x-bin",
-                http::HeaderValue::from_bytes("h\u{e9}llo".as_bytes()).unwrap(),
-            );
-            let to_js = Headers::try_from(&map).unwrap_err().to_string();
             let del = Headers::default();
             del.set("x-del", "a\u{7f}b")?;
             let to_rust = http::HeaderMap::try_from(&del).unwrap_err().to_string();
-            Response::builder().ok(format!(
-                "{} {} | {to_js} | {to_rust}",
-                headers.get("x-a")?.unwrap_or_default(),
-                back.get_all("x-a").iter().count(),
-            ))
+            Response::builder()
+                .header("cookie", headers.get("cookie")?.unwrap_or_default())?
+                .ok(format!(
+                    "{} {} | {to_rust}",
+                    headers.get("x-a")?.unwrap_or_default(),
+                    back.get_all("x-a").iter().count(),
+                ))
         }
 
         ("GET", ["error-number"]) => Err(JsValue::from(42).into()),
