@@ -64,6 +64,10 @@ pub const LINK_ARGS: &[&str] = &[
     // emcc strips the producers section by default; keep the language and
     // processed-by entries the toolchain records in it.
     "-sEMIT_PRODUCERS_SECTION=1",
+    // workerd finds the CPU-limit signal and termination flags through these
+    // exported globals. emcc exports only functions, so name them for wasm-ld.
+    "-Wl,--export-if-defined=__instance_signal",
+    "-Wl,--export-if-defined=__instance_terminated",
     // Leave the glue unminified, so the source map of the bundled Worker
     // points at its real lines instead of one minified line.
     "--minify=0",
