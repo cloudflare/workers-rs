@@ -16,6 +16,7 @@ const SHIM_PLAIN_FILE: &str = include_str!("./js/shim-plain.js");
 pub(crate) mod binary;
 mod build;
 mod build_lock;
+mod cf;
 mod emoji;
 mod emscripten;
 mod lockfile;
@@ -69,6 +70,16 @@ pub fn main() -> Result<()> {
     // IMPORTANT: Build output is always relative to the crate root discovered by
     // `Build::try_from_opts`, not the process current working directory.
     let out_dir = builder.out_dir.clone();
+    let crate_path = builder.crate_path.clone();
+    let mode = builder.mode.clone();
+    let cf_config = cf::config(&crate_path);
+    if mode.is_some() && cf_config.is_none() {
+        anyhow::bail!(
+            "--mode is the mode {} is evaluated in, and {} has none",
+            cf::CONFIG_FILE,
+            crate_path.display()
+        );
+    }
 
     // Acquire the build lock: waits for any concurrent build to finish,
     // then creates a fresh .tmp staging directory with a heartbeat thread.
@@ -126,6 +137,12 @@ pub fn main() -> Result<()> {
     fs::rename(shim_path, output_path(&staging_dir, "index.js"))?;
 
     create_wrapper_alias(&staging_dir)?;
+
+    // Under the lock, so that concurrent builds (a dev server restarting one)
+    // don't interleave their writes to it.
+    if cf_config.is_some() {
+        cf::write_build_output(&crate_path, &staging_dir, mode.as_deref(), VERSION)?;
+    }
 
     remove_stale_sidecars(&out_dir, &staging_dir)?;
     // Swap staging entries into the real output directory and clean up.
@@ -508,6 +525,18 @@ mod test {
         let args: Vec<String> = vec![];
         let result = parse_wasm_pack_opts(args).unwrap();
         assert_eq!(result.out_dir, "build");
+    }
+
+    #[test]
+    fn test_mode() {
+        let args = vec![
+            "--release".to_owned(),
+            "--mode".to_owned(),
+            "staging".to_owned(),
+        ];
+        let result = parse_wasm_pack_opts(args).unwrap();
+        assert_eq!(result.mode.as_deref(), Some("staging"));
+        assert!(result.extra_options.is_empty());
     }
 
     #[test]

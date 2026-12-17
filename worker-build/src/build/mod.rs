@@ -53,6 +53,8 @@ pub struct Build {
     pub panic_unwind: bool,
     pub emscripten: bool,
     pub bin: Option<String>,
+    /// The mode a cf project's config is evaluated in (`--mode`).
+    pub mode: Option<String>,
     pub emscripten_toolchain: Option<emscripten::Toolchain>,
     /// The build writes a source map.
     pub source_map: bool,
@@ -196,6 +198,11 @@ pub struct BuildOptions {
     #[clap(long = "bin", requires = "emscripten")]
     /// The bin target to link for --emscripten when the package has several.
     pub bin: Option<String>,
+
+    #[clap(long = "mode")]
+    /// For a crate with cloudflare.config.ts: the mode to evaluate the config
+    /// in, as `cf dev --mode` and `cf deploy --mode` take it.
+    pub mode: Option<String>,
 }
 
 type BuildStep = fn(&mut Build) -> Result<()>;
@@ -256,6 +263,7 @@ impl Build {
             panic_unwind: build_opts.panic_unwind,
             emscripten: build_opts.emscripten,
             bin: build_opts.bin,
+            mode: build_opts.mode,
             emscripten_toolchain: None,
             source_map: false,
             debuginfo: None,
