@@ -48,7 +48,7 @@ jobs:
           NEW_MINOR=${NEW_VERSION%.*}
           if [ "$OLD_MINOR" != "$NEW_MINOR" ]; then
             sed -i -E "s/^(worker(-macros)? = \{ version = )\"${OLD_MINOR//./\\.}\"/\1\"$NEW_MINOR\"/" templates/*/Cargo.toml.liquid
-            sed -i "s/worker-build@\^${OLD_MINOR//./\\.}/worker-build@^$NEW_MINOR/" templates/*/wrangler.toml
+            sed -i "s/worker-build@\^${OLD_MINOR//./\\.}/worker-build@^$NEW_MINOR/" templates/*/wrangler.toml templates/*/README.md
           fi
           echo "version=$NEW_VERSION" >> "$GITHUB_OUTPUT"
           find .changeset -name '*.md' ! -name README.md -exec git rm -q {} +

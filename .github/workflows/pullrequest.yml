@@ -61,6 +61,11 @@ jobs:
       - name: Make worker-build executable
         run: chmod +x ./target/debug/worker-build
 
+      # The cf template's build loads cloudflare.config.ts with node.
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+
       - uses: cargo-bins/cargo-binstall@main
 
       - name: Install cargo-generate
@@ -87,6 +92,9 @@ jobs:
               echo "Generating $template_name"
               cargo generate --path $template --name "$template_name" --destination ./generated --force --define panic_unwind=false
               cd "generated/$template_name"
+              if [ -f package.json ]; then
+                npm ci --no-audit --no-fund
+              fi
               echo "Building $template_name"
               WASM_BINDGEN_BIN='../../wasm-bindgen/target/debug/wasm-bindgen' ../../target/debug/worker-build
               cd ../..
