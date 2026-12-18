@@ -69,6 +69,75 @@ pub async fn handle_request_init_fetch(
         .await
 }
 
+#[derive(Deserialize)]
+struct FusedEcho {
+    msg: String,
+}
+
+#[worker::send]
+pub async fn handle_fused_ffi(
+    mut req: Request,
+    _env: Env,
+    _data: SomeSharedData,
+) -> Result<Response> {
+    let (meta_method, meta_url, meta_hdr) = req.read_meta(|method, url, headers| {
+        let mut found = None;
+        for (k, v) in headers {
+            if k == "x-meta-check" {
+                found = Some(v.to_string());
+            }
+        }
+        (method, url.to_string(), found)
+    });
+    assert_eq!(meta_method, Method::Post);
+    assert!(meta_url.ends_with("/fused-ffi"));
+    assert_eq!(meta_hdr.as_deref(), Some("hello:world"));
+
+    let payload: FusedEcho = req.json().await?;
+    assert_eq!(payload.msg, "ping");
+
+    let r1 = Fetch::send_bytes("https://cloudflare.com").await?;
+    assert_eq!(r1.status_code(), 200);
+    assert!(!r1.body().is_empty());
+    let mut saw_ct = false;
+    r1.for_each_header(|k, _| {
+        if k == "content-type" {
+            saw_ct = true;
+        }
+    });
+    assert!(saw_ct);
+
+    let r2 = Fetch::send_bytes_with_init(
+        "https://cloudflare.com",
+        &Method::Get,
+        &[("x-fused-hdr", "1")],
+        None,
+    )
+    .await?;
+    assert_eq!(r2.status_code(), 200);
+
+    let r3 = Fetch::send_url_with_parts(
+        "https://cloudflare.com",
+        &Method::Get,
+        &[("x-fused-hdr", "2")],
+        None,
+    )
+    .await?;
+    assert_eq!(r3.status_code(), 200);
+
+    let raw = Response::from_bytes_with_headers(
+        b"fused-ok",
+        201,
+        &[
+            ("content-type", "text/plain"),
+            ("x-fused-out", "a:b"),
+            ("x-multi", "1"),
+            ("x-multi", "2"),
+        ],
+    )?;
+    Ok(Response::from(raw))
+}
+
 #[worker::send]
 pub async fn handle_request_init_fetch_post(
     _req: Request,

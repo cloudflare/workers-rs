@@ -103,6 +103,17 @@ impl Response {
         ResponseBuilder::new().from_stream(stream)
     }
 
+    /// Create a `web_sys::Response` from raw bytes, status code, and `(name, value)` header pairs
+    /// in a single JS FFI crossing without intermediate `Headers` or `ResponseInit` objects.
+    pub fn from_bytes_with_headers(
+        bytes: &[u8],
+        status: u16,
+        headers: &[(&str, &str)],
+    ) -> Result<web_sys::Response> {
+        let packed = crate::packed_ffi::pack_header_slice(headers);
+        crate::packed_ffi::new_response_bytes_packed(bytes, status, &packed).map_err(Error::from)
+    }
+
     /// Create a `Response` using unprocessed text provided. Sets the associated `Content-Type`
     /// header for the `Response` as `text/plain; charset=utf-8`.
     pub fn ok(body: impl Into<String>) -> Result<Self> {
