@@ -71,3 +71,14 @@ pub fn run(mut command: Command, command_name: &str) -> Result<()> {
         )
     }
 }
+
+/// A temporary directory, removed when dropped.
+#[cfg(test)]
+pub(crate) struct TempDir(pub PathBuf);
+
+#[cfg(test)]
+impl Drop for TempDir {
+    fn drop(&mut self) {
+        let _ = fs::remove_dir_all(&self.0);
+    }
+}

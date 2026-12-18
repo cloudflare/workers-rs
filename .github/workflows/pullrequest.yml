@@ -136,6 +136,9 @@ jobs:
               cd ../..
           done
 
+      - name: Check the router example's source map
+        run: node .github/check-source-map.mjs examples/router/build/index_bg.wasm examples/router/build/index_bg.wasm.map examples/router/src/lib.rs
+
   build-emscripten:
     name: Emscripten example
     needs: worker-build

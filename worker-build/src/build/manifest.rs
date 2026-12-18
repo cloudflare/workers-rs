@@ -314,8 +314,7 @@ impl CargoWasmPackProfile {
         self.wasm_bindgen.split_linked_modules.unwrap()
     }
 
-    /// Get this profile's configured `source-map` value: emit a Wasm source map
-    /// for `--emscripten` builds.
+    /// Get this profile's configured `source-map` value: emit a Wasm source map.
     pub fn source_map(&self) -> bool {
         self.source_map.unwrap()
     }
