@@ -7,6 +7,14 @@ describe("subrequest", () => {
     expect(resp.status).toBe(200);
   });
 
+  test("fetch fast path and lazy request fields", async () => {
+    const resp = await mf.dispatchFetch(`${mfUrl}fetch-fast-path`, {
+      headers: { "x-test-hdr": "ok" },
+    });
+    expect(resp.status).toBe(200);
+    expect(await resp.text()).toBe("200 200");
+  });
+
   test("cancelled fetch", async () => {
     const resp = await mf.dispatchFetch(`${mfUrl}cancelled-fetch`);
     expect(await resp.text()).toContain("AbortError");

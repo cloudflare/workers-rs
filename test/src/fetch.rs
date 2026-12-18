@@ -70,6 +70,35 @@ pub async fn handle_request_init_fetch(
 }
 
 #[worker::send]
+pub async fn handle_fetch_fast_path(
+    req: Request,
+    _env: Env,
+    _data: SomeSharedData,
+) -> Result<Response> {
+    assert_eq!(req.url_str(), req.url()?.as_str());
+    assert_eq!(req.method(), Method::Get);
+    assert_eq!(req.path(), "/fetch-fast-path");
+    assert_eq!(req.headers().get("x-test-hdr")?.as_deref(), Some("ok"));
+    let _ = req.cf();
+
+    let constructed = Request::new("https://example.com/hello?q=1", Method::Post)?;
+    assert_eq!(constructed.method(), Method::Post);
+    assert_eq!(constructed.path(), "/hello");
+    assert_eq!(constructed.url_str(), "https://example.com/hello?q=1");
+    assert!(constructed.headers().get("x-missing")?.is_none());
+
+    let mut init = RequestInit::new();
+    init.with_method(Method::Get);
+    let constructed_init = Request::new_with_init("https://cloudflare.com/init", &init)?;
+    assert_eq!(constructed_init.method(), Method::Get);
+    assert_eq!(constructed_init.path(), "/init");
+
+    let r1 = Fetch::send_url("https://cloudflare.com").await?;
+    let r2 = Fetch::send_url_with_init("https://cloudflare.com", &init).await?;
+    Response::ok(format!("{} {}", r1.status_code(), r2.status_code()))
+}
+
+#[worker::send]
 pub async fn handle_request_init_fetch_post(
     _req: Request,
     _env: Env,

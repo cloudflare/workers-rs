@@ -1,3 +1,4 @@
+use std::cell::OnceCell;
 use std::convert::TryFrom;
 
 use crate::{
@@ -17,17 +18,32 @@ use worker_sys::ext::RequestExt;
 
 /// A [Request](https://developer.mozilla.org/en-US/docs/Web/API/Request) representation for
 /// handling incoming and creating outbound HTTP requests.
-#[derive(Debug)]
 pub struct Request {
-    method: Method,
-    path: String,
-    headers: Headers,
-    cf: Option<Cf>,
+    method: OnceCell<Method>,
+    path: OnceCell<String>,
+    headers: OnceCell<Headers>,
+    cf: OnceCell<Option<Cf>>,
     edge_request: web_sys::Request,
     body_used: bool,
     immutable: bool,
 }
 
+impl std::fmt::Debug for Request {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("Request")
+            .field("method", self.method_ref())
+            .field("path", self.path_ref())
+            .field("headers", self.headers())
+            .field("cf", &self.cf())
+            .field("edge_request", &self.edge_request)
+            .field("body_used", &self.body_used)
+            .field("immutable", &self.immutable)
+            .finish()
+    }
+}
+
+// SAFETY: Workers run in a single-threaded wasm32 isolate, so `Request` (including its
+// lazy `OnceCell` caches and JS handles) is never accessed concurrently across threads.
 unsafe impl Send for Request {}
 unsafe impl Sync for Request {}
 
@@ -51,14 +67,40 @@ impl TryFrom<Request> for crate::HttpRequest {
 impl From<web_sys::Request> for Request {
     fn from(req: web_sys::Request) -> Self {
         Self {
-            method: req.method().into(),
-            path: path_from_url(&req.url()),
-            headers: Headers(req.headers()),
-            cf: req.cf().map(Into::into),
+            method: OnceCell::new(),
+            path: OnceCell::new(),
+            headers: OnceCell::new(),
+            cf: OnceCell::new(),
             edge_request: req,
             body_used: false,
             immutable: true,
         }
+    }
+}
+
+/// Parses an HTTP method string into a [`Method`] without allocating an uppercased copy.
+fn method_from_str(m: &str) -> Method {
+    match m {
+        "GET" => Method::Get,
+        "POST" => Method::Post,
+        "HEAD" => Method::Head,
+        "PUT" => Method::Put,
+        "PATCH" => Method::Patch,
+        "DELETE" => Method::Delete,
+        "OPTIONS" => Method::Options,
+        "CONNECT" => Method::Connect,
+        "TRACE" => Method::Trace,
+        "REPORT" => Method::Report,
+        _ if m.eq_ignore_ascii_case("HEAD") => Method::Head,
+        _ if m.eq_ignore_ascii_case("POST") => Method::Post,
+        _ if m.eq_ignore_ascii_case("PUT") => Method::Put,
+        _ if m.eq_ignore_ascii_case("PATCH") => Method::Patch,
+        _ if m.eq_ignore_ascii_case("DELETE") => Method::Delete,
+        _ if m.eq_ignore_ascii_case("OPTIONS") => Method::Options,
+        _ if m.eq_ignore_ascii_case("CONNECT") => Method::Connect,
+        _ if m.eq_ignore_ascii_case("TRACE") => Method::Trace,
+        _ if m.eq_ignore_ascii_case("REPORT") => Method::Report,
+        _ => Method::Get,
     }
 }
 
@@ -70,11 +112,12 @@ fn path_from_url(url: &str) -> String {
     let host_start = match url.find("://") {
         Some(i) => i + 3,
         None => {
-            return if url.starts_with('/') {
-                url.to_string()
+            let path = &url[..url.find(['?', '#']).unwrap_or(url.len())];
+            return if path.starts_with('/') {
+                path.to_string()
             } else {
-                "/".to_string() + url
-            }
+                "/".to_string() + path
+            };
         }
     };
     match url[host_start..].find('/') {
@@ -103,36 +146,50 @@ impl TryFrom<&Request> for web_sys::Request {
 impl Request {
     /// Construct a new `Request` with an HTTP Method.
     pub fn new(uri: &str, method: Method) -> Result<Self> {
-        let init = web_sys::RequestInit::new();
-        init.set_method(method.as_ref());
-        web_sys::Request::new_with_str_and_init(uri, &init)
-            .map(|req| {
-                let mut req: Request = req.into();
-                req.immutable = false;
-                req
-            })
-            .map_err(|e| {
-                Error::JsError(
-                    e.as_string()
-                        .unwrap_or_else(|| "invalid URL or method for Request".to_string()),
-                )
-            })
+        let edge_request = if method == Method::Get {
+            web_sys::Request::new_with_str(uri)
+        } else {
+            let init = web_sys::RequestInit::new();
+            init.set_method(method.as_ref());
+            web_sys::Request::new_with_str_and_init(uri, &init)
+        }
+        .map_err(|e| {
+            Error::JsError(
+                e.as_string()
+                    .unwrap_or_else(|| "invalid URL or method for Request".to_string()),
+            )
+        })?;
+
+        Ok(Self {
+            method: OnceCell::from(method),
+            path: OnceCell::new(),
+            headers: OnceCell::new(),
+            cf: OnceCell::new(),
+            edge_request,
+            body_used: false,
+            immutable: false,
+        })
     }
 
     /// Construct a new `Request` with a `RequestInit` configuration.
     pub fn new_with_init(uri: &str, init: &RequestInit) -> Result<Self> {
-        web_sys::Request::new_with_str_and_init(uri, &init.into())
-            .map(|req| {
-                let mut req: Request = req.into();
-                req.immutable = false;
-                req
-            })
-            .map_err(|e| {
+        let edge_request =
+            web_sys::Request::new_with_str_and_init(uri, &init.into()).map_err(|e| {
                 Error::JsError(
                     e.as_string()
                         .unwrap_or_else(|| "invalid URL or options for Request".to_string()),
                 )
-            })
+            })?;
+
+        Ok(Self {
+            method: OnceCell::from(init.method.clone()),
+            path: OnceCell::new(),
+            headers: OnceCell::new(),
+            cf: OnceCell::new(),
+            edge_request,
+            body_used: false,
+            immutable: false,
+        })
     }
 
     /// Access this request's body encoded as JSON.
@@ -228,7 +285,8 @@ impl Request {
 
     /// Get the `Headers` for this request.
     pub fn headers(&self) -> &Headers {
-        &self.headers
+        self.headers
+            .get_or_init(|| Headers(self.edge_request.headers()))
     }
 
     /// Get a mutable reference to this request's `Headers`.
@@ -239,7 +297,9 @@ impl Request {
                 "Cannot get a mutable reference to an immutable headers object.".into(),
             ));
         }
-        Ok(&mut self.headers)
+        self.headers
+            .get_or_init(|| Headers(self.edge_request.headers()));
+        Ok(self.headers.get_mut().unwrap())
     }
 
     /// Access this request's Cloudflare-specific properties.
@@ -250,17 +310,29 @@ impl Request {
     ///
     /// See [workerd#825](https://github.com/cloudflare/workerd/issues/825)
     pub fn cf(&self) -> Option<&Cf> {
-        self.cf.as_ref()
+        self.cf
+            .get_or_init(|| self.edge_request.cf().map(Into::into))
+            .as_ref()
+    }
+
+    fn method_ref(&self) -> &Method {
+        self.method
+            .get_or_init(|| method_from_str(&self.edge_request.method()))
     }
 
     /// The HTTP Method associated with this `Request`.
     pub fn method(&self) -> Method {
-        self.method.clone()
+        self.method_ref().clone()
+    }
+
+    fn path_ref(&self) -> &String {
+        self.path
+            .get_or_init(|| path_from_url(&self.edge_request.url()))
     }
 
     /// The URL Path of this `Request`.
     pub fn path(&self) -> String {
-        self.path.clone()
+        self.path_ref().clone()
     }
 
     /// Get a mutable reference to this request's path.
@@ -271,7 +343,9 @@ impl Request {
                 "Cannot get a mutable reference to an immutable path.".into(),
             ));
         }
-        Ok(&mut self.path)
+        self.path
+            .get_or_init(|| path_from_url(&self.edge_request.url()));
+        Ok(self.path.get_mut().unwrap())
     }
 
     /// The parsed [`url::Url`] of this `Request`.
@@ -279,6 +353,11 @@ impl Request {
         let url = self.edge_request.url();
         url.parse()
             .map_err(|e| Error::RustError(format!("failed to parse Url from {e}: {url}")))
+    }
+
+    /// The raw URL string of this `Request`, without parsing it into a [`url::Url`].
+    pub fn url_str(&self) -> String {
+        self.edge_request.url()
     }
 
     /// The [`AbortSignal`] of this `Request`. For an incoming request it is aborted when the
@@ -398,6 +477,30 @@ mod test {
         // non-absolute fallbacks retain prior behavior
         assert_eq!(path_from_url("/already/a/path"), "/already/a/path");
         assert_eq!(path_from_url("no-scheme"), "/no-scheme");
+    }
+
+    #[test]
+    fn path_from_url_strips_query_and_fragment() {
+        assert_eq!(path_from_url("https://example.com/a/b?x=1#y"), "/a/b");
+        assert_eq!(path_from_url("https://example.com"), "/");
+        assert_eq!(path_from_url("foo?bar=1"), "/foo");
+        assert_eq!(path_from_url("/foo/bar#frag"), "/foo/bar");
+        assert_eq!(path_from_url("?only=query"), "/");
+    }
+
+    #[test]
+    fn method_from_str_matches_method_from_string() {
+        for input in [
+            "GET", "get", "Get", "HEAD", "head", "POST", "post", "Post", "PUT", "put", "PATCH",
+            "patch", "DELETE", "delete", "OPTIONS", "options", "CONNECT", "connect", "TRACE",
+            "trace", "REPORT", "report", "UNKNOWN", "",
+        ] {
+            assert_eq!(
+                method_from_str(input),
+                Method::from(input.to_string()),
+                "mismatch for {input:?}"
+            );
+        }
     }
 
     /// Used to add additional helper functions to url::Url

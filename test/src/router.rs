@@ -168,6 +168,7 @@ macro_rules! add_routes (
     add_route!($obj, head, "/async", respond_async);
     add_route!($obj, options, format_route!("/{}", "*catchall"), handle_options_catchall);
     add_route!($obj, get, "/request-init-fetch", fetch::handle_request_init_fetch);
+    add_route!($obj, get, "/fetch-fast-path", fetch::handle_fetch_fast_path);
     add_route!($obj, get, "/request-init-fetch-post", fetch::handle_request_init_fetch_post);
     add_route!($obj, get, "/cancelled-fetch", fetch::handle_cancelled_fetch);
     add_route!($obj, get, "/fetch-timeout", fetch::handle_fetch_timeout);
