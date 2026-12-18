@@ -65,6 +65,21 @@ install the toolchain's `rust-src` component (`rustup component add rust-src`). 
 maps several times larger, mostly the standard library's; to leave it out, leave the dev profile's
 `source-map` off. Other profiles' maps have no text.
 
+Dev builds that skip wasm-opt, as the dev profile does by default, also list each function's
+variables in the map, so Chrome DevTools shows them in the Scope pane: worker-build passes
+`--source-map-variables` to wasm-bindgen and needs `debug = "full"`, which Cargo's dev profile
+already uses; a lower `debug` is raised to it, with a warning, and a per-package `debug` for the
+crate still wins. A `WASM_BINDGEN_BIN` without the flag builds the map without them. The
+expressions that read the variables' values make the map several times larger; to leave them out,
+set `source-map-variables = false` in the dev profile. wasm-opt drops the variables, so builds that
+run it don't list them.
+
+```toml
+[package.metadata.wasm-pack.profile.dev]
+source-map = true
+source-map-variables = false
+```
+
 ## Environment Variables
 
 You can override the default binary lookup/download behavior by setting these environment variables:
