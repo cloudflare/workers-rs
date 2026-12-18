@@ -197,10 +197,21 @@ pub fn expand_macro(attr: TokenStream, tokens: TokenStream) -> syn::Result<Token
             #[::worker::consume]
             #target
 
-            #[wasm_bindgen(
-                wasm_bindgen=::worker::wasm_bindgen,
-                wasm_bindgen_futures=::worker::wasm_bindgen_futures,
-                js_sys=::worker::js_sys
+            #[cfg_attr(
+                not(target_os = "emscripten"),
+                wasm_bindgen(
+                    wasm_bindgen=::worker::wasm_bindgen,
+                    wasm_bindgen_futures=::worker::executor,
+                    js_sys=::worker::executor::__js_sys
+                )
+            )]
+            #[cfg_attr(
+                target_os = "emscripten",
+                wasm_bindgen(
+                    wasm_bindgen=::worker::wasm_bindgen,
+                    wasm_bindgen_futures=::worker::wasm_bindgen_futures,
+                    js_sys=::worker::js_sys
+                )
             )]
             impl #target_name {
                 #(#bindgen_methods)*

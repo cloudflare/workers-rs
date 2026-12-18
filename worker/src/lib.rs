@@ -261,6 +261,8 @@ mod dynamic_dispatch;
 pub mod email;
 mod env;
 mod error;
+#[doc(hidden)]
+pub mod executor;
 mod fetcher;
 mod formdata;
 mod global;

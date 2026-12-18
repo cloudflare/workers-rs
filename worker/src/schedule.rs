@@ -1,4 +1,4 @@
-use js_sys::futures::future_to_promise;
+use crate::executor::future_to_promise;
 use std::future::Future;
 use std::panic::AssertUnwindSafe;
 use wasm_bindgen::prelude::*;
