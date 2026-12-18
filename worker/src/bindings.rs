@@ -618,7 +618,7 @@ extern "C" {
 }
 #[wasm_bindgen(experimental_generic_mono)]
 extern "C" {
-    # [wasm_bindgen (extends = Fetcher , extends = Object , is_type_of = [id])]
+    # [wasm_bindgen (extends = Fetcher , extends = Object , is_type_of = { id })]
     #[derive(Debug, Clone, PartialEq, Eq)]
     pub type DurableObjectStub<T = Undefined>;
     #[wasm_bindgen(method, getter)]
@@ -6934,7 +6934,7 @@ impl<Metadata: ::wasm_bindgen::convert::IntoWasmAbi> From<KVNamespaceListKey<Met
 }
 #[wasm_bindgen(experimental_generic_mono)]
 extern "C" {
-    # [wasm_bindgen (extends = Object , is_type_of = [list_complete = false] | [list_complete = true])]
+    # [wasm_bindgen (extends = Object , is_type_of = { list_complete : false | true })]
     #[derive(Debug, Clone, PartialEq, Eq)]
     pub type KVNamespaceListResult<Metadata = JsValue>;
     #[wasm_bindgen(method, getter)]
@@ -9797,7 +9797,7 @@ extern "C" {
 }
 #[wasm_bindgen(experimental_generic_mono)]
 extern "C" {
-    # [wasm_bindgen (extends = R2Object , extends = Object , is_type_of = [body , bodyUsed])]
+    # [wasm_bindgen (extends = R2Object , extends = Object , is_type_of = { body , bodyUsed })]
     #[derive(Debug, Clone, PartialEq, Eq)]
     pub type R2ObjectBody;
     #[wasm_bindgen(method, getter)]
@@ -10566,7 +10566,7 @@ impl From<R2HTTPMetadata> for R2HTTPMetadataBuilder {
 }
 #[wasm_bindgen(experimental_generic_mono)]
 extern "C" {
-    # [wasm_bindgen (extends = Object , is_type_of = [truncated = true] | [truncated = false])]
+    # [wasm_bindgen (extends = Object , is_type_of = { truncated : true | false })]
     #[derive(Debug, Clone, PartialEq, Eq)]
     pub type R2Objects;
     #[wasm_bindgen(method, getter)]
@@ -10887,7 +10887,7 @@ impl<W: ::wasm_bindgen::convert::IntoWasmAbi> From<UnderlyingSink<W>> for Underl
 }
 #[wasm_bindgen(experimental_generic_mono)]
 extern "C" {
-    # [wasm_bindgen (extends = Object , is_type_of = [type = "bytes"])]
+    # [wasm_bindgen (extends = Object , is_type_of = { type : "bytes" })]
     #[derive(Debug, Clone, PartialEq, Eq)]
     pub type UnderlyingByteSource;
     #[wasm_bindgen(method, getter, js_name = "type")]
@@ -11358,7 +11358,7 @@ impl From<StreamPipeOptions> for StreamPipeOptionsBuilder {
 }
 #[wasm_bindgen(experimental_generic_mono)]
 extern "C" {
-    # [wasm_bindgen (extends = Object , is_type_of = [done = false] | [done = true])]
+    # [wasm_bindgen (extends = Object , is_type_of = { done : false | true })]
     #[derive(Debug, Clone, PartialEq, Eq)]
     pub type ReadableStreamReadResult<R = JsValue>;
     #[wasm_bindgen(method, getter)]
@@ -11647,7 +11647,7 @@ extern "C" {
 }
 #[wasm_bindgen(experimental_generic_mono)]
 extern "C" {
-    # [wasm_bindgen (extends = Object , is_type_of = [mode = "byob"])]
+    # [wasm_bindgen (extends = Object , is_type_of = { mode : "byob" })]
     #[derive(Debug, Clone, PartialEq, Eq)]
     pub type ReadableStreamGetReaderOptions;
     #[doc = " Creates a ReadableStreamBYOBReader and locks the stream to the new reader."]
@@ -13078,7 +13078,7 @@ impl<T: ::wasm_bindgen::convert::IntoWasmAbi> From<SqlStorageCursorNextReturn<T>
 }
 #[wasm_bindgen(experimental_generic_mono)]
 extern "C" {
-    # [wasm_bindgen (extends = Object , is_type_of = [secureTransport = "on"] | [secureTransport = "off"] | [secureTransport = "starttls"])]
+    # [wasm_bindgen (extends = Object , is_type_of = { secureTransport : "on" | "off" | "starttls" })]
     #[derive(Debug, Clone, PartialEq, Eq)]
     pub type Socket;
     #[wasm_bindgen(method, getter)]
@@ -14420,7 +14420,7 @@ impl PerformanceEventLoopUtilization {
 }
 #[wasm_bindgen(experimental_generic_mono)]
 extern "C" {
-    # [wasm_bindgen (extends = PerformanceEntry , extends = Object , is_type_of = [nodeStart , v8Start , bootstrapComplete , environment])]
+    # [wasm_bindgen (extends = PerformanceEntry , extends = Object , is_type_of = { nodeStart , v8Start , bootstrapComplete , environment })]
     #[derive(Debug, Clone, PartialEq, Eq)]
     pub type PerformanceNodeTiming;
     #[wasm_bindgen(method, getter, js_name = "nodeStart")]
@@ -16032,7 +16032,7 @@ impl From<BasicImageTransformationsGravityCoordinates>
 }
 #[wasm_bindgen(experimental_generic_mono)]
 extern "C" {
-    # [wasm_bindgen (extends = BasicImageTransformations , extends = Object , is_type_of = [url])]
+    # [wasm_bindgen (extends = BasicImageTransformations , extends = Object , is_type_of = { url })]
     #[derive(Debug, Clone, PartialEq, Eq)]
     pub type RequestInitCfPropertiesImageDraw;
     #[doc = " Absolute URL of the image file to use for the drawing. It can be any of"]
@@ -18717,7 +18717,7 @@ impl From<IncomingRequestCfPropertiesGeographicInformation>
 }
 #[wasm_bindgen(experimental_generic_mono)]
 extern "C" {
-    # [wasm_bindgen (extends = Object , is_type_of = [certPresented = "1" , certRevoked = "1"] | [certPresented = "1" , certRevoked = "0"])]
+    # [wasm_bindgen (extends = Object , is_type_of = { certPresented : "1" , certRevoked : "1" | "0" })]
     #[derive(Debug, Clone, PartialEq, Eq)]
     pub type IncomingRequestCfPropertiesTLSClientAuth;
     #[doc = " Always `\"1\"`, indicating that the certificate was presented"]
@@ -19155,7 +19155,7 @@ impl IncomingRequestCfPropertiesTLSClientAuth {
 }
 #[wasm_bindgen(experimental_generic_mono)]
 extern "C" {
-    # [wasm_bindgen (extends = Object , is_type_of = [certPresented = "0" , certVerified = "NONE" , certRevoked = "0" , certIssuerDN = ""])]
+    # [wasm_bindgen (extends = Object , is_type_of = { certPresented : "0" , certVerified : "NONE" , certRevoked : "0" , certIssuerDN : "" })]
     #[derive(Debug, Clone, PartialEq, Eq)]
     pub type IncomingRequestCfPropertiesTLSClientAuthPlaceholder;
     #[wasm_bindgen(method, getter, js_name = "certPresented")]
@@ -19704,7 +19704,7 @@ impl From<D1Meta> for D1MetaBuilder {
 }
 #[wasm_bindgen(experimental_generic_mono)]
 extern "C" {
-    # [wasm_bindgen (extends = Object , is_type_of = [success = true])]
+    # [wasm_bindgen (extends = Object , is_type_of = { success : true })]
     #[derive(Debug, Clone, PartialEq, Eq)]
     pub type D1Response;
     #[wasm_bindgen(method, getter)]
@@ -19734,7 +19734,7 @@ impl D1Response {
 }
 #[wasm_bindgen(experimental_generic_mono)]
 extern "C" {
-    # [wasm_bindgen (extends = D1Response , extends = Object , is_type_of = [success = true , results])]
+    # [wasm_bindgen (extends = D1Response , extends = Object , is_type_of = { success : true , results })]
     #[derive(Debug, Clone, PartialEq, Eq)]
     pub type D1Result<T = JsValue>;
     #[wasm_bindgen(method, getter)]
@@ -19952,7 +19952,7 @@ extern "C" {
 }
 #[wasm_bindgen(experimental_generic_mono)]
 extern "C" {
-    # [wasm_bindgen (extends = Object , is_type_of = [columnNames = true])]
+    # [wasm_bindgen (extends = Object , is_type_of = { columnNames : true })]
     #[derive(Debug, Clone, PartialEq, Eq)]
     pub type D1PreparedStatementOptions;
     #[wasm_bindgen(method, getter, js_name = "columnNames")]
@@ -20057,7 +20057,7 @@ impl EmailSendResult {
 }
 #[wasm_bindgen(experimental_generic_mono)]
 extern "C" {
-    # [wasm_bindgen (extends = cloudflare :: email :: EmailMessage , extends = Object , is_type_of = [raw , headers , rawSize])]
+    # [wasm_bindgen (extends = cloudflare :: email :: EmailMessage , extends = Object , is_type_of = { raw , headers , rawSize })]
     #[derive(Debug, Clone, PartialEq, Eq)]
     pub type ForwardableEmailMessage;
     #[doc = " Stream of the email message content."]
@@ -20126,7 +20126,7 @@ extern "C" {
 }
 #[wasm_bindgen(experimental_generic_mono)]
 extern "C" {
-    # [wasm_bindgen (extends = Object , is_type_of = [disposition = "inline"] | [disposition = "attachment"])]
+    # [wasm_bindgen (extends = Object , is_type_of = { disposition : "inline" | "attachment" })]
     #[derive(Debug, Clone, PartialEq, Eq)]
     pub type EmailAttachment;
     #[wasm_bindgen(method, getter)]
