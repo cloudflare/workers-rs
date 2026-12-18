@@ -21,7 +21,8 @@ type  = "CompiledWasm"
 
 ## Smaller release builds without Wasm names
 
-Release builds keep Wasm function names, which CPU profiles and stack traces show. Explicit
+Release builds keep Wasm function names, which CPU profiles and stack traces show; with
+`source-map = true` and `debug = 0`, they move into the source map instead (see below). Explicit
 `wasm-opt` arguments are passed through as written, plus only the `--enable-*` features the
 Workers runtime needs, so they don't keep names unless they include `-g`:
 
@@ -49,7 +50,10 @@ source-map = true
 For default builds, wasm-bindgen builds the map from DWARF with `--source-map`, including the scopes
 of inlined calls. For the scopes to describe every function, worker-build raises the Cargo profile's
 `debug` to `limited`, dependencies included, and warns that it did; build scripts and proc macros
-keep theirs, and a per-package `debug` for the crate still wins. The deployed module keeps the DWARF
+keep theirs, and a per-package `debug` for the crate still wins. With `debug = 0`, the release
+default, the module's name section moves into the map as `x_cloudflare_wasm_function_names`, so the
+module stays about the size of a build without a map. Setting `debug = "limited"` in the profile
+avoids the warning, but the module then keeps its name section. The deployed module keeps the DWARF
 only with `dwarf-debug-info = true`. This needs wasm-bindgen 0.2.131 or later; with an older one the
 build warns and has no map. A `WASM_BINDGEN_BIN` is trusted to have `--source-map`, and wasm-bindgen
 fails the build if it doesn't. `--emscripten` builds get the map from emcc, are raised to `limited`

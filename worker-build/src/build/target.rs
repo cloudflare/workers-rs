@@ -709,8 +709,8 @@ fn raise_warning(debuginfo: &ArtifactDebuginfo) -> Option<String> {
         value => format!("\"{value}\""),
     };
     Some(format!(
-        "`source-map = true` needs `debug = \"{to}\"`, so worker-build compiles this build, \
-         dependencies included, with it instead of the profile's `debug = {from}`."
+        "`source-map = true` needs `debug = \"{to}\"`, so worker-build raises the Cargo \
+         profile's `debug = {from}` to it for this build, dependencies included."
     ))
 }
 
