@@ -349,6 +349,18 @@ dependencies = [
 ]
 
 [[package]]
+name = "compile-hints"
+version = "0.1.0"
+dependencies = [
+ "http",
+ "serde",
+ "serde_json",
+ "url",
+ "wasm-bindgen",
+ "worker",
+]
+
+[[package]]
 name = "console"
 version = "0.16.6"
 source = "registry+https://github.com/rust-lang/crates.io-index"

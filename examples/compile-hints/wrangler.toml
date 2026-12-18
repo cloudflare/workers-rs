@@ -1,0 +1,6 @@
+name = "compile-hints"
+main = "build/index.js"
+compatibility_date = "2026-03-17"
+
+[build]
+command = "cargo run -q -p worker-build --bin worker-build -- --release"

@@ -37,6 +37,19 @@ wasm-opt = ["-O"]
 Use this instead of `strip = true` in the Cargo profile, which makes the linker drop every custom
 section that later steps and tools rely on.
 
+## Compilation hints
+
+V8 compiles a Wasm function the first time it's called, so a Worker's first request waits for
+every function it runs to compile. The build adds a `metadata.code.compilation_priority` section
+asking V8 to compile the functions of workers-rs and its dependencies that first requests run
+while the module loads instead. Functions are listed by name (`src/hints/sdk.txt`) and resolved
+through the module's name section, so a module without one, such as one built with
+`strip = true`, gets no hints. A name shared by more than 8 functions, as generic instantiations
+often do under Rust's legacy symbol mangling, is skipped. `wasm-opt` arguments that drop names and
+DWARF still drop them, after the hints are resolved. Runtimes that don't read the section ignore it.
+`--emscripten` builds and builds with `source-map = true` get no hints, as the section would move
+the code offsets the map refers to. `--no-compile-hints` leaves the section out.
+
 ## Wasm source maps
 
 A build can write a source map of its Wasm module to `build/index_bg.wasm.map`, mapping offsets in

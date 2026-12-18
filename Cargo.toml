@@ -1,5 +1,5 @@
 [workspace]
-members = ["worker", "worker-macros", "worker-build", "worker-codegen", "compat", "compat/module"]
+members = ["worker", "worker-macros", "worker-build", "worker-codegen", "compat", "compat/module", "examples/compile-hints"]
 exclude = ["ts-gen", "wasm-bindgen", "generated", "templates/*", "vendor-patches/*"]
 resolver = "2"
 

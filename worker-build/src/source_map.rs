@@ -16,7 +16,7 @@ use crate::wasm_util::{
 const SOURCE_MAPPING_URL: &str = "sourceMappingURL";
 
 /// The byte range of the custom section called `name`, if the module has one.
-fn custom_section(wasm: &[u8], name: &str) -> Result<Option<Range<usize>>> {
+pub(crate) fn custom_section(wasm: &[u8], name: &str) -> Result<Option<Range<usize>>> {
     let mut pos = 0;
     ensure_wasm_header(wasm, &mut pos)?;
     while pos < wasm.len() {
