@@ -201,11 +201,7 @@ impl Response {
             _ => return Err(Error::RustError("body is not streamable".into())),
         };
 
-        let stream = wasm_streams::ReadableStream::from_raw(stream.dyn_into().unwrap());
-
-        Ok(ByteStream {
-            inner: stream.into_stream(),
-        })
+        Ok(ByteStream::from(stream))
     }
 
     // Get the WebSocket returned by the the server.
@@ -494,19 +490,8 @@ impl ResponseBuilder {
         S::Ok: Into<Vec<u8>>,
         S::Error: Into<Error>,
     {
-        let js_stream = stream
-            .map_ok(|item| -> Vec<u8> { item.into() })
-            .map_ok(|chunk| {
-                let array = Uint8Array::new_with_length(chunk.len() as _);
-                array.copy_from(&chunk);
-
-                array.into()
-            })
-            .map_err(|err| -> crate::Error { err.into() })
-            .map_err(|e| JsValue::from(e.to_string()));
-
-        let stream = wasm_streams::ReadableStream::from_stream(js_stream);
-        let stream: ReadableStream = stream.into_raw().dyn_into().unwrap();
+        let js_stream = stream.map_err(|err| JsValue::from(err.into().to_string()));
+        let stream = crate::streams::readable_stream_from_try_stream(js_stream);
 
         Ok(self.stream(stream))
     }
