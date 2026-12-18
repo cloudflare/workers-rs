@@ -104,12 +104,15 @@ pub fn main() -> Result<()> {
     } else {
         ExportWrappers::Recovery
     };
-    let shim = match wrappers {
-        ExportWrappers::Recovery if builder.panic_unwind => SHIM_UNWIND_FILE,
-        ExportWrappers::Recovery => SHIM_FILE,
-        _ => SHIM_PLAIN_FILE,
-    }
-    .replace("$HANDLERS", &generate_handlers(&staging_dir)?);
+    let (shim_template, panic_recovery) = match wrappers {
+        ExportWrappers::Recovery if builder.panic_unwind => (SHIM_UNWIND_FILE, false),
+        ExportWrappers::Recovery => (SHIM_FILE, true),
+        _ => (SHIM_PLAIN_FILE, false),
+    };
+    let (imports, handlers) = generate_handlers(&staging_dir, panic_recovery)?;
+    let shim = shim_template
+        .replace("$IMPORTS", imports)
+        .replace("$HANDLERS", &handlers);
     let shim_path = output_path(&staging_dir, "shim.js");
     fs::write(&shim_path, shim)
         .with_context(|| format!("Failed to write {}", shim_path.display()))?;
@@ -134,15 +137,27 @@ pub fn main() -> Result<()> {
     Ok(())
 }
 
-fn generate_handlers(out_dir: &Path) -> Result<String> {
+fn generate_handlers(out_dir: &Path, panic_recovery: bool) -> Result<(&'static str, String)> {
     let index_path = output_path(out_dir, "index.js");
     let content = fs::read_to_string(&index_path)
         .with_context(|| format!("Failed to read {}", index_path.display()))?;
 
-    Ok(generate_handlers_from_content(&content))
+    Ok(generate_handlers_from_content(&content, panic_recovery))
 }
 
-fn generate_handlers_from_content(content: &str) -> String {
+fn generate_handlers_from_content(content: &str, panic_recovery: bool) -> (&'static str, String) {
+    generate_handlers_from_content_with_options(
+        content,
+        panic_recovery,
+        env::var("RUN_TO_COMPLETION").is_ok(),
+    )
+}
+
+fn generate_handlers_from_content_with_options(
+    content: &str,
+    panic_recovery: bool,
+    run_to_completion: bool,
+) -> (&'static str, String) {
     // Extract ESM function exports from the wasm-bindgen generated output.
     // This code is specialized to what wasm-bindgen outputs for ESM and is therefore
     // brittle to upstream changes. It is comprehensive to current output patterns though.
@@ -176,18 +191,92 @@ fn generate_handlers_from_content(content: &str) -> String {
 
     let has_tcp_connect = func_names.contains(&"connect");
     let has_udp_connect = func_names.contains(&"connect_udp");
-    let mut handlers = String::new();
+    // Export a plain handler object when only standard module handlers are present so
+    // workerd invokes `Entrypoint.<handler>(arg, env, ctx)` directly instead of
+    // constructing a new `WorkerEntrypoint` subclass instance on every request.
+    let use_plain_object = !func_names.is_empty()
+        && !has_tcp_connect
+        && !has_udp_connect
+        && func_names
+            .iter()
+            .all(|f| matches!(*f, "fetch" | "queue" | "scheduled" | "email"));
+
+    let (imports, mut handlers) = if use_plain_object {
+        ("", String::from("const Entrypoint = {};\n"))
+    } else {
+        (
+            "import { WorkerEntrypoint } from \"cloudflare:workers\";\n",
+            String::from("class Entrypoint extends WorkerEntrypoint {}\n"),
+        )
+    };
+
     for func_name in func_names {
         if func_name == "connect" || func_name == "connect_udp" {
             continue;
         }
-        if func_name == "fetch" && env::var("RUN_TO_COMPLETION").is_ok() {
-            handlers += "Entrypoint.prototype.fetch = async function fetch(request) {
+        if use_plain_object {
+            if func_name == "fetch" && run_to_completion {
+                if panic_recovery {
+                    handlers += "Entrypoint.fetch = async function fetch(request, env, ctx) {
+  checkReinitialize();
+  try {
+    let response = handleResult(exports.fetch(request, env, ctx));
+    ctx.waitUntil(response);
+    return response;
+  } catch (e) {
+    handleMaybeCritical(e);
+    throw e;
+  }
+}
+";
+                } else {
+                    handlers += "Entrypoint.fetch = async function fetch(request, env, ctx) {
+  let response = exports.fetch(request, env, ctx);
+  ctx.waitUntil(response);
+  return response;
+}
+";
+                }
+            } else if panic_recovery {
+                handlers += &format!(
+                    "Entrypoint.{func_name} = function {func_name}(arg, env, ctx) {{
+  checkReinitialize();
+  try {{
+    return handleResult(exports.{func_name}(arg, env, ctx));
+  }} catch (e) {{
+    handleMaybeCritical(e);
+    throw e;
+  }}
+}}
+"
+                );
+            } else {
+                handlers += &format!("Entrypoint.{func_name} = exports.{func_name};\n");
+            }
+            continue;
+        }
+        if func_name == "fetch" && run_to_completion {
+            if panic_recovery {
+                handlers += "Entrypoint.prototype.fetch = async function fetch(request) {
+  checkReinitialize();
+  try {
+    let response = handleResult(exports.fetch(request, this.env, this.ctx));
+    this.ctx.waitUntil(response);
+    return response;
+  } catch (e) {
+    handleMaybeCritical(e);
+    throw e;
+  }
+}
+";
+            } else {
+                handlers += "Entrypoint.prototype.fetch = async function fetch(request) {
   let response = exports.fetch(request, this.env, this.ctx);
   this.ctx.waitUntil(response);
   return response;
 }
 ";
+            }
         } else if func_name == "fetch"
             || func_name == "queue"
             || func_name == "scheduled"
@@ -195,9 +284,37 @@ fn generate_handlers_from_content(content: &str) -> String {
         {
             // TODO: Switch these over to https://github.com/wasm-bindgen/wasm-bindgen/pull/4757
             // once that lands.
-            handlers += &format!(
-                "Entrypoint.prototype.{func_name} = function {func_name} (arg) {{
+            if panic_recovery {
+                handlers += &format!(
+                    "Entrypoint.prototype.{func_name} = function {func_name} (arg) {{
+  checkReinitialize();
+  try {{
+    return handleResult(exports.{func_name}.call(this, arg, this.env, this.ctx));
+  }} catch (e) {{
+    handleMaybeCritical(e);
+    throw e;
+  }}
+}}
+"
+                );
+            } else {
+                handlers += &format!(
+                    "Entrypoint.prototype.{func_name} = function {func_name} (arg) {{
   return exports.{func_name}.call(this, arg, this.env, this.ctx);
+}}
+"
+                );
+            }
+        } else if panic_recovery {
+            handlers += &format!(
+                "Entrypoint.prototype.{func_name} = function (...args) {{
+  checkReinitialize();
+  try {{
+    return handleResult(exports.{func_name}.apply(this, args));
+  }} catch (e) {{
+    handleMaybeCritical(e);
+    throw e;
+  }}
 }}
 "
             );
@@ -207,8 +324,24 @@ fn generate_handlers_from_content(content: &str) -> String {
     }
 
     // TCP and UDP connections share a single `connect` entrypoint, dispatched by socket protocol.
-    match (has_tcp_connect, has_udp_connect) {
-        (true, true) => {
+    match (has_tcp_connect, has_udp_connect, panic_recovery) {
+        (true, true, true) => {
+            handlers += "Entrypoint.prototype.connect = function connect (arg) {
+  checkReinitialize();
+  try {
+    if (arg.protocol === \"udp\") {
+      return handleResult(exports.connect_udp.call(this, arg, this.env, this.ctx));
+    } else {
+      return handleResult(exports.connect.call(this, arg, this.env, this.ctx));
+    }
+  } catch (e) {
+    handleMaybeCritical(e);
+    throw e;
+  }
+}
+";
+        }
+        (true, true, false) => {
             handlers += "Entrypoint.prototype.connect = function connect (arg) {
   if (arg.protocol === \"udp\") {
     return exports.connect_udp.call(this, arg, this.env, this.ctx);
@@ -218,7 +351,23 @@ fn generate_handlers_from_content(content: &str) -> String {
 }
 ";
         }
-        (true, false) => {
+        (true, false, true) => {
+            handlers += "Entrypoint.prototype.connect = function connect (arg) {
+  checkReinitialize();
+  try {
+    if (arg.protocol === \"udp\") {
+      throw new TypeError(\"No UDP connect handler is defined\");
+    } else {
+      return handleResult(exports.connect.call(this, arg, this.env, this.ctx));
+    }
+  } catch (e) {
+    handleMaybeCritical(e);
+    throw e;
+  }
+}
+";
+        }
+        (true, false, false) => {
             handlers += "Entrypoint.prototype.connect = function connect (arg) {
   if (arg.protocol === \"udp\") {
     throw new TypeError(\"No UDP connect handler is defined\");
@@ -228,7 +377,23 @@ fn generate_handlers_from_content(content: &str) -> String {
 }
 ";
         }
-        (false, true) => {
+        (false, true, true) => {
+            handlers += "Entrypoint.prototype.connect = function connect (arg) {
+  checkReinitialize();
+  try {
+    if (arg.protocol === \"udp\") {
+      return handleResult(exports.connect_udp.call(this, arg, this.env, this.ctx));
+    } else {
+      throw new TypeError(\"No TCP connect handler is defined\");
+    }
+  } catch (e) {
+    handleMaybeCritical(e);
+    throw e;
+  }
+}
+";
+        }
+        (false, true, false) => {
             handlers += "Entrypoint.prototype.connect = function connect (arg) {
   if (arg.protocol === \"udp\") {
     return exports.connect_udp.call(this, arg, this.env, this.ctx);
@@ -238,42 +403,167 @@ fn generate_handlers_from_content(content: &str) -> String {
 }
 ";
         }
-        (false, false) => {}
+        (false, false, _) => {}
     }
 
-    handlers
+    (imports, handlers)
 }
 
 #[cfg(test)]
 mod handler_tests {
-    use super::generate_handlers_from_content;
+    use super::{generate_handlers_from_content, generate_handlers_from_content_with_options};
 
     #[test]
     fn generates_tcp_and_udp_connect_dispatch() {
-        let handlers = generate_handlers_from_content(
-            "export function connect() {}\nexport function connect_udp() {}\n",
-        );
-        assert!(handlers.contains("arg.protocol === \"udp\""));
-        assert!(handlers.contains("exports.connect_udp.call"));
-        assert!(handlers.contains("exports.connect.call"));
-        assert!(!handlers.contains("Entrypoint.prototype.connect_udp"));
+        for panic_recovery in [false, true] {
+            let (imports, handlers) = generate_handlers_from_content(
+                "export function connect() {}\nexport function connect_udp() {}\n",
+                panic_recovery,
+            );
+            assert!(imports.contains("WorkerEntrypoint"));
+            assert!(handlers.contains("class Entrypoint extends WorkerEntrypoint"));
+            assert!(handlers.contains("arg.protocol === \"udp\""));
+            assert!(handlers.contains("exports.connect_udp.call"));
+            assert!(handlers.contains("exports.connect.call"));
+            assert!(!handlers.contains("Entrypoint.prototype.connect_udp"));
+            assert_eq!(handlers.contains("checkReinitialize()"), panic_recovery);
+            assert_eq!(handlers.contains("handleMaybeCritical(e)"), panic_recovery);
+            assert_eq!(handlers.contains("handleResult("), panic_recovery);
+        }
     }
 
     #[test]
     fn generates_udp_only_connect_handler() {
-        let handlers = generate_handlers_from_content("export function connect_udp() {}\n");
-        assert!(handlers.contains("Entrypoint.prototype.connect ="));
-        assert!(handlers.contains("arg.protocol === \"udp\""));
-        assert!(handlers.contains("No TCP connect handler is defined"));
-        assert!(handlers.contains("exports.connect_udp.call"));
+        for panic_recovery in [false, true] {
+            let (imports, handlers) = generate_handlers_from_content(
+                "export function connect_udp() {}\n",
+                panic_recovery,
+            );
+            assert!(imports.contains("WorkerEntrypoint"));
+            assert!(handlers.contains("Entrypoint.prototype.connect ="));
+            assert!(handlers.contains("arg.protocol === \"udp\""));
+            assert!(handlers.contains("No TCP connect handler is defined"));
+            assert!(handlers.contains("exports.connect_udp.call"));
+            assert_eq!(handlers.contains("checkReinitialize()"), panic_recovery);
+            assert_eq!(handlers.contains("handleMaybeCritical(e)"), panic_recovery);
+        }
     }
 
     #[test]
     fn generates_tcp_only_connect_handler() {
-        let handlers = generate_handlers_from_content("export function connect() {}\n");
-        assert!(handlers.contains("arg.protocol === \"udp\""));
-        assert!(handlers.contains("No UDP connect handler is defined"));
-        assert!(handlers.contains("exports.connect.call"));
+        for panic_recovery in [false, true] {
+            let (imports, handlers) =
+                generate_handlers_from_content("export function connect() {}\n", panic_recovery);
+            assert!(imports.contains("WorkerEntrypoint"));
+            assert!(handlers.contains("arg.protocol === \"udp\""));
+            assert!(handlers.contains("No UDP connect handler is defined"));
+            assert!(handlers.contains("exports.connect.call"));
+            assert_eq!(handlers.contains("checkReinitialize()"), panic_recovery);
+            assert_eq!(handlers.contains("handleMaybeCritical(e)"), panic_recovery);
+        }
+    }
+
+    #[test]
+    fn generates_plain_object_for_standard_handlers() {
+        let (imports, with_recovery) = generate_handlers_from_content_with_options(
+            "export function fetch() {}\nexport function queue() {}\nexport function scheduled() {}\nexport function email() {}\n",
+            true,
+            false,
+        );
+        assert!(imports.is_empty());
+        assert!(with_recovery.contains("const Entrypoint = {};"));
+        assert!(!with_recovery.contains("WorkerEntrypoint"));
+        for name in ["fetch", "queue", "scheduled", "email"] {
+            assert!(with_recovery.contains(&format!(
+                "Entrypoint.{name} = function {name}(arg, env, ctx)"
+            )));
+            assert!(with_recovery.contains(&format!("handleResult(exports.{name}(arg, env, ctx))")));
+        }
+
+        let (imports, without_recovery) = generate_handlers_from_content_with_options(
+            "export function fetch() {}\n",
+            false,
+            false,
+        );
+        assert!(imports.is_empty());
+        assert!(without_recovery.contains("const Entrypoint = {};"));
+        assert!(without_recovery.contains("Entrypoint.fetch = exports.fetch;"));
+    }
+
+    #[test]
+    fn generates_event_and_rpc_handlers_with_panic_recovery() {
+        let (imports, handlers) = generate_handlers_from_content_with_options(
+            "export function fetch() {}\nexport function queue() {}\nexport function scheduled() {}\nexport function my_rpc() {}\n",
+            true,
+            false,
+        );
+        assert!(imports.contains("WorkerEntrypoint"));
+        assert!(handlers.contains("class Entrypoint extends WorkerEntrypoint"));
+        for name in ["fetch", "queue", "scheduled"] {
+            assert!(handlers.contains(&format!(
+                "Entrypoint.prototype.{name} = function {name} (arg)"
+            )));
+            assert!(handlers.contains(&format!(
+                "handleResult(exports.{name}.call(this, arg, this.env, this.ctx))"
+            )));
+        }
+        assert!(handlers.contains("Entrypoint.prototype.my_rpc = function (...args)"));
+        assert!(handlers.contains("handleResult(exports.my_rpc.apply(this, args))"));
+        assert!(handlers.contains("checkReinitialize()"));
+        assert!(handlers.contains("handleMaybeCritical(e)"));
+    }
+
+    #[test]
+    fn generates_event_and_rpc_handlers_without_panic_recovery() {
+        let (imports, handlers) = generate_handlers_from_content_with_options(
+            "export function fetch() {}\nexport function my_rpc() {}\n",
+            false,
+            false,
+        );
+        assert!(imports.contains("WorkerEntrypoint"));
+        assert!(handlers.contains("Entrypoint.prototype.fetch = function fetch (arg)"));
+        assert!(handlers.contains("exports.fetch.call(this, arg, this.env, this.ctx)"));
+        assert!(handlers.contains("Entrypoint.prototype.my_rpc = exports.my_rpc;"));
+        assert!(!handlers.contains("checkReinitialize()"));
+        assert!(!handlers.contains("handleMaybeCritical(e)"));
+        assert!(!handlers.contains("handleResult("));
+    }
+
+    #[test]
+    fn generates_run_to_completion_fetch_handler() {
+        let (imports, with_recovery) =
+            generate_handlers_from_content_with_options("export function fetch() {}\n", true, true);
+        assert!(imports.is_empty());
+        assert!(
+            with_recovery.contains("Entrypoint.fetch = async function fetch(request, env, ctx)")
+        );
+        assert!(with_recovery.contains("checkReinitialize()"));
+        assert!(with_recovery.contains("handleResult(exports.fetch(request, env, ctx))"));
+        assert!(with_recovery.contains("ctx.waitUntil(response)"));
+        assert!(with_recovery.contains("handleMaybeCritical(e)"));
+
+        let (imports, without_recovery) = generate_handlers_from_content_with_options(
+            "export function fetch() {}\n",
+            false,
+            true,
+        );
+        assert!(imports.is_empty());
+        assert!(
+            without_recovery.contains("Entrypoint.fetch = async function fetch(request, env, ctx)")
+        );
+        assert!(without_recovery.contains("exports.fetch(request, env, ctx)"));
+        assert!(without_recovery.contains("ctx.waitUntil(response)"));
+        assert!(!without_recovery.contains("checkReinitialize()"));
+        assert!(!without_recovery.contains("handleMaybeCritical(e)"));
+
+        let (imports, with_rpc) = generate_handlers_from_content_with_options(
+            "export function fetch() {}\nexport function my_rpc() {}\n",
+            true,
+            true,
+        );
+        assert!(imports.contains("WorkerEntrypoint"));
+        assert!(with_rpc.contains("Entrypoint.prototype.fetch = async function fetch(request)"));
+        assert!(with_rpc.contains("this.ctx.waitUntil(response)"));
     }
 }
 
