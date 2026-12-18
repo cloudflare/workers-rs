@@ -17,11 +17,39 @@ addEventListener('error', (e) => {
   handleMaybeCritical(e.error);
 });
 
+// The calls still waiting on the Wasm instance, by the instance they wait on.
+const pending = new Map();
+
+// A trap ends the instance, so no call waiting on it can finish: fail them
+// all, rather than leave them to be canceled as hung. A panic's trap fails
+// them with the panic's error, which says where the panic happened. That
+// includes calls the panic only interrupted, as which call's future panicked
+// isn't known here. Returns the error to fail a call with.
 function handleMaybeCritical(e) {
-  if (e instanceof WebAssembly.RuntimeError) {
-    console.error('Critical', e);
-    initState.criticalError = true;
+  if (!(e instanceof WebAssembly.RuntimeError)) return e;
+  console.error('Critical', e);
+  initState.criticalError = true;
+  const error = initState.panicError ?? e;
+  if (error !== e) error.cause = e;
+  initState.panicError = null;
+  for (const reject of pending.keys()) reject(error);
+  pending.clear();
+  return error;
+}
+
+// `promise`, or a failure if the instance traps first.
+function untilAborted(promise) {
+  // Calls left on an instance that was since replaced never settle, so the
+  // runtime cancels them as hung: forget them.
+  for (const [reject, id] of pending) {
+    if (id !== initState.instanceId) pending.delete(reject);
   }
+  return new Promise((resolve, reject) => {
+    pending.set(reject, initState.instanceId);
+    promise
+      .then(resolve, (e) => reject(handleMaybeCritical(e)))
+      .finally(() => pending.delete(reject));
+  });
 }
 
 class Entrypoint extends WorkerEntrypoint {}
@@ -58,41 +86,32 @@ const classProxyHooks = {
         ...instanceProxyHooks,
         get(target, prop, receiver) {
           if (target.instanceId !== initState.instanceId) {
-            target.instance = Reflect.construct(target.ctor, target.args, target.newTarget);
+            try {
+              target.instance = Reflect.construct(target.ctor, target.args, target.newTarget);
+            } catch (e) {
+              throw handleMaybeCritical(e);
+            }
             target.instanceId = initState.instanceId;
           }
           const original = Reflect.get(target.instance, prop, receiver);
           if (typeof original !== 'function') return original;
-          if (original.constructor === Function) {
-            return new Proxy(original, {
-              apply(target, thisArg, argArray) {
-                checkReinitialize();
-                try {
-                  return target.apply(thisArg, argArray);
-                } catch (e) {
-                  handleMaybeCritical(e);
-                  throw e;
-                }
+          return new Proxy(original, {
+            apply(target, thisArg, argArray) {
+              checkReinitialize();
+              try {
+                const result = target.apply(thisArg, argArray);
+                return result instanceof Promise ? untilAborted(result) : result;
+              } catch (e) {
+                throw handleMaybeCritical(e);
               }
-            });
-          } else {
-            return new Proxy(original, {
-              async apply(target, thisArg, argArray) {
-                checkReinitialize();
-                try {
-                  return await target.apply(thisArg, argArray);
-                } catch (e) {
-                  handleMaybeCritical(e);
-                  throw e;
-                }
-              }
-            });
-          }
+            }
+          });
         }
       });
     } catch (e) {
+      const error = handleMaybeCritical(e);
       initState.criticalError = true;
-      throw e;
+      throw error;
     }
   }
 };
