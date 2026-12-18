@@ -145,6 +145,8 @@ pub struct CargoWasmPackProfile {
     wasm_opt: Option<CargoWasmPackProfileWasmOpt>,
     #[serde(default, rename = "source-map")]
     source_map: Option<bool>,
+    #[serde(default, rename = "source-map-variables")]
+    source_map_variables: Option<bool>,
 }
 
 #[derive(Default, Deserialize)]
@@ -190,6 +192,7 @@ impl CargoWasmPackProfile {
             },
             wasm_opt: None,
             source_map: Some(false),
+            source_map_variables: Some(true),
         }
     }
 
@@ -204,6 +207,7 @@ impl CargoWasmPackProfile {
             },
             wasm_opt: Some(CargoWasmPackProfileWasmOpt::Enabled(true)),
             source_map: Some(false),
+            source_map_variables: Some(false),
         }
     }
 
@@ -218,6 +222,7 @@ impl CargoWasmPackProfile {
             },
             wasm_opt: Some(CargoWasmPackProfileWasmOpt::Enabled(true)),
             source_map: Some(false),
+            source_map_variables: Some(false),
         }
     }
 
@@ -232,6 +237,7 @@ impl CargoWasmPackProfile {
             },
             wasm_opt: Some(CargoWasmPackProfileWasmOpt::Enabled(true)),
             source_map: Some(false),
+            source_map_variables: Some(false),
         }
     }
 
@@ -283,6 +289,7 @@ impl CargoWasmPackProfile {
         d!(wasm_bindgen.omit_default_module_path);
         d!(wasm_bindgen.split_linked_modules);
         d!(source_map);
+        d!(source_map_variables);
 
         if self.wasm_opt.is_none() {
             self.wasm_opt = defaults.wasm_opt.clone();
@@ -317,6 +324,12 @@ impl CargoWasmPackProfile {
     /// Get this profile's configured `source-map` value: emit a Wasm source map.
     pub fn source_map(&self) -> bool {
         self.source_map.unwrap()
+    }
+
+    /// Get this profile's configured `source-map-variables` value: list each
+    /// function's variables in the source map, on by default for dev.
+    pub fn source_map_variables(&self) -> bool {
+        self.source_map_variables.unwrap()
     }
 
     /// Get this profile's configured arguments for `wasm-opt`, if enabled.
