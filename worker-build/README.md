@@ -67,6 +67,12 @@ build keeps its name section, for stack traces where the map isn't applied. `sou
 doesn't have `--source-map`, including a `WASM_BINDGEN_BIN` without it, the default map is left out
 without a warning. `--emscripten` builds don't get it.
 
+`--dev` maps, from `source-map = true` in `[package.metadata.wasm-pack.profile.dev]`, also embed
+each source's text, so a debugger can show it without the files. For the standard library's,
+install the toolchain's `rust-src` component (`rustup component add rust-src`). The text makes dev
+maps several times larger, mostly the standard library's; to leave it out, leave the dev profile's
+`source-map` off. Other profiles' maps have no text.
+
 ## Environment Variables
 
 You can override the default binary lookup/download behavior by setting these environment variables:
