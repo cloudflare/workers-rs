@@ -117,20 +117,20 @@ pub(crate) fn remove_source_mapping_url(wasm: &[u8]) -> Result<Vec<u8>> {
     remove_custom_section(wasm, SOURCE_MAPPING_URL)
 }
 
-fn non_empty(json: &str, field: &str) -> bool {
-    serde_json::from_str::<serde_json::Value>(json)
-        .is_ok_and(|map| map[field].as_array().is_some_and(|a| !a.is_empty()))
+fn non_empty(json: &str, field: &str) -> Result<bool> {
+    let map: serde_json::Value = serde_json::from_str(json)?;
+    Ok(map[field].as_array().is_some_and(|a| !a.is_empty()))
 }
 
 /// Whether a map names any source, which it doesn't for a module without
 /// DWARF line tables.
-pub(crate) fn has_sources(json: &str) -> bool {
+pub(crate) fn has_sources(json: &str) -> Result<bool> {
     non_empty(json, "sources")
 }
 
 /// Whether a map has generated ranges, the part of its scopes that
 /// optimizers must update and may drop instead.
-pub(crate) fn has_ranges(json: &str) -> bool {
+pub(crate) fn has_ranges(json: &str) -> Result<bool> {
     non_empty(json, "ranges")
 }
 
@@ -409,13 +409,16 @@ mod test {
     fn test_has_sources_and_ranges() {
         let empty =
             r#"{"version":3,"sources":[],"names":[],"mappings":"","scopes":[],"ranges":[]}"#;
-        assert!(!has_sources(empty) && !has_ranges(empty));
+        assert!(!has_sources(empty).unwrap() && !has_ranges(empty).unwrap());
         let full = r#"{"version":3,"sources":["a.rs"],"names":[],"mappings":"gBAAA","scopes":[null],"ranges":["EAgB,FC"]}"#;
-        assert!(has_sources(full) && has_ranges(full));
+        assert!(has_sources(full).unwrap() && has_ranges(full).unwrap());
         // What a wasm-opt without Scopes support writes.
-        assert!(!has_ranges(
-            r#"{"version":3,"sources":["a.rs"],"names":[],"mappings":"gBAAA"}"#
-        ));
+        assert!(
+            !has_ranges(r#"{"version":3,"sources":["a.rs"],"names":[],"mappings":"gBAAA"}"#)
+                .unwrap()
+        );
+        // A map that isn't JSON is an error, not a map without sources.
+        assert!(has_sources("{").is_err() && has_ranges("{").is_err());
     }
 
     #[test]

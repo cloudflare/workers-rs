@@ -599,7 +599,7 @@ impl Build {
         let wasm_out = self.wasm_out();
         let wasm = self.out_dir.join(&wasm_out);
         let map = wasm.with_extension("wasm.map");
-        if map.is_file() && source_map::has_sources(&std::fs::read_to_string(&map)?) {
+        if map.is_file() && has_map_sources(&map)? {
             return Ok(true);
         }
         PBAR.warn(&format!(
@@ -961,6 +961,18 @@ fn remove_source_map(wasm: &Path) -> Result<()> {
     std::fs::write(wasm, updated).with_context(|| format!("Failed to write {}", wasm.display()))
 }
 
+/// Whether the map at `path` names any source; an error if it isn't a map.
+fn has_map_sources(path: &Path) -> Result<bool> {
+    source_map::has_sources(&std::fs::read_to_string(path)?)
+        .with_context(|| format!("Invalid source map {}", path.display()))
+}
+
+/// Whether the map at `path` has generated ranges; an error if it isn't a map.
+fn has_map_ranges(path: &Path) -> Result<bool> {
+    source_map::has_ranges(&std::fs::read_to_string(path)?)
+        .with_context(|| format!("Invalid source map {}", path.display()))
+}
+
 /// Execute the `wasm-opt` at `wasm_opt` over wasm binaries found in
 /// `out_dir`. Passes `args` to each invocation of `wasm-opt`, and with
 /// `source_map`, updates each binary's `<name>.wasm.map` with it.
@@ -971,6 +983,22 @@ pub fn wasm_opt_run(
     source_map: bool,
 ) -> Result<()> {
     PBAR.info("Optimizing wasm binaries with `wasm-opt`...");
+    // worker-build passes the map flags itself, so that the map it finishes
+    // is the one wasm-opt wrote.
+    let map_flag = |arg: &String| {
+        matches!(
+            arg.as_str(),
+            "--input-source-map" | "-ism" | "--output-source-map" | "-osm"
+        )
+    };
+    if source_map {
+        if let Some(flag) = args.iter().find(|arg| map_flag(arg)) {
+            bail!(
+                "The `wasm-opt` args pass `{flag}`, but with `source-map = true` worker-build \
+                 passes the source map to wasm-opt itself. Remove it from the args."
+            );
+        }
+    }
 
     let (mut stripped, mut dropped_scopes) = (false, false);
     for file in out_dir.read_dir()? {
@@ -986,7 +1014,7 @@ pub fn wasm_opt_run(
         let map = path.with_extension("wasm.map");
         let tmp_map = path.with_extension("wasm-opt.wasm.map");
         let source_map = source_map && map.is_file();
-        let had_ranges = source_map && source_map::has_ranges(&std::fs::read_to_string(&map)?);
+        let had_ranges = source_map && has_map_ranges(&map)?;
         if source_map {
             cmd.arg("--input-source-map")
                 .arg(&map)
@@ -997,13 +1025,13 @@ pub fn wasm_opt_run(
         rename(&tmp, &path)?;
         if source_map {
             rename(&tmp_map, &map)?;
-            let json = std::fs::read_to_string(&map)?;
             // The map named sources before (`check_source_map`).
-            if !source_map::has_sources(&json) {
+            let has_ranges = has_map_ranges(&map)?;
+            if !has_map_sources(&map)? {
                 stripped = true;
                 remove_source_map(&path)?;
             }
-            dropped_scopes |= had_ranges && !source_map::has_ranges(&json);
+            dropped_scopes |= had_ranges && !has_ranges;
         }
     }
     if stripped {
@@ -1203,6 +1231,20 @@ fi"#;
             ["index_bg.wasm", "index_bg.wasm.map"]
         );
         assert_eq!(std::fs::read_to_string(&map).unwrap(), MAP);
+
+        // Map flags in the args conflict with the ones worker-build passes.
+        for flag in ["--input-source-map", "-ism", "--output-source-map", "-osm"] {
+            let args = ["-O".to_string(), flag.to_string(), "x.map".to_string()];
+            let error = wasm_opt_run(&wasm_opt, &out, &args, true).unwrap_err();
+            assert!(error.to_string().contains(flag), "{error}");
+        }
+        // A map that isn't JSON is an error, not a map without sources.
+        std::fs::write(&map, "{").unwrap();
+        let error = wasm_opt_run(&wasm_opt, &out, &["-O".to_string()], true).unwrap_err();
+        assert!(
+            format!("{error:#}").contains("Invalid source map"),
+            "{error:#}"
+        );
     }
 
     /// A `Build` of a crate in `dir` called `app`, as for `--release`, that
