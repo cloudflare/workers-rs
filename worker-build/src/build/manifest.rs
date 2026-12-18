@@ -189,7 +189,7 @@ impl CargoWasmPackProfile {
                 split_linked_modules: Some(false),
             },
             wasm_opt: None,
-            source_map: Some(false),
+            source_map: None,
         }
     }
 
@@ -203,7 +203,7 @@ impl CargoWasmPackProfile {
                 split_linked_modules: Some(false),
             },
             wasm_opt: Some(CargoWasmPackProfileWasmOpt::Enabled(true)),
-            source_map: Some(false),
+            source_map: None,
         }
     }
 
@@ -217,7 +217,7 @@ impl CargoWasmPackProfile {
                 split_linked_modules: Some(false),
             },
             wasm_opt: Some(CargoWasmPackProfileWasmOpt::Enabled(true)),
-            source_map: Some(false),
+            source_map: None,
         }
     }
 
@@ -231,7 +231,7 @@ impl CargoWasmPackProfile {
                 split_linked_modules: Some(false),
             },
             wasm_opt: Some(CargoWasmPackProfileWasmOpt::Enabled(true)),
-            source_map: Some(false),
+            source_map: None,
         }
     }
 
@@ -282,7 +282,6 @@ impl CargoWasmPackProfile {
         d!(wasm_bindgen.dwarf_debug_info);
         d!(wasm_bindgen.omit_default_module_path);
         d!(wasm_bindgen.split_linked_modules);
-        d!(source_map);
 
         if self.wasm_opt.is_none() {
             self.wasm_opt = defaults.wasm_opt.clone();
@@ -314,9 +313,10 @@ impl CargoWasmPackProfile {
         self.wasm_bindgen.split_linked_modules.unwrap()
     }
 
-    /// Get this profile's configured `source-map` value: emit a Wasm source map.
-    pub fn source_map(&self) -> bool {
-        self.source_map.unwrap()
+    /// Get this profile's configured `source-map` value, if it sets one: emit
+    /// a Wasm source map.
+    pub fn source_map(&self) -> Option<bool> {
+        self.source_map
     }
 
     /// Get this profile's configured arguments for `wasm-opt`, if enabled.
