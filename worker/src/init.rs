@@ -2,13 +2,18 @@ use std::panic;
 use wasm_bindgen::prelude::*;
 
 #[wasm_bindgen(inline_js = "
-export const state = globalThis.__worker_init_state = { criticalError: false, instanceId: 0 };
+export const state = globalThis.__worker_init_state = { criticalError: false, instanceId: 0, panicError: null };
 ")]
 extern "C" {
     type InitState;
 
     #[wasm_bindgen(thread_local_v2, js_name = state)]
     static INIT_STATE: InitState;
+
+    /// The last panic's error, made where the panic happened, which the shim
+    /// fails the call with or takes the stack of.
+    #[wasm_bindgen(method, setter, js_name = panicError)]
+    fn set_panic_error(this: &InitState, val: Option<&js_sys::Error>);
 
     #[cfg(not(panic = "unwind"))]
     #[wasm_bindgen(method, setter, js_name = criticalError)]
@@ -35,6 +40,7 @@ fn init() {
         default_hook(info);
         let message = info.to_string();
         let panic_err = js_sys::Error::new(&format!("Rust panic: {message}"));
+        INIT_STATE.with(|s| s.set_panic_error(Some(&panic_err)));
         web_sys::console::error_2(&"Critical".into(), &panic_err.into());
         #[cfg(not(panic = "unwind"))]
         {
@@ -45,6 +51,9 @@ fn init() {
     INIT_STATE.with(|s| {
         let id = s.instance_id();
         s.set_instance_id(id + 1);
+        // A panic of the previous instance whose trap the shim never saw,
+        // as from a timer callback, isn't this instance's.
+        s.set_panic_error(None);
     });
 
     #[cfg(not(target_os = "emscripten"))]

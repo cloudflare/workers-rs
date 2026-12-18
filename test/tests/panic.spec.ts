@@ -10,7 +10,7 @@ describe("Panic Hook with WASM Reinitialization", () => {
     const detectText = await detectResp.text();
     
     // panic=unwind mode returns "PanicError:" in the response
-    // panic=abort mode returns "Workers runtime canceled"
+    // panic=abort mode returns the panic hook's "Rust panic:" error
     const isPanicUnwind = detectText.includes("PanicError:");
 
     if (isPanicUnwind) {
@@ -123,7 +123,8 @@ describe("Panic Hook with WASM Reinitialization", () => {
       }
     } else {
       // ===== PANIC=ABORT MODE TESTS (default) =====
-      // In this mode, panics cause "Workers runtime canceled" and WASM reinitializes.
+      // In this mode, a panic aborts the instance, which fails the calls waiting on it
+      // with the panic's error, and WASM reinitializes.
 
       // basic panic recovery
       {
@@ -135,7 +136,8 @@ describe("Panic Hook with WASM Reinitialization", () => {
         expect(panicResp.status).toBe(500);
 
         const panicText = await panicResp.text();
-        expect(panicText).toContain("Workers runtime canceled");
+        expect(panicText).toContain("Rust panic:");
+        expect(panicText).toContain("Intentional panic");
 
         const normalResp = await mf.dispatchFetch(`${mfUrl}durable/COUNTER`);
         expect(await normalResp.text()).toContain("unstored_count: 1");
@@ -205,7 +207,7 @@ describe("Panic Hook with WASM Reinitialization", () => {
         expect(abortResp.status).toBe(500);
 
         const abortText = await abortResp.text();
-        expect(abortText).toContain("Workers runtime canceled");
+        expect(abortText).toContain("RuntimeError: unreachable");
 
         const normalResp = await mf.dispatchFetch(`${mfUrl}durable/COUNTER`);
         expect(await normalResp.text()).toContain("unstored_count: 1");
@@ -240,7 +242,8 @@ describe("Panic Hook with WASM Reinitialization", () => {
       expect(oomResp.status).toBe(500);
 
       const oomText = await oomResp.text();
-      expect(oomText).toContain("Workers runtime canceled");
+      // A trap fails the call with panic=abort; with panic=unwind it still hangs.
+      expect(oomText).toContain(isPanicUnwind ? "Workers runtime canceled" : "RuntimeError: unreachable");
 
       const normalResp = await mf.dispatchFetch(`${mfUrl}durable/COUNTER`);
       expect(await normalResp.text()).toContain("unstored_count: 1");
