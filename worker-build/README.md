@@ -22,7 +22,8 @@ type  = "CompiledWasm"
 ## Smaller release builds without Wasm names
 
 Release builds keep Wasm function names, which CPU profiles and stack traces show; with
-`source-map = true` and `debug = 0`, they move into the source map instead (see below). Explicit
+`source-map = true` and `debug = 0`, they move into the source map instead, except under
+`wrangler dev` (see below). Explicit
 `wasm-opt` arguments are passed through as written, plus only the `--enable-*` features the
 Workers runtime needs, so they don't keep names unless they include `-g`:
 
@@ -58,6 +59,13 @@ only with `dwarf-debug-info = true`. This needs wasm-bindgen 0.2.131 or later; w
 build warns and has no map. A `WASM_BINDGEN_BIN` is trusted to have `--source-map`, and wasm-bindgen
 fails the build if it doesn't. `--emscripten` builds get the map from emcc, are raised to `limited`
 the same way, and need wasm-bindgen 0.2.129 or later.
+
+Under `wrangler dev`, which runs the build with `WRANGLER_COMMAND=dev` (Wrangler 4.64.0 or later),
+release builds default to `source-map = true`, for tools that apply Wasm source maps, and every
+build keeps its name section, for stack traces where the map isn't applied. `source-map = false` in
+`[package.metadata.wasm-pack.profile.release]` turns the default off. When the wasm-bindgen CLI
+doesn't have `--source-map`, including a `WASM_BINDGEN_BIN` without it, the default map is left out
+without a warning. `--emscripten` builds don't get it.
 
 ## Environment Variables
 
