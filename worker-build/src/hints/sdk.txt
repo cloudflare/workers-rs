@@ -1,0 +1,468 @@
+# The functions of workers-rs and its dependencies that first requests run,
+# by name (hints.rs), from traces of a Worker's first requests. Rust's legacy
+# and v0 symbol manglings name them differently, so the list holds both.
+<&[u8] as core::cmp::PartialEq>::eq
+<&serde_wasm_bindgen::ser::Serializer as serde_core::ser::Serializer>::serialize_f64
+<&serde_wasm_bindgen::ser::Serializer as serde_core::ser::Serializer>::serialize_str
+<&serde_wasm_bindgen::ser::Serializer as serde_core::ser::Serializer>::serialize_u64
+<&str as wasm_bindgen::convert::traits::IntoWasmAbi>::arg_into_abi
+<<&worker::bindings::Headers as core::iter::traits::collect::IntoIterator>::into_iter::{closure#0} as core::ops::function::FnOnce<(&mut js_sys::Iterator<js_sys::ArrayTuple<(js_sys::JsString, js_sys::JsString)>>, ())>>::call_once
+<<js_sys::futures::JsFuture<alloc::string::String, worker::error::Error> as core::convert::From<js_sys::Promise<alloc::string::String, worker::error::Error>>>::from::{closure#0} as wasm_bindgen::closure::WasmClosureFnOnce<dyn core::ops::function::FnMut<(alloc::string::String,), Output = core::result::Result<(), wasm_bindgen::JsError>>, alloc::string::String, core::result::Result<(), wasm_bindgen::JsError>>>::into_fn_mut::{closure#0}
+<<js_sys::futures::JsFuture<worker::bindings::Response, worker::error::Error> as core::convert::From<js_sys::Promise<worker::bindings::Response, worker::error::Error>>>::from::{closure#0} as wasm_bindgen::closure::WasmClosureFnOnce<dyn core::ops::function::FnMut<(worker::bindings::Response,), Output = core::result::Result<(), wasm_bindgen::JsError>>, worker::bindings::Response, core::result::Result<(), wasm_bindgen::JsError>>>::into_fn_mut::{closure#0}
+<<std::hash::random::RandomState>::new::KEYS::{closure#0} as core::ops::function::FnOnce<(core::option::Option<&mut core::option::Option<core::cell::Cell<(u64, u64)>>>,)>>::call_once
+<T as alloc::slice::<impl [T]>::to_vec_in::ConvertVec>::to_vec
+<T as alloc::vec::spec_from_elem::SpecFromElem>::from_elem
+<[u8]>::ends_with
+<[u8]>::split_at
+<[u8]>::starts_with
+<[u8]>::to_vec
+<alloc::alloc::Global as core::alloc::Allocator>::allocate
+<alloc::alloc::Global as core::alloc::Allocator>::deallocate
+<alloc::alloc::Global>::alloc_impl_runtime
+<alloc::boxed::Box<alloc::collections::btree::node::LeafNode<alloc::string::String, serde_json::value::Value>>>::new_uninit_in
+<alloc::collections::btree::map::BTreeMap<K,V,A> as core::ops::drop::Drop>::drop
+<alloc::collections::btree::map::BTreeMap<alloc::string::String, serde_json::value::Value> as core::ops::drop::Drop>::drop
+<alloc::collections::btree::node::NodeRef<alloc::collections::btree::node::marker::Dying, alloc::string::String, serde_json::value::Value, alloc::collections::btree::node::marker::LeafOrInternal>>::deallocate_and_ascend::<alloc::alloc::Global>
+<alloc::raw_vec::RawVec<&str> as core::ops::drop::Drop>::drop
+<alloc::raw_vec::RawVec<(usize, char)> as core::ops::drop::Drop>::drop
+<alloc::raw_vec::RawVec<T,A> as core::ops::drop::Drop>::drop
+<alloc::raw_vec::RawVec<alloc::vec::Vec<u8>> as core::ops::drop::Drop>::drop
+<alloc::raw_vec::RawVec<http::header::map::Bucket<http::header::value::HeaderValue>> as core::ops::drop::Drop>::drop
+<alloc::raw_vec::RawVec<icu_normalizer::CharacterAndClass> as core::ops::drop::Drop>::drop
+<alloc::raw_vec::RawVec<matchit::tree::Node<worker::router::Handler<wasm_bindgen::JsValue, ()>>>>::grow_one
+<alloc::raw_vec::RawVec<u8> as core::ops::drop::Drop>::drop
+<alloc::raw_vec::RawVec<u8> as core::ops::drop::Drop>::drop[1]
+<alloc::raw_vec::RawVec<u8> as core::ops::drop::Drop>::drop[2]
+<alloc::raw_vec::RawVec<u8>>::grow_one
+<alloc::raw_vec::RawVecInner>::deallocate
+<alloc::raw_vec::RawVecInner>::deallocate[1]
+<alloc::raw_vec::RawVecInner>::finish_grow
+<alloc::raw_vec::RawVecInner>::finish_grow[1]
+<alloc::raw_vec::RawVecInner>::finish_grow[2]
+<alloc::raw_vec::RawVecInner>::grow_amortized
+<alloc::raw_vec::RawVecInner>::grow_amortized[2]
+<alloc::raw_vec::RawVecInner>::try_allocate_in
+<alloc::raw_vec::RawVecInner>::try_allocate_in[1]
+<alloc::raw_vec::RawVecInner>::try_reserve_exact
+<alloc::raw_vec::RawVecInner>::with_capacity_in
+<alloc::raw_vec::RawVecInner>::with_capacity_in[3]
+<alloc::raw_vec::RawVecInner>::with_capacity_in[4]
+<alloc::rc::Rc<js_sys::futures::task::singlethread::Task>>::new
+<alloc::string::String as core::convert::From<js_sys::JsString>>::from
+<alloc::string::String as core::fmt::Write>::write_fmt[3]
+<alloc::string::String as core::fmt::Write>::write_str
+<alloc::string::String as core::iter::traits::collect::Extend<&str>>::extend
+<alloc::string::String as wasm_bindgen::convert::traits::FromWasmAbi>::from_abi
+<alloc::string::String as wasm_bindgen::convert::traits::IntoWasmAbi>::arg_into_abi
+<alloc::string::String>::push
+<alloc::string::String>::push_str
+<alloc::string::String>::truncate
+<alloc::vec::Vec<T,A> as alloc::vec::spec_extend::SpecExtend<&T,core::slice::iter::Iter<T>>>::spec_extend
+<alloc::vec::Vec<T,A> as core::ops::drop::Drop>::drop
+<alloc::vec::Vec<T,A> as core::ops::index::Index<I>>::index
+<alloc::vec::Vec<T,A> as core::ops::index::IndexMut<I>>::index_mut
+<alloc::vec::Vec<alloc::vec::Vec<u8>> as core::ops::drop::Drop>::drop
+<alloc::vec::Vec<alloc::vec::Vec<u8>> as core::ops::index::Index<usize>>::index
+<alloc::vec::Vec<http::header::map::Bucket<http::header::value::HeaderValue>> as core::ops::drop::Drop>::drop
+<alloc::vec::Vec<http::header::map::Pos>>::into_boxed_slice
+<alloc::vec::Vec<matchit::tree::Node<worker::router::Handler<wasm_bindgen::JsValue, ()>>> as core::ops::index::Index<usize>>::index
+<alloc::vec::Vec<u8> as core::ops::index::Index<usize>>::index
+<alloc::vec::Vec<u8>>::append_elements
+<alloc::vec::Vec<u8>>::extend_trusted::<&mut alloc::vec::into_iter::IntoIter<u8>>
+<alloc::vec::Vec<u8>>::into_boxed_slice
+<alloc::vec::Vec<u8>>::reserve
+<alloc::vec::Vec<u8>>::reserve[3]
+<alloc::vec::Vec<u8>>::splice::<core::ops::range::Range<usize>, alloc::vec::Vec<u8>>
+<alloc::vec::into_iter::IntoIter<&str> as core::ops::drop::Drop>::drop
+<alloc::vec::into_iter::IntoIter<T,A> as core::ops::drop::Drop>::drop
+<alloc::vec::into_iter::IntoIter<u8> as core::ops::drop::Drop>::drop
+<bytes::bytes::Bytes as core::convert::From<alloc::vec::Vec<u8>>>::from
+<bytes::bytes::Bytes>::copy_from_slice
+<char as core::slice::cmp::SlicePartialEq<char>>::equal_same_length
+<char as core::str::pattern::Pattern>::into_searcher
+<char>::to_digit
+<core::cell::RefCell<js_sys::futures::Inner<worker::bindings::Response, worker::error::Error>>>::borrow_mut
+<core::fmt::Formatter>::pad_integral
+<core::fmt::Formatter>::pad_integral::write_prefix
+<core::hash::sip::Hasher<S> as core::hash::Hasher>::write
+<core::hash::sip::Hasher<core::hash::sip::Sip13Rounds> as core::hash::Hasher>::write
+<core::hash::sip::Sip13Rounds as core::hash::sip::Sip>::c_rounds
+<core::iter::adapters::enumerate::Enumerate<I> as core::iter::traits::iterator::Iterator>::fold::enumerate::{{closure}}
+<core::iter::adapters::enumerate::Enumerate<_> as core::iter::traits::iterator::Iterator>::fold::enumerate::<&mut &[u8], (), core::iter::traits::iterator::Iterator::for_each::call<(usize, &mut &[u8]), <matchit::tree::Node<worker::router::Handler<wasm_bindgen::JsValue, ()>>>::at::{closure#2}>::{closure#0}>::{closure#0}
+<core::iter::adapters::map::Map<I,F> as core::iter::traits::iterator::Iterator>::next
+<core::iter::adapters::take::Take<&mut url::parser::Input> as core::iter::traits::iterator::Iterator>::next
+<core::iter::adapters::take::Take<I> as core::iter::traits::iterator::Iterator>::next
+<core::marker::PhantomData<T> as serde_core::de::DeserializeSeed>::deserialize
+<core::marker::PhantomData<alloc::string::String> as serde_core::de::DeserializeSeed>::deserialize::<&mut serde_json::de::Deserializer<serde_json::read::StrRead>>
+<core::marker::PhantomData<f64> as serde_core::de::DeserializeSeed>::deserialize::<&mut serde_json::de::Deserializer<serde_json::read::StrRead>>
+<core::marker::PhantomData<u32> as serde_core::de::DeserializeSeed>::deserialize::<&mut serde_json::de::Deserializer<serde_json::read::StrRead>>
+<core::ops::range::Range<usize> as core::slice::index::SliceIndex<str>>::index
+<core::ops::range::RangeFrom<usize> as core::slice::index::SliceIndex<[T]>>::index
+<core::ops::range::RangeFrom<usize> as core::slice::index::SliceIndex<[u8]>>::index
+<core::ops::range::RangeFrom<usize> as core::slice::index::SliceIndex<str>>::index
+<core::ops::range::RangeTo<usize> as core::slice::index::SliceIndex<str>>::index
+<core::result::Result<T,E> as wasm_bindgen::UnwrapThrowExt<T>>::unwrap_throw
+<core::result::Result<wasm_bindgen::sys::Undefined, wasm_bindgen::JsValue> as wasm_bindgen::UnwrapThrowExt<wasm_bindgen::sys::Undefined>>::unwrap_throw
+<core::str::iter::CharIndices as core::iter::traits::iterator::Iterator>::next
+<core::str::iter::Chars as core::iter::traits::iterator::Iterator>::next
+<core::str::iter::Split<P> as core::iter::traits::iterator::Iterator>::next
+<core::str::iter::Split<char> as core::iter::traits::iterator::Iterator>::next
+<core::str::iter::SplitInternal<char>>::next_back
+<core::str::pattern::CharSearcher as core::str::pattern::ReverseSearcher>::next_match_back
+<dlmalloc::dlmalloc::Dlmalloc<dlmalloc::sys::System>>::free
+<dlmalloc::dlmalloc::Dlmalloc<dlmalloc::sys::System>>::insert_large_chunk
+<dlmalloc::dlmalloc::Dlmalloc<dlmalloc::sys::System>>::malloc
+<dlmalloc::dlmalloc::Dlmalloc<dlmalloc::sys::System>>::unlink_chunk
+<hashbrown::raw::RawTable<(alloc::string::String, alloc::string::String)>>::reserve::<hashbrown::map::make_hasher<alloc::string::String, alloc::string::String, std::hash::random::RandomState>::{closure#0}>
+<hashbrown::raw::RawTableInner>::find_insert_index
+<hashbrown::raw::RawTableInner>::new_uninitialized::<alloc::alloc::Global>
+<hashbrown::raw::TableLayout>::calculate_layout_for
+<http::header::map::FnvHasher as core::hash::Hasher>::write
+<http::header::map::HeaderMap>::reinsert_entry_in_order
+<http::header::map::HeaderMap>::try_grow
+<http::header::map::HeaderMap>::try_insert_entry
+<http::header::map::Pos as alloc::vec::spec_from_elem::SpecFromElem>::from_elem::<alloc::alloc::Global>
+<isize as core::hash::Hash>::hash::<http::header::map::FnvHasher>
+<js_sys::Array<_>>::new::__wbg_new_7ce31a8fd164d7c0 externref shim
+<js_sys::Function<fn(wasm_bindgen::JsValue) -> wasm_bindgen::sys::Undefined>>::call1
+<js_sys::Object>::new::__wbg_new_cd4348290afae586 externref shim
+<js_sys::Promise<alloc::string::String, worker::error::Error> as core::future::into_future::IntoFuture>::into_future
+<js_sys::Promise<worker::bindings::Response, worker::error::Error> as core::future::into_future::IntoFuture>::into_future
+<js_sys::Promise>::new_typed::__wbg_new_typed_e09da9dae6ee5935 externref shim
+<js_sys::futures::JsFuture<T,E> as core::convert::From<js_sys::Promise<T,E>>>::from::finish
+<js_sys::futures::JsFuture<T,E> as core::future::future::Future>::poll
+<js_sys::futures::JsFuture<_, _> as core::convert::From<js_sys::Promise<_, _>>>::from::finish::<alloc::string::String, worker::error::Error>
+<js_sys::futures::JsFuture<_, _> as core::convert::From<js_sys::Promise<_, _>>>::from::finish::<worker::bindings::Response, worker::error::Error>
+<js_sys::futures::JsFuture<alloc::string::String, worker::error::Error> as core::future::future::Future>::poll
+<js_sys::futures::JsFuture<worker::bindings::Response, worker::error::Error> as core::future::future::Future>::poll
+<js_sys::futures::queue::Queue>::new
+<js_sys::futures::queue::Queue>::new::{closure#0}
+<js_sys::futures::queue::Queue>::schedule_task
+<js_sys::futures::queue::Queue>::with::<(), <js_sys::futures::task::singlethread::Task>::force_wake::{closure#0}>
+<js_sys::futures::task::singlethread::Task>::into_raw_waker::raw_clone
+<js_sys::futures::task::singlethread::Task>::into_raw_waker::raw_drop
+<js_sys::futures::task::singlethread::Task>::into_raw_waker::raw_wake
+<matchit::params::Params>::push
+<matchit::router::Router<worker::router::Handler<wasm_bindgen::JsValue, ()>>>::at
+<matchit::tree::Node<worker::router::Handler<wasm_bindgen::JsValue, ()>>>::add_child
+<matchit::tree::Node<worker::router::Handler<wasm_bindgen::JsValue, ()>>>::insert_child
+<matchit::tree::Node<worker::router::Handler<wasm_bindgen::JsValue, ()>>>::update_child_priority
+<percent_encoding::PercentEncode as alloc::string::SpecExtendStr>::spec_extend_into
+<percent_encoding::PercentEncode as core::iter::traits::iterator::Iterator>::next
+<percent_encoding::ascii_set::AsciiSet>::should_percent_encode
+<serde_json::de::Deserializer<serde_json::read::StrRead>>::end_map
+<serde_json::de::Deserializer<serde_json::read::StrRead>>::end_seq
+<serde_json::de::Deserializer<serde_json::read::StrRead>>::f64_from_parts
+<serde_json::de::Deserializer<serde_json::read::StrRead>>::parse_decimal
+<serde_json::de::Deserializer<serde_json::read::StrRead>>::parse_integer
+<serde_json::de::Deserializer<serde_json::read::StrRead>>::parse_number
+<serde_json::de::Deserializer<serde_json::read::StrRead>>::parse_object_colon
+<serde_json::de::Deserializer<serde_json::read::StrRead>>::parse_whitespace
+<serde_json::de::MapAccess<R> as serde_core::de::MapAccess>::next_key_seed::has_next_key
+<serde_json::de::MapAccess<_> as serde_core::de::MapAccess>::next_key_seed::has_next_key::<serde_json::read::StrRead>
+<serde_json::de::SeqAccess<R> as serde_core::de::SeqAccess>::next_element_seed::has_next_element
+<serde_json::de::SeqAccess<_> as serde_core::de::SeqAccess>::next_element_seed::has_next_element::<serde_json::read::StrRead>
+<serde_json::read::SliceRead as serde_json::read::Read>::next
+<serde_json::read::SliceRead>::skip_to_escape
+<serde_json::read::StrRead as serde_json::read::Read>::parse_str
+<serde_json::value::Value as serde_core::ser::Serialize>::serialize::<&serde_wasm_bindgen::ser::Serializer>
+<serde_wasm_bindgen::ObjectExt>::set::__wbg_set_e4b9a833d288759a externref shim
+<serde_wasm_bindgen::ser::ArraySerializer as serde_core::ser::SerializeTuple>::serialize_element
+<serde_wasm_bindgen::ser::ArraySerializer as serde_core::ser::SerializeTuple>::serialize_element::<&str>
+<smallvec::SmallVec<[char; 253usize]>>::push
+<smallvec::SmallVec<[idna::uts46::AlreadyAsciiLabel; 8usize]>>::push
+<std::collections::hash::map::HashMap<worker::ext::http::Method, matchit::router::Router<worker::router::Handler<wasm_bindgen::JsValue, ()>>>>::get::<worker::ext::http::Method>
+<std::hash::random::DefaultHasher as core::hash::Hasher>::finish
+<std::hash::random::DefaultHasher as core::hash::Hasher>::write_str
+<std::hash::random::RandomState as core::hash::BuildHasher>::hash_one::<&alloc::string::String>
+<std::hash::random::RandomState as core::hash::BuildHasher>::hash_one::<&worker::ext::http::Method>
+<std::thread::local::LocalKey<core::cell::Cell<(u64, u64)>>>::with::<<std::hash::random::RandomState>::new::{closure#0}, std::hash::random::RandomState>
+<str as core::cmp::PartialEq>::eq
+<str>::ends_with::<char>
+<str>::split::<char>
+<str>::starts_with::<char>
+<u8 as <[_]>::to_vec_in::ConvertVec>::to_vec::<alloc::alloc::Global>
+<u8 as <[_]>::to_vec_in::ConvertVec>::to_vec::<alloc::alloc::Global>[1]
+<u8 as <[_]>::to_vec_in::ConvertVec>::to_vec::<alloc::alloc::Global>[2]
+<u8 as core::fmt::Display>::fmt
+<u8 as core::slice::cmp::SlicePartialEq<u8>>::equal_same_length
+<url::Url>::cannot_be_a_base
+<url::Url>::scheme
+<url::Url>::slice::<core::ops::range::RangeFrom<u32>>
+<url::Url>::slice::<core::ops::range::RangeTo<u32>>
+<url::host::Host<S> as core::fmt::Display>::fmt
+<url::host::Host<alloc::borrow::Cow<str>> as core::fmt::Display>::fmt
+<url::host::Host<alloc::borrow::Cow<str>>>::parse_cow
+<url::host::HostInternal as core::convert::From<url::host::Host<alloc::borrow::Cow<str>>>>::from
+<url::parser::Input as core::iter::traits::iterator::Iterator>::next
+<url::parser::Input>::split_first
+<url::parser::Input>::split_prefix::<char>
+<url::parser::Parser>::after_double_slash
+<url::parser::Parser>::check_url_code_point
+<url::parser::Parser>::parse_path
+<url::parser::Parser>::parse_path::push_pending
+<url::parser::Parser>::parse_path_start
+<url::parser::Parser>::parse_query_and_fragment
+<url::parser::Parser>::with_query_and_fragment
+<url::parser::SchemeType as core::convert::From<&str>>::from
+<url::parser::SchemeType as core::convert::From<T>>::from
+<usize as core::fmt::Display>::fmt
+<wasm_bindgen::JsThreadLocal<core::option::Option<js_sys::Object>>>::with::<<core::option::Option<js_sys::Object> as core::clone::Clone>::clone, core::option::Option<js_sys::Object>>
+<wasm_bindgen::JsValue as core::clone::Clone>::clone
+<wasm_bindgen::__rt::LazyCell<T> as core::ops::deref::Deref>::deref
+<wasm_bindgen::__rt::LazyCell<js_sys::futures::queue::Queue> as core::ops::deref::Deref>::deref
+<wasm_bindgen::closure::JsClosure>::_wbg_cb_unref::__wbg__wbg_cb_unref_09736879a3f67559 externref shim
+<worker::bindings::Body>::text
+<worker::bindings::Request>::url
+<worker::bindings::Response>::__wbg_mono_new_with_str_and_init::<alloc::string::String>
+<worker::bindings::Response>::json_with_maybe_init
+<worker::bindings::Response>::new_with_str_and_init::<&str>
+<worker::bindings::ResponseInitBuilder>::with_content_type
+<worker::router::RouteParams as core::convert::From<matchit::params::Params>>::from
+<worker::router::Router<wasm_bindgen::JsValue>>::add_handler
+<worker::router::Router<wasm_bindgen::JsValue>>::get
+F64 -> Externref externref shim
+__externref_table_alloc
+__externref_table_dealloc
+__lshrti3
+__rustc::__rust_alloc
+__rustc::__rust_dealloc
+__rustc::__rust_realloc
+__wbg_new_typed_e09da9dae6ee5935 externref shim
+__wbg_new_with_str_and_init_df450460c358a477: [Ref(String), Ref(Externref)] -> Externref externref shim
+__wbg_set_ref_19dfcb6f2060af62: [Ref(Externref), U32, Ref(Externref)] -> Unit externref shim
+__wbg_then_6c199cf39bbde4f0: [Ref(Externref), Ref(Externref), Ref(Externref)] -> Externref externref shim
+__wbindgen_destroy_closure
+__wbindgen_malloc
+__wbindgen_object_clone_ref
+alloc::alloc::Global::alloc_impl
+alloc::alloc::exchange_malloc
+alloc::boxed::box_new_uninit
+alloc::collections::btree::node::LeafNode<K,V>::new
+alloc::collections::btree::node::NodeRef<alloc::collections::btree::node::marker::Dying,K,V,alloc::collections::btree::node::marker::LeafOrInternal>::deallocate_and_ascend
+alloc::fmt::format::format_inner
+alloc::raw_vec::RawVec<T,A>::grow_one
+alloc::raw_vec::RawVecInner<A>::deallocate
+alloc::raw_vec::RawVecInner<A>::grow_amortized
+alloc::raw_vec::RawVecInner<A>::try_allocate_in
+alloc::raw_vec::RawVecInner<A>::try_reserve_exact
+alloc::raw_vec::RawVecInner<A>::with_capacity_in
+alloc::raw_vec::finish_grow
+alloc::rc::Rc<T>::new
+alloc::string::String::push
+alloc::string::String::push_str
+alloc::string::String::truncate
+alloc::vec::Vec<T,A>::extend_trusted
+alloc::vec::Vec<T,A>::into_boxed_slice
+alloc::vec::Vec<T,A>::reserve
+alloc::vec::Vec<T,A>::splice
+bytes::bytes::Bytes::copy_from_slice
+bytes::bytes::free_boxed_slice
+bytes::bytes::promotable_even_drop
+core::cell::RefCell<T>::borrow_mut
+core::char::methods::<impl char>::to_digit
+core::char::methods::encode_utf8_raw_unchecked
+core::fmt::Formatter::pad_integral
+core::fmt::Formatter::pad_integral::write_prefix
+core::fmt::Write::write_fmt
+core::fmt::num::imp::<impl core::fmt::Display for u8>::fmt
+core::fmt::num::imp::<impl core::fmt::Display for usize>::fmt
+core::fmt::write
+core::hash::BuildHasher::hash_one
+core::hash::impls::<impl core::hash::Hash for isize>::hash
+core::hash::sip::u8to64_le
+core::ops::function::FnOnce::call_once
+core::ptr::drop_glue::<(wasm_bindgen::closure::ScopedClosure<dyn core::ops::function::FnMut<(worker::bindings::Response,), Output = core::result::Result<(), wasm_bindgen::JsError>>>, wasm_bindgen::closure::ScopedClosure<dyn core::ops::function::FnMut<(wasm_bindgen::JsValue,), Output = core::result::Result<(), wasm_bindgen::JsError>>>)>
+core::ptr::drop_glue::<<<js_sys::futures::JsFuture<alloc::string::String, worker::error::Error> as core::convert::From<js_sys::Promise<alloc::string::String, worker::error::Error>>>::from::{closure#0} as wasm_bindgen::closure::WasmClosureFnOnce<dyn core::ops::function::FnMut<(alloc::string::String,), Output = core::result::Result<(), wasm_bindgen::JsError>>, alloc::string::String, core::result::Result<(), wasm_bindgen::JsError>>>::into_fn_mut::{closure#0}>
+core::ptr::drop_glue::<<<js_sys::futures::JsFuture<worker::bindings::Response, worker::error::Error> as core::convert::From<js_sys::Promise<worker::bindings::Response, worker::error::Error>>>::from::{closure#0} as wasm_bindgen::closure::WasmClosureFnOnce<dyn core::ops::function::FnMut<(worker::bindings::Response,), Output = core::result::Result<(), wasm_bindgen::JsError>>, worker::bindings::Response, core::result::Result<(), wasm_bindgen::JsError>>>::into_fn_mut::{closure#0}>
+core::ptr::drop_glue::<<worker::ext::fetch::Fetch>::send::{closure#0}>
+core::ptr::drop_glue::<<worker::router::Router<wasm_bindgen::JsValue>>::run::{closure#0}>
+core::ptr::drop_glue::<alloc::borrow::Cow<str>>
+core::ptr::drop_glue::<alloc::boxed::Box<[http::header::map::Pos]>>
+core::ptr::drop_glue::<alloc::rc::Rc<core::cell::RefCell<js_sys::futures::Inner<alloc::string::String, worker::error::Error>>>>
+core::ptr::drop_glue::<alloc::rc::Rc<core::cell::RefCell<js_sys::futures::Inner<worker::bindings::Response, worker::error::Error>>>>
+core::ptr::drop_glue::<alloc::rc::Rc<js_sys::futures::task::singlethread::Task>>
+core::ptr::drop_glue::<alloc::string::FromUtf8Error>
+core::ptr::drop_glue::<alloc::vec::Vec<alloc::vec::Vec<u8>>>
+core::ptr::drop_glue::<alloc::vec::Vec<http::header::map::Bucket<http::header::value::HeaderValue>>>
+core::ptr::drop_glue::<alloc::vec::Vec<matchit::tree::Node<worker::router::Handler<wasm_bindgen::JsValue, ()>>>>
+core::ptr::drop_glue::<alloc::vec::Vec<matchit::tree::Skipped<worker::router::Handler<wasm_bindgen::JsValue, ()>>>>
+core::ptr::drop_glue::<alloc::vec::splice::Splice<alloc::vec::into_iter::IntoIter<u8>>>
+core::ptr::drop_glue::<bytes::bytes::Bytes>
+core::ptr::drop_glue::<core::option::Option<alloc::string::String>>
+core::ptr::drop_glue::<core::option::Option<core::cell::UnsafeCell<worker::router::Handler<wasm_bindgen::JsValue, ()>>>>
+core::ptr::drop_glue::<core::option::Option<js_sys::futures::task::singlethread::Inner>>
+core::ptr::drop_glue::<core::option::Option<wasm_bindgen::JsValue>>
+core::ptr::drop_glue::<core::pin::Pin<alloc::boxed::Box<dyn core::future::future::Future<Output = core::result::Result<worker::bindings::Response, worker::error::Error>>>>>
+core::ptr::drop_glue::<core::pin::Pin<alloc::boxed::Box<dyn futures_sink::Sink<wasm_bindgen::JsValue, Error = wasm_bindgen::JsValue>>>>
+core::ptr::drop_glue::<js_sys::futures::Inner<alloc::string::String, worker::error::Error>>
+core::ptr::drop_glue::<js_sys::futures::Inner<worker::bindings::Response, worker::error::Error>>
+core::ptr::drop_glue::<js_sys::futures::JsFuture<alloc::string::String, worker::error::Error>>
+core::ptr::drop_glue::<js_sys::futures::JsFuture<worker::bindings::Response, worker::error::Error>>
+core::ptr::drop_glue::<matchit::params::Params>
+core::ptr::drop_glue::<matchit::tree::Node<worker::router::Handler<wasm_bindgen::JsValue, ()>>>
+core::ptr::drop_glue::<serde_json::value::Value>
+core::ptr::drop_glue::<serde_json::value::Value>[1]
+core::ptr::drop_glue::<std::collections::hash::map::HashMap<worker::ext::http::Method, matchit::router::Router<worker::router::Handler<wasm_bindgen::JsValue, ()>>>>
+core::ptr::drop_glue::<url::host::Host<alloc::borrow::Cow<str>>>
+core::ptr::drop_glue::<wasm_bindgen::JsValue>
+core::ptr::drop_glue::<worker::ext::fetch::Fetch>
+core::ptr::drop_glue::<worker::router::Handler<wasm_bindgen::JsValue, ()>>
+core::ptr::drop_glue::<worker::router::RouteContext<wasm_bindgen::JsValue>>
+core::ptr::drop_in_place<(wasm_bindgen::closure::ScopedClosure<dyn core::ops::function::FnMut<(alloc::string::String,)>+Output = core::result::Result<(),wasm_bindgen::JsError>>,wasm_bindgen::closure::ScopedClosure<dyn core::ops::function::FnMut<(wasm_bindgen::JsValue,)>+Output = core::result::Result<(),wasm_bindgen::JsError>>)>
+core::ptr::drop_in_place<alloc::borrow::Cow<str>>
+core::ptr::drop_in_place<alloc::boxed::Box<[http::header::map::Pos]>>
+core::ptr::drop_in_place<alloc::rc::Rc<core::cell::RefCell<js_sys::futures::Inner<alloc::string::String,worker::error::Error>>>>
+core::ptr::drop_in_place<alloc::rc::Rc<core::cell::RefCell<js_sys::futures::Inner<worker::bindings::Response,worker::error::Error>>>>
+core::ptr::drop_in_place<alloc::rc::Rc<js_sys::futures::task::singlethread::Task>>
+core::ptr::drop_in_place<alloc::string::String>
+core::ptr::drop_in_place<alloc::vec::Vec<alloc::vec::Vec<u8>>>
+core::ptr::drop_in_place<alloc::vec::Vec<http::header::map::Bucket<http::header::value::HeaderValue>>>
+core::ptr::drop_in_place<alloc::vec::Vec<matchit::tree::Node<worker::router::Handler<wasm_bindgen::JsValue,()>>>>
+core::ptr::drop_in_place<alloc::vec::Vec<matchit::tree::Skipped<worker::router::Handler<wasm_bindgen::JsValue,()>>>>
+core::ptr::drop_in_place<alloc::vec::splice::Splice<alloc::vec::into_iter::IntoIter<u8>>>
+core::ptr::drop_in_place<bytes::bytes::Bytes>
+core::ptr::drop_in_place<core::option::Option<alloc::string::String>>
+core::ptr::drop_in_place<core::option::Option<core::cell::UnsafeCell<worker::router::Handler<wasm_bindgen::JsValue,()>>>>
+core::ptr::drop_in_place<core::option::Option<js_sys::Object>>
+core::ptr::drop_in_place<core::option::Option<js_sys::futures::task::singlethread::Inner>>
+core::ptr::drop_in_place<core::pin::Pin<alloc::boxed::Box<dyn core::future::future::Future+Output = core::result::Result<worker::bindings::Response,worker::error::Error>>>>
+core::ptr::drop_in_place<core::pin::Pin<alloc::boxed::Box<dyn futures_io::if_std::AsyncRead>>>
+core::ptr::drop_in_place<js_sys::futures::Inner<alloc::string::String,worker::error::Error>>
+core::ptr::drop_in_place<js_sys::futures::Inner<worker::bindings::Response,worker::error::Error>>
+core::ptr::drop_in_place<js_sys::futures::JsFuture<alloc::string::String,worker::error::Error>>
+core::ptr::drop_in_place<js_sys::futures::JsFuture<worker::bindings::Response,worker::error::Error>>
+core::ptr::drop_in_place<matchit::params::Params>
+core::ptr::drop_in_place<matchit::tree::Node<worker::router::Handler<wasm_bindgen::JsValue,()>>>
+core::ptr::drop_in_place<serde_json::value::Value>
+core::ptr::drop_in_place<std::collections::hash::map::HashMap<worker::ext::http::Method,matchit::router::Router<worker::router::Handler<wasm_bindgen::JsValue,()>>>>
+core::ptr::drop_in_place<url::host::Host<alloc::borrow::Cow<str>>>
+core::ptr::drop_in_place<wasm_bindgen::JsValue>
+core::ptr::drop_in_place<wasm_bindgen::convert::closures::<impl wasm_bindgen::closure::WasmClosureFnOnce<dyn core::ops::function::FnMut<(alloc::string::String,)>+Output = core::result::Result<(),wasm_bindgen::JsError>,alloc::string::String,core::result::Result<(),wasm_bindgen::JsError>> for <js_sys::futures::JsFuture<alloc::string::String,worker::error::Error> as core::convert::From<js_sys::Promise<alloc::string::String,worker::error::Error>>>::from::{{closure}}>::into_fn_mut::{{closure}}>
+core::ptr::drop_in_place<wasm_bindgen::convert::closures::<impl wasm_bindgen::closure::WasmClosureFnOnce<dyn core::ops::function::FnMut<(wasm_bindgen::JsValue,)>+Output = core::result::Result<(),wasm_bindgen::JsError>,wasm_bindgen::JsValue,core::result::Result<(),wasm_bindgen::JsError>> for <js_sys::futures::JsFuture<worker::bindings::Response,worker::error::Error> as core::convert::From<js_sys::Promise<worker::bindings::Response,worker::error::Error>>>::from::{{closure}}>::into_fn_mut::{{closure}}>
+core::ptr::drop_in_place<worker::ext::fetch::Fetch::send::{{closure}}>
+core::ptr::drop_in_place<worker::ext::fetch::Fetch>
+core::ptr::drop_in_place<worker::router::Handler<wasm_bindgen::JsValue,()>>
+core::ptr::drop_in_place<worker::router::RouteContext<wasm_bindgen::JsValue>>
+core::ptr::drop_in_place<worker::router::Router<wasm_bindgen::JsValue>::run::{{closure}}>
+core::ptr::swap_nonoverlapping_bytes::swap_nonoverlapping_chunks
+core::ptr::swap_nonoverlapping_bytes::swap_nonoverlapping_chunks::<4usize>
+core::slice::<impl [T]>::ends_with
+core::slice::<impl [T]>::split_at
+core::slice::<impl [T]>::starts_with
+core::slice::memchr::memchr_aligned
+core::str::<impl str>::ends_with
+core::str::<impl str>::split
+core::str::<impl str>::starts_with
+core::str::converts::from_utf8
+core::str::iter::SplitInternal<P>::next_back
+core::str::traits::<impl core::cmp::PartialEq for str>::eq
+core::str::traits::<impl core::slice::index::SliceIndex<str> for core::ops::range::Range<usize>>::index
+core::str::traits::<impl core::slice::index::SliceIndex<str> for core::ops::range::RangeFrom<usize>>::index
+core::str::traits::<impl core::slice::index::SliceIndex<str> for core::ops::range::RangeTo<usize>>::index
+core::str::validations::next_code_point
+core::str::validations::next_code_point::<core::slice::iter::Iter<u8>>
+core::str::validations::next_code_point_reverse
+core::str::validations::next_code_point_reverse::<core::slice::iter::Iter<u8>>
+default__fetch externref shim
+dlmalloc::dlmalloc::Dlmalloc<A>::free
+dlmalloc::dlmalloc::Dlmalloc<A>::insert_large_chunk
+dlmalloc::dlmalloc::Dlmalloc<A>::malloc
+dlmalloc::dlmalloc::Dlmalloc<A>::unlink_chunk
+hashbrown::raw::RawTable<T,A>::reserve
+hashbrown::raw::RawTableInner::find_insert_slot
+hashbrown::raw::RawTableInner::find_insert_slot_in_group
+hashbrown::raw::RawTableInner::new_uninitialized
+hashbrown::raw::RawTableInner::prepare_insert_slot
+hashbrown::raw::TableLayout::calculate_layout_for
+http::header::map::HeaderMap<T>::reinsert_entry_in_order
+http::header::map::HeaderMap<T>::try_grow
+http::header::map::HeaderMap<T>::try_insert_entry
+http::header::map::do_insert_phase_two
+http::header::map::hash_elem_using
+http::header::map::hash_elem_using::<http::header::name::HeaderName>
+init
+js_sys::<impl core::convert::From<js_sys::JsString> for alloc::string::String>::from
+js_sys::Array<T>::new::__wbg_new_7ce31a8fd164d7c0 externref shim
+js_sys::Function<F>::call1
+js_sys::Object::new::__wbg_new_cd4348290afae586 externref shim
+js_sys::futures::<impl core::future::into_future::IntoFuture for js_sys::Promise<T,E>>::into_future
+js_sys::futures::future_to_promise::{{closure}}
+js_sys::futures::future_to_promise::{{closure}}::{{closure}}
+js_sys::futures::jspi::in_context
+js_sys::futures::queue::Queue::new
+js_sys::futures::queue::Queue::new::{{closure}}
+js_sys::futures::queue::Queue::schedule_task
+js_sys::futures::queue::Queue::with
+js_sys::futures::task::singlethread::Task::into_raw_waker::raw_clone
+js_sys::futures::task::singlethread::Task::into_raw_waker::raw_drop
+js_sys::futures::task::singlethread::Task::into_raw_waker::raw_wake
+js_sys::global::get_global_object
+js_sys::global::get_global_object::SELF::init
+matchit::params::Params::push
+matchit::router::Router<T>::at
+matchit::tree::Node<T>::add_child
+matchit::tree::Node<T>::insert_child
+matchit::tree::Node<T>::update_child_priority
+matchit::tree::find_wildcard
+memcmp
+percent_encoding::ascii_set::AsciiSet::should_percent_encode
+serde_json::de::Deserializer<R>::end_map
+serde_json::de::Deserializer<R>::end_seq
+serde_json::de::Deserializer<R>::f64_from_parts
+serde_json::de::Deserializer<R>::parse_decimal
+serde_json::de::Deserializer<R>::parse_integer
+serde_json::de::Deserializer<R>::parse_number
+serde_json::de::Deserializer<R>::parse_object_colon
+serde_json::de::Deserializer<R>::parse_whitespace
+serde_json::de::ParserNumber::visit
+serde_json::read::SliceRead::skip_to_escape
+serde_json::value::ser::<impl serde_core::ser::Serialize for serde_json::value::Value>::serialize
+serde_wasm_bindgen::ObjectExt::set::__wbg_set_e4b9a833d288759a externref shim
+serde_wasm_bindgen::static_str_to_js
+smallvec::SmallVec<A>::push
+std::collections::hash::map::HashMap<K,V,S>::get
+std::thread::local::LocalKey<T>::with
+url::Url::cannot_be_a_base
+url::Url::scheme
+url::Url::slice
+url::host::Host<alloc::borrow::Cow<str>>::parse_cow
+url::host::parse_ipv4number
+url::parser::Input::split_first
+url::parser::Input::split_prefix
+url::parser::Parser::after_double_slash
+url::parser::Parser::check_url_code_point
+url::parser::Parser::parse_path
+url::parser::Parser::parse_path::push_pending
+url::parser::Parser::parse_path_start
+url::parser::Parser::parse_query_and_fragment
+url::parser::Parser::with_query_and_fragment
+wasm_bindgen::JsThreadLocal<T>::with
+wasm_bindgen::__rt::take_last_exception
+wasm_bindgen::__wbindgen_is_undefined
+wasm_bindgen::__wbindgen_string_get
+wasm_bindgen::closure::JsClosure::_wbg_cb_unref::__wbg__wbg_cb_unref_09736879a3f67559 externref shim
+wasm_bindgen::convert::closures::<impl wasm_bindgen::closure::WasmClosureFnOnce<dyn core::ops::function::FnMut<(A,)>+Output = R,A,R> for T>::into_fn_mut::{{closure}}
+wasm_bindgen::convert::closures::_::invoke
+wasm_bindgen::convert::closures::_::invoke externref shim
+wasm_bindgen::convert::closures::_::invoke externref shim multivalue shim
+wasm_bindgen::convert::closures::_::invoke multivalue shim
+wasm_bindgen::convert::closures::_::invoke::<alloc::string::String, core::result::Result<(), wasm_bindgen::JsError>, true>
+wasm_bindgen::convert::closures::_::invoke::<alloc::string::String, core::result::Result<(), wasm_bindgen::JsError>, true> multivalue shim
+wasm_bindgen::convert::closures::_::invoke::<js_sys::Function<fn(wasm_bindgen::JsValue) -> wasm_bindgen::sys::Undefined>, js_sys::Function<fn(wasm_bindgen::JsValue) -> wasm_bindgen::sys::Undefined>, (), true>
+wasm_bindgen::convert::closures::_::invoke::<js_sys::Function<fn(wasm_bindgen::JsValue) -> wasm_bindgen::sys::Undefined>, js_sys::Function<fn(wasm_bindgen::JsValue) -> wasm_bindgen::sys::Undefined>, (), true> externref shim
+wasm_bindgen::convert::closures::_::invoke::<worker::bindings::Response, core::result::Result<(), wasm_bindgen::JsError>, true>
+wasm_bindgen::convert::closures::_::invoke::<worker::bindings::Response, core::result::Result<(), wasm_bindgen::JsError>, true> externref shim multivalue shim
+wasm_bindgen::convert::slices::<impl wasm_bindgen::convert::traits::FromWasmAbi for alloc::string::String>::from_abi
+wasm_bindgen::convert::slices::<impl wasm_bindgen::convert::traits::IntoWasmAbi for alloc::string::String>::arg_into_abi
+wasm_bindgen::convert::traits::IntoWasmAbi::arg_into_abi
+worker::bindings::Body::text
+worker::bindings::Request<CfHostMetadata,Cf>::url
+worker::bindings::Response::__wbg_mono_new_with_str_and_init
+worker::bindings::Response::json_with_maybe_init
+worker::bindings::Response::new_with_str_and_init
+worker::ext::response::<impl worker::bindings::ResponseInitBuilder>::with_content_type
+worker::router::Router<E,D>::add_handler
+worker::router::Router<E,D>::get
+worker::router::Router<E,D>::get_async::{{closure}}
+worker::router::Router<E,D>::post_async::{{closure}}

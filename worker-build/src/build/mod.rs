@@ -60,6 +60,11 @@ pub struct Build {
     /// module, the cdylib or the `--emscripten` bin, read for builds with a
     /// source map.
     pub debuginfo: Option<ArtifactDebuginfo>,
+    /// The build adds compilation hints to the module.
+    pub compile_hints: bool,
+    /// wasm-opt kept the name and DWARF sections only for compilation hints,
+    /// which drop them once they're resolved.
+    pub debug_info_for_hints_only: bool,
 }
 
 /// Whether a module built with a source map drops its name section: only
@@ -197,6 +202,11 @@ pub struct BuildOptions {
     #[clap(long = "bin", requires = "emscripten")]
     /// The bin target to link for --emscripten when the package has several.
     pub bin: Option<String>,
+
+    #[clap(long = "no-compile-hints")]
+    /// Don't ask V8 to compile the functions first requests run while the
+    /// module loads.
+    pub no_compile_hints: bool,
 }
 
 type BuildStep = fn(&mut Build) -> Result<()>;
@@ -260,6 +270,10 @@ impl Build {
             emscripten_toolchain: None,
             source_map: false,
             debuginfo: None,
+            // emcc builds link their own runtime. Builds with a source map
+            // lose the hints too, in `step_check_crate_config`.
+            compile_hints: !build_opts.no_compile_hints && !build_opts.emscripten,
+            debug_info_for_hints_only: false,
         })
     }
 
@@ -383,6 +397,12 @@ impl Build {
             .crate_data
             .configured_profile(self.profile.clone())
             .source_map();
+        // A source map addresses the code by its offset in the module, which
+        // the hints section, inserted before the code, would move.
+        if self.source_map && self.compile_hints {
+            info!("Leaving out compilation hints, as the build writes a source map.");
+            self.compile_hints = false;
+        }
         info!("Crate is correctly configured.");
         Ok(())
     }
@@ -757,6 +777,11 @@ impl Build {
             Some(args) => wasm_opt_args(args),
             None => return Ok(()),
         };
+        let mut args = args;
+        if self.compile_hints && !args.iter().any(|a| a == "-g" || a == "--debuginfo") {
+            args.push("--debuginfo".into());
+            self.debug_info_for_hints_only = true;
+        }
         info!("executing wasm-opt with {args:?}");
         WasmOpt
             .get_binary(None)

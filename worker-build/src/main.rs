@@ -14,6 +14,7 @@ mod build;
 mod build_lock;
 mod emoji;
 mod emscripten;
+mod hints;
 mod lockfile;
 mod producers;
 mod source_map;
@@ -90,6 +91,12 @@ pub fn main() -> Result<()> {
     }
 
     producers::inject_workers_rs_sdk_metadata(&staging_dir, VERSION)?;
+
+    // Last, as later rewrites of the module would leave the hints' function
+    // indices behind.
+    if builder.compile_hints {
+        hints::add_compilation_hints(&staging_dir, builder.debug_info_for_hints_only)?;
+    }
 
     if emscripten {
         fs::rename(
