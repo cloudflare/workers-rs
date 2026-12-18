@@ -4,10 +4,10 @@ use std::{
     task::{Context, Poll},
 };
 
+use crate::js_future::JsFuture;
 use crate::Result;
 use crate::{r2::js_object, Error};
 use futures_util::FutureExt;
-use js_sys::futures::JsFuture;
 use js_sys::{
     Boolean as JsBoolean, Error as JsError, JsString, Number as JsNumber, Object as JsObject,
     Reflect, Uint8Array,

@@ -1,5 +1,5 @@
+use crate::js_future::JsFuture;
 use crate::{env::EnvBinding, RequestInit, Result};
-use js_sys::futures::JsFuture;
 use std::convert::TryInto;
 use wasm_bindgen::{JsCast, JsValue};
 

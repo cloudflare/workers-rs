@@ -3,8 +3,8 @@ use std::{
     marker::PhantomData,
 };
 
+use crate::js_future::JsFuture;
 use crate::{env::EnvBinding, Date, Error, Result};
-use js_sys::futures::JsFuture;
 use js_sys::Array;
 use serde::{de::DeserializeOwned, Serialize};
 use wasm_bindgen::{prelude::*, JsCast};

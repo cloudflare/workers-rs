@@ -1,4 +1,4 @@
-use js_sys::futures::JsFuture;
+use crate::js_future::JsFuture;
 use js_sys::{ArrayBuffer, Uint8Array};
 use wasm_bindgen::prelude::*;
 

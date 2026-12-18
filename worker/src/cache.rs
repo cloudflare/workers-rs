@@ -1,6 +1,6 @@
 use std::convert::TryInto;
 
-use js_sys::futures::JsFuture;
+use crate::js_future::JsFuture;
 use serde::Serialize;
 use wasm_bindgen::JsCast;
 use worker_sys::ext::CacheStorageExt;
