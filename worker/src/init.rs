@@ -1,8 +1,15 @@
 use std::panic;
 use wasm_bindgen::prelude::*;
 
+// `abortIsolate` is looked up as the module loads rather than imported, so a
+// host without `cloudflare:workers`, such as a test runner, can still load
+// the module. There, or before the lookup settles, an abort condemns nothing.
 #[cfg(not(target_os = "emscripten"))]
-#[wasm_bindgen(module = "cloudflare:workers")]
+#[wasm_bindgen(inline_js = "
+let abort;
+import('cloudflare:workers').then((m) => { abort = m.abortIsolate; }, () => {});
+export function abortIsolate(reason) { abort?.(reason); }
+")]
 extern "C" {
     /// Condemns the isolate and terminates its execution: its requests fail,
     /// and the next request starts a new isolate.

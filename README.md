@@ -491,9 +491,9 @@ reason: the requests in flight on that isolate fail, and the next request starts
 Any other abort, such as an `unreachable` trap, a stack overflow or running out of memory, does
 the same.
 
-`abortIsolate()` needs workerd 1.20260429.1 or later, with no compatibility flag. An older local
-Wrangler or Miniflare fails to start the Worker, as `cloudflare:workers` has no such export
-there. Locally, workerd can't replace the isolate of a configured Worker, so it ends its process
+`abortIsolate()` needs workerd 1.20260429.1 or later, with no compatibility flag. On an older local
+Wrangler or Miniflare, where `cloudflare:workers` has no such export, an abort leaves the
+isolate in place. Locally, workerd can't replace the isolate of a configured Worker, so it ends its process
 instead, which Miniflare then restarts.
 
 The `--panic-unwind` flag for `worker-build` changes this behavior so that panics are caught and
