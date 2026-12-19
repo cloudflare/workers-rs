@@ -179,7 +179,7 @@ pub struct BuildOptions {
     pub extra_options: Vec<String>,
 
     #[clap(long, hide = true)]
-    /// Pass-through for --no-panic-recovery
+    /// Deprecated, has no effect
     pub no_panic_recovery: bool,
 
     #[clap(long = "panic-unwind")]

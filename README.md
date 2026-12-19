@@ -49,9 +49,9 @@ cargo generate cloudflare/workers-rs
 ```
 
 There are several templates to choose from. During generation you will be prompted to enable
-`panic=unwind` and abort recovery (see [Panic Recovery](#panic-recovery-with---panic-unwind)
-below). You should see a new project layout with a `src/lib.rs`. Start there! Use any local or
-remote crates and modules (as long as they compile to the `wasm32-unknown-unknown` target).
+`panic=unwind` (see [Panic Recovery](#panic-recovery-with---panic-unwind) below). You should see
+a new project layout with a `src/lib.rs`. Start there! Use any local or remote crates and
+modules (as long as they compile to the `wasm32-unknown-unknown` target).
 
 Once you're ready to run your project, run your worker locally:
 
@@ -485,9 +485,20 @@ channels, to raw TCP.
 ## Panic Recovery with `--panic-unwind`
 
 By default, Rust panics in Workers compile with `panic=abort`, which terminates the WebAssembly
-instance. The `--panic-unwind` flag for `worker-build` changes this behavior so that panics are
-caught and converted to JavaScript exceptions, allowing the Worker to continue serving requests
-after a panic.
+instance. An aborted instance can't be used again, so the `worker` crate condemns its isolate
+with `abortIsolate()` from `cloudflare:workers`, giving the panic's message and stack as the
+reason: the requests in flight on that isolate fail, and the next request starts a new isolate.
+Any other abort, such as an `unreachable` trap, a stack overflow or running out of memory, does
+the same.
+
+`abortIsolate()` needs workerd 1.20260429.1 or later, with no compatibility flag. An older local
+Wrangler or Miniflare fails to start the Worker, as `cloudflare:workers` has no such export
+there. Locally, workerd can't replace the isolate of a configured Worker, so it ends its process
+instead, which Miniflare then restarts.
+
+The `--panic-unwind` flag for `worker-build` changes this behavior so that panics are caught and
+converted to JavaScript exceptions, allowing the Worker to continue serving requests after a
+panic.
 
 When running `worker-build` directly:
 
@@ -509,11 +520,10 @@ This flag:
 - Enables wasm-bindgen's [panic catching](https://wasm-bindgen.github.io/wasm-bindgen/reference/catch-unwind.html)
   support, which catches panics at FFI boundaries and converts them to JavaScript `PanicError`
   exceptions
-- Registers `schedule_reinit()` via wasm-bindgen's [abort handling](https://wasm-bindgen.github.io/wasm-bindgen/reference/handling-aborts.html)
-  hooks to automatically recover from critical errors (e.g. `unreachable`, stack overflow, or
-  out-of-memory). After a hard abort the WebAssembly instance is transparently reinitialized on
-  the next request, with an internal instance ID bump so that Durable Object instances are
-  recreated.
+- Leaves only the aborts that can't be caught (e.g. `unreachable`, stack overflow, or
+  out-of-memory) to condemn the isolate, through wasm-bindgen's
+  [abort handling](https://wasm-bindgen.github.io/wasm-bindgen/reference/handling-aborts.html)
+  hook
 
 Without this flag, any panic will terminate the isolate. With it, individual requests that
 trigger a panic will fail with an error response while subsequent requests continue to work

@@ -10,8 +10,6 @@ use anyhow::{Context, Result};
 use clap::Parser;
 
 const SHIM_FILE: &str = include_str!("./js/shim.js");
-const SHIM_UNWIND_FILE: &str = include_str!("./js/shim-unwind.js");
-const SHIM_PLAIN_FILE: &str = include_str!("./js/shim-plain.js");
 
 pub(crate) mod binary;
 mod build;
@@ -61,7 +59,9 @@ pub fn main() -> Result<()> {
         println!("{VERSION}");
         return Ok(());
     }
-    let no_panic_recovery = args.iter().any(|a| a == "--no-panic-recovery");
+    if args.iter().any(|a| a == "--no-panic-recovery") {
+        build::PBAR.warn("--no-panic-recovery is deprecated and has no effect");
+    }
 
     let wasm_pack_opts = parse_wasm_pack_opts(env::args().skip(1))?;
     let mut builder = Build::try_from_opts(wasm_pack_opts)?;
@@ -81,11 +81,12 @@ pub fn main() -> Result<()> {
     builder.init()?;
 
     let emscripten = builder.emscripten;
-    if !emscripten && !no_panic_recovery {
-        builder.extra_args.extend_from_slice(&[
-            "--experimental-reset-state-function".into(),
-            "--force-enable-abort-handler".into(),
-        ]);
+    // With panic=abort, wasm-bindgen only calls the abort handler that
+    // condemns the isolate when it is forced to.
+    if !emscripten {
+        builder
+            .extra_args
+            .push("--force-enable-abort-handler".into());
     }
     builder.run()?;
 
@@ -99,17 +100,10 @@ pub fn main() -> Result<()> {
 
     let wrappers = if emscripten {
         ExportWrappers::DurableObject
-    } else if no_panic_recovery {
-        ExportWrappers::Plain
     } else {
-        ExportWrappers::Recovery
+        ExportWrappers::Plain
     };
-    let shim = match wrappers {
-        ExportWrappers::Recovery if builder.panic_unwind => SHIM_UNWIND_FILE,
-        ExportWrappers::Recovery => SHIM_FILE,
-        _ => SHIM_PLAIN_FILE,
-    }
-    .replace("$HANDLERS", &generate_handlers(&staging_dir)?);
+    let shim = SHIM_FILE.replace("$HANDLERS", &generate_handlers(&staging_dir)?);
     let shim_path = output_path(&staging_dir, "shim.js");
     fs::write(&shim_path, shim)
         .with_context(|| format!("Failed to write {}", shim_path.display()))?;
@@ -156,19 +150,14 @@ fn generate_handlers_from_content(content: &str) -> String {
         {
             if let Some(bracket_pos) = rest.find("(") {
                 let func_name = rest[..bracket_pos].trim();
-                // strip the exported function (we re-wrap all handlers)
-                if !SYSTEM_FNS.contains(&func_name) {
-                    func_names.push(func_name);
-                }
+                func_names.push(func_name);
             }
         } else if let Some(rest) = line.strip_prefix("export {") {
             if let Some(as_pos) = rest.find(" as ") {
                 let rest = &rest[as_pos + 4..];
                 if let Some(brace_pos) = rest.find("}") {
                     let func_name = rest[..brace_pos].trim();
-                    if !SYSTEM_FNS.contains(&func_name) {
-                        func_names.push(func_name);
-                    }
+                    func_names.push(func_name);
                 }
             }
         }
@@ -277,8 +266,6 @@ mod handler_tests {
     }
 }
 
-static SYSTEM_FNS: &[&str] = &["__wbg_reset_state", "__worker_init_state"];
-
 /// Each `export` declaration in the module text, starting at the keyword,
 /// whether the module is one declaration per line or minified.
 fn export_decls(content: &str) -> impl Iterator<Item = &str> {
@@ -295,8 +282,6 @@ fn export_decls(content: &str) -> impl Iterator<Item = &str> {
 /// How the shim re-exports the classes of the generated module.
 #[derive(Clone, Copy)]
 enum ExportWrappers {
-    /// Proxied, to reconstruct instances after a critical error reset.
-    Recovery,
     Plain,
     /// The runtime only exposes RPC on classes deriving from DurableObject.
     DurableObject,
@@ -332,9 +317,6 @@ fn add_export_wrappers(out_dir: &Path, wrappers: ExportWrappers) -> Result<()> {
     }
     for class_name in class_names {
         output.push_str(&match wrappers {
-            ExportWrappers::Recovery => format!(
-                "export const {class_name} = new Proxy(exports.{class_name}, classProxyHooks);\n"
-            ),
             ExportWrappers::Plain => {
                 format!("export const {class_name} = exports.{class_name};\n")
             }
