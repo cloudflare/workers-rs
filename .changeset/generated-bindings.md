@@ -10,6 +10,6 @@ Queue and D1 bindings are available without feature flags. Remove `queue`, `d1`,
 
 Replace `#[event(connect(tcp))]` and `#[event(connect(udp))]` with one `#[event(connect)]` handler. `#[durable_object(connect)]` and `DurableObject::connect` are no longer available. Call `socket.close().await?` to close a socket explicitly; dropping the generated handle does not close it.
 
-A `#[durable_object]` class derives from `DurableObject` and a `#[entrypoint]` struct is exported as a class deriving from `WorkerEntrypoint`, so a stub or service binding calls their `#[wasm_bindgen]` methods over RPC. The default export is an object of handlers, so RPC methods move from free `#[wasm_bindgen]` functions to a named `#[entrypoint]` class.
+A `#[durable_object]` class derives from `DurableObject` and a `#[entrypoint]` struct is exported as a class deriving from `WorkerEntrypoint`, so a stub or service binding calls their `#[wasm_bindgen]` methods over RPC. The default export is an object of `#[event(...)]` handlers or, with `#[entrypoint(default)]`, a class whose methods are the handlers and the RPC methods, so RPC methods move from free `#[wasm_bindgen]` functions to an `#[entrypoint]` class.
 
 The current compatibility gaps affect alarm retry metadata, cancellation when dropping a pending fetch and `statusText` in `http` conversions. Fetch handler errors produce a 500 response. Panics are logged with `console.error` by default; set a panic hook in `#[event(start)]` to replace that.
