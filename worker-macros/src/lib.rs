@@ -55,9 +55,17 @@ pub fn durable_object(attr: TokenStream, item: TokenStream) -> TokenStream {
         .into()
 }
 
-/// Exports the struct as a named entrypoint class deriving from the platform's
-/// `WorkerEntrypoint`. The struct must implement `worker::WorkerEntrypoint`; a service
-/// binding to the class calls the struct's own `#[wasm_bindgen]` methods over RPC.
+/// Exports the struct as an entrypoint class deriving from the platform's
+/// `WorkerEntrypoint`, under the struct's name or the one given: `#[entrypoint(default)]`
+/// is `export default class extends WorkerEntrypoint`. The struct must implement
+/// `worker::WorkerEntrypoint`.
+///
+/// On the struct's inherent impl, with the same name, it exports the methods: the
+/// handlers the runtime calls, such as `fetch(&self, Request)`, and the ones a service
+/// binding to the class calls over RPC.
+///
+/// A module has one default export, so `#[entrypoint(default)]` replaces the
+/// `#[event(...)]` handlers other than `start`.
 #[proc_macro_attribute]
 pub fn entrypoint(attr: TokenStream, item: TokenStream) -> TokenStream {
     entrypoint::expand(attr.into(), item.into())

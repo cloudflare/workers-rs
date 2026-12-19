@@ -19,7 +19,7 @@ impl WorkerEntrypoint for Greeter {
     }
 }
 
-#[wasm_bindgen]
+#[entrypoint]
 impl Greeter {
     pub fn greet(&self, name: String, style: Option<String>) -> String {
         let greeting = format!("{}, {name}", self.env.greeting());

@@ -1,11 +1,11 @@
 use crate::ExecutionContext;
 
-/// A named entrypoint class, reached through a service binding. Implement on a struct
+/// An entrypoint class, reached through a service binding. Implement on a struct
 /// marked `#[entrypoint]`, which exports the struct as a JS class deriving from
 /// `WorkerEntrypoint`.
 ///
-/// `Env` is the app's generated environment type. The methods a caller reaches over
-/// RPC are the struct's own `#[wasm_bindgen]` methods.
+/// `Env` is the app's generated environment type. The handlers the runtime calls and
+/// the methods a caller reaches over RPC are those of the struct's `#[entrypoint] impl`.
 pub trait WorkerEntrypoint: has_entrypoint_attribute + Sized {
     type Env;
 
