@@ -56,20 +56,33 @@ macro_rules! format_route (
     };
 );
 
+// A handler's error is a 500, as with worker::Router.
+#[cfg(feature = "http")]
+fn error_response(err: worker::Error) -> http::Response<axum::body::Body> {
+    http::Response::builder()
+        .status(500)
+        .body(axum::body::Body::from(err.to_string()))
+        .unwrap()
+}
+
 // Rewrites a handler with legacy http types to use axum extractors / response type.
 // Returns an async handler unless the macro is called with a second argument 'sync'.
 #[cfg(feature = "http")]
 macro_rules! handler (
     ($name:path) => {
         |Extension(env): Extension<Env>, Extension(data): Extension<SomeSharedData>, req: axum::extract::Request| async {
-            let resp = $name(req.try_into().expect("convert request"), env, data).await.expect("handler result");
-            Into::<http::Response<axum::body::Body>>::into(resp)
+            match $name(req.try_into().expect("convert request"), env, data).await {
+                Ok(resp) => Into::<http::Response<axum::body::Body>>::into(resp),
+                Err(err) => error_response(err),
+            }
         }
     };
     ($name:path, sync) => {
         |Extension(env): Extension<Env>, Extension(data): Extension<SomeSharedData>, req: axum::extract::Request| async {
-            let resp = $name(req.try_into().expect("convert request"), env, data).expect("handler result");
-            Into::<http::Response<axum::body::Body>>::into(resp)
+            match $name(req.try_into().expect("convert request"), env, data) {
+                Ok(resp) => Into::<http::Response<axum::body::Body>>::into(resp),
+                Err(err) => error_response(err),
+            }
         }
     };
 );
