@@ -30,9 +30,13 @@ other binding types. An `http` handler can take `HttpRequest` and return
   dynamic lookup, take `env: js_sys::Object` and use `EnvExt`, for example
   `let images: R2Bucket = env.get("IMAGES")?`. Use `ExecutionContext` for the
   third argument.
-* For RPC, put the methods in a `#[wasm_bindgen] impl` of a `#[durable_object]`
-  struct, or of a `#[entrypoint]` struct that implements `WorkerEntrypoint`
-  and is bound by its name, as in [the example](compat/src/rpc.rs).
+* For RPC, mark a struct and its impl `#[entrypoint]` and implement
+  `WorkerEntrypoint`, as in [the example](compat/src/rpc.rs). The class is
+  exported under the struct's name; `#[entrypoint(default)]` makes it the
+  default export, whose impl holds `fetch(&self, req)` and the other handlers
+  in place of `#[event(...)]` functions, beside the methods that were free
+  `#[wasm_bindgen]` functions. The RPC methods of a `#[durable_object]` struct
+  go in a `#[wasm_bindgen] impl`.
 * Point Wrangler's `main` at `build/index.js`. The SDK handles reinitialization
   after an abort and logs panics with `console.error`. To handle panics
   differently, set a panic hook in `#[event(start)]` as in
