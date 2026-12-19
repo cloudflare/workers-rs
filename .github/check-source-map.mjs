@@ -1,7 +1,7 @@
 // Checks the source map worker-build wrote for a module: CI runs it after
-// building an example with `source-map = true`, so that the real wasm-bindgen
-// `--source-map` and wasm-opt's map update are covered, not only the unit
-// tests' hand-written maps.
+// building the compat Worker with `source-map = true`, so that the real
+// wasm-bindgen `--source-map` is covered, not only the unit tests'
+// hand-written maps.
 //
 // Usage: node .github/check-source-map.mjs <module> <map> <crate source> [dev],
 // where the crate source is the label of the crate's `src/lib.rs` in the map,

@@ -15,3 +15,7 @@ worker-compat = { path = ".." }
 
 [features]
 http = ["worker-compat/http"]
+
+# CI checks this crate's source map (.github/check-source-map.mjs).
+[package.metadata.wasm-pack.profile.release]
+source-map = true

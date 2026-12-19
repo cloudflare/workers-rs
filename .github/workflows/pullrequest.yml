@@ -49,3 +49,5 @@ jobs:
       - run: npm run lint
       - run: npm test
       - run: npm run test-http
+      - run: bash compat/build.sh "$PWD/node_modules/@cloudflare/workers-compat/app" "$RUNNER_TEMP/source-map" --release
+      - run: node .github/check-source-map.mjs "$RUNNER_TEMP/source-map/index_bg.wasm" "$RUNNER_TEMP/source-map/index_bg.wasm.map" compat/src/lib.rs
