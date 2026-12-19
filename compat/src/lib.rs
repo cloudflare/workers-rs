@@ -20,6 +20,8 @@ mod alarm;
 mod analytics_engine;
 mod assets;
 mod auto_response;
+#[cfg(feature = "http")]
+mod axum_echo;
 mod cache;
 mod concurrency;
 mod container;
@@ -115,6 +117,9 @@ type HandlerResponse = Response;
 async fn fetch(req: HandlerRequest, env: Env, ctx: ExecutionContext) -> Result<HandlerResponse> {
     #[cfg(feature = "http")]
     {
+        if req.method() == http::Method::POST && req.uri().path() == "/echo" {
+            return axum_echo::handle(req).await;
+        }
         let res = route(req.try_into()?, env, ctx).await?;
         res.try_into()
     }

@@ -12,6 +12,7 @@ ts-gen = { path = "../ts-gen", default-features = false }
 ts-gen-wasm-bindgen = { path = "../ts-gen/wasm-bindgen", default-features = false }
 
 [dependencies]
+axum = { version = "0.8.9", default-features = false, optional = true }
 blake2 = "0.10"
 futures-channel.workspace = true
 futures-util.workspace = true
@@ -23,6 +24,7 @@ serde.workspace = true
 serde_json.workspace = true
 serde-wasm-bindgen.workspace = true
 http.workspace = true
+tower-service = { version = "0.3.3", optional = true }
 worker = { path = "../worker", features = ["url", "http"] }
 url = "2"
 uuid = { version = "1.17", features = ["v4", "serde", "js"] }
@@ -34,7 +36,7 @@ tokio = { workspace = true, features = ["rt", "time", "test-util"], optional = t
 
 # Switches the fetch export to the `http` handler signature; the conversions are always built.
 [features]
-http = []
+http = ["dep:axum", "dep:tower-service"]
 # Runs the handlers on Tokio's event loop: the emscripten build only.
 tokio = ["worker/experimental_tokio", "dep:tokio"]
 
