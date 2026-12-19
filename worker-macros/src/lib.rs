@@ -2,7 +2,9 @@
 //! piece that cannot be, the handler exports.
 
 mod async_export;
+mod class;
 mod durable_object;
+mod entrypoint;
 mod event;
 mod send;
 
@@ -43,9 +45,22 @@ pub fn event(attr: TokenStream, item: TokenStream) -> TokenStream {
 /// By default `fetch`, `alarm` and the `webSocket*` hibernation callbacks are exported;
 /// `#[durable_object(fetch)]`, `(alarm)` or `(websocket)` export only `fetch` plus the
 /// named group.
+///
+/// The class derives from the platform's `DurableObject`, so a stub can also call the
+/// struct's own `#[wasm_bindgen]` methods over RPC.
 #[proc_macro_attribute]
 pub fn durable_object(attr: TokenStream, item: TokenStream) -> TokenStream {
     durable_object::expand(attr.into(), item.into())
+        .unwrap_or_else(syn::Error::into_compile_error)
+        .into()
+}
+
+/// Exports the struct as a named entrypoint class deriving from the platform's
+/// `WorkerEntrypoint`. The struct must implement `worker::WorkerEntrypoint`; a service
+/// binding to the class calls the struct's own `#[wasm_bindgen]` methods over RPC.
+#[proc_macro_attribute]
+pub fn entrypoint(attr: TokenStream, item: TokenStream) -> TokenStream {
+    entrypoint::expand(attr.into(), item.into())
         .unwrap_or_else(syn::Error::into_compile_error)
         .into()
 }
