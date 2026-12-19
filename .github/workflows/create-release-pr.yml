@@ -24,6 +24,15 @@ jobs:
           submodules: true
           # The release notes look up the PR that added each changeset.
           fetch-depth: 0
+      - name: Check for unreleased SDK dependencies
+        shell: python
+        run: |
+          import tomllib
+          with open("Cargo.toml", "rb") as manifest:
+              patches = tomllib.load(manifest).get("patch", {}).get("crates-io", {})
+          if patches:
+              raise SystemExit("Replace workspace patches with published dependencies before release: " + ", ".join(patches))
+      - run: rustup toolchain install
       - uses: chainguard-dev/actions/setup-gitsign@main
       - uses: cargo-bins/cargo-binstall@main
       - name: Install cargo-release
@@ -52,10 +61,6 @@ jobs:
           fi
           echo "version=$NEW_VERSION" >> "$GITHUB_OUTPUT"
           find .changeset -name '*.md' ! -name README.md -exec git rm -q {} +
-      - name: Remove local patch references
-        run: |
-          sed -i 's|, path = "./wasm-bindgen[^"]*"||g' Cargo.toml
-          sed -i '/\[patch\.crates-io\]/,$d' Cargo.toml
       - name: Check semver
         uses: obi1kenobi/cargo-semver-checks-action@v2
         continue-on-error: true
@@ -69,10 +74,11 @@ jobs:
         with:
           package: worker
           verbose: true
-      - name: Build workspace
-        run: cargo build --workspace
-      - name: Build workspace (http)
-        run: cargo build --package worker-sandbox --all-features
+      - name: Build CLI and SDK
+        run: |
+          cargo build -p worker-build
+          cargo build --target wasm32-unknown-unknown -p worker
+          cargo build --target wasm32-unknown-unknown -p worker --features http
       - name: Create Pull Request
         uses: peter-evans/create-pull-request@v6
         with:
