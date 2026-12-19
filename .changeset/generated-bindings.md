@@ -10,4 +10,4 @@ Queue and D1 bindings are available without feature flags. Remove `queue`, `d1`,
 
 Replace `#[event(connect(tcp))]` and `#[event(connect(udp))]` with one `#[event(connect)]` handler. `#[durable_object(connect)]` and `DurableObject::connect` are no longer available. Call `socket.close().await?` to close a socket explicitly; dropping the generated handle does not close it.
 
-The current compatibility gaps affect RPC exports, alarm retry metadata, cancellation when dropping a pending fetch and `statusText` in `http` conversions. Fetch handler errors produce a 500 response. Install a panic hook in `#[event(start)]` to log panic messages.
+The current compatibility gaps affect RPC exports, alarm retry metadata, cancellation when dropping a pending fetch and `statusText` in `http` conversions. Fetch handler errors produce a 500 response. Panics are logged with `console.error` by default; set a panic hook in `#[event(start)]` to replace that.
