@@ -142,6 +142,7 @@ macro_rules! add_routes (
     add_route!($obj, post, format_route!("/account/{}/zones", "id"), user::handle_post_account_id_zones);
     add_route!($obj, get, format_route!("/account/{}/zones","id"), user::handle_get_account_id_zones);
     add_route!($obj, post, "/async-text-echo",  request::handle_async_text_echo);
+    add_route!($obj, post, "/json-echo", request::handle_json_echo);
     add_route!($obj, get, "/fetch",fetch::handle_fetch);
     add_route!($obj, get, "/fetch_json",fetch::handle_fetch_json);
     add_route!($obj, get, format_route!("/proxy_request/{}", "*url") ,fetch::handle_proxy_request);
