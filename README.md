@@ -31,7 +31,8 @@ other binding types. An `http` handler can take `HttpRequest` and return
   `let images: R2Bucket = env.get("IMAGES")?`. Use `ExecutionContext` for the
   third argument.
 * Point Wrangler's `main` at `build/index.js`. The SDK handles reinitialization
-  after an abort. To log panics, install a hook in `#[event(start)]` as in
+  after an abort and logs panics with `console.error`. To handle panics
+  differently, set a panic hook in `#[event(start)]` as in
   [the example](compat/src/lib.rs).
 
 To try the SDK before release, add your app as a member of this workspace

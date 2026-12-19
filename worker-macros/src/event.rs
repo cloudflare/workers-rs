@@ -95,6 +95,12 @@ pub fn expand(attr: TokenStream, item: TokenStream) -> Result<TokenStream> {
                 "a `start` handler is a synchronous function with no arguments",
             ));
         }
+        // Before the body, so that a panic hook it sets replaces the default one
+        // whichever start function runs first.
+        let mut func = func.clone();
+        func.block
+            .stmts
+            .insert(0, syn::parse_quote! { ::worker::__macro::init(); });
         return Ok(quote! {
             #[::worker::wasm_bindgen::prelude::wasm_bindgen(
                 start,
