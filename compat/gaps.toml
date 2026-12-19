@@ -17,20 +17,8 @@ expectedFailures = [
   "outbound > cancelling a pending fetch aborts the request upstream",
 ]
 
-["rpc.spec.ts"]
-comment = "No exported class can extend WorkerEntrypoint, so the worker has no Greeter entrypoint"
-expectedFailures = [
-  "rpc > a bigint result",
-  "rpc > a bytes argument",
-  "rpc > a string argument and result",
-  "rpc > a tuple result",
-  "rpc > an error the method throws rejects the caller",
-  "rpc > an optional argument of a literal union",
-]
-
 ["tally.spec.ts"]
-comment = "DurableObject::alarm is not given the alarm's info, and a #[durable_object] class cannot extend DurableObject for RPC"
+comment = "DurableObject::alarm is not given the alarm's info"
 expectedFailures = [
-  "tally > a method called over RPC through the stub",
   "tally > the alarm handler is given its retry count",
 ]

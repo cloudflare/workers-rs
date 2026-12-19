@@ -3,7 +3,7 @@ use std::panic::AssertUnwindSafe;
 use js_sys::{Function, JsString, Map, Promise};
 use serde::Deserialize;
 use wasm_bindgen::convert::Upcast;
-use wasm_bindgen::JsValue;
+use wasm_bindgen::prelude::*;
 use wasm_bindgen_futures::future_to_promise;
 use worker::*;
 
@@ -93,6 +93,28 @@ impl Tally {
     }
 }
 
+#[wasm_bindgen]
+impl Tally {
+    /// Called over RPC through the stub.
+    pub async fn add(&self, by: f64) -> Result<f64> {
+        AssertUnwindSafe(async move {
+            let storage = self.state.storage();
+            let total = count(&storage, "count").await? + by;
+            storage.put("count", total).await?;
+            Ok(total)
+        })
+        .await
+    }
+}
+
+#[wasm_bindgen]
+extern "C" {
+    type TallyStub;
+
+    #[wasm_bindgen(method, catch)]
+    async fn add(this: &TallyStub, by: f64) -> std::result::Result<JsValue, JsValue>;
+}
+
 impl DurableObject for Tally {
     type Env = Env;
 
@@ -160,6 +182,11 @@ impl DurableObject for Tally {
 pub async fn handle(req: Request, env: Env, segments: &[&str]) -> Result<Response> {
     let stub = env.tally().get_by_name(query(&req, "name")?)?;
     match segments {
+        ["rpc", "add"] => {
+            let by = query(&req, "by")?.parse().unwrap_or_default();
+            let total = stub.unchecked_ref::<TallyStub>().add(by).await?;
+            Response::builder().ok(format!("total={}", total.as_f64().unwrap_or_default()))
+        }
         ["throw"] => match stub.fetch_with_request::<JsValue>(req.upcast()).await {
             Err(e) => Response::builder().ok(e.to_string()),
             Ok(_) => Response::builder().ok("no error"),

@@ -3,6 +3,7 @@ use quote::quote;
 use syn::{Error, Ident, ItemStruct, Result};
 
 use crate::async_export::{self, Tokio};
+use crate::class;
 
 #[derive(Clone, Copy)]
 enum Methods {
@@ -111,6 +112,8 @@ pub fn expand(attr: TokenStream, item: TokenStream) -> Result<TokenStream> {
         Methods::Fetch | Methods::Alarm => quote! {},
     };
 
+    let extend = class::extend(name, quote! { extend_durable_object });
+
     Ok(quote! {
         #target
 
@@ -159,6 +162,8 @@ pub fn expand(attr: TokenStream, item: TokenStream) -> Result<TokenStream> {
 
                 #websocket
             }
+
+            #extend
         };
     })
 }

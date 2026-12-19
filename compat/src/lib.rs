@@ -49,6 +49,7 @@ mod rate_limit;
 mod request;
 mod rewriter;
 mod room;
+mod rpc;
 mod secret_store;
 mod send_email;
 mod service;
@@ -487,6 +488,7 @@ async fn route(req: Request, env: Env, ctx: ExecutionContext) -> Result<Response
         ("GET", ["room", rest @ ..]) => room::handle(req, env, rest).await,
         ("GET", ["streams", rest @ ..]) => streams::handle(rest).await,
         ("GET", ["tally", rest @ ..]) => tally::handle(req, env, rest).await,
+        ("GET", ["rpc", rest @ ..]) => rpc::handle(req, env, rest).await,
         ("GET", ["timers", rest @ ..]) => timers::handle(req, env, ctx, rest).await,
         #[cfg(all(feature = "tokio", target_os = "emscripten"))]
         ("GET", ["tokio", rest @ ..]) => event_loop::handle(env, rest).await,

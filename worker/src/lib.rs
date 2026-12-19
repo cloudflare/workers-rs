@@ -15,7 +15,9 @@ compile_error!("worker needs `--cfg js_sys_unstable_apis` in RUSTFLAGS (see READ
 
 #[allow(clippy::all)]
 mod bindings;
+mod class;
 mod durable;
+mod entrypoint;
 mod error;
 mod ext;
 mod init;
@@ -32,10 +34,11 @@ pub use bindings::cloudflare::sockets::{
 pub use bindings::MessageEventInitData as DataKind;
 pub use bindings::*;
 pub use durable::DurableObject;
+pub use entrypoint::WorkerEntrypoint;
 pub use error::{Error, Result};
 pub use ext::*;
 pub use router::{RouteContext, RouteParams, Router};
-pub use worker_macros::{durable_object, event, send};
+pub use worker_macros::{durable_object, entrypoint, event, send};
 
 pub use js_sys;
 #[cfg(feature = "url")]
@@ -58,7 +61,9 @@ pub mod __macro {
 
     pub use worker_macros::consume;
 
+    pub use crate::class::{extend_durable_object, extend_worker_entrypoint};
     pub use crate::durable::has_durable_object_attribute;
+    pub use crate::entrypoint::has_entrypoint_attribute;
     pub use crate::init::init;
     use crate::Response;
 
