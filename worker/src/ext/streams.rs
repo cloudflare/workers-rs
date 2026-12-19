@@ -29,6 +29,10 @@ pub struct ByteStream {
     done: bool,
 }
 
+// SAFETY: single-threaded target; see `crate::send`.
+#[cfg(not(target_feature = "atomics"))]
+unsafe impl Send for ByteStream {}
+
 impl ByteStream {
     /// A stream that is already at its end.
     pub fn empty() -> Self {
