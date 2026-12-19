@@ -1,4 +1,4 @@
-use js_sys::Uint8Array;
+use js_sys::{Uint8Array, WeakSet};
 use wasm_bindgen::{JsCast, JsStringLike};
 
 use crate::{
@@ -42,19 +42,34 @@ fn headers_of(init: &ResponseInit) -> Result<Headers> {
     })
 }
 
+thread_local! {
+    static OWNED_HEADERS: WeakSet<Headers> = WeakSet::new();
+}
+
 impl ResponseInitBuilder {
-    /// Reads the headers set so far, normalized to a `Headers`, hands them to `edit`,
-    /// and resumes the chain with the result stored back.
+    /// Hands the headers set so far to `edit` as a `Headers` and resumes the chain.
+    /// Only a `Headers` an earlier edit created is edited in place: any other may be
+    /// immutable or shared with the caller, so it is copied first.
     fn edit_headers(self, edit: impl FnOnce(&Headers) -> Result<()>) -> Result<Self> {
         let init = self.build();
-        let headers = headers_of(&init)?;
-        edit(&headers)?;
-        init.set_headers_with_headers(&headers);
+        match init.headers() {
+            Some(HeadersInit::Headers(headers))
+                if OWNED_HEADERS.with(|owned| owned.has(&headers)) =>
+            {
+                edit(&headers)?;
+            }
+            _ => {
+                let headers = headers_of(&init)?;
+                edit(&headers)?;
+                OWNED_HEADERS.with(|owned| owned.add(&headers));
+                init.set_headers_with_headers(&headers);
+            }
+        }
         Ok(init.into())
     }
 
     /// Sets `content-type` unless one was already provided.
-    fn with_content_type(self, content_type: &str) -> Result<ResponseInit> {
+    pub(crate) fn with_content_type(self, content_type: &str) -> Result<ResponseInit> {
         Ok(self
             .edit_headers(|headers| {
                 if !headers.has("content-type")? {

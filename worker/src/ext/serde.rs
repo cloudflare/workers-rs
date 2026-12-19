@@ -9,12 +9,6 @@ use crate::{
     Result,
 };
 
-/// JSON-compatible serialization: maps become objects, `u64` stays a number, missing
-/// `Option`s become `null`, so `Response.json()` sees plain JSON data.
-fn to_js<T: Serialize + ?Sized>(value: &T) -> Result<wasm_bindgen::JsValue> {
-    Ok(value.serialize(&serde_wasm_bindgen::Serializer::json_compatible())?)
-}
-
 impl Request {
     /// Reads the body as JSON into `T`.
     pub async fn json_into<T: DeserializeOwned>(&self) -> Result<T> {
@@ -30,12 +24,12 @@ impl Response {
 }
 
 impl ResponseInitBuilder {
-    /// A JSON response via `Response.json()`, which sets `content-type: application/json`.
+    /// A body of `value` as `serde_json` writes it, defaulting to
+    /// `content-type: application/json` as `Response.json()` does.
     pub fn from_json<T: Serialize + ?Sized>(self, value: &T) -> Result<Response> {
-        Ok(Response::json_with_maybe_init(
-            &to_js(value)?,
-            &self.build(),
-        )?)
+        let body = serde_json::to_string(value)?;
+        let init = self.with_content_type("application/json")?;
+        Ok(Response::new_with_str_and_init(body, &init)?)
     }
 }
 
