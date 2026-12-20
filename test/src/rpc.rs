@@ -38,7 +38,8 @@ impl RpcCalculator {
     pub async fn add(&self, a: u32, b: u32) -> Result<u32> {
         *self.calls.borrow_mut() += 1;
         // Cross an await boundary while holding `&self` (which contains `Rc<RefCell<u32>>`).
-        let _ = worker::js::future_to_promise(async { Ok(JsValue::UNDEFINED) });
+        let p = worker::js::future_to_promise(async { Ok(JsValue::UNDEFINED) });
+        js_sys::futures::JsFuture::from(p).await?;
         Ok(a + b)
     }
 
@@ -58,6 +59,11 @@ impl RpcCalculator {
 
     pub async fn fail(&self) -> Result<u32> {
         Err(Error::RustError("intentional rpc failure".to_string()))
+    }
+
+    pub async fn panic_rpc(&self) -> Result<u32> {
+        *self.calls.borrow_mut() += 1;
+        panic!("intentional entrypoint panic");
     }
 
     pub async fn fetch(&self, req: Request) -> Result<Response> {
@@ -218,4 +224,72 @@ pub async fn handle_js_helpers(
     }
 
     Response::ok("js-helpers-ok")
+}
+
+#[worker::send]
+pub async fn handle_rpc_panic_catching(
+    _req: Request,
+    env: Env,
+    _data: SomeSharedData,
+) -> Result<Response> {
+    #[cfg(not(panic = "unwind"))]
+    {
+        let _ = env;
+        return Response::ok("panic-abort");
+    }
+
+    #[cfg(panic = "unwind")]
+    {
+        // 1. Panicking inside worker::js::closure becomes a caught JS exception.
+        let cell = Rc::new(RefCell::new(0u32));
+        let c1 = cell.clone();
+        let cb = worker::js::closure::<dyn FnMut(), _>(move || {
+            *c1.borrow_mut() += 1;
+            panic!("closure panic");
+        });
+        let cb_fn: &Function = cb.as_ref().unchecked_ref();
+        if cb_fn.call0(&JsValue::UNDEFINED).is_ok() {
+            return Response::error("expected closure panic to throw", 500);
+        }
+
+        // 2. Panicking inside worker::js::closure_once_into_js becomes a caught JS exception.
+        let c2 = cell.clone();
+        let once_js = worker::js::closure_once_into_js::<dyn FnMut(), _, _, _>(move || -> () {
+            *c2.borrow_mut() += 1;
+            panic!("once_into_js panic");
+        });
+        let once_fn: Function = once_js.unchecked_into();
+        if once_fn.call0(&JsValue::UNDEFINED).is_ok() {
+            return Response::error("expected closure_once_into_js panic to throw", 500);
+        }
+
+        // 3. Panicking inside worker::js::future_to_promise rejects the returned Promise.
+        let c3 = cell.clone();
+        let p = worker::js::future_to_promise(async move {
+            *c3.borrow_mut() += 1;
+            panic!("future_to_promise panic");
+        });
+        if js_sys::futures::JsFuture::from(p).await.is_ok() {
+            return Response::error("expected future_to_promise panic to reject", 500);
+        }
+
+        // 4. Panicking inside #[worker::entrypoint] reaches the RPC caller as an error.
+        let calc = env.rpc("RPC_CALC")?;
+        if calc.call0("panic_rpc")?.await.is_ok() {
+            return Response::error("expected entrypoint panic to fail RPC call", 500);
+        }
+
+        // Verify the missing-method error reports the JS typeof rather than `<unknown>`.
+        match calc.property("missing_prop") {
+            Ok(_) => {}
+            Err(e) => return Response::error(format!("unexpected property error: {e}"), 500),
+        }
+        let plain = worker::rpc::RpcStub::new(js_sys::Object::new());
+        let err = plain.call0("nope").unwrap_err().to_string();
+        if !err.contains("`undefined`") {
+            return Response::error(format!("expected `undefined` in error, got: {err}"), 500);
+        }
+
+        Response::ok("panic-unwind-ok")
+    }
 }

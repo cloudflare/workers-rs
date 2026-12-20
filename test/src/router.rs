@@ -278,6 +278,7 @@ macro_rules! add_routes (
     add_route!($obj, get, "/ai/run-input", ai::handle_ai_run_input);
     add_route!($obj, get, "/rpc/test", rpc::handle_rpc_test);
     add_route!($obj, get, "/rpc/js-helpers", rpc::handle_js_helpers);
+    add_route!($obj, get, "/rpc/panic-catching", rpc::handle_rpc_panic_catching);
 });
 
 #[cfg(feature = "http")]

@@ -27,11 +27,12 @@ pub fn from_js<T: DeserializeOwned>(value: JsValue) -> Result<T> {
 fn invoke_rpc_method(target: &JsValue, method: &str, args: &Array) -> Result<RpcPromise> {
     let prop = Reflect::get(target, &JsValue::from_str(method))?;
     let func: Function = prop.dyn_into().map_err(|val| {
+        let ty = val
+            .js_typeof()
+            .as_string()
+            .unwrap_or_else(|| "unknown".to_string());
         Error::RustError(format!(
-            "RPC property `{method}` is not callable (got `{}`)",
-            js_sys::JsString::from(val)
-                .as_string()
-                .unwrap_or_else(|| "<unknown>".to_string())
+            "RPC property `{method}` is not callable (got `{ty}`)"
         ))
     })?;
     // Use `Reflect.apply` rather than `Function::call*` / `Function::apply` so

@@ -13,4 +13,11 @@ describe("rpc and entrypoint", () => {
     expect(resp.status).toBe(200);
     expect(await resp.text()).toBe("js-helpers-ok");
   });
+
+  test("panic catching in worker::js helpers and #[worker::entrypoint]", async () => {
+    const resp = await mf.dispatchFetch(`${mfUrl}rpc/panic-catching`);
+    expect(resp.status).toBe(200);
+    const body = await resp.text();
+    expect(["panic-unwind-ok", "panic-abort"]).toContain(body);
+  });
 });
