@@ -58,6 +58,8 @@ const mf_instance = new Miniflare({
             type: "fetcher",
             handler: async () => new Response("hello world"),
           },
+          RPC_CALC: { type: "worker", worker: "test", exportName: "RpcCalculator" },
+          RPC_TARGET: { type: "worker", worker: "rpc-target" },
           COUNTER: { type: "durable-object", worker: "test", exportName: "Counter" },
           ALARM: { type: "durable-object", worker: "test", exportName: "AlarmObject" },
           PUT_RAW_TEST_OBJECT: { type: "durable-object", worker: "test", exportName: "PutRawTestObject" },
@@ -108,6 +110,52 @@ const mf_instance = new Miniflare({
       },
       dev: {
         outboundService: { type: "fetcher", handler: outboundFetch },
+      },
+    },
+    {
+      config: {
+        name: "rpc-target",
+        compatibilityDate: "2025-07-24",
+        manifest: {
+          mainModule: "index.js",
+          modules: {
+            "index.js": {
+              type: "esm",
+              contents: `
+                import { WorkerEntrypoint, RpcTarget } from "cloudflare:workers";
+
+                class CounterTarget extends RpcTarget {
+                  constructor(value) {
+                    super();
+                    this.value = value;
+                  }
+                  increment(delta) {
+                    this.value += delta;
+                    return this.value;
+                  }
+                }
+
+                class NestedCallTarget extends RpcTarget {
+                  call(x) {
+                    return x + 1;
+                  }
+                }
+
+                export default class RpcTargetWorker extends WorkerEntrypoint {
+                  get version() {
+                    return "v1";
+                  }
+                  get nested() {
+                    return new NestedCallTarget();
+                  }
+                  getCounter(initial) {
+                    return new CounterTarget(initial);
+                  }
+                }
+              `,
+            },
+          },
+        },
       },
     },
   ],

@@ -1,7 +1,7 @@
 use crate::signal;
 use crate::{
     ai, alarm, analytics_engine, assets, auto_response, cache, container, counter, custom_spans,
-    d1, durable, fetch, form, js_snippets, kv, put_raw, queue, r2, rate_limit, request,
+    d1, durable, fetch, form, js_snippets, kv, put_raw, queue, r2, rate_limit, request, rpc,
     secret_store, send_email, service, socket, sql_counter, sql_iterator, user, ws, SomeSharedData,
     GLOBAL_SECOND_START, GLOBAL_STATE,
 };
@@ -276,6 +276,9 @@ macro_rules! add_routes (
     add_route!($obj, get, "/signal/poll", signal::handle_signal_poll);
     add_route!($obj, get, "/http-exact-length", request::handle_exact_length_response);
     add_route!($obj, get, "/ai/run-input", ai::handle_ai_run_input);
+    add_route!($obj, get, "/rpc/test", rpc::handle_rpc_test);
+    add_route!($obj, get, "/rpc/js-helpers", rpc::handle_js_helpers);
+    add_route!($obj, get, "/rpc/panic-catching", rpc::handle_rpc_panic_catching);
 });
 
 #[cfg(feature = "http")]
