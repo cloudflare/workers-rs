@@ -94,6 +94,18 @@ impl Env {
         self.get_binding(binding)
     }
 
+    /// Get a [Service Binding](https://developers.cloudflare.com/workers/runtime-apis/service-bindings/)
+    /// as an [`RpcStub`](crate::rpc::RpcStub) for invoking Workers RPC methods.
+    pub fn rpc(&self, binding: &str) -> Result<crate::rpc::RpcStub> {
+        let val = js_sys::Reflect::get(self, &JsValue::from(binding))
+            .map_err(|_| Error::JsError(format!("Env does not contain binding `{binding}`")))?;
+        if val.is_undefined() || val.is_null() {
+            Err(format!("Binding `{binding}` is undefined.").into())
+        } else {
+            Ok(crate::rpc::RpcStub::new(val))
+        }
+    }
+
     #[cfg(feature = "queue")]
     /// Access a Queue by the binding name configured in your wrangler.toml file.
     pub fn queue(&self, binding: &str) -> Result<Queue> {

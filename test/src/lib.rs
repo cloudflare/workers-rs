@@ -33,6 +33,7 @@ mod r2;
 mod rate_limit;
 mod request;
 mod router;
+mod rpc;
 mod secret_store;
 mod send_email;
 mod service;

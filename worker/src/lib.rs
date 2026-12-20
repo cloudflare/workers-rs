@@ -178,7 +178,7 @@ pub use wasm_bindgen_futures;
 pub use web_sys;
 
 pub use cf::{Cf, CfResponseProperties, TlsClientAuth};
-pub use worker_macros::{consume, durable_object, event, send};
+pub use worker_macros::{consume, durable_object, entrypoint, event, send};
 #[doc(hidden)]
 pub use worker_sys;
 pub use worker_sys::{console_debug, console_error, console_log, console_warn};
@@ -219,6 +219,7 @@ pub use crate::request::{FromRequest, Request};
 pub use crate::request_init::*;
 pub use crate::response::{EncodeBody, IntoResponse, Response, ResponseBody, ResponseBuilder};
 pub use crate::router::{RouteContext, RouteParams, Router};
+pub use crate::rpc::{RpcFuture, RpcPromise, RpcStub};
 pub use crate::schedule::*;
 pub use crate::secret_store::SecretStore;
 pub use crate::socket::*;
@@ -267,6 +268,7 @@ mod global;
 mod headers;
 mod http;
 mod hyperdrive;
+pub mod js;
 pub mod kv;
 pub mod observability;
 #[cfg(feature = "queue")]
@@ -277,6 +279,7 @@ mod request;
 mod request_init;
 mod response;
 mod router;
+pub mod rpc;
 mod schedule;
 mod secret_store;
 pub mod send;

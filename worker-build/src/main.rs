@@ -333,14 +333,30 @@ fn add_export_wrappers(out_dir: &Path, wrappers: ExportWrappers) -> Result<()> {
     for class_name in class_names {
         output.push_str(&match wrappers {
             ExportWrappers::Recovery => format!(
-                "export const {class_name} = new Proxy(exports.{class_name}, classProxyHooks);\n"
+                "if (exports.{class_name}.__worker_entrypoint) {{\n\
+                 \x20 delete exports.{class_name}.__worker_entrypoint;\n\
+                 \x20 Object.setPrototypeOf(exports.{class_name}.prototype, WorkerEntrypoint.prototype);\n\
+                 \x20 Object.setPrototypeOf(exports.{class_name}, WorkerEntrypoint);\n\
+                 }}\n\
+                 export const {class_name} = new Proxy(exports.{class_name}, classProxyHooks);\n"
             ),
-            ExportWrappers::Plain => {
-                format!("export const {class_name} = exports.{class_name};\n")
-            }
+            ExportWrappers::Plain => format!(
+                "if (exports.{class_name}.__worker_entrypoint) {{\n\
+                 \x20 delete exports.{class_name}.__worker_entrypoint;\n\
+                 \x20 Object.setPrototypeOf(exports.{class_name}.prototype, WorkerEntrypoint.prototype);\n\
+                 \x20 Object.setPrototypeOf(exports.{class_name}, WorkerEntrypoint);\n\
+                 }}\n\
+                 export const {class_name} = exports.{class_name};\n"
+            ),
             ExportWrappers::DurableObject => format!(
-                "Object.setPrototypeOf(exports.{class_name}.prototype, DurableObject.prototype);\n\
-                 Object.setPrototypeOf(exports.{class_name}, DurableObject);\n\
+                "if (exports.{class_name}.__worker_entrypoint) {{\n\
+                 \x20 delete exports.{class_name}.__worker_entrypoint;\n\
+                 \x20 Object.setPrototypeOf(exports.{class_name}.prototype, WorkerEntrypoint.prototype);\n\
+                 \x20 Object.setPrototypeOf(exports.{class_name}, WorkerEntrypoint);\n\
+                 }} else {{\n\
+                 \x20 Object.setPrototypeOf(exports.{class_name}.prototype, DurableObject.prototype);\n\
+                 \x20 Object.setPrototypeOf(exports.{class_name}, DurableObject);\n\
+                 }}\n\
                  export const {class_name} = exports.{class_name};\n"
             ),
         });
@@ -515,5 +531,33 @@ mod test {
         let args = vec!["--out-dir".to_owned(), "dist/worker".to_owned()];
         let result = parse_wasm_pack_opts(args).unwrap();
         assert_eq!(result.out_dir, "dist/worker");
+    }
+
+    #[test]
+    fn test_add_export_wrappers_entrypoint_vs_durable_object() {
+        use super::{add_export_wrappers, fs, ExportWrappers};
+        let dir = std::env::temp_dir().join(format!("wb-wrappers-{}", std::process::id()));
+        fs::create_dir_all(&dir).unwrap();
+        fs::write(
+            dir.join("index.js"),
+            "export var MyEntry = class MyEntry {};\nexport class MyDo {}\n",
+        )
+        .unwrap();
+
+        for (wrappers, expect_do, expect_proxy) in [
+            (ExportWrappers::DurableObject, true, false),
+            (ExportWrappers::Recovery, false, true),
+            (ExportWrappers::Plain, false, false),
+        ] {
+            fs::write(dir.join("shim.js"), "// base\n").unwrap();
+            add_export_wrappers(&dir, wrappers).unwrap();
+            let shim = fs::read_to_string(dir.join("shim.js")).unwrap();
+            assert!(shim.contains("exports.MyEntry.__worker_entrypoint"));
+            assert!(shim.contains("WorkerEntrypoint.prototype"));
+            assert_eq!(shim.contains("DurableObject.prototype"), expect_do);
+            assert_eq!(shim.contains("classProxyHooks"), expect_proxy);
+        }
+
+        fs::remove_dir_all(&dir).unwrap();
     }
 }

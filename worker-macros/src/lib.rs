@@ -1,5 +1,6 @@
 mod async_export;
 mod durable_object;
+mod entrypoint;
 mod event;
 mod send;
 
@@ -138,6 +139,44 @@ pub fn event(attr: TokenStream, item: TokenStream) -> TokenStream {
 /// ```
 pub fn send(attr: TokenStream, stream: TokenStream) -> TokenStream {
     send::expand_macro(attr, stream)
+}
+
+#[proc_macro_attribute]
+/// Export a Rust struct and its `impl` block as a named Cloudflare
+/// `WorkerEntrypoint` subclass for Workers RPC and service bindings.
+///
+/// Async methods are wrapped with panic unwind safety and trace span
+/// propagation, and `worker-build` automatically wires the exported JS class
+/// to inherit from `WorkerEntrypoint` instead of `DurableObject`.
+///
+/// ## Example
+///
+/// ```rust,ignore
+/// #[worker::entrypoint]
+/// pub struct Calculator {
+///     ctx: Context,
+///     env: Env,
+/// }
+///
+/// #[worker::entrypoint]
+/// impl Calculator {
+///     pub fn new(ctx: Context, env: Env) -> Self {
+///         Self { ctx, env }
+///     }
+///
+///     pub async fn add(&self, a: u32, b: u32) -> Result<u32> {
+///         Ok(a + b)
+///     }
+///
+///     pub async fn fetch(&self, req: Request) -> Result<Response> {
+///         Response::ok("hello")
+///     }
+/// }
+/// ```
+pub fn entrypoint(attr: TokenStream, item: TokenStream) -> TokenStream {
+    entrypoint::expand_macro(attr.into(), item.into())
+        .unwrap_or_else(syn::Error::into_compile_error)
+        .into()
 }
 
 #[doc(hidden)]

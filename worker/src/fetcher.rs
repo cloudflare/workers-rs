@@ -86,6 +86,18 @@ impl Fetcher {
     pub fn into_rpc<T: JsCast>(self) -> T {
         self.0.unchecked_into()
     }
+
+    /// Borrow this service binding as an [`RpcStub`](crate::rpc::RpcStub) for
+    /// calling Workers RPC methods without manual `wasm_bindgen` extern
+    /// bindings.
+    pub fn rpc(&self) -> crate::rpc::RpcStub {
+        crate::rpc::RpcStub::new(JsValue::from(self.0.clone()))
+    }
+
+    /// Convert this service binding into an [`RpcStub`](crate::rpc::RpcStub).
+    pub fn into_rpc_stub(self) -> crate::rpc::RpcStub {
+        crate::rpc::RpcStub::from(self)
+    }
 }
 
 impl EnvBinding for Fetcher {
