@@ -56,20 +56,33 @@ macro_rules! format_route (
     };
 );
 
+// A handler's error is a 500, as with worker::Router.
+#[cfg(feature = "http")]
+fn error_response(err: worker::Error) -> http::Response<axum::body::Body> {
+    http::Response::builder()
+        .status(500)
+        .body(axum::body::Body::from(err.to_string()))
+        .unwrap()
+}
+
 // Rewrites a handler with legacy http types to use axum extractors / response type.
 // Returns an async handler unless the macro is called with a second argument 'sync'.
 #[cfg(feature = "http")]
 macro_rules! handler (
     ($name:path) => {
         |Extension(env): Extension<Env>, Extension(data): Extension<SomeSharedData>, req: axum::extract::Request| async {
-            let resp = $name(req.try_into().expect("convert request"), env, data).await.expect("handler result");
-            Into::<http::Response<axum::body::Body>>::into(resp)
+            match $name(req.try_into().expect("convert request"), env, data).await {
+                Ok(resp) => Into::<http::Response<axum::body::Body>>::into(resp),
+                Err(err) => error_response(err),
+            }
         }
     };
     ($name:path, sync) => {
         |Extension(env): Extension<Env>, Extension(data): Extension<SomeSharedData>, req: axum::extract::Request| async {
-            let resp = $name(req.try_into().expect("convert request"), env, data).expect("handler result");
-            Into::<http::Response<axum::body::Body>>::into(resp)
+            match $name(req.try_into().expect("convert request"), env, data) {
+                Ok(resp) => Into::<http::Response<axum::body::Body>>::into(resp),
+                Err(err) => error_response(err),
+            }
         }
     };
 );
@@ -262,6 +275,7 @@ macro_rules! add_routes (
     add_route!($obj, get, format_route!("/sql-iterator/{}", "*path"), sql_iterator::handle_sql_iterator);
     add_route!($obj, get, "/get-from-secret-store", secret_store::get_from_secret_store);
     add_route!($obj, get, "/get-from-secret-store-missing", secret_store::get_from_secret_store_missing);
+    add_route!($obj, get, sync, "/panic-strategy", handle_panic_strategy);
     add_route!($obj, get, sync, "/test-panic", handle_test_panic);
     add_route!($obj, get, sync, "/test-abort", handle_test_abort);
     add_route!($obj, get, sync, "/test-oom", handle_test_oom);
@@ -351,12 +365,19 @@ async fn handle_init_called(_req: Request, _env: Env, _data: SomeSharedData) -> 
     Response::ok((init_called && second_init_called).to_string())
 }
 
+fn handle_panic_strategy(_req: Request, _env: Env, _data: SomeSharedData) -> Result<Response> {
+    Response::ok(if cfg!(panic = "unwind") {
+        "unwind"
+    } else {
+        "abort"
+    })
+}
+
 fn handle_test_panic(_req: Request, _env: Env, _data: SomeSharedData) -> Result<Response> {
     panic!("Intentional panic for testing context abort functionality");
 }
 
 fn handle_test_abort(_req: Request, _env: Env, _data: SomeSharedData) -> Result<Response> {
-    // Explicitly call abort() to verify raw aborts are also recoverable
     #[cfg(target_arch = "wasm32")]
     core::arch::wasm32::unreachable();
 
