@@ -122,10 +122,7 @@ pub fn expand(attr: TokenStream, item: TokenStream) -> Result<TokenStream> {
         const _: () = {
             use ::worker::wasm_bindgen::prelude::*;
 
-            // After a trap the glue reinstantiates the module; the runtime keeps
-            // calling the Durable Object instances it already constructed, so
-            // they are rebuilt from their `(state, env)` on next use.
-            #[wasm_bindgen(wasm_bindgen = ::worker::wasm_bindgen, reinit = "reconstruct")]
+            #[wasm_bindgen(wasm_bindgen = ::worker::wasm_bindgen)]
             #[::worker::__macro::consume]
             #target
 

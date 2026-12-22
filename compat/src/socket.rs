@@ -5,7 +5,7 @@ use std::sync::atomic::{AtomicUsize, Ordering};
 use wasm_bindgen::JsCast;
 use worker::*;
 
-/// Connections handled by this Wasm instance; resets if the instance is reinitialized.
+/// Connections handled by this Wasm instance; resets with the isolate.
 static CONNECTIONS: AtomicUsize = AtomicUsize::new(0);
 
 /// Reads from a stream until `buf` is full; the leftover of the final chunk is dropped

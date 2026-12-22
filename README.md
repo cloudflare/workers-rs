@@ -37,10 +37,14 @@ other binding types. An `http` handler can take `HttpRequest` and return
   in place of `#[event(...)]` functions, beside the methods that were free
   `#[wasm_bindgen]` functions. The RPC methods of a `#[durable_object]` struct
   go in a `#[wasm_bindgen] impl`.
-* Point Wrangler's `main` at `build/index.js`. The SDK handles reinitialization
-  after an abort and logs panics with `console.error`. To handle panics
-  differently, set a panic hook in `#[event(start)]` as in
-  [the example](compat/src/lib.rs).
+* Point Wrangler's `main` at `build/index.js`. The SDK logs panics with
+  `console.error`; to handle them differently, set a panic hook in
+  `#[event(start)]` as in [the example](compat/src/lib.rs). An abort of the
+  WebAssembly instance (a panic with the default `panic=abort`, an
+  `unreachable` trap, a stack overflow or running out of memory) condemns its
+  isolate with `abortIsolate()` from `cloudflare:workers`: the requests in
+  flight on it fail and the next request starts a new isolate. With
+  `--panic-unwind` a panic fails only its own request.
 
 To try the SDK before release, add your app as a member of this workspace
 so it inherits the dependency patches. For a crate at `my-app/`, put the
@@ -75,10 +79,10 @@ npm run test-http
 applies [`types/annotations.d.ts`](types/annotations.d.ts) before generating
 [`worker/src/bindings.rs`](worker/src/bindings.rs). Regenerate that file
 when updating the types, annotations or ts-gen. The generated API uses
-`js_sys_unstable_apis`, generic monomorphization and Durable Object
-reconstruction. This branch pins the matching wasm-bindgen CLI and crates
-and patches two dependencies for the unstable js-sys signatures. These
-patches are workspace-local; publishing needs compatible upstream versions.
+`js_sys_unstable_apis` and generic monomorphization. This branch pins the
+matching wasm-bindgen CLI and crates and patches two dependencies for the
+unstable js-sys signatures. These patches are workspace-local; publishing
+needs compatible upstream versions.
 
 `worker-build` builds the Worker at `build/index.js`. The generated module
 exports the default handler and classes itself. To use the source versions

@@ -11,6 +11,12 @@ expectedFailures = [
   "http > a response with a statusText",
 ]
 
+["only/rust/panic.spec.ts"]
+comment = "An abort condemns the isolate, where the spec expects the instance to be reinitialized in place"
+expectedFailures = [
+  "Panic Hook with WASM Reinitialization > panic recovery tests",
+]
+
 ["outbound.spec.ts"]
 comment = "Dropping a pending fetch's future does not abort it, and the bindings have no other cancel"
 expectedFailures = [

@@ -35,8 +35,8 @@ lto = true
 codegen-units = 1
 opt-level = "z"
 
-# The CLI, generated generic bindings and Durable Object reconstruction
-# need the same wasm-bindgen revision.
+# The CLI and the generated generic bindings need the same wasm-bindgen
+# revision.
 [patch.crates-io]
 wasm-bindgen = { path = "wasm-bindgen" }
 wasm-bindgen-cli-support = { path = "wasm-bindgen/crates/cli-support" }
