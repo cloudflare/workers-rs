@@ -130,6 +130,19 @@ impl RawMessage {
     pub fn body(&self) -> JsValue {
         self.inner.body().unwrap()
     }
+
+    /// Deserialize the message body via `JSON.stringify` and `serde_json::from_str`.
+    ///
+    /// This avoids `serde_wasm_bindgen::from_value` V8-to-Serde coercion quirks on
+    /// payloads containing `serde_json::Value`, tuples, maps, or `undefined` fields.
+    pub fn body_json<T: DeserializeOwned>(&self) -> Result<T> {
+        let body = self.body();
+        if body.is_undefined() {
+            return Err(Error::RustError("message body is undefined".into()));
+        }
+        let json_str: String = js_sys::JSON::stringify(&body).map_err(Error::from)?.into();
+        Ok(serde_json::from_str(&json_str)?)
+    }
 }
 
 impl From<MessageSys> for RawMessage {
@@ -755,5 +768,27 @@ impl QueueMetrics {
     /// When the oldest message in the backlog was sent, or `None` when the backlog is empty.
     pub fn oldest_message_timestamp(&self) -> Option<Date> {
         self.0.oldest_message_timestamp().map(Date::from)
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use serde::Deserialize;
+
+    #[derive(Debug, Deserialize, PartialEq)]
+    struct TestPayload {
+        substitutes: Vec<(String, serde_json::Value)>,
+        tags: Vec<String>,
+    }
+
+    #[test]
+    fn json_roundtrip_handles_tuples_and_values() {
+        let json = r#"{"substitutes":[["foo",123],["bar",{"nested":true}]],"tags":["a","b"]}"#;
+        let parsed: TestPayload = serde_json::from_str(json).expect("valid JSON payload");
+        assert_eq!(parsed.tags, vec!["a", "b"]);
+        assert_eq!(parsed.substitutes.len(), 2);
+        assert_eq!(parsed.substitutes[0].0, "foo");
+        assert_eq!(parsed.substitutes[0].1, serde_json::json!(123));
+        assert_eq!(parsed.substitutes[1].1, serde_json::json!({"nested": true}));
     }
 }
