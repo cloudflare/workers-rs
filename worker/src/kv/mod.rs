@@ -21,10 +21,10 @@ mod builder;
 pub use builder::*;
 
 use js_sys::futures::JsFuture;
-use js_sys::{global, Array, Function, Object, Promise, Reflect, Uint8Array};
+use js_sys::{global, Array, Function, JsString, Object, Promise, Reflect, Uint8Array};
 use serde::{Deserialize, Serialize};
 use serde_json::Value;
-use wasm_bindgen::JsValue;
+use wasm_bindgen::{prelude::wasm_bindgen, JsThreadLocal, JsValue};
 use web_sys::ReadableStream;
 
 /// A binding to a Cloudflare KvStore.
@@ -42,24 +42,26 @@ pub struct KvStore {
 unsafe impl Send for KvStore {}
 unsafe impl Sync for KvStore {}
 
+// rustfmt drops the values of these statics, see rustfmt#6267.
+#[wasm_bindgen]
+#[rustfmt::skip]
+extern "C" {
+    #[wasm_bindgen(thread_local_v2, static_string)]
+    static GET: JsString = "get";
+    #[wasm_bindgen(thread_local_v2, static_string)]
+    static GET_WITH_METADATA: JsString = "getWithMetadata";
+    #[wasm_bindgen(thread_local_v2, static_string)]
+    static PUT: JsString = "put";
+    #[wasm_bindgen(thread_local_v2, static_string)]
+    static LIST: JsString = "list";
+    #[wasm_bindgen(thread_local_v2, static_string)]
+    static DELETE: JsString = "delete";
+}
+
 impl KvStore {
     /// Creates a new [`KvStore`] with the binding specified in your `wrangler.toml`.
     pub fn create(binding: &str) -> Result<Self, KvError> {
-        let this = get(&global(), binding)?;
-
-        // Ensures that the kv store exists.
-        if this.is_undefined() {
-            Err(KvError::InvalidKvStore(binding.into()))
-        } else {
-            Ok(Self {
-                get_function: get(&this, "get")?.into(),
-                get_with_meta_function: get(&this, "getWithMetadata")?.into(),
-                put_function: get(&this, "put")?.into(),
-                list_function: get(&this, "list")?.into(),
-                delete_function: get(&this, "delete")?.into(),
-                this: this.into(),
-            })
-        }
+        Self::from_this(&global(), binding)
     }
 
     /// Creates a new [`KvStore`] with the binding specified in your `wrangler.toml`, using an
@@ -71,12 +73,15 @@ impl KvStore {
         if this.is_undefined() {
             Err(KvError::InvalidKvStore(binding.into()))
         } else {
+            let method = |name: &'static JsThreadLocal<JsString>| {
+                name.with(|name| Reflect::get(&this, name))
+            };
             Ok(Self {
-                get_function: get(&this, "get")?.into(),
-                get_with_meta_function: get(&this, "getWithMetadata")?.into(),
-                put_function: get(&this, "put")?.into(),
-                list_function: get(&this, "list")?.into(),
-                delete_function: get(&this, "delete")?.into(),
+                get_function: method(&GET)?.into(),
+                get_with_meta_function: method(&GET_WITH_METADATA)?.into(),
+                put_function: method(&PUT)?.into(),
+                list_function: method(&LIST)?.into(),
+                delete_function: method(&DELETE)?.into(),
                 this: this.into(),
             })
         }
