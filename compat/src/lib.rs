@@ -446,6 +446,7 @@ async fn route(req: Request, env: Env, ctx: ExecutionContext) -> Result<Response
         ("GET", ["get-from-secret-store-missing"]) => {
             secret_store::get_from_secret_store_missing(req, env, data).await
         }
+        ("GET", ["panic-strategy"]) => handle_panic_strategy(req, env, data),
         ("GET", ["test-panic"]) => handle_test_panic(req, env, data),
         ("GET", ["test-abort"]) => handle_test_abort(req, env, data),
         ("GET", ["test-oom"]) => handle_test_oom(req, env, data),
@@ -541,6 +542,14 @@ async fn handle_init_called(_req: Request, _env: Env, _data: SomeSharedData) -> 
     let init_called = GLOBAL_STATE.load(Ordering::SeqCst);
     let second_init_called = GLOBAL_SECOND_START.load(Ordering::SeqCst);
     Response::builder().ok((init_called && second_init_called).to_string())
+}
+
+fn handle_panic_strategy(_req: Request, _env: Env, _data: SomeSharedData) -> Result<Response> {
+    Response::builder().ok(if cfg!(panic = "unwind") {
+        "unwind"
+    } else {
+        "abort"
+    })
 }
 
 fn handle_test_panic(_req: Request, _env: Env, _data: SomeSharedData) -> Result<Response> {

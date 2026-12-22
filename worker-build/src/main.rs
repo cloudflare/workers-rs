@@ -56,7 +56,9 @@ pub fn main() -> Result<()> {
         println!("{VERSION}");
         return Ok(());
     }
-    let no_panic_recovery = args.iter().any(|a| a == "--no-panic-recovery");
+    if args.iter().any(|a| a == "--no-panic-recovery") {
+        build::PBAR.warn("--no-panic-recovery is deprecated and has no effect");
+    }
 
     let wasm_pack_opts = parse_wasm_pack_opts(env::args().skip(1))?;
     let mut builder = Build::try_from_opts(wasm_pack_opts)?;
@@ -76,7 +78,9 @@ pub fn main() -> Result<()> {
     builder.init()?;
 
     let emscripten = builder.emscripten;
-    if !emscripten && !no_panic_recovery {
+    // With panic=abort, wasm-bindgen only calls the abort handler that
+    // condemns the isolate when it is forced to.
+    if !emscripten {
         builder
             .extra_args
             .push("--force-enable-abort-handler".into());

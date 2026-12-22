@@ -37,13 +37,7 @@ fn expand_struct(export: Option<Ident>, target: ItemStruct) -> TokenStream {
         const _: () = {
             use ::worker::wasm_bindgen::prelude::*;
 
-            // As for a Durable Object, the runtime keeps calling an instance it
-            // constructed before the module was reinstantiated.
-            #[wasm_bindgen(
-                wasm_bindgen = ::worker::wasm_bindgen,
-                reinit = "reconstruct"
-                #(, js_name = #js_name)*
-            )]
+            #[wasm_bindgen(wasm_bindgen = ::worker::wasm_bindgen #(, js_name = #js_name)*)]
             #[::worker::__macro::consume]
             #target
 
