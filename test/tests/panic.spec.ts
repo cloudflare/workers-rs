@@ -47,11 +47,19 @@ describe.runIf(unwind)("panic=unwind", () => {
   });
 });
 
+// A panic, or a JS exception through an import without `catch`, aborts only
+// with panic=abort.
+const aborts = [
+  "test-abort",
+  "test-oom",
+  ...(unwind ? [] : ["test-panic", "test-js-error"]),
+];
+
 // Locally workerd ends its process on abortIsolate() and Miniflare starts
 // another, so a dropped connection followed by a new instance shows that it
 // was reached.
-describe.runIf(!unwind)("panic=abort", () => {
-  test.each(["test-panic", "test-abort", "test-oom", "test-js-error"])(
+describe("abort", () => {
+  test.each(aborts)(
     "%s condemns the isolate",
     async (path) => {
       await count("COUNTER");

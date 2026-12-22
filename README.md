@@ -488,8 +488,9 @@ By default, Rust panics in Workers compile with `panic=abort`, which terminates 
 instance. An aborted instance can't be used again, so the `worker` crate condemns its isolate
 with `abortIsolate()` from `cloudflare:workers`, giving the panic's message and stack as the
 reason: the requests in flight on that isolate fail, and the next request starts a new isolate.
-Any other abort does the same: an `unreachable` trap, a stack overflow, running out of memory, or
-a JavaScript exception thrown through an import that isn't marked `catch`.
+Any other abort does the same: an `unreachable` trap, a stack overflow, running out of memory or,
+in a `panic=abort` build, a JavaScript exception thrown through an import that isn't marked
+`catch`.
 
 `abortIsolate()` needs workerd 1.20260429.1 or later, with no compatibility flag. On an older local
 Wrangler or Miniflare, where `cloudflare:workers` has no such export, the aborted instance stays
