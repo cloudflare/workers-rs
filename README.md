@@ -492,11 +492,6 @@ Any other abort does the same: an `unreachable` trap, a stack overflow, running 
 in a `panic=abort` build, a JavaScript exception thrown through an import that isn't marked
 `catch`.
 
-`abortIsolate()` needs workerd 1.20260429.1 or later, with no compatibility flag. On an older local
-Wrangler or Miniflare, where `cloudflare:workers` has no such export, the aborted instance stays
-in place and every later request to it fails, which a warning in the console reports. Locally, workerd can't replace the isolate of a configured Worker, so it ends its process
-instead, which Miniflare then restarts.
-
 The `--panic-unwind` flag for `worker-build` changes this behavior so that panics are caught and
 converted to JavaScript exceptions, allowing the Worker to continue serving requests after a
 panic.
