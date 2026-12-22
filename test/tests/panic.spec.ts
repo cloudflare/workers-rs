@@ -1,11 +1,8 @@
-import { describe, test, expect } from "vitest";
+import { describe, test, expect, vi } from "vitest";
 import { mf, mfUrl } from "./mf";
-import { manifest } from "./manifest";
 
-// Only a panic=unwind build has wasm-bindgen's PanicError. Without it a panic
-// aborts, which locally ends the workerd process rather than its isolate.
-const glue = manifest.modules["build/index_bg.js"].contents as string;
-const unwind = glue.includes("PanicError");
+const strategy = await mf.dispatchFetch(`${mfUrl}panic-strategy`);
+const unwind = (await strategy.text()) === "unwind";
 
 async function count(id: string): Promise<number> {
   const resp = await mf.dispatchFetch(`${mfUrl}durable/${id}`);
@@ -48,4 +45,27 @@ describe.runIf(unwind)("panic=unwind", () => {
 
     expect(await count("COUNTER")).toBe(before + 1);
   });
+});
+
+// Locally workerd ends its process on abortIsolate() and Miniflare starts
+// another, so a dropped connection followed by a new instance shows that it
+// was reached.
+describe.runIf(!unwind)("panic=abort", () => {
+  test.each(["test-panic", "test-abort", "test-oom", "test-js-error"])(
+    "%s condemns the isolate",
+    async (path) => {
+      await count("COUNTER");
+      expect(await count("COUNTER")).toBeGreaterThan(1);
+
+      await expect(mf.dispatchFetch(`${mfUrl}${path}`)).rejects.toThrow();
+
+      // Connections are refused until the new process is up.
+      const after = await vi.waitFor(() => count("COUNTER"), {
+        timeout: 30_000,
+        interval: 100,
+      });
+      expect(after).toBe(1);
+    },
+    60_000,
+  );
 });

@@ -3,12 +3,18 @@ use wasm_bindgen::prelude::*;
 
 // `abortIsolate` is looked up as the module loads rather than imported, so a
 // host without `cloudflare:workers`, such as a test runner, can still load
-// the module. There, or before the lookup settles, an abort condemns nothing.
+// the module. There, or on a workerd without the export, an abort condemns
+// nothing and the aborted instance fails every later call, so it warns.
 #[cfg(not(target_os = "emscripten"))]
 #[wasm_bindgen(inline_js = "
-let abort;
+let abort, warned;
 import('cloudflare:workers').then((m) => { abort = m.abortIsolate; }, () => {});
-export function abortIsolate(reason) { abort?.(reason); }
+export function abortIsolate(reason) {
+  if (abort) return abort(reason);
+  if (warned) return;
+  warned = true;
+  console.warn('abortIsolate() is not available, which needs workerd 1.20260429.1 or later: the aborted WebAssembly instance stays in place, and every later request to it will fail');
+}
 ")]
 extern "C" {
     /// Condemns the isolate and terminates its execution: its requests fail,

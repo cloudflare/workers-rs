@@ -275,6 +275,7 @@ macro_rules! add_routes (
     add_route!($obj, get, format_route!("/sql-iterator/{}", "*path"), sql_iterator::handle_sql_iterator);
     add_route!($obj, get, "/get-from-secret-store", secret_store::get_from_secret_store);
     add_route!($obj, get, "/get-from-secret-store-missing", secret_store::get_from_secret_store_missing);
+    add_route!($obj, get, sync, "/panic-strategy", handle_panic_strategy);
     add_route!($obj, get, sync, "/test-panic", handle_test_panic);
     add_route!($obj, get, sync, "/test-abort", handle_test_abort);
     add_route!($obj, get, sync, "/test-oom", handle_test_oom);
@@ -364,12 +365,19 @@ async fn handle_init_called(_req: Request, _env: Env, _data: SomeSharedData) -> 
     Response::ok((init_called && second_init_called).to_string())
 }
 
+fn handle_panic_strategy(_req: Request, _env: Env, _data: SomeSharedData) -> Result<Response> {
+    Response::ok(if cfg!(panic = "unwind") {
+        "unwind"
+    } else {
+        "abort"
+    })
+}
+
 fn handle_test_panic(_req: Request, _env: Env, _data: SomeSharedData) -> Result<Response> {
     panic!("Intentional panic for testing context abort functionality");
 }
 
 fn handle_test_abort(_req: Request, _env: Env, _data: SomeSharedData) -> Result<Response> {
-    // Explicitly call abort() to verify raw aborts are also recoverable
     #[cfg(target_arch = "wasm32")]
     core::arch::wasm32::unreachable();
 
