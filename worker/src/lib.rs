@@ -22,8 +22,10 @@ mod error;
 mod ext;
 mod init;
 mod router;
+pub mod rpc;
 pub mod send;
 pub mod signal;
+mod workflow;
 
 pub use bindings::cloudflare::email::EmailMessage;
 pub use bindings::cloudflare::sockets::{
@@ -38,7 +40,13 @@ pub use entrypoint::WorkerEntrypoint;
 pub use error::{Error, Result};
 pub use ext::*;
 pub use router::{RouteContext, RouteParams, Router};
-pub use worker_macros::{durable_object, entrypoint, event, send};
+pub use rpc::{
+    call_loopback_with_props, call_rpc_fn, cloudflare_env, cloudflare_exports, get_export,
+    into_rpc_target, with_env, with_env_and_exports, with_exports, RpcPromiseExt, RpcStub,
+    WorkerLoader, WorkerStub,
+};
+pub use worker_macros::{durable_object, entrypoint, event, rpc_target, send, workflow};
+pub use workflow::{Workflow, WorkflowEntrypoint, WorkflowEvent, WorkflowInstance, WorkflowStep};
 
 pub use js_sys;
 #[cfg(feature = "url")]
@@ -61,10 +69,14 @@ pub mod __macro {
 
     pub use worker_macros::consume;
 
-    pub use crate::class::{extend_durable_object, extend_worker_entrypoint};
+    pub use crate::class::{
+        extend_durable_object, extend_rpc_target, extend_worker_entrypoint,
+        extend_workflow_entrypoint,
+    };
     pub use crate::durable::has_durable_object_attribute;
     pub use crate::entrypoint::has_entrypoint_attribute;
     pub use crate::init::init;
+    pub use crate::workflow::has_workflow_attribute;
     use crate::Response;
 
     /// Logs the handler error and builds the 500 response; `respond_with_errors`

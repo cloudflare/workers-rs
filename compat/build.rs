@@ -30,12 +30,21 @@ fn externals(map: &mut ExternalMap) {
         "Queue",
         "Fetcher",
         "DurableObjectNamespace",
+        "DurableObjectClass",
         "SecretsStoreSecret",
         "AnalyticsEngineDataset",
         "RateLimit",
         "SendEmail",
         "D1Database",
         "R2Bucket",
+        "Request",
+        "Response",
+        "ReadableStream",
+        "WritableStream",
+        "WorkerLoader",
+        "Workflow",
+        "ScheduledController",
+        "MessageBatch",
     ] {
         map.add_mapping(&format!("{name}=::worker::{name}"));
     }

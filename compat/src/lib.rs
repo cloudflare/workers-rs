@@ -30,6 +30,7 @@ mod crypto;
 mod d1;
 mod durable;
 mod encoding;
+mod entrypoints;
 mod errors;
 #[cfg(all(feature = "tokio", target_os = "emscripten"))]
 mod event_loop;
@@ -40,6 +41,7 @@ mod header;
 mod init_gate;
 mod js_snippets;
 mod json;
+mod jsrpc;
 mod kv;
 mod outbound;
 mod put_raw;
@@ -490,6 +492,13 @@ async fn route(req: Request, env: Env, ctx: ExecutionContext) -> Result<Response
         ("GET", ["streams", rest @ ..]) => streams::handle(rest).await,
         ("GET", ["tally", rest @ ..]) => tally::handle(req, env, rest).await,
         ("GET", ["rpc", rest @ ..]) => rpc::handle(req, env, rest).await,
+        ("GET" | "POST", ["exports", rest @ ..]) => {
+            entrypoints::handle_exports(req, env, ctx, rest).await
+        }
+        ("GET" | "POST", ["entrypoints", rest @ ..]) => {
+            entrypoints::handle_entrypoints(req, env, ctx, rest).await
+        }
+        ("GET", ["jsrpc", rest @ ..]) => jsrpc::handle(req, env, rest).await,
         ("GET", ["timers", rest @ ..]) => timers::handle(req, env, ctx, rest).await,
         #[cfg(all(feature = "tokio", target_os = "emscripten"))]
         ("GET", ["tokio", rest @ ..]) => event_loop::handle(env, rest).await,

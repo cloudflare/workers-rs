@@ -6,7 +6,9 @@ mod class;
 mod durable_object;
 mod entrypoint;
 mod event;
+mod rpc_target;
 mod send;
+mod workflow;
 
 use proc_macro::TokenStream;
 
@@ -69,6 +71,25 @@ pub fn durable_object(attr: TokenStream, item: TokenStream) -> TokenStream {
 #[proc_macro_attribute]
 pub fn entrypoint(attr: TokenStream, item: TokenStream) -> TokenStream {
     entrypoint::expand(attr.into(), item.into())
+        .unwrap_or_else(syn::Error::into_compile_error)
+        .into()
+}
+
+/// Exports the struct as a Workflow entrypoint class deriving from the platform's
+/// `WorkflowEntrypoint`. The struct must implement `worker::WorkflowEntrypoint`, and
+/// its `#[workflow] impl` provides `run(&self, event: WorkflowEvent, step: WorkflowStep)`.
+#[proc_macro_attribute]
+pub fn workflow(attr: TokenStream, item: TokenStream) -> TokenStream {
+    workflow::expand(attr.into(), item.into())
+        .unwrap_or_else(syn::Error::into_compile_error)
+        .into()
+}
+
+/// Exports the struct as an `RpcTarget` subclass with automatic `[Symbol.dispose]()`
+/// cleanup calling `free()`, so instances can be returned or passed over Workers RPC.
+#[proc_macro_attribute]
+pub fn rpc_target(attr: TokenStream, item: TokenStream) -> TokenStream {
+    rpc_target::expand(attr.into(), item.into())
         .unwrap_or_else(syn::Error::into_compile_error)
         .into()
 }
