@@ -6,39 +6,43 @@ use js_sys::*;
 use wasm_bindgen::prelude::*;
 #[wasm_bindgen(experimental_generic_mono)]
 extern "C" {
-    # [wasm_bindgen (extends = Error , extends = Object)]
+    #[doc = " The **`DOMException`** interface represents an abnormal event (called an exception) that occurs as a result of calling a method or accessing a property of a web API. This is how error conditions are described in web APIs."]
+    #[doc = ""]
+    #[doc = " [MDN Reference](https://developer.mozilla.org/docs/Web/API/DOMException)"]
+    # [wasm_bindgen (extends = Error , extends = Object , js_name = "DOMException")]
     #[derive(Debug, Clone, PartialEq, Eq)]
-    pub type DOMException;
+    pub type DomException;
     #[doc = " The **`message`** read-only property of the DOMException interface returns a string representing a message or description associated with the given error name."]
     #[doc = ""]
     #[doc = " [MDN Reference](https://developer.mozilla.org/docs/Web/API/DOMException/message)"]
     #[wasm_bindgen(method, getter)]
-    pub fn message(this: &DOMException) -> String;
+    pub fn message(this: &DomException) -> String;
     #[doc = " The **`message`** read-only property of the DOMException interface returns a string representing a message or description associated with the given error name."]
     #[doc = ""]
     #[doc = " [MDN Reference](https://developer.mozilla.org/docs/Web/API/DOMException/message)"]
     #[wasm_bindgen(method, getter, js_name = "message")]
-    pub fn message_js_string(this: &DOMException) -> JsString;
+    pub fn message_js_string(this: &DomException) -> JsString;
     #[doc = " The **`name`** read-only property of the DOMException interface returns a string that contains one of the strings associated with an error name."]
     #[doc = ""]
     #[doc = " [MDN Reference](https://developer.mozilla.org/docs/Web/API/DOMException/name)"]
     #[wasm_bindgen(method, getter)]
-    pub fn name(this: &DOMException) -> String;
+    pub fn name(this: &DomException) -> String;
     #[doc = " The **`name`** read-only property of the DOMException interface returns a string that contains one of the strings associated with an error name."]
     #[doc = ""]
     #[doc = " [MDN Reference](https://developer.mozilla.org/docs/Web/API/DOMException/name)"]
     #[wasm_bindgen(method, getter, js_name = "name")]
-    pub fn name_js_string(this: &DOMException) -> JsString;
+    pub fn name_js_string(this: &DomException) -> JsString;
     #[doc = " The **`code`** read-only property of the DOMException interface returns one of the legacy error code constants, or 0 if none match."]
-    #[doc = " @deprecated"]
     #[doc = ""]
     #[doc = " [MDN Reference](https://developer.mozilla.org/docs/Web/API/DOMException/code)"]
+    #[allow(deprecated)]
+    #[deprecated]
     #[wasm_bindgen(method, getter)]
-    pub fn code(this: &DOMException) -> f64;
+    pub fn code(this: &DomException) -> f64;
     #[wasm_bindgen(method, getter)]
-    pub fn stack(this: &DOMException) -> JsValue;
+    pub fn stack(this: &DomException) -> JsValue;
     #[wasm_bindgen(method, setter)]
-    pub fn set_stack(this: &DOMException, val: &JsValue);
+    pub fn set_stack(this: &DomException, val: &JsValue);
 }
 #[wasm_bindgen(experimental_generic_mono)]
 extern "C" {
@@ -225,9 +229,8 @@ extern "C" {
 }
 #[wasm_bindgen(experimental_generic_mono)]
 extern "C" {
-    #[allow(non_upper_case_globals)]
-    #[wasm_bindgen(thread_local_v2)]
-    pub static console: Console;
+    #[wasm_bindgen(getter)]
+    pub fn console() -> Console;
 }
 #[wasm_bindgen(experimental_generic_mono)]
 extern "C" {
@@ -337,7 +340,7 @@ extern "C" {
 #[wasm_bindgen(experimental_generic_mono)]
 extern "C" {
     #[wasm_bindgen(catch, js_name = "fetch")]
-    pub fn fetch_with_url(input: &URL) -> Promise<Response, crate::Error>;
+    pub fn fetch_with_url(input: &Url) -> Promise<Response, crate::Error>;
 }
 #[wasm_bindgen(experimental_generic_mono)]
 extern "C" {
@@ -367,7 +370,7 @@ extern "C" {
 extern "C" {
     #[wasm_bindgen(catch, js_name = "fetch")]
     pub fn fetch_with_url_and_init(
-        input: &URL,
+        input: &Url,
         init: &RequestInit<RequestInitCfProperties>,
     ) -> Promise<Response, crate::Error>;
 }
@@ -379,24 +382,21 @@ extern "C" {
     #[doc = " compared to those implemented in most browsers."]
     #[doc = ""]
     #[doc = " [Cloudflare Docs Reference](https://developers.cloudflare.com/workers/runtime-apis/web-crypto/)"]
-    #[allow(non_upper_case_globals)]
-    #[wasm_bindgen(thread_local_v2)]
-    pub static crypto: Crypto;
+    #[wasm_bindgen(getter)]
+    pub fn crypto() -> Crypto;
 }
 #[wasm_bindgen(experimental_generic_mono)]
 extern "C" {
     #[doc = " The Cache API allows fine grained control of reading and writing from the Cloudflare global network cache."]
     #[doc = ""]
     #[doc = " [Cloudflare Docs Reference](https://developers.cloudflare.com/workers/runtime-apis/cache/)"]
-    #[allow(non_upper_case_globals)]
-    #[wasm_bindgen(thread_local_v2)]
-    pub static caches: CacheStorage;
+    #[wasm_bindgen(getter)]
+    pub fn caches() -> CacheStorage;
 }
 #[wasm_bindgen(experimental_generic_mono)]
 extern "C" {
-    #[allow(non_upper_case_globals)]
-    #[wasm_bindgen(thread_local_v2)]
-    pub static scheduler: Scheduler;
+    #[wasm_bindgen(getter)]
+    pub fn scheduler() -> Scheduler;
 }
 #[wasm_bindgen(experimental_generic_mono)]
 extern "C" {
@@ -404,9 +404,8 @@ extern "C" {
     #[doc = " as well as timing of subrequests and other operations."]
     #[doc = ""]
     #[doc = " [Cloudflare Docs Reference](https://developers.cloudflare.com/workers/runtime-apis/performance/)"]
-    #[allow(non_upper_case_globals)]
-    #[wasm_bindgen(thread_local_v2)]
-    pub static performance: Performance;
+    #[wasm_bindgen(getter)]
+    pub fn performance() -> Performance;
 }
 #[wasm_bindgen(experimental_generic_mono)]
 extern "C" {
@@ -452,9 +451,11 @@ extern "C" {
     pub fn set_transfer(this: &StructuredSerializeOptions, val: &[JsValue]);
 }
 impl StructuredSerializeOptions {
+    #[doc = " Construct a new [`StructuredSerializeOptions`]."]
     pub fn new() -> StructuredSerializeOptions {
         Self::builder().build()
     }
+    #[doc = " Start building a new [`StructuredSerializeOptions`]."]
     pub fn builder() -> StructuredSerializeOptionsBuilder {
         StructuredSerializeOptionsBuilder {
             inner: JsCast::unchecked_into(js_sys::Object::new()),
@@ -466,6 +467,7 @@ impl Default for StructuredSerializeOptions {
         Self::new()
     }
 }
+#[doc = " Builds a new [`StructuredSerializeOptions`]: set its optional fields, then [`build`](Self::build) it."]
 pub struct StructuredSerializeOptionsBuilder {
     inner: StructuredSerializeOptions,
 }
@@ -474,6 +476,7 @@ impl StructuredSerializeOptionsBuilder {
         self.inner.set_transfer(val);
         self
     }
+    #[doc = " The [`StructuredSerializeOptions`] built."]
     pub fn build(self) -> StructuredSerializeOptions {
         self.inner
     }
@@ -500,6 +503,7 @@ extern "C" {
     pub fn set_message(this: &CachePurgeError, val: impl ::wasm_bindgen::JsStringLike);
 }
 impl CachePurgeError {
+    #[doc = " Construct a new [`CachePurgeError`]."]
     pub fn new(code: f64, message: impl ::wasm_bindgen::JsStringLike) -> CachePurgeError {
         let inner: CachePurgeError = JsCast::unchecked_into(js_sys::Object::new());
         inner.set_code(code);
@@ -522,6 +526,7 @@ extern "C" {
     pub fn set_errors(this: &CachePurgeResult, val: &[CachePurgeError]);
 }
 impl CachePurgeResult {
+    #[doc = " Construct a new [`CachePurgeResult`]."]
     pub fn new(success: bool, errors: &[CachePurgeError]) -> CachePurgeResult {
         let inner: CachePurgeResult = JsCast::unchecked_into(js_sys::Object::new());
         inner.set_success(success);
@@ -552,9 +557,11 @@ extern "C" {
     pub fn set_purge_everything(this: &CachePurgeOptions, val: bool);
 }
 impl CachePurgeOptions {
+    #[doc = " Construct a new [`CachePurgeOptions`]."]
     pub fn new() -> CachePurgeOptions {
         Self::builder().build()
     }
+    #[doc = " Start building a new [`CachePurgeOptions`]."]
     pub fn builder() -> CachePurgeOptionsBuilder {
         CachePurgeOptionsBuilder {
             inner: JsCast::unchecked_into(js_sys::Object::new()),
@@ -566,6 +573,7 @@ impl Default for CachePurgeOptions {
         Self::new()
     }
 }
+#[doc = " Builds a new [`CachePurgeOptions`]: set its optional fields, then [`build`](Self::build) it."]
 pub struct CachePurgeOptionsBuilder {
     inner: CachePurgeOptions,
 }
@@ -582,6 +590,7 @@ impl CachePurgeOptionsBuilder {
         self.inner.set_purge_everything(val);
         self
     }
+    #[doc = " The [`CachePurgeOptions`] built."]
     pub fn build(self) -> CachePurgeOptions {
         self.inner
     }
@@ -729,9 +738,11 @@ extern "C" {
     );
 }
 impl DurableObjectNamespaceNewUniqueIdOptions {
+    #[doc = " Construct a new [`DurableObjectNamespaceNewUniqueIdOptions`]."]
     pub fn new() -> DurableObjectNamespaceNewUniqueIdOptions {
         Self::builder().build()
     }
+    #[doc = " Start building a new [`DurableObjectNamespaceNewUniqueIdOptions`]."]
     pub fn builder() -> DurableObjectNamespaceNewUniqueIdOptionsBuilder {
         DurableObjectNamespaceNewUniqueIdOptionsBuilder {
             inner: JsCast::unchecked_into(js_sys::Object::new()),
@@ -743,6 +754,7 @@ impl Default for DurableObjectNamespaceNewUniqueIdOptions {
         Self::new()
     }
 }
+#[doc = " Builds a new [`DurableObjectNamespaceNewUniqueIdOptions`]: set its optional fields, then [`build`](Self::build) it."]
 pub struct DurableObjectNamespaceNewUniqueIdOptionsBuilder {
     inner: DurableObjectNamespaceNewUniqueIdOptions,
 }
@@ -751,6 +763,7 @@ impl DurableObjectNamespaceNewUniqueIdOptionsBuilder {
         self.inner.set_jurisdiction(val);
         self
     }
+    #[doc = " The [`DurableObjectNamespaceNewUniqueIdOptions`] built."]
     pub fn build(self) -> DurableObjectNamespaceNewUniqueIdOptions {
         self.inner
     }
@@ -817,9 +830,11 @@ impl DurableObjectNamespaceGetDurableObjectOptions {
     }
 }
 impl DurableObjectNamespaceGetDurableObjectOptions {
+    #[doc = " Construct a new [`DurableObjectNamespaceGetDurableObjectOptions`]."]
     pub fn new() -> DurableObjectNamespaceGetDurableObjectOptions {
         Self::builder().build()
     }
+    #[doc = " Start building a new [`DurableObjectNamespaceGetDurableObjectOptions`]."]
     pub fn builder() -> DurableObjectNamespaceGetDurableObjectOptionsBuilder {
         DurableObjectNamespaceGetDurableObjectOptionsBuilder {
             inner: JsCast::unchecked_into(js_sys::Object::new()),
@@ -831,6 +846,7 @@ impl Default for DurableObjectNamespaceGetDurableObjectOptions {
         Self::new()
     }
 }
+#[doc = " Builds a new [`DurableObjectNamespaceGetDurableObjectOptions`]: set its optional fields, then [`build`](Self::build) it."]
 pub struct DurableObjectNamespaceGetDurableObjectOptionsBuilder {
     inner: DurableObjectNamespaceGetDurableObjectOptions,
 }
@@ -847,6 +863,7 @@ impl DurableObjectNamespaceGetDurableObjectOptionsBuilder {
         self.inner.set_routing_mode_primary_only();
         self
     }
+    #[doc = " The [`DurableObjectNamespaceGetDurableObjectOptions`] built."]
     pub fn build(self) -> DurableObjectNamespaceGetDurableObjectOptions {
         self.inner
     }
@@ -862,7 +879,7 @@ impl From<DurableObjectNamespaceGetDurableObjectOptions>
 extern "C" {
     # [wasm_bindgen (extends = Object , is_type_of = JsValue :: is_object)]
     #[derive(Debug, Clone, PartialEq, Eq)]
-    pub type DurableObjectClass<_T = Undefined>;
+    pub type DurableObjectClass<T = Undefined>;
 }
 #[wasm_bindgen(experimental_generic_mono)]
 extern "C" {
@@ -1416,9 +1433,11 @@ extern "C" {
     pub fn set_no_cache(this: &DurableObjectListOptions, val: bool);
 }
 impl DurableObjectListOptions {
+    #[doc = " Construct a new [`DurableObjectListOptions`]."]
     pub fn new() -> DurableObjectListOptions {
         Self::builder().build()
     }
+    #[doc = " Start building a new [`DurableObjectListOptions`]."]
     pub fn builder() -> DurableObjectListOptionsBuilder {
         DurableObjectListOptionsBuilder {
             inner: JsCast::unchecked_into(js_sys::Object::new()),
@@ -1430,6 +1449,7 @@ impl Default for DurableObjectListOptions {
         Self::new()
     }
 }
+#[doc = " Builds a new [`DurableObjectListOptions`]: set its optional fields, then [`build`](Self::build) it."]
 pub struct DurableObjectListOptionsBuilder {
     inner: DurableObjectListOptions,
 }
@@ -1466,6 +1486,7 @@ impl DurableObjectListOptionsBuilder {
         self.inner.set_no_cache(val);
         self
     }
+    #[doc = " The [`DurableObjectListOptions`] built."]
     pub fn build(self) -> DurableObjectListOptions {
         self.inner
     }
@@ -1490,9 +1511,11 @@ extern "C" {
     pub fn set_no_cache(this: &DurableObjectGetOptions, val: bool);
 }
 impl DurableObjectGetOptions {
+    #[doc = " Construct a new [`DurableObjectGetOptions`]."]
     pub fn new() -> DurableObjectGetOptions {
         Self::builder().build()
     }
+    #[doc = " Start building a new [`DurableObjectGetOptions`]."]
     pub fn builder() -> DurableObjectGetOptionsBuilder {
         DurableObjectGetOptionsBuilder {
             inner: JsCast::unchecked_into(js_sys::Object::new()),
@@ -1504,6 +1527,7 @@ impl Default for DurableObjectGetOptions {
         Self::new()
     }
 }
+#[doc = " Builds a new [`DurableObjectGetOptions`]: set its optional fields, then [`build`](Self::build) it."]
 pub struct DurableObjectGetOptionsBuilder {
     inner: DurableObjectGetOptions,
 }
@@ -1516,6 +1540,7 @@ impl DurableObjectGetOptionsBuilder {
         self.inner.set_no_cache(val);
         self
     }
+    #[doc = " The [`DurableObjectGetOptions`] built."]
     pub fn build(self) -> DurableObjectGetOptions {
         self.inner
     }
@@ -1536,9 +1561,11 @@ extern "C" {
     pub fn set_allow_concurrency(this: &DurableObjectGetAlarmOptions, val: bool);
 }
 impl DurableObjectGetAlarmOptions {
+    #[doc = " Construct a new [`DurableObjectGetAlarmOptions`]."]
     pub fn new() -> DurableObjectGetAlarmOptions {
         Self::builder().build()
     }
+    #[doc = " Start building a new [`DurableObjectGetAlarmOptions`]."]
     pub fn builder() -> DurableObjectGetAlarmOptionsBuilder {
         DurableObjectGetAlarmOptionsBuilder {
             inner: JsCast::unchecked_into(js_sys::Object::new()),
@@ -1550,6 +1577,7 @@ impl Default for DurableObjectGetAlarmOptions {
         Self::new()
     }
 }
+#[doc = " Builds a new [`DurableObjectGetAlarmOptions`]: set its optional fields, then [`build`](Self::build) it."]
 pub struct DurableObjectGetAlarmOptionsBuilder {
     inner: DurableObjectGetAlarmOptions,
 }
@@ -1558,6 +1586,7 @@ impl DurableObjectGetAlarmOptionsBuilder {
         self.inner.set_allow_concurrency(val);
         self
     }
+    #[doc = " The [`DurableObjectGetAlarmOptions`] built."]
     pub fn build(self) -> DurableObjectGetAlarmOptions {
         self.inner
     }
@@ -1586,9 +1615,11 @@ extern "C" {
     pub fn set_no_cache(this: &DurableObjectPutOptions, val: bool);
 }
 impl DurableObjectPutOptions {
+    #[doc = " Construct a new [`DurableObjectPutOptions`]."]
     pub fn new() -> DurableObjectPutOptions {
         Self::builder().build()
     }
+    #[doc = " Start building a new [`DurableObjectPutOptions`]."]
     pub fn builder() -> DurableObjectPutOptionsBuilder {
         DurableObjectPutOptionsBuilder {
             inner: JsCast::unchecked_into(js_sys::Object::new()),
@@ -1600,6 +1631,7 @@ impl Default for DurableObjectPutOptions {
         Self::new()
     }
 }
+#[doc = " Builds a new [`DurableObjectPutOptions`]: set its optional fields, then [`build`](Self::build) it."]
 pub struct DurableObjectPutOptionsBuilder {
     inner: DurableObjectPutOptions,
 }
@@ -1616,6 +1648,7 @@ impl DurableObjectPutOptionsBuilder {
         self.inner.set_no_cache(val);
         self
     }
+    #[doc = " The [`DurableObjectPutOptions`] built."]
     pub fn build(self) -> DurableObjectPutOptions {
         self.inner
     }
@@ -1640,9 +1673,11 @@ extern "C" {
     pub fn set_allow_unconfirmed(this: &DurableObjectSetAlarmOptions, val: bool);
 }
 impl DurableObjectSetAlarmOptions {
+    #[doc = " Construct a new [`DurableObjectSetAlarmOptions`]."]
     pub fn new() -> DurableObjectSetAlarmOptions {
         Self::builder().build()
     }
+    #[doc = " Start building a new [`DurableObjectSetAlarmOptions`]."]
     pub fn builder() -> DurableObjectSetAlarmOptionsBuilder {
         DurableObjectSetAlarmOptionsBuilder {
             inner: JsCast::unchecked_into(js_sys::Object::new()),
@@ -1654,6 +1689,7 @@ impl Default for DurableObjectSetAlarmOptions {
         Self::new()
     }
 }
+#[doc = " Builds a new [`DurableObjectSetAlarmOptions`]: set its optional fields, then [`build`](Self::build) it."]
 pub struct DurableObjectSetAlarmOptionsBuilder {
     inner: DurableObjectSetAlarmOptions,
 }
@@ -1666,6 +1702,7 @@ impl DurableObjectSetAlarmOptionsBuilder {
         self.inner.set_allow_unconfirmed(val);
         self
     }
+    #[doc = " The [`DurableObjectSetAlarmOptions`] built."]
     pub fn build(self) -> DurableObjectSetAlarmOptions {
         self.inner
     }
@@ -1751,15 +1788,18 @@ extern "C" {
     pub fn set_class<T>(this: &FacetStartupOptions<T>, val: &DurableObjectClass<T>);
 }
 impl<T: ::wasm_bindgen::convert::IntoWasmAbi> FacetStartupOptions<T> {
+    #[doc = " Construct a new [`FacetStartupOptions`]."]
     pub fn new(class: &DurableObjectClass<T>) -> FacetStartupOptions<T> {
         Self::builder(class).build()
     }
+    #[doc = " Start building a new [`FacetStartupOptions`]."]
     pub fn builder(class: &DurableObjectClass<T>) -> FacetStartupOptionsBuilder<T> {
         let inner: FacetStartupOptions<T> = JsCast::unchecked_into(js_sys::Object::new());
         inner.set_class(class);
         FacetStartupOptionsBuilder { inner }
     }
 }
+#[doc = " Builds a new [`FacetStartupOptions`]: set its optional fields, then [`build`](Self::build) it."]
 pub struct FacetStartupOptionsBuilder<T> {
     inner: FacetStartupOptions<T>,
 }
@@ -1776,6 +1816,7 @@ impl<T: ::wasm_bindgen::convert::IntoWasmAbi> FacetStartupOptionsBuilder<T> {
         self.inner.set_id_with_str(val);
         self
     }
+    #[doc = " The [`FacetStartupOptions`] built."]
     pub fn build(self) -> FacetStartupOptions<T> {
         self.inner
     }
@@ -1832,9 +1873,11 @@ extern "C" {
     );
 }
 impl AnalyticsEngineDataPoint {
+    #[doc = " Construct a new [`AnalyticsEngineDataPoint`]."]
     pub fn new() -> AnalyticsEngineDataPoint {
         Self::builder().build()
     }
+    #[doc = " Start building a new [`AnalyticsEngineDataPoint`]."]
     pub fn builder() -> AnalyticsEngineDataPointBuilder {
         AnalyticsEngineDataPointBuilder {
             inner: JsCast::unchecked_into(js_sys::Object::new()),
@@ -1846,6 +1889,7 @@ impl Default for AnalyticsEngineDataPoint {
         Self::new()
     }
 }
+#[doc = " Builds a new [`AnalyticsEngineDataPoint`]: set its optional fields, then [`build`](Self::build) it."]
 pub struct AnalyticsEngineDataPointBuilder {
     inner: AnalyticsEngineDataPoint,
 }
@@ -1862,6 +1906,7 @@ impl AnalyticsEngineDataPointBuilder {
         self.inner.set_blobs(val);
         self
     }
+    #[doc = " The [`AnalyticsEngineDataPoint`] built."]
     pub fn build(self) -> AnalyticsEngineDataPoint {
         self.inner
     }
@@ -1873,6 +1918,9 @@ impl From<AnalyticsEngineDataPoint> for AnalyticsEngineDataPointBuilder {
 }
 #[wasm_bindgen(experimental_generic_mono)]
 extern "C" {
+    #[doc = " The **`Event`** interface represents an event which takes place on an EventTarget."]
+    #[doc = ""]
+    #[doc = " [MDN Reference](https://developer.mozilla.org/docs/Web/API/Event)"]
     # [wasm_bindgen (extends = Object)]
     #[derive(Debug, Clone, PartialEq, Eq)]
     pub type Event;
@@ -1919,9 +1967,10 @@ extern "C" {
     #[wasm_bindgen(method, getter, js_name = "defaultPrevented")]
     pub fn default_prevented(this: &Event) -> bool;
     #[doc = " The Event property **`returnValue`** indicates whether the default action for this event has been prevented or not."]
-    #[doc = " @deprecated"]
     #[doc = ""]
     #[doc = " [MDN Reference](https://developer.mozilla.org/docs/Web/API/Event/returnValue)"]
+    #[allow(deprecated)]
+    #[deprecated]
     #[wasm_bindgen(method, getter, js_name = "returnValue")]
     pub fn return_value(this: &Event) -> bool;
     #[doc = " The **`currentTarget`** read-only property of the Event interface identifies the element to which the event handler has been attached."]
@@ -1935,9 +1984,10 @@ extern "C" {
     #[wasm_bindgen(method, getter)]
     pub fn target(this: &Event) -> Option<EventTarget>;
     #[doc = " The deprecated **`Event.srcElement`** is an alias for the Event.target property. Use Event.target instead."]
-    #[doc = " @deprecated"]
     #[doc = ""]
     #[doc = " [MDN Reference](https://developer.mozilla.org/docs/Web/API/Event/srcElement)"]
+    #[allow(deprecated)]
+    #[deprecated]
     #[wasm_bindgen(method, getter, js_name = "srcElement")]
     pub fn src_element(this: &Event) -> Option<EventTarget>;
     #[doc = " The **`timeStamp`** read-only property of the Event interface returns the time (in milliseconds) at which the event was created."]
@@ -1951,15 +2001,17 @@ extern "C" {
     #[wasm_bindgen(method, getter, js_name = "isTrusted")]
     pub fn is_trusted(this: &Event) -> bool;
     #[doc = " The **`cancelBubble`** property of the Event interface is deprecated. Use Event.stopPropagation() instead. Setting its value to true before returning from an event handler prevents propagation of the event. In later implementations, setting this to false does nothing. See Browser compatibility for details."]
-    #[doc = " @deprecated"]
     #[doc = ""]
     #[doc = " [MDN Reference](https://developer.mozilla.org/docs/Web/API/Event/cancelBubble)"]
+    #[allow(deprecated)]
+    #[deprecated]
     #[wasm_bindgen(method, getter, js_name = "cancelBubble")]
     pub fn cancel_bubble(this: &Event) -> bool;
     #[doc = " The **`cancelBubble`** property of the Event interface is deprecated. Use Event.stopPropagation() instead. Setting its value to true before returning from an event handler prevents propagation of the event. In later implementations, setting this to false does nothing. See Browser compatibility for details."]
-    #[doc = " @deprecated"]
     #[doc = ""]
     #[doc = " [MDN Reference](https://developer.mozilla.org/docs/Web/API/Event/cancelBubble)"]
+    #[allow(deprecated)]
+    #[deprecated]
     #[wasm_bindgen(method, setter, js_name = "cancelBubble")]
     pub fn set_cancel_bubble(this: &Event, val: bool);
     #[doc = " The **`stopImmediatePropagation()`** method of the Event interface prevents other listeners of the same event from being called."]
@@ -2010,9 +2062,11 @@ extern "C" {
     pub fn set_composed(this: &EventInit, val: bool);
 }
 impl EventInit {
+    #[doc = " Construct a new [`EventInit`]."]
     pub fn new() -> EventInit {
         Self::builder().build()
     }
+    #[doc = " Start building a new [`EventInit`]."]
     pub fn builder() -> EventInitBuilder {
         EventInitBuilder {
             inner: JsCast::unchecked_into(js_sys::Object::new()),
@@ -2024,6 +2078,7 @@ impl Default for EventInit {
         Self::new()
     }
 }
+#[doc = " Builds a new [`EventInit`]: set its optional fields, then [`build`](Self::build) it."]
 pub struct EventInitBuilder {
     inner: EventInit,
 }
@@ -2040,6 +2095,7 @@ impl EventInitBuilder {
         self.inner.set_composed(val);
         self
     }
+    #[doc = " The [`EventInit`] built."]
     pub fn build(self) -> EventInit {
         self.inner
     }
@@ -2064,6 +2120,9 @@ extern "C" {
 }
 #[wasm_bindgen(experimental_generic_mono)]
 extern "C" {
+    #[doc = " The **`EventTarget`** interface is implemented by objects that can receive events and may have listeners for them. In other words, any target of events implements the three methods associated with this interface."]
+    #[doc = ""]
+    #[doc = " [MDN Reference](https://developer.mozilla.org/docs/Web/API/EventTarget)"]
     # [wasm_bindgen (extends = Object)]
     #[derive(Debug, Clone, PartialEq, Eq)]
     pub type EventTarget<EventMap = Object<Event>>;
@@ -2373,9 +2432,11 @@ extern "C" {
     pub fn set_capture(this: &EventTargetEventListenerOptions, val: bool);
 }
 impl EventTargetEventListenerOptions {
+    #[doc = " Construct a new [`EventTargetEventListenerOptions`]."]
     pub fn new() -> EventTargetEventListenerOptions {
         Self::builder().build()
     }
+    #[doc = " Start building a new [`EventTargetEventListenerOptions`]."]
     pub fn builder() -> EventTargetEventListenerOptionsBuilder {
         EventTargetEventListenerOptionsBuilder {
             inner: JsCast::unchecked_into(js_sys::Object::new()),
@@ -2387,6 +2448,7 @@ impl Default for EventTargetEventListenerOptions {
         Self::new()
     }
 }
+#[doc = " Builds a new [`EventTargetEventListenerOptions`]: set its optional fields, then [`build`](Self::build) it."]
 pub struct EventTargetEventListenerOptionsBuilder {
     inner: EventTargetEventListenerOptions,
 }
@@ -2395,6 +2457,7 @@ impl EventTargetEventListenerOptionsBuilder {
         self.inner.set_capture(val);
         self
     }
+    #[doc = " The [`EventTargetEventListenerOptions`] built."]
     pub fn build(self) -> EventTargetEventListenerOptions {
         self.inner
     }
@@ -2427,9 +2490,11 @@ extern "C" {
     pub fn set_signal(this: &EventTargetAddEventListenerOptions, val: &AbortSignal);
 }
 impl EventTargetAddEventListenerOptions {
+    #[doc = " Construct a new [`EventTargetAddEventListenerOptions`]."]
     pub fn new() -> EventTargetAddEventListenerOptions {
         Self::builder().build()
     }
+    #[doc = " Start building a new [`EventTargetAddEventListenerOptions`]."]
     pub fn builder() -> EventTargetAddEventListenerOptionsBuilder {
         EventTargetAddEventListenerOptionsBuilder {
             inner: JsCast::unchecked_into(js_sys::Object::new()),
@@ -2441,6 +2506,7 @@ impl Default for EventTargetAddEventListenerOptions {
         Self::new()
     }
 }
+#[doc = " Builds a new [`EventTargetAddEventListenerOptions`]: set its optional fields, then [`build`](Self::build) it."]
 pub struct EventTargetAddEventListenerOptionsBuilder {
     inner: EventTargetAddEventListenerOptions,
 }
@@ -2461,6 +2527,7 @@ impl EventTargetAddEventListenerOptionsBuilder {
         self.inner.set_signal(val);
         self
     }
+    #[doc = " The [`EventTargetAddEventListenerOptions`] built."]
     pub fn build(self) -> EventTargetAddEventListenerOptions {
         self.inner
     }
@@ -2472,6 +2539,9 @@ impl From<EventTargetAddEventListenerOptions> for EventTargetAddEventListenerOpt
 }
 #[wasm_bindgen(experimental_generic_mono)]
 extern "C" {
+    #[doc = " The **`AbortController`** interface represents a controller object that allows you to abort one or more Web requests as and when desired."]
+    #[doc = ""]
+    #[doc = " [MDN Reference](https://developer.mozilla.org/docs/Web/API/AbortController)"]
     # [wasm_bindgen (extends = Object)]
     #[derive(Debug, Clone, PartialEq, Eq)]
     pub type AbortController;
@@ -2495,6 +2565,9 @@ extern "C" {
 }
 #[wasm_bindgen(experimental_generic_mono)]
 extern "C" {
+    #[doc = " The **`AbortSignal`** interface represents a signal object that allows you to communicate with an asynchronous operation (such as a fetch request) and abort it if required via an AbortController object."]
+    #[doc = ""]
+    #[doc = " [MDN Reference](https://developer.mozilla.org/docs/Web/API/AbortSignal)"]
     # [wasm_bindgen (extends = EventTarget , extends = Object)]
     #[derive(Debug, Clone, PartialEq, Eq)]
     pub type AbortSignal;
@@ -2540,6 +2613,9 @@ extern "C" {
 }
 #[wasm_bindgen(experimental_generic_mono)]
 extern "C" {
+    #[doc = " The **`Scheduler`** interface of the Prioritized Task Scheduling API provides methods for scheduling prioritized tasks."]
+    #[doc = ""]
+    #[doc = " [MDN Reference](https://developer.mozilla.org/docs/Web/API/Scheduler)"]
     # [wasm_bindgen (extends = Object , is_type_of = JsValue :: is_object)]
     #[derive(Debug, Clone, PartialEq, Eq)]
     pub type Scheduler;
@@ -2563,9 +2639,11 @@ extern "C" {
     pub fn set_signal(this: &SchedulerWaitOptions, val: &AbortSignal);
 }
 impl SchedulerWaitOptions {
+    #[doc = " Construct a new [`SchedulerWaitOptions`]."]
     pub fn new() -> SchedulerWaitOptions {
         Self::builder().build()
     }
+    #[doc = " Start building a new [`SchedulerWaitOptions`]."]
     pub fn builder() -> SchedulerWaitOptionsBuilder {
         SchedulerWaitOptionsBuilder {
             inner: JsCast::unchecked_into(js_sys::Object::new()),
@@ -2577,6 +2655,7 @@ impl Default for SchedulerWaitOptions {
         Self::new()
     }
 }
+#[doc = " Builds a new [`SchedulerWaitOptions`]: set its optional fields, then [`build`](Self::build) it."]
 pub struct SchedulerWaitOptionsBuilder {
     inner: SchedulerWaitOptions,
 }
@@ -2585,6 +2664,7 @@ impl SchedulerWaitOptionsBuilder {
         self.inner.set_signal(val);
         self
     }
+    #[doc = " The [`SchedulerWaitOptions`] built."]
     pub fn build(self) -> SchedulerWaitOptions {
         self.inner
     }
@@ -2596,6 +2676,9 @@ impl From<SchedulerWaitOptions> for SchedulerWaitOptionsBuilder {
 }
 #[wasm_bindgen(experimental_generic_mono)]
 extern "C" {
+    #[doc = " The **`ExtendableEvent`** interface extends the lifetime of the install and activate events dispatched on the global scope as part of the service worker lifecycle. This ensures that any functional events (like FetchEvent) are not dispatched until it upgrades database schemas and deletes the outdated cache entries."]
+    #[doc = ""]
+    #[doc = " [MDN Reference](https://developer.mozilla.org/docs/Web/API/ExtendableEvent)"]
     # [wasm_bindgen (extends = Event , extends = Object)]
     #[derive(Debug, Clone, PartialEq, Eq)]
     pub type ExtendableEvent;
@@ -2607,6 +2690,9 @@ extern "C" {
 }
 #[wasm_bindgen(experimental_generic_mono)]
 extern "C" {
+    #[doc = " The **`Blob`** interface represents a blob, which is a file-like object of immutable, raw data; they can be read as text or binary data, or converted into a ReadableStream so its methods can be used for processing the data."]
+    #[doc = ""]
+    #[doc = " [MDN Reference](https://developer.mozilla.org/docs/Web/API/Blob)"]
     # [wasm_bindgen (extends = Object)]
     #[derive(Debug, Clone, PartialEq, Eq)]
     pub type Blob;
@@ -2702,9 +2788,11 @@ extern "C" {
     pub fn set_type(this: &BlobOptions, val: impl ::wasm_bindgen::JsStringLike);
 }
 impl BlobOptions {
+    #[doc = " Construct a new [`BlobOptions`]."]
     pub fn new() -> BlobOptions {
         Self::builder().build()
     }
+    #[doc = " Start building a new [`BlobOptions`]."]
     pub fn builder() -> BlobOptionsBuilder {
         BlobOptionsBuilder {
             inner: JsCast::unchecked_into(js_sys::Object::new()),
@@ -2716,6 +2804,7 @@ impl Default for BlobOptions {
         Self::new()
     }
 }
+#[doc = " Builds a new [`BlobOptions`]: set its optional fields, then [`build`](Self::build) it."]
 pub struct BlobOptionsBuilder {
     inner: BlobOptions,
 }
@@ -2724,6 +2813,7 @@ impl BlobOptionsBuilder {
         self.inner.set_type(val);
         self
     }
+    #[doc = " The [`BlobOptions`] built."]
     pub fn build(self) -> BlobOptions {
         self.inner
     }
@@ -2735,6 +2825,9 @@ impl From<BlobOptions> for BlobOptionsBuilder {
 }
 #[wasm_bindgen(experimental_generic_mono)]
 extern "C" {
+    #[doc = " The **`File`** interface provides information about files and allows JavaScript in a web page to access their content."]
+    #[doc = ""]
+    #[doc = " [MDN Reference](https://developer.mozilla.org/docs/Web/API/File)"]
     # [wasm_bindgen (extends = Blob , extends = Object)]
     #[derive(Debug, Clone, PartialEq, Eq)]
     pub type File;
@@ -2782,9 +2875,11 @@ extern "C" {
     pub fn set_last_modified(this: &FileOptions, val: f64);
 }
 impl FileOptions {
+    #[doc = " Construct a new [`FileOptions`]."]
     pub fn new() -> FileOptions {
         Self::builder().build()
     }
+    #[doc = " Start building a new [`FileOptions`]."]
     pub fn builder() -> FileOptionsBuilder {
         FileOptionsBuilder {
             inner: JsCast::unchecked_into(js_sys::Object::new()),
@@ -2796,6 +2891,7 @@ impl Default for FileOptions {
         Self::new()
     }
 }
+#[doc = " Builds a new [`FileOptions`]: set its optional fields, then [`build`](Self::build) it."]
 pub struct FileOptionsBuilder {
     inner: FileOptions,
 }
@@ -2808,6 +2904,7 @@ impl FileOptionsBuilder {
         self.inner.set_last_modified(val);
         self
     }
+    #[doc = " The [`FileOptions`] built."]
     pub fn build(self) -> FileOptions {
         self.inner
     }
@@ -2819,6 +2916,9 @@ impl From<FileOptions> for FileOptionsBuilder {
 }
 #[wasm_bindgen(experimental_generic_mono)]
 extern "C" {
+    #[doc = " The Cache API allows fine grained control of reading and writing from the Cloudflare global network cache."]
+    #[doc = ""]
+    #[doc = " [Cloudflare Docs Reference](https://developers.cloudflare.com/workers/runtime-apis/cache/)"]
     # [wasm_bindgen (extends = Object)]
     #[derive(Debug, Clone, PartialEq, Eq)]
     pub type CacheStorage;
@@ -2835,6 +2935,9 @@ extern "C" {
 }
 #[wasm_bindgen(experimental_generic_mono)]
 extern "C" {
+    #[doc = " The Cache API allows fine grained control of reading and writing from the Cloudflare global network cache."]
+    #[doc = ""]
+    #[doc = " [Cloudflare Docs Reference](https://developers.cloudflare.com/workers/runtime-apis/cache/)"]
     # [wasm_bindgen (extends = Object)]
     #[derive(Debug, Clone, PartialEq, Eq)]
     pub type Cache;
@@ -2851,7 +2954,7 @@ extern "C" {
         request: impl ::wasm_bindgen::JsStringLike,
     ) -> Promise<bool, crate::Error>;
     #[wasm_bindgen(method, catch, js_name = "delete")]
-    pub fn delete_with_url(this: &Cache, request: &URL) -> Promise<bool, crate::Error>;
+    pub fn delete_with_url(this: &Cache, request: &Url) -> Promise<bool, crate::Error>;
     #[wasm_bindgen(method, catch, js_name = "delete")]
     pub fn delete_with_options(
         this: &Cache,
@@ -2873,7 +2976,7 @@ extern "C" {
     #[wasm_bindgen(method, catch, js_name = "delete")]
     pub fn delete_with_url_and_options(
         this: &Cache,
-        request: &URL,
+        request: &Url,
         options: &CacheQueryOptions,
     ) -> Promise<bool, crate::Error>;
     #[wasm_bindgen(method, catch, js_name = "match")]
@@ -2889,7 +2992,7 @@ extern "C" {
         request: impl ::wasm_bindgen::JsStringLike,
     ) -> Promise<Option<Response>, crate::Error>;
     #[wasm_bindgen(method, catch, js_name = "match")]
-    pub fn match_with_url(this: &Cache, request: &URL) -> Promise<Option<Response>, crate::Error>;
+    pub fn match_with_url(this: &Cache, request: &Url) -> Promise<Option<Response>, crate::Error>;
     #[wasm_bindgen(method, catch, js_name = "match")]
     pub fn match_with_options(
         this: &Cache,
@@ -2911,7 +3014,7 @@ extern "C" {
     #[wasm_bindgen(method, catch, js_name = "match")]
     pub fn match_with_url_and_options(
         this: &Cache,
-        request: &URL,
+        request: &Url,
         options: &CacheQueryOptions,
     ) -> Promise<Option<Response>, crate::Error>;
     #[wasm_bindgen(method, catch)]
@@ -2935,7 +3038,7 @@ extern "C" {
     #[wasm_bindgen(method, catch, js_name = "put")]
     pub fn put_with_url(
         this: &Cache,
-        request: &URL,
+        request: &Url,
         response: &Response,
     ) -> Promise<(), crate::Error>;
 }
@@ -2950,9 +3053,11 @@ extern "C" {
     pub fn set_ignore_method(this: &CacheQueryOptions, val: bool);
 }
 impl CacheQueryOptions {
+    #[doc = " Construct a new [`CacheQueryOptions`]."]
     pub fn new() -> CacheQueryOptions {
         Self::builder().build()
     }
+    #[doc = " Start building a new [`CacheQueryOptions`]."]
     pub fn builder() -> CacheQueryOptionsBuilder {
         CacheQueryOptionsBuilder {
             inner: JsCast::unchecked_into(js_sys::Object::new()),
@@ -2964,6 +3069,7 @@ impl Default for CacheQueryOptions {
         Self::new()
     }
 }
+#[doc = " Builds a new [`CacheQueryOptions`]: set its optional fields, then [`build`](Self::build) it."]
 pub struct CacheQueryOptionsBuilder {
     inner: CacheQueryOptions,
 }
@@ -2972,6 +3078,7 @@ impl CacheQueryOptionsBuilder {
         self.inner.set_ignore_method(val);
         self
     }
+    #[doc = " The [`CacheQueryOptions`] built."]
     pub fn build(self) -> CacheQueryOptions {
         self.inner
     }
@@ -2983,6 +3090,12 @@ impl From<CacheQueryOptions> for CacheQueryOptionsBuilder {
 }
 #[wasm_bindgen(experimental_generic_mono)]
 extern "C" {
+    #[doc = " The Web Crypto API provides a set of low-level functions for common cryptographic tasks."]
+    #[doc = " The Workers runtime implements the full surface of this API, but with some differences in"]
+    #[doc = " the [supported algorithms](https://developers.cloudflare.com/workers/runtime-apis/web-crypto/#supported-algorithms)"]
+    #[doc = " compared to those implemented in most browsers."]
+    #[doc = ""]
+    #[doc = " [Cloudflare Docs Reference](https://developers.cloudflare.com/workers/runtime-apis/web-crypto/)"]
     # [wasm_bindgen (extends = Object)]
     #[derive(Debug, Clone, PartialEq, Eq)]
     pub type Crypto;
@@ -3018,6 +3131,10 @@ extern "C" {
 }
 #[wasm_bindgen(experimental_generic_mono)]
 extern "C" {
+    #[doc = " The **`SubtleCrypto`** interface of the Web Crypto API provides a number of low-level cryptographic functions."]
+    #[doc = " Available only in secure contexts."]
+    #[doc = ""]
+    #[doc = " [MDN Reference](https://developer.mozilla.org/docs/Web/API/SubtleCrypto)"]
     # [wasm_bindgen (extends = Object)]
     #[derive(Debug, Clone, PartialEq, Eq)]
     pub type SubtleCrypto;
@@ -3371,6 +3488,10 @@ extern "C" {
 }
 #[wasm_bindgen(experimental_generic_mono)]
 extern "C" {
+    #[doc = " The **`CryptoKey`** interface of the Web Crypto API represents a cryptographic key obtained from one of the SubtleCrypto methods generateKey(), deriveKey(), importKey(), or unwrapKey()."]
+    #[doc = " Available only in secure contexts."]
+    #[doc = ""]
+    #[doc = " [MDN Reference](https://developer.mozilla.org/docs/Web/API/CryptoKey)"]
     # [wasm_bindgen (extends = Object)]
     #[derive(Debug, Clone, PartialEq, Eq)]
     pub type CryptoKey;
@@ -3420,6 +3541,7 @@ extern "C" {
     pub fn set_private_key(this: &CryptoKeyPair, val: &CryptoKey);
 }
 impl CryptoKeyPair {
+    #[doc = " Construct a new [`CryptoKeyPair`]."]
     pub fn new(public_key: &CryptoKey, private_key: &CryptoKey) -> CryptoKeyPair {
         let inner: CryptoKeyPair = JsCast::unchecked_into(js_sys::Object::new());
         inner.set_public_key(public_key);
@@ -3538,15 +3660,18 @@ extern "C" {
     pub fn set_k(this: &JsonWebKey, val: impl ::wasm_bindgen::JsStringLike);
 }
 impl JsonWebKey {
+    #[doc = " Construct a new [`JsonWebKey`]."]
     pub fn new(kty: impl ::wasm_bindgen::JsStringLike) -> JsonWebKey {
         Self::builder(kty).build()
     }
+    #[doc = " Start building a new [`JsonWebKey`]."]
     pub fn builder(kty: impl ::wasm_bindgen::JsStringLike) -> JsonWebKeyBuilder {
         let inner: JsonWebKey = JsCast::unchecked_into(js_sys::Object::new());
         inner.set_kty(kty);
         JsonWebKeyBuilder { inner }
     }
 }
+#[doc = " Builds a new [`JsonWebKey`]: set its optional fields, then [`build`](Self::build) it."]
 pub struct JsonWebKeyBuilder {
     inner: JsonWebKey,
 }
@@ -3619,6 +3744,7 @@ impl JsonWebKeyBuilder {
         self.inner.set_k(val);
         self
     }
+    #[doc = " The [`JsonWebKey`] built."]
     pub fn build(self) -> JsonWebKey {
         self.inner
     }
@@ -3653,9 +3779,11 @@ extern "C" {
     pub fn set_t(this: &RsaOtherPrimesInfo, val: impl ::wasm_bindgen::JsStringLike);
 }
 impl RsaOtherPrimesInfo {
+    #[doc = " Construct a new [`RsaOtherPrimesInfo`]."]
     pub fn new() -> RsaOtherPrimesInfo {
         Self::builder().build()
     }
+    #[doc = " Start building a new [`RsaOtherPrimesInfo`]."]
     pub fn builder() -> RsaOtherPrimesInfoBuilder {
         RsaOtherPrimesInfoBuilder {
             inner: JsCast::unchecked_into(js_sys::Object::new()),
@@ -3667,6 +3795,7 @@ impl Default for RsaOtherPrimesInfo {
         Self::new()
     }
 }
+#[doc = " Builds a new [`RsaOtherPrimesInfo`]: set its optional fields, then [`build`](Self::build) it."]
 pub struct RsaOtherPrimesInfoBuilder {
     inner: RsaOtherPrimesInfo,
 }
@@ -3683,6 +3812,7 @@ impl RsaOtherPrimesInfoBuilder {
         self.inner.set_t(val);
         self
     }
+    #[doc = " The [`RsaOtherPrimesInfo`] built."]
     pub fn build(self) -> RsaOtherPrimesInfo {
         self.inner
     }
@@ -3760,9 +3890,11 @@ impl SubtleCryptoDeriveKeyAlgorithm {
     }
 }
 impl SubtleCryptoDeriveKeyAlgorithm {
+    #[doc = " Construct a new [`SubtleCryptoDeriveKeyAlgorithm`]."]
     pub fn new(name: impl ::wasm_bindgen::JsStringLike) -> SubtleCryptoDeriveKeyAlgorithm {
         Self::builder(name).build()
     }
+    #[doc = " Start building a new [`SubtleCryptoDeriveKeyAlgorithm`]."]
     pub fn builder(
         name: impl ::wasm_bindgen::JsStringLike,
     ) -> SubtleCryptoDeriveKeyAlgorithmBuilder {
@@ -3771,6 +3903,7 @@ impl SubtleCryptoDeriveKeyAlgorithm {
         SubtleCryptoDeriveKeyAlgorithmBuilder { inner }
     }
 }
+#[doc = " Builds a new [`SubtleCryptoDeriveKeyAlgorithm`]: set its optional fields, then [`build`](Self::build) it."]
 pub struct SubtleCryptoDeriveKeyAlgorithmBuilder {
     inner: SubtleCryptoDeriveKeyAlgorithm,
 }
@@ -3803,6 +3936,7 @@ impl SubtleCryptoDeriveKeyAlgorithmBuilder {
         self.inner.set_info(val);
         self
     }
+    #[doc = " The [`SubtleCryptoDeriveKeyAlgorithm`] built."]
     pub fn build(self) -> SubtleCryptoDeriveKeyAlgorithm {
         self.inner
     }
@@ -3887,15 +4021,18 @@ impl SubtleCryptoEncryptAlgorithm {
     }
 }
 impl SubtleCryptoEncryptAlgorithm {
+    #[doc = " Construct a new [`SubtleCryptoEncryptAlgorithm`]."]
     pub fn new(name: impl ::wasm_bindgen::JsStringLike) -> SubtleCryptoEncryptAlgorithm {
         Self::builder(name).build()
     }
+    #[doc = " Start building a new [`SubtleCryptoEncryptAlgorithm`]."]
     pub fn builder(name: impl ::wasm_bindgen::JsStringLike) -> SubtleCryptoEncryptAlgorithmBuilder {
         let inner: SubtleCryptoEncryptAlgorithm = JsCast::unchecked_into(js_sys::Object::new());
         inner.set_name(name);
         SubtleCryptoEncryptAlgorithmBuilder { inner }
     }
 }
+#[doc = " Builds a new [`SubtleCryptoEncryptAlgorithm`]: set its optional fields, then [`build`](Self::build) it."]
 pub struct SubtleCryptoEncryptAlgorithmBuilder {
     inner: SubtleCryptoEncryptAlgorithm,
 }
@@ -3924,6 +4061,7 @@ impl SubtleCryptoEncryptAlgorithmBuilder {
         self.inner.set_label(val);
         self
     }
+    #[doc = " The [`SubtleCryptoEncryptAlgorithm`] built."]
     pub fn build(self) -> SubtleCryptoEncryptAlgorithm {
         self.inner
     }
@@ -4000,9 +4138,11 @@ impl SubtleCryptoGenerateKeyAlgorithm {
     }
 }
 impl SubtleCryptoGenerateKeyAlgorithm {
+    #[doc = " Construct a new [`SubtleCryptoGenerateKeyAlgorithm`]."]
     pub fn new(name: impl ::wasm_bindgen::JsStringLike) -> SubtleCryptoGenerateKeyAlgorithm {
         Self::builder(name).build()
     }
+    #[doc = " Start building a new [`SubtleCryptoGenerateKeyAlgorithm`]."]
     pub fn builder(
         name: impl ::wasm_bindgen::JsStringLike,
     ) -> SubtleCryptoGenerateKeyAlgorithmBuilder {
@@ -4011,6 +4151,7 @@ impl SubtleCryptoGenerateKeyAlgorithm {
         SubtleCryptoGenerateKeyAlgorithmBuilder { inner }
     }
 }
+#[doc = " Builds a new [`SubtleCryptoGenerateKeyAlgorithm`]: set its optional fields, then [`build`](Self::build) it."]
 pub struct SubtleCryptoGenerateKeyAlgorithmBuilder {
     inner: SubtleCryptoGenerateKeyAlgorithm,
 }
@@ -4043,6 +4184,7 @@ impl SubtleCryptoGenerateKeyAlgorithmBuilder {
         self.inner.set_named_curve(val);
         self
     }
+    #[doc = " The [`SubtleCryptoGenerateKeyAlgorithm`] built."]
     pub fn build(self) -> SubtleCryptoGenerateKeyAlgorithm {
         self.inner
     }
@@ -4065,6 +4207,7 @@ extern "C" {
     pub fn set_name(this: &SubtleCryptoHashAlgorithm, val: impl ::wasm_bindgen::JsStringLike);
 }
 impl SubtleCryptoHashAlgorithm {
+    #[doc = " Construct a new [`SubtleCryptoHashAlgorithm`]."]
     pub fn new(name: impl ::wasm_bindgen::JsStringLike) -> SubtleCryptoHashAlgorithm {
         let inner: SubtleCryptoHashAlgorithm = JsCast::unchecked_into(js_sys::Object::new());
         inner.set_name(name);
@@ -4120,9 +4263,11 @@ extern "C" {
     pub fn set_compressed(this: &SubtleCryptoImportKeyAlgorithm, val: bool);
 }
 impl SubtleCryptoImportKeyAlgorithm {
+    #[doc = " Construct a new [`SubtleCryptoImportKeyAlgorithm`]."]
     pub fn new(name: impl ::wasm_bindgen::JsStringLike) -> SubtleCryptoImportKeyAlgorithm {
         Self::builder(name).build()
     }
+    #[doc = " Start building a new [`SubtleCryptoImportKeyAlgorithm`]."]
     pub fn builder(
         name: impl ::wasm_bindgen::JsStringLike,
     ) -> SubtleCryptoImportKeyAlgorithmBuilder {
@@ -4131,6 +4276,7 @@ impl SubtleCryptoImportKeyAlgorithm {
         SubtleCryptoImportKeyAlgorithmBuilder { inner }
     }
 }
+#[doc = " Builds a new [`SubtleCryptoImportKeyAlgorithm`]: set its optional fields, then [`build`](Self::build) it."]
 pub struct SubtleCryptoImportKeyAlgorithmBuilder {
     inner: SubtleCryptoImportKeyAlgorithm,
 }
@@ -4159,6 +4305,7 @@ impl SubtleCryptoImportKeyAlgorithmBuilder {
         self.inner.set_compressed(val);
         self
     }
+    #[doc = " The [`SubtleCryptoImportKeyAlgorithm`] built."]
     pub fn build(self) -> SubtleCryptoImportKeyAlgorithm {
         self.inner
     }
@@ -4203,15 +4350,18 @@ extern "C" {
     pub fn set_salt_length(this: &SubtleCryptoSignAlgorithm, val: f64);
 }
 impl SubtleCryptoSignAlgorithm {
+    #[doc = " Construct a new [`SubtleCryptoSignAlgorithm`]."]
     pub fn new(name: impl ::wasm_bindgen::JsStringLike) -> SubtleCryptoSignAlgorithm {
         Self::builder(name).build()
     }
+    #[doc = " Start building a new [`SubtleCryptoSignAlgorithm`]."]
     pub fn builder(name: impl ::wasm_bindgen::JsStringLike) -> SubtleCryptoSignAlgorithmBuilder {
         let inner: SubtleCryptoSignAlgorithm = JsCast::unchecked_into(js_sys::Object::new());
         inner.set_name(name);
         SubtleCryptoSignAlgorithmBuilder { inner }
     }
 }
+#[doc = " Builds a new [`SubtleCryptoSignAlgorithm`]: set its optional fields, then [`build`](Self::build) it."]
 pub struct SubtleCryptoSignAlgorithmBuilder {
     inner: SubtleCryptoSignAlgorithm,
 }
@@ -4236,6 +4386,7 @@ impl SubtleCryptoSignAlgorithmBuilder {
         self.inner.set_salt_length(val);
         self
     }
+    #[doc = " The [`SubtleCryptoSignAlgorithm`] built."]
     pub fn build(self) -> SubtleCryptoSignAlgorithm {
         self.inner
     }
@@ -4258,6 +4409,7 @@ extern "C" {
     pub fn set_name(this: &CryptoKeyKeyAlgorithm, val: impl ::wasm_bindgen::JsStringLike);
 }
 impl CryptoKeyKeyAlgorithm {
+    #[doc = " Construct a new [`CryptoKeyKeyAlgorithm`]."]
     pub fn new(name: impl ::wasm_bindgen::JsStringLike) -> CryptoKeyKeyAlgorithm {
         let inner: CryptoKeyKeyAlgorithm = JsCast::unchecked_into(js_sys::Object::new());
         inner.set_name(name);
@@ -4281,6 +4433,7 @@ extern "C" {
     pub fn set_length(this: &CryptoKeyAesKeyAlgorithm, val: f64);
 }
 impl CryptoKeyAesKeyAlgorithm {
+    #[doc = " Construct a new [`CryptoKeyAesKeyAlgorithm`]."]
     pub fn new(name: impl ::wasm_bindgen::JsStringLike, length: f64) -> CryptoKeyAesKeyAlgorithm {
         let inner: CryptoKeyAesKeyAlgorithm = JsCast::unchecked_into(js_sys::Object::new());
         inner.set_name(name);
@@ -4309,6 +4462,7 @@ extern "C" {
     pub fn set_length(this: &CryptoKeyHmacKeyAlgorithm, val: f64);
 }
 impl CryptoKeyHmacKeyAlgorithm {
+    #[doc = " Construct a new [`CryptoKeyHmacKeyAlgorithm`]."]
     pub fn new(
         name: impl ::wasm_bindgen::JsStringLike,
         hash: &CryptoKeyKeyAlgorithm,
@@ -4357,6 +4511,7 @@ impl CryptoKeyRsaKeyAlgorithm {
     }
 }
 impl CryptoKeyRsaKeyAlgorithm {
+    #[doc = " Construct a new [`CryptoKeyRsaKeyAlgorithm`]."]
     pub fn new(
         name: impl ::wasm_bindgen::JsStringLike,
         modulus_length: f64,
@@ -4364,6 +4519,7 @@ impl CryptoKeyRsaKeyAlgorithm {
     ) -> CryptoKeyRsaKeyAlgorithm {
         Self::builder(name, modulus_length, public_exponent).build()
     }
+    #[doc = " Start building a new [`CryptoKeyRsaKeyAlgorithm`]."]
     pub fn builder(
         name: impl ::wasm_bindgen::JsStringLike,
         modulus_length: f64,
@@ -4376,6 +4532,7 @@ impl CryptoKeyRsaKeyAlgorithm {
         CryptoKeyRsaKeyAlgorithmBuilder { inner }
     }
 }
+#[doc = " Builds a new [`CryptoKeyRsaKeyAlgorithm`]: set its optional fields, then [`build`](Self::build) it."]
 pub struct CryptoKeyRsaKeyAlgorithmBuilder {
     inner: CryptoKeyRsaKeyAlgorithm,
 }
@@ -4384,6 +4541,7 @@ impl CryptoKeyRsaKeyAlgorithmBuilder {
         self.inner.set_hash(val);
         self
     }
+    #[doc = " The [`CryptoKeyRsaKeyAlgorithm`] built."]
     pub fn build(self) -> CryptoKeyRsaKeyAlgorithm {
         self.inner
     }
@@ -4415,6 +4573,7 @@ extern "C" {
     );
 }
 impl CryptoKeyEllipticKeyAlgorithm {
+    #[doc = " Construct a new [`CryptoKeyEllipticKeyAlgorithm`]."]
     pub fn new(
         name: impl ::wasm_bindgen::JsStringLike,
         named_curve: impl ::wasm_bindgen::JsStringLike,
@@ -4455,9 +4614,11 @@ extern "C" {
     pub fn set_length(this: &CryptoKeyArbitraryKeyAlgorithm, val: f64);
 }
 impl CryptoKeyArbitraryKeyAlgorithm {
+    #[doc = " Construct a new [`CryptoKeyArbitraryKeyAlgorithm`]."]
     pub fn new(name: impl ::wasm_bindgen::JsStringLike) -> CryptoKeyArbitraryKeyAlgorithm {
         Self::builder(name).build()
     }
+    #[doc = " Start building a new [`CryptoKeyArbitraryKeyAlgorithm`]."]
     pub fn builder(
         name: impl ::wasm_bindgen::JsStringLike,
     ) -> CryptoKeyArbitraryKeyAlgorithmBuilder {
@@ -4466,6 +4627,7 @@ impl CryptoKeyArbitraryKeyAlgorithm {
         CryptoKeyArbitraryKeyAlgorithmBuilder { inner }
     }
 }
+#[doc = " Builds a new [`CryptoKeyArbitraryKeyAlgorithm`]: set its optional fields, then [`build`](Self::build) it."]
 pub struct CryptoKeyArbitraryKeyAlgorithmBuilder {
     inner: CryptoKeyArbitraryKeyAlgorithm,
 }
@@ -4482,6 +4644,7 @@ impl CryptoKeyArbitraryKeyAlgorithmBuilder {
         self.inner.set_length(val);
         self
     }
+    #[doc = " The [`CryptoKeyArbitraryKeyAlgorithm`] built."]
     pub fn build(self) -> CryptoKeyArbitraryKeyAlgorithm {
         self.inner
     }
@@ -4509,6 +4672,9 @@ extern "C" {
 }
 #[wasm_bindgen(experimental_generic_mono)]
 extern "C" {
+    #[doc = " The **`TextDecoder`** interface represents a decoder for a specific text encoding, such as UTF-8, ISO-8859-2, or GBK. A decoder takes an array of bytes as input and returns a JavaScript string."]
+    #[doc = ""]
+    #[doc = " [MDN Reference](https://developer.mozilla.org/docs/Web/API/TextDecoder)"]
     # [wasm_bindgen (extends = Object)]
     #[derive(Debug, Clone, PartialEq, Eq)]
     pub type TextDecoder;
@@ -4578,6 +4744,9 @@ extern "C" {
 }
 #[wasm_bindgen(experimental_generic_mono)]
 extern "C" {
+    #[doc = " The **`TextEncoder`** interface enables you to encode a JavaScript string using UTF-8."]
+    #[doc = ""]
+    #[doc = " [MDN Reference](https://developer.mozilla.org/docs/Web/API/TextEncoder)"]
     # [wasm_bindgen (extends = Object)]
     #[derive(Debug, Clone, PartialEq, Eq)]
     pub type TextEncoder;
@@ -4634,6 +4803,7 @@ extern "C" {
     pub fn set_ignore_bom(this: &TextDecoderConstructorOptions, val: bool);
 }
 impl TextDecoderConstructorOptions {
+    #[doc = " Construct a new [`TextDecoderConstructorOptions`]."]
     pub fn new(fatal: bool, ignore_bom: bool) -> TextDecoderConstructorOptions {
         let inner: TextDecoderConstructorOptions = JsCast::unchecked_into(js_sys::Object::new());
         inner.set_fatal(fatal);
@@ -4652,6 +4822,7 @@ extern "C" {
     pub fn set_stream(this: &TextDecoderDecodeOptions, val: bool);
 }
 impl TextDecoderDecodeOptions {
+    #[doc = " Construct a new [`TextDecoderDecodeOptions`]."]
     pub fn new(stream: bool) -> TextDecoderDecodeOptions {
         let inner: TextDecoderDecodeOptions = JsCast::unchecked_into(js_sys::Object::new());
         inner.set_stream(stream);
@@ -4673,6 +4844,7 @@ extern "C" {
     pub fn set_written(this: &TextEncoderEncodeIntoResult, val: f64);
 }
 impl TextEncoderEncodeIntoResult {
+    #[doc = " Construct a new [`TextEncoderEncodeIntoResult`]."]
     pub fn new(read: f64, written: f64) -> TextEncoderEncodeIntoResult {
         let inner: TextEncoderEncodeIntoResult = JsCast::unchecked_into(js_sys::Object::new());
         inner.set_read(read);
@@ -4682,6 +4854,9 @@ impl TextEncoderEncodeIntoResult {
 }
 #[wasm_bindgen(experimental_generic_mono)]
 extern "C" {
+    #[doc = " The **`ErrorEvent`** interface represents events providing information related to errors in scripts or in files."]
+    #[doc = ""]
+    #[doc = " [MDN Reference](https://developer.mozilla.org/docs/Web/API/ErrorEvent)"]
     # [wasm_bindgen (extends = Event , extends = Object)]
     #[derive(Debug, Clone, PartialEq, Eq)]
     pub type ErrorEvent;
@@ -4759,9 +4934,11 @@ extern "C" {
     pub fn set_error(this: &ErrorEventErrorEventInit, val: &JsValue);
 }
 impl ErrorEventErrorEventInit {
+    #[doc = " Construct a new [`ErrorEventErrorEventInit`]."]
     pub fn new() -> ErrorEventErrorEventInit {
         Self::builder().build()
     }
+    #[doc = " Start building a new [`ErrorEventErrorEventInit`]."]
     pub fn builder() -> ErrorEventErrorEventInitBuilder {
         ErrorEventErrorEventInitBuilder {
             inner: JsCast::unchecked_into(js_sys::Object::new()),
@@ -4773,6 +4950,7 @@ impl Default for ErrorEventErrorEventInit {
         Self::new()
     }
 }
+#[doc = " Builds a new [`ErrorEventErrorEventInit`]: set its optional fields, then [`build`](Self::build) it."]
 pub struct ErrorEventErrorEventInitBuilder {
     inner: ErrorEventErrorEventInit,
 }
@@ -4797,6 +4975,7 @@ impl ErrorEventErrorEventInitBuilder {
         self.inner.set_error(val);
         self
     }
+    #[doc = " The [`ErrorEventErrorEventInit`] built."]
     pub fn build(self) -> ErrorEventErrorEventInit {
         self.inner
     }
@@ -4808,6 +4987,9 @@ impl From<ErrorEventErrorEventInit> for ErrorEventErrorEventInitBuilder {
 }
 #[wasm_bindgen(experimental_generic_mono)]
 extern "C" {
+    #[doc = " The **`MessageEvent`** interface represents a message received by a target object."]
+    #[doc = ""]
+    #[doc = " [MDN Reference](https://developer.mozilla.org/docs/Web/API/MessageEvent)"]
     # [wasm_bindgen (extends = Event , extends = Object)]
     #[derive(Debug, Clone, PartialEq, Eq)]
     pub type MessageEvent;
@@ -4867,16 +5049,19 @@ extern "C" {
     pub fn set_data_with_str(this: &MessageEventInit, val: impl ::wasm_bindgen::JsStringLike);
 }
 impl MessageEventInit {
+    #[doc = " Construct a new [`MessageEventInit`]."]
     pub fn new(data: &MessageEventInitData) -> MessageEventInit {
         let inner: MessageEventInit = JsCast::unchecked_into(js_sys::Object::new());
         inner.set_data(data);
         inner
     }
+    #[doc = " Construct a new [`MessageEventInit`]."]
     pub fn new_with_array_buffer(data: &ArrayBuffer) -> MessageEventInit {
         let inner: MessageEventInit = JsCast::unchecked_into(js_sys::Object::new());
         inner.set_data_with_array_buffer(data);
         inner
     }
+    #[doc = " Construct a new [`MessageEventInit`]."]
     pub fn new_with_str(data: impl ::wasm_bindgen::JsStringLike) -> MessageEventInit {
         let inner: MessageEventInit = JsCast::unchecked_into(js_sys::Object::new());
         inner.set_data_with_str(data);
@@ -4885,6 +5070,9 @@ impl MessageEventInit {
 }
 #[wasm_bindgen(experimental_generic_mono)]
 extern "C" {
+    #[doc = " The **`FormData`** interface provides a way to construct a set of key/value pairs representing form fields and their values, which can be sent using the fetch(), XMLHttpRequest.send() or navigator.sendBeacon() methods. It uses the same format a form would use if the encoding type were set to \"multipart/form-data\"."]
+    #[doc = ""]
+    #[doc = " [MDN Reference](https://developer.mozilla.org/docs/Web/API/FormData)"]
     # [wasm_bindgen (extends = Object)]
     #[derive(Debug, Clone, PartialEq, Eq)]
     pub type FormData;
@@ -4998,10 +5186,17 @@ impl<'a> ::core::iter::IntoIterator for &'a FormData {
         fn(&mut Iterator<ArrayTuple<(JsString, JsValue)>>, ()) -> Option<(JsString, JsValue)>,
     >;
     fn into_iter(self) -> Self::IntoIter {
-        ::core::iter::repeat(()).scan(self.__iterator(), |iter, ()| {
-            let next = iter.next().unwrap_or_else(|e| ::wasm_bindgen::throw_val(e));
-            (!next.done()).then(|| next.value().into_tuple())
-        })
+        let read = |iter: &mut Iterator<ArrayTuple<(JsString, JsValue)>>, ()| {
+            let next: IteratorNext<_> = match iter.next() {
+                Ok(next) => next,
+                Err(e) => ::wasm_bindgen::throw_val(e),
+            };
+            match next.done() {
+                true => None,
+                false => Some(ArrayTuple::<(JsString, JsValue)>::into_tuple(next.value())),
+            }
+        };
+        ::core::iter::Iterator::scan(::core::iter::repeat(()), self.__iterator(), read)
     }
 }
 #[wasm_bindgen(experimental_generic_mono)]
@@ -5015,9 +5210,11 @@ extern "C" {
     pub fn set_html(this: &ContentOptions, val: bool);
 }
 impl ContentOptions {
+    #[doc = " Construct a new [`ContentOptions`]."]
     pub fn new() -> ContentOptions {
         Self::builder().build()
     }
+    #[doc = " Start building a new [`ContentOptions`]."]
     pub fn builder() -> ContentOptionsBuilder {
         ContentOptionsBuilder {
             inner: JsCast::unchecked_into(js_sys::Object::new()),
@@ -5029,6 +5226,7 @@ impl Default for ContentOptions {
         Self::new()
     }
 }
+#[doc = " Builds a new [`ContentOptions`]: set its optional fields, then [`build`](Self::build) it."]
 pub struct ContentOptionsBuilder {
     inner: ContentOptions,
 }
@@ -5037,6 +5235,7 @@ impl ContentOptionsBuilder {
         self.inner.set_html(val);
         self
     }
+    #[doc = " The [`ContentOptions`] built."]
     pub fn build(self) -> ContentOptions {
         self.inner
     }
@@ -5048,77 +5247,80 @@ impl From<ContentOptions> for ContentOptionsBuilder {
 }
 #[wasm_bindgen(experimental_generic_mono)]
 extern "C" {
-    # [wasm_bindgen (extends = Object)]
+    # [wasm_bindgen (extends = Object , js_name = "HTMLRewriter")]
     #[derive(Debug, Clone, PartialEq, Eq)]
-    pub type HTMLRewriter;
-    #[wasm_bindgen(constructor, catch)]
-    pub fn new() -> Result<HTMLRewriter, crate::Error>;
+    pub type HtmlRewriter;
+    #[wasm_bindgen(constructor, js_class = "HTMLRewriter", catch)]
+    pub fn new() -> Result<HtmlRewriter, crate::Error>;
     #[wasm_bindgen(method, catch)]
     pub fn on(
-        this: &HTMLRewriter,
+        this: &HtmlRewriter,
         selector: impl ::wasm_bindgen::JsStringLike,
-        handlers: &HTMLRewriterElementContentHandlers,
-    ) -> Result<HTMLRewriter, crate::Error>;
+        handlers: &HtmlRewriterElementContentHandlers,
+    ) -> Result<HtmlRewriter, crate::Error>;
     #[wasm_bindgen(method, catch, js_name = "onDocument")]
     pub fn on_document(
-        this: &HTMLRewriter,
-        handlers: &HTMLRewriterDocumentContentHandlers,
-    ) -> Result<HTMLRewriter, crate::Error>;
+        this: &HtmlRewriter,
+        handlers: &HtmlRewriterDocumentContentHandlers,
+    ) -> Result<HtmlRewriter, crate::Error>;
     #[wasm_bindgen(method, catch)]
-    pub fn transform(this: &HTMLRewriter, response: &Response) -> Result<Response, crate::Error>;
+    pub fn transform(this: &HtmlRewriter, response: &Response) -> Result<Response, crate::Error>;
 }
 #[wasm_bindgen(experimental_generic_mono)]
 extern "C" {
     # [wasm_bindgen (extends = Object , is_type_of = JsValue :: is_object)]
     #[derive(Debug, Clone, PartialEq, Eq)]
-    pub type HTMLRewriterElementContentHandlers;
+    pub type HtmlRewriterElementContentHandlers;
     #[wasm_bindgen(method, getter)]
     pub fn element(
-        this: &HTMLRewriterElementContentHandlers,
+        this: &HtmlRewriterElementContentHandlers,
     ) -> Option<Function<fn(Element) -> JsOption<Promise<Undefined>>>>;
     #[wasm_bindgen(method, setter)]
     pub fn set_element(
-        this: &HTMLRewriterElementContentHandlers,
+        this: &HtmlRewriterElementContentHandlers,
         val: &Function<fn(Element) -> JsOption<Promise<Undefined>>>,
     );
     #[wasm_bindgen(method, getter)]
     pub fn comments(
-        this: &HTMLRewriterElementContentHandlers,
+        this: &HtmlRewriterElementContentHandlers,
     ) -> Option<Function<fn(Comment) -> JsOption<Promise<Undefined>>>>;
     #[wasm_bindgen(method, setter)]
     pub fn set_comments(
-        this: &HTMLRewriterElementContentHandlers,
+        this: &HtmlRewriterElementContentHandlers,
         val: &Function<fn(Comment) -> JsOption<Promise<Undefined>>>,
     );
     #[wasm_bindgen(method, getter)]
     pub fn text(
-        this: &HTMLRewriterElementContentHandlers,
+        this: &HtmlRewriterElementContentHandlers,
     ) -> Option<Function<fn(Text) -> JsOption<Promise<Undefined>>>>;
     #[wasm_bindgen(method, setter)]
     pub fn set_text(
-        this: &HTMLRewriterElementContentHandlers,
+        this: &HtmlRewriterElementContentHandlers,
         val: &Function<fn(Text) -> JsOption<Promise<Undefined>>>,
     );
 }
-impl HTMLRewriterElementContentHandlers {
-    pub fn new() -> HTMLRewriterElementContentHandlers {
+impl HtmlRewriterElementContentHandlers {
+    #[doc = " Construct a new [`HtmlRewriterElementContentHandlers`]."]
+    pub fn new() -> HtmlRewriterElementContentHandlers {
         Self::builder().build()
     }
-    pub fn builder() -> HTMLRewriterElementContentHandlersBuilder {
-        HTMLRewriterElementContentHandlersBuilder {
+    #[doc = " Start building a new [`HtmlRewriterElementContentHandlers`]."]
+    pub fn builder() -> HtmlRewriterElementContentHandlersBuilder {
+        HtmlRewriterElementContentHandlersBuilder {
             inner: JsCast::unchecked_into(js_sys::Object::new()),
         }
     }
 }
-impl Default for HTMLRewriterElementContentHandlers {
+impl Default for HtmlRewriterElementContentHandlers {
     fn default() -> Self {
         Self::new()
     }
 }
-pub struct HTMLRewriterElementContentHandlersBuilder {
-    inner: HTMLRewriterElementContentHandlers,
+#[doc = " Builds a new [`HtmlRewriterElementContentHandlers`]: set its optional fields, then [`build`](Self::build) it."]
+pub struct HtmlRewriterElementContentHandlersBuilder {
+    inner: HtmlRewriterElementContentHandlers,
 }
-impl HTMLRewriterElementContentHandlersBuilder {
+impl HtmlRewriterElementContentHandlersBuilder {
     pub fn element(self, val: &Function<fn(Element) -> JsOption<Promise<Undefined>>>) -> Self {
         self.inner.set_element(val);
         self
@@ -5131,12 +5333,13 @@ impl HTMLRewriterElementContentHandlersBuilder {
         self.inner.set_text(val);
         self
     }
-    pub fn build(self) -> HTMLRewriterElementContentHandlers {
+    #[doc = " The [`HtmlRewriterElementContentHandlers`] built."]
+    pub fn build(self) -> HtmlRewriterElementContentHandlers {
         self.inner
     }
 }
-impl From<HTMLRewriterElementContentHandlers> for HTMLRewriterElementContentHandlersBuilder {
-    fn from(inner: HTMLRewriterElementContentHandlers) -> Self {
+impl From<HtmlRewriterElementContentHandlers> for HtmlRewriterElementContentHandlersBuilder {
+    fn from(inner: HtmlRewriterElementContentHandlers) -> Self {
         Self { inner }
     }
 }
@@ -5144,63 +5347,66 @@ impl From<HTMLRewriterElementContentHandlers> for HTMLRewriterElementContentHand
 extern "C" {
     # [wasm_bindgen (extends = Object , is_type_of = JsValue :: is_object)]
     #[derive(Debug, Clone, PartialEq, Eq)]
-    pub type HTMLRewriterDocumentContentHandlers;
+    pub type HtmlRewriterDocumentContentHandlers;
     #[wasm_bindgen(method, getter)]
     pub fn doctype(
-        this: &HTMLRewriterDocumentContentHandlers,
+        this: &HtmlRewriterDocumentContentHandlers,
     ) -> Option<Function<fn(Doctype) -> JsOption<Promise<Undefined>>>>;
     #[wasm_bindgen(method, setter)]
     pub fn set_doctype(
-        this: &HTMLRewriterDocumentContentHandlers,
+        this: &HtmlRewriterDocumentContentHandlers,
         val: &Function<fn(Doctype) -> JsOption<Promise<Undefined>>>,
     );
     #[wasm_bindgen(method, getter)]
     pub fn comments(
-        this: &HTMLRewriterDocumentContentHandlers,
+        this: &HtmlRewriterDocumentContentHandlers,
     ) -> Option<Function<fn(Comment) -> JsOption<Promise<Undefined>>>>;
     #[wasm_bindgen(method, setter)]
     pub fn set_comments(
-        this: &HTMLRewriterDocumentContentHandlers,
+        this: &HtmlRewriterDocumentContentHandlers,
         val: &Function<fn(Comment) -> JsOption<Promise<Undefined>>>,
     );
     #[wasm_bindgen(method, getter)]
     pub fn text(
-        this: &HTMLRewriterDocumentContentHandlers,
+        this: &HtmlRewriterDocumentContentHandlers,
     ) -> Option<Function<fn(Text) -> JsOption<Promise<Undefined>>>>;
     #[wasm_bindgen(method, setter)]
     pub fn set_text(
-        this: &HTMLRewriterDocumentContentHandlers,
+        this: &HtmlRewriterDocumentContentHandlers,
         val: &Function<fn(Text) -> JsOption<Promise<Undefined>>>,
     );
     #[wasm_bindgen(method, getter)]
     pub fn end(
-        this: &HTMLRewriterDocumentContentHandlers,
+        this: &HtmlRewriterDocumentContentHandlers,
     ) -> Option<Function<fn(DocumentEnd) -> JsOption<Promise<Undefined>>>>;
     #[wasm_bindgen(method, setter)]
     pub fn set_end(
-        this: &HTMLRewriterDocumentContentHandlers,
+        this: &HtmlRewriterDocumentContentHandlers,
         val: &Function<fn(DocumentEnd) -> JsOption<Promise<Undefined>>>,
     );
 }
-impl HTMLRewriterDocumentContentHandlers {
-    pub fn new() -> HTMLRewriterDocumentContentHandlers {
+impl HtmlRewriterDocumentContentHandlers {
+    #[doc = " Construct a new [`HtmlRewriterDocumentContentHandlers`]."]
+    pub fn new() -> HtmlRewriterDocumentContentHandlers {
         Self::builder().build()
     }
-    pub fn builder() -> HTMLRewriterDocumentContentHandlersBuilder {
-        HTMLRewriterDocumentContentHandlersBuilder {
+    #[doc = " Start building a new [`HtmlRewriterDocumentContentHandlers`]."]
+    pub fn builder() -> HtmlRewriterDocumentContentHandlersBuilder {
+        HtmlRewriterDocumentContentHandlersBuilder {
             inner: JsCast::unchecked_into(js_sys::Object::new()),
         }
     }
 }
-impl Default for HTMLRewriterDocumentContentHandlers {
+impl Default for HtmlRewriterDocumentContentHandlers {
     fn default() -> Self {
         Self::new()
     }
 }
-pub struct HTMLRewriterDocumentContentHandlersBuilder {
-    inner: HTMLRewriterDocumentContentHandlers,
+#[doc = " Builds a new [`HtmlRewriterDocumentContentHandlers`]: set its optional fields, then [`build`](Self::build) it."]
+pub struct HtmlRewriterDocumentContentHandlersBuilder {
+    inner: HtmlRewriterDocumentContentHandlers,
 }
-impl HTMLRewriterDocumentContentHandlersBuilder {
+impl HtmlRewriterDocumentContentHandlersBuilder {
     pub fn doctype(self, val: &Function<fn(Doctype) -> JsOption<Promise<Undefined>>>) -> Self {
         self.inner.set_doctype(val);
         self
@@ -5217,12 +5423,13 @@ impl HTMLRewriterDocumentContentHandlersBuilder {
         self.inner.set_end(val);
         self
     }
-    pub fn build(self) -> HTMLRewriterDocumentContentHandlers {
+    #[doc = " The [`HtmlRewriterDocumentContentHandlers`] built."]
+    pub fn build(self) -> HtmlRewriterDocumentContentHandlers {
         self.inner
     }
 }
-impl From<HTMLRewriterDocumentContentHandlers> for HTMLRewriterDocumentContentHandlersBuilder {
-    fn from(inner: HTMLRewriterDocumentContentHandlers) -> Self {
+impl From<HtmlRewriterDocumentContentHandlers> for HtmlRewriterDocumentContentHandlersBuilder {
+    fn from(inner: HtmlRewriterDocumentContentHandlers) -> Self {
         Self { inner }
     }
 }
@@ -5245,6 +5452,7 @@ extern "C" {
     pub fn system_id_js_string(this: &Doctype) -> Option<JsString>;
 }
 impl Doctype {
+    #[doc = " Construct a new [`Doctype`]."]
     pub fn new(
         name: impl ::wasm_bindgen::JsStringLike,
         public_id: impl ::wasm_bindgen::JsStringLike,
@@ -5256,6 +5464,7 @@ impl Doctype {
         inner.set_system_id(system_id);
         inner
     }
+    #[doc = " Construct a new [`Doctype`]."]
     pub fn new_with_system_id_null(
         name: impl ::wasm_bindgen::JsStringLike,
         public_id: impl ::wasm_bindgen::JsStringLike,
@@ -5266,6 +5475,7 @@ impl Doctype {
         inner.set_system_id_with_null();
         inner
     }
+    #[doc = " Construct a new [`Doctype`]."]
     pub fn new_with_public_id_null(
         name: impl ::wasm_bindgen::JsStringLike,
         system_id: impl ::wasm_bindgen::JsStringLike,
@@ -5276,6 +5486,7 @@ impl Doctype {
         inner.set_system_id(system_id);
         inner
     }
+    #[doc = " Construct a new [`Doctype`]."]
     pub fn new_with_public_id_null_and_system_id_null(
         name: impl ::wasm_bindgen::JsStringLike,
     ) -> Doctype {
@@ -5285,6 +5496,7 @@ impl Doctype {
         inner.set_system_id_with_null();
         inner
     }
+    #[doc = " Construct a new [`Doctype`]."]
     pub fn new_with_name_null(
         public_id: impl ::wasm_bindgen::JsStringLike,
         system_id: impl ::wasm_bindgen::JsStringLike,
@@ -5295,6 +5507,7 @@ impl Doctype {
         inner.set_system_id(system_id);
         inner
     }
+    #[doc = " Construct a new [`Doctype`]."]
     pub fn new_with_name_null_and_system_id_null(
         public_id: impl ::wasm_bindgen::JsStringLike,
     ) -> Doctype {
@@ -5304,6 +5517,7 @@ impl Doctype {
         inner.set_system_id_with_null();
         inner
     }
+    #[doc = " Construct a new [`Doctype`]."]
     pub fn new_with_name_null_and_public_id_null(
         system_id: impl ::wasm_bindgen::JsStringLike,
     ) -> Doctype {
@@ -5313,6 +5527,7 @@ impl Doctype {
         inner.set_system_id(system_id);
         inner
     }
+    #[doc = " Construct a new [`Doctype`]."]
     pub fn new_with_name_null_and_public_id_null_and_system_id_null() -> Doctype {
         let inner: Doctype = JsCast::unchecked_into(js_sys::Object::new());
         inner.set_name_with_null();
@@ -5846,6 +6061,9 @@ extern "C" {
 }
 #[wasm_bindgen(experimental_generic_mono)]
 extern "C" {
+    #[doc = " The **`Headers`** interface of the Fetch API allows you to perform various actions on HTTP request and response headers. These actions include retrieving, setting, adding to, and removing headers from the list of the request's headers."]
+    #[doc = ""]
+    #[doc = " [MDN Reference](https://developer.mozilla.org/docs/Web/API/Headers)"]
     # [wasm_bindgen (extends = Object)]
     #[derive(Debug, Clone, PartialEq, Eq)]
     pub type Headers;
@@ -6008,10 +6226,17 @@ impl<'a> ::core::iter::IntoIterator for &'a Headers {
         fn(&mut Iterator<ArrayTuple<(JsString, JsString)>>, ()) -> Option<(JsString, JsString)>,
     >;
     fn into_iter(self) -> Self::IntoIter {
-        ::core::iter::repeat(()).scan(self.__iterator(), |iter, ()| {
-            let next = iter.next().unwrap_or_else(|e| ::wasm_bindgen::throw_val(e));
-            (!next.done()).then(|| next.value().into_tuple())
-        })
+        let read = |iter: &mut Iterator<ArrayTuple<(JsString, JsString)>>, ()| {
+            let next: IteratorNext<_> = match iter.next() {
+                Ok(next) => next,
+                Err(e) => ::wasm_bindgen::throw_val(e),
+            };
+            match next.done() {
+                true => None,
+                false => Some(ArrayTuple::<(JsString, JsString)>::into_tuple(next.value())),
+            }
+        };
+        ::core::iter::Iterator::scan(::core::iter::repeat(()), self.__iterator(), read)
     }
 }
 #[wasm_bindgen(experimental_generic_mono)]
@@ -6044,6 +6269,9 @@ extern "C" {
 }
 #[wasm_bindgen(experimental_generic_mono)]
 extern "C" {
+    #[doc = " The **`Response`** interface of the Fetch API represents the response to a request."]
+    #[doc = ""]
+    #[doc = " [MDN Reference](https://developer.mozilla.org/docs/Web/API/Response)"]
     # [wasm_bindgen (extends = Body , extends = Object)]
     #[derive(Debug, Clone, PartialEq, Eq)]
     pub type Response;
@@ -6078,7 +6306,7 @@ extern "C" {
     #[doc = ""]
     #[doc = " * `TypeError` — if `init.status` is out of range or a body is given for a null-body status"]
     #[wasm_bindgen(constructor, catch)]
-    pub fn new_with_url_search_params(body: &URLSearchParams) -> Result<Response, JsException>;
+    pub fn new_with_url_search_params(body: &UrlSearchParams) -> Result<Response, JsException>;
     #[doc = " ## Errors"]
     #[doc = ""]
     #[doc = " * `TypeError` — if `init.status` is out of range or a body is given for a null-body status"]
@@ -6133,7 +6361,7 @@ extern "C" {
     #[doc = " * `TypeError` — if `init.status` is out of range or a body is given for a null-body status"]
     #[wasm_bindgen(constructor, catch)]
     pub fn new_with_url_search_params_and_init(
-        body: &URLSearchParams,
+        body: &UrlSearchParams,
         init: &ResponseInit,
     ) -> Result<Response, JsException>;
     #[doc = " ## Errors"]
@@ -6303,9 +6531,11 @@ impl ResponseInit {
     }
 }
 impl ResponseInit {
+    #[doc = " Construct a new [`ResponseInit`]."]
     pub fn new() -> ResponseInit {
         Self::builder().build()
     }
+    #[doc = " Start building a new [`ResponseInit`]."]
     pub fn builder() -> ResponseInitBuilder {
         ResponseInitBuilder {
             inner: JsCast::unchecked_into(js_sys::Object::new()),
@@ -6317,6 +6547,7 @@ impl Default for ResponseInit {
         Self::new()
     }
 }
+#[doc = " Builds a new [`ResponseInit`]: set its optional fields, then [`build`](Self::build) it."]
 pub struct ResponseInitBuilder {
     inner: ResponseInit,
 }
@@ -6361,6 +6592,7 @@ impl ResponseInitBuilder {
         self.inner.set_encode_body(val);
         self
     }
+    #[doc = " The [`ResponseInit`] built."]
     pub fn build(self) -> ResponseInit {
         self.inner
     }
@@ -6372,6 +6604,9 @@ impl From<ResponseInit> for ResponseInitBuilder {
 }
 #[wasm_bindgen(experimental_generic_mono)]
 extern "C" {
+    #[doc = " The **`Request`** interface of the Fetch API represents a resource request."]
+    #[doc = ""]
+    #[doc = " [MDN Reference](https://developer.mozilla.org/docs/Web/API/Request)"]
     # [wasm_bindgen (extends = Body , extends = Object)]
     #[derive(Debug, Clone, PartialEq, Eq)]
     pub type Request<CfHostMetadata = JsValue, Cf = IncomingRequestCfProperties<CfHostMetadata>>;
@@ -6415,13 +6650,13 @@ extern "C" {
     #[doc = ""]
     #[doc = " * `TypeError` — if `input` is not a valid URL or `init` is inconsistent with it"]
     #[wasm_bindgen(constructor, catch)]
-    pub fn new_with_url(input: &URL) -> Result<Request, JsException>;
+    pub fn new_with_url(input: &Url) -> Result<Request, JsException>;
     #[doc = " ## Errors"]
     #[doc = ""]
     #[doc = " * `TypeError` — if `input` is not a valid URL or `init` is inconsistent with it"]
     #[wasm_bindgen(constructor, catch)]
     pub fn new_with_url_typed<CfHostMetadata, Cf>(
-        input: &URL,
+        input: &Url,
     ) -> Result<Request<CfHostMetadata, Cf>, JsException>;
     #[doc = " ## Errors"]
     #[doc = ""]
@@ -6476,7 +6711,7 @@ extern "C" {
     #[doc = " * `TypeError` — if `input` is not a valid URL or `init` is inconsistent with it"]
     #[wasm_bindgen(constructor, catch)]
     pub fn new_with_url_and_init<Cf>(
-        input: &URL,
+        input: &Url,
         init: &RequestInit<Cf>,
     ) -> Result<Request<JsValue, Cf>, JsException>;
     #[doc = " ## Errors"]
@@ -6484,7 +6719,7 @@ extern "C" {
     #[doc = " * `TypeError` — if `input` is not a valid URL or `init` is inconsistent with it"]
     #[wasm_bindgen(constructor, catch)]
     pub fn new_with_url_and_init_typed<CfHostMetadata, Cf>(
-        input: &URL,
+        input: &Url,
         init: &RequestInit<Cf>,
     ) -> Result<Request<CfHostMetadata, Cf>, JsException>;
     #[doc = " The **`clone()`** method of the Request interface creates a copy of the current Request object."]
@@ -6600,7 +6835,7 @@ extern "C" {
     #[wasm_bindgen(method, setter, js_name = "body")]
     pub fn set_body_with_blob<Cf>(this: &RequestInit<Cf>, val: &Blob);
     #[wasm_bindgen(method, setter, js_name = "body")]
-    pub fn set_body_with_url_search_params<Cf>(this: &RequestInit<Cf>, val: &URLSearchParams);
+    pub fn set_body_with_url_search_params<Cf>(this: &RequestInit<Cf>, val: &UrlSearchParams);
     #[wasm_bindgen(method, setter, js_name = "body")]
     pub fn set_body_with_form_data<Cf>(this: &RequestInit<Cf>, val: &FormData);
     #[wasm_bindgen(method, setter, js_name = "body")]
@@ -6667,9 +6902,11 @@ impl<Cf> RequestInit<Cf> {
     }
 }
 impl<Cf: ::wasm_bindgen::convert::IntoWasmAbi> RequestInit<Cf> {
+    #[doc = " Construct a new [`RequestInit`]."]
     pub fn new_typed() -> RequestInit<Cf> {
         Self::builder_typed().build()
     }
+    #[doc = " Start building a new [`RequestInit`]."]
     pub fn builder_typed() -> RequestInitBuilder<Cf> {
         RequestInitBuilder {
             inner: JsCast::unchecked_into(js_sys::Object::new()),
@@ -6677,9 +6914,11 @@ impl<Cf: ::wasm_bindgen::convert::IntoWasmAbi> RequestInit<Cf> {
     }
 }
 impl RequestInit<Object> {
+    #[doc = " Construct a new [`RequestInit`]."]
     pub fn new() -> Self {
         Self::new_typed()
     }
+    #[doc = " Start building a new [`RequestInit`]."]
     pub fn builder() -> RequestInitBuilder<Object> {
         Self::builder_typed()
     }
@@ -6689,6 +6928,7 @@ impl<Cf: ::wasm_bindgen::convert::IntoWasmAbi> Default for RequestInit<Cf> {
         Self::new_typed()
     }
 }
+#[doc = " Builds a new [`RequestInit`]: set its optional fields, then [`build`](Self::build) it."]
 pub struct RequestInitBuilder<Cf> {
     inner: RequestInit<Cf>,
 }
@@ -6729,7 +6969,7 @@ impl<Cf: ::wasm_bindgen::convert::IntoWasmAbi> RequestInitBuilder<Cf> {
         self.inner.set_body_with_blob(val);
         self
     }
-    pub fn body_with_url_search_params(self, val: &URLSearchParams) -> Self {
+    pub fn body_with_url_search_params(self, val: &UrlSearchParams) -> Self {
         self.inner.set_body_with_url_search_params(val);
         self
     }
@@ -6785,6 +7025,7 @@ impl<Cf: ::wasm_bindgen::convert::IntoWasmAbi> RequestInitBuilder<Cf> {
         self.inner.set_encode_response_body(val);
         self
     }
+    #[doc = " The [`RequestInit`] built."]
     pub fn build(self) -> RequestInit<Cf> {
         self.inner
     }
@@ -6812,7 +7053,7 @@ extern "C" {
         input: impl ::wasm_bindgen::JsStringLike,
     ) -> Promise<Response, crate::Error>;
     #[wasm_bindgen(method, catch, js_name = "fetch")]
-    pub fn fetch_with_url<T>(this: &Fetcher<T>, input: &URL) -> Promise<Response, crate::Error>;
+    pub fn fetch_with_url<T>(this: &Fetcher<T>, input: &Url) -> Promise<Response, crate::Error>;
     #[wasm_bindgen(method, catch, js_name = "fetch")]
     pub fn fetch_with_init<T>(
         this: &Fetcher<T>,
@@ -6834,7 +7075,7 @@ extern "C" {
     #[wasm_bindgen(method, catch, js_name = "fetch")]
     pub fn fetch_with_url_and_init<T>(
         this: &Fetcher<T>,
-        input: &URL,
+        input: &Url,
         init: &RequestInit,
     ) -> Promise<Response, crate::Error>;
     #[wasm_bindgen(method, catch)]
@@ -6861,58 +7102,63 @@ extern "C" {
 extern "C" {
     # [wasm_bindgen (extends = Object , is_type_of = JsValue :: is_object)]
     #[derive(Debug, Clone, PartialEq, Eq)]
-    pub type KVNamespaceListKey<Metadata = JsValue>;
+    pub type KvNamespaceListKey<Metadata = JsValue>;
     #[wasm_bindgen(method, getter)]
-    pub fn name<Metadata>(this: &KVNamespaceListKey<Metadata>) -> String;
+    pub fn name<Metadata>(this: &KvNamespaceListKey<Metadata>) -> String;
     #[wasm_bindgen(method, getter, js_name = "name")]
-    pub fn name_js_string<Metadata>(this: &KVNamespaceListKey<Metadata>) -> JsString;
+    pub fn name_js_string<Metadata>(this: &KvNamespaceListKey<Metadata>) -> JsString;
     #[wasm_bindgen(method, setter)]
     pub fn set_name<Metadata>(
-        this: &KVNamespaceListKey<Metadata>,
+        this: &KvNamespaceListKey<Metadata>,
         val: impl ::wasm_bindgen::JsStringLike,
     );
     #[wasm_bindgen(method, getter)]
     pub fn expiration<Metadata>(
-        this: &KVNamespaceListKey<Metadata>,
+        this: &KvNamespaceListKey<Metadata>,
     ) -> Option<::wasm_bindgen::SafeInteger<u64>>;
     #[wasm_bindgen(method, setter)]
     pub fn set_expiration<Metadata>(
-        this: &KVNamespaceListKey<Metadata>,
+        this: &KvNamespaceListKey<Metadata>,
         val: ::wasm_bindgen::SafeInteger<u64>,
     );
     #[wasm_bindgen(method, getter)]
-    pub fn metadata<Metadata>(this: &KVNamespaceListKey<Metadata>) -> Option<Metadata>
+    pub fn metadata<Metadata>(this: &KvNamespaceListKey<Metadata>) -> Option<Metadata>
     where
         Option<Metadata>: ::wasm_bindgen::convert::FromWasmAbi;
     #[wasm_bindgen(method, setter)]
-    pub fn set_metadata<Metadata>(this: &KVNamespaceListKey<Metadata>, val: Metadata)
+    pub fn set_metadata<Metadata>(this: &KvNamespaceListKey<Metadata>, val: Metadata)
     where
         Metadata: ::wasm_bindgen::convert::IntoWasmAbi;
 }
-impl<Metadata: ::wasm_bindgen::convert::IntoWasmAbi> KVNamespaceListKey<Metadata> {
-    pub fn new_typed(name: impl ::wasm_bindgen::JsStringLike) -> KVNamespaceListKey<Metadata> {
+impl<Metadata: ::wasm_bindgen::convert::IntoWasmAbi> KvNamespaceListKey<Metadata> {
+    #[doc = " Construct a new [`KvNamespaceListKey`]."]
+    pub fn new_typed(name: impl ::wasm_bindgen::JsStringLike) -> KvNamespaceListKey<Metadata> {
         Self::builder_typed(name).build()
     }
+    #[doc = " Start building a new [`KvNamespaceListKey`]."]
     pub fn builder_typed(
         name: impl ::wasm_bindgen::JsStringLike,
-    ) -> KVNamespaceListKeyBuilder<Metadata> {
-        let inner: KVNamespaceListKey<Metadata> = JsCast::unchecked_into(js_sys::Object::new());
+    ) -> KvNamespaceListKeyBuilder<Metadata> {
+        let inner: KvNamespaceListKey<Metadata> = JsCast::unchecked_into(js_sys::Object::new());
         inner.set_name(name);
-        KVNamespaceListKeyBuilder { inner }
+        KvNamespaceListKeyBuilder { inner }
     }
 }
-impl KVNamespaceListKey<JsValue> {
+impl KvNamespaceListKey<JsValue> {
+    #[doc = " Construct a new [`KvNamespaceListKey`]."]
     pub fn new(name: impl ::wasm_bindgen::JsStringLike) -> Self {
         Self::new_typed(name)
     }
-    pub fn builder(name: impl ::wasm_bindgen::JsStringLike) -> KVNamespaceListKeyBuilder<JsValue> {
+    #[doc = " Start building a new [`KvNamespaceListKey`]."]
+    pub fn builder(name: impl ::wasm_bindgen::JsStringLike) -> KvNamespaceListKeyBuilder<JsValue> {
         Self::builder_typed(name)
     }
 }
-pub struct KVNamespaceListKeyBuilder<Metadata> {
-    inner: KVNamespaceListKey<Metadata>,
+#[doc = " Builds a new [`KvNamespaceListKey`]: set its optional fields, then [`build`](Self::build) it."]
+pub struct KvNamespaceListKeyBuilder<Metadata> {
+    inner: KvNamespaceListKey<Metadata>,
 }
-impl<Metadata: ::wasm_bindgen::convert::IntoWasmAbi> KVNamespaceListKeyBuilder<Metadata> {
+impl<Metadata: ::wasm_bindgen::convert::IntoWasmAbi> KvNamespaceListKeyBuilder<Metadata> {
     pub fn expiration(self, val: ::wasm_bindgen::SafeInteger<u64>) -> Self {
         self.inner.set_expiration(val);
         self
@@ -6921,14 +7167,15 @@ impl<Metadata: ::wasm_bindgen::convert::IntoWasmAbi> KVNamespaceListKeyBuilder<M
         self.inner.set_metadata(val);
         self
     }
-    pub fn build(self) -> KVNamespaceListKey<Metadata> {
+    #[doc = " The [`KvNamespaceListKey`] built."]
+    pub fn build(self) -> KvNamespaceListKey<Metadata> {
         self.inner
     }
 }
-impl<Metadata: ::wasm_bindgen::convert::IntoWasmAbi> From<KVNamespaceListKey<Metadata>>
-    for KVNamespaceListKeyBuilder<Metadata>
+impl<Metadata: ::wasm_bindgen::convert::IntoWasmAbi> From<KvNamespaceListKey<Metadata>>
+    for KvNamespaceListKeyBuilder<Metadata>
 {
-    fn from(inner: KVNamespaceListKey<Metadata>) -> Self {
+    fn from(inner: KvNamespaceListKey<Metadata>) -> Self {
         Self { inner }
     }
 }
@@ -6936,146 +7183,148 @@ impl<Metadata: ::wasm_bindgen::convert::IntoWasmAbi> From<KVNamespaceListKey<Met
 extern "C" {
     # [wasm_bindgen (extends = Object , is_type_of = { list_complete : false | true })]
     #[derive(Debug, Clone, PartialEq, Eq)]
-    pub type KVNamespaceListResult<Metadata = JsValue>;
+    pub type KvNamespaceListResult<Metadata = JsValue>;
     #[wasm_bindgen(method, getter)]
-    pub fn list_complete<Metadata>(this: &KVNamespaceListResult<Metadata>) -> bool;
+    pub fn list_complete<Metadata>(this: &KvNamespaceListResult<Metadata>) -> bool;
     #[wasm_bindgen(method, setter)]
-    pub fn set_list_complete<Metadata>(this: &KVNamespaceListResult<Metadata>, val: bool);
+    pub fn set_list_complete<Metadata>(this: &KvNamespaceListResult<Metadata>, val: bool);
     #[wasm_bindgen(method, getter)]
     pub fn keys<Metadata>(
-        this: &KVNamespaceListResult<Metadata>,
-    ) -> Vec<KVNamespaceListKey<Metadata>>
+        this: &KvNamespaceListResult<Metadata>,
+    ) -> Vec<KvNamespaceListKey<Metadata>>
     where
-        Vec<KVNamespaceListKey<Metadata>>: ::wasm_bindgen::convert::FromWasmAbi;
+        Vec<KvNamespaceListKey<Metadata>>: ::wasm_bindgen::convert::FromWasmAbi;
     #[wasm_bindgen(method, setter)]
     pub fn set_keys<Metadata>(
-        this: &KVNamespaceListResult<Metadata>,
-        val: &[KVNamespaceListKey<Metadata>],
+        this: &KvNamespaceListResult<Metadata>,
+        val: &[KvNamespaceListKey<Metadata>],
     ) where
-        KVNamespaceListKey<Metadata>: ::wasm_bindgen::convert::RefIntoWasmAbi;
+        KvNamespaceListKey<Metadata>: ::wasm_bindgen::convert::RefIntoWasmAbi;
     #[wasm_bindgen(method, getter)]
-    pub fn cursor<Metadata>(this: &KVNamespaceListResult<Metadata>) -> Option<String>;
+    pub fn cursor<Metadata>(this: &KvNamespaceListResult<Metadata>) -> Option<String>;
     #[wasm_bindgen(method, getter, js_name = "cursor")]
-    pub fn cursor_js_string<Metadata>(this: &KVNamespaceListResult<Metadata>) -> Option<JsString>;
+    pub fn cursor_js_string<Metadata>(this: &KvNamespaceListResult<Metadata>) -> Option<JsString>;
     #[wasm_bindgen(method, setter)]
     pub fn set_cursor<Metadata>(
-        this: &KVNamespaceListResult<Metadata>,
+        this: &KvNamespaceListResult<Metadata>,
         val: impl ::wasm_bindgen::JsStringLike,
     );
     #[wasm_bindgen(method, getter, js_name = "cacheStatus")]
-    pub fn cache_status<Metadata>(this: &KVNamespaceListResult<Metadata>) -> Option<String>;
+    pub fn cache_status<Metadata>(this: &KvNamespaceListResult<Metadata>) -> Option<String>;
     #[wasm_bindgen(method, getter, js_name = "cacheStatus")]
     pub fn cache_status_js_string<Metadata>(
-        this: &KVNamespaceListResult<Metadata>,
+        this: &KvNamespaceListResult<Metadata>,
     ) -> Option<JsString>;
     #[wasm_bindgen(method, setter, js_name = "cacheStatus")]
     pub fn set_cache_status<Metadata>(
-        this: &KVNamespaceListResult<Metadata>,
+        this: &KvNamespaceListResult<Metadata>,
         val: impl ::wasm_bindgen::JsStringLike,
     );
     #[wasm_bindgen(method, setter, js_name = "cacheStatus")]
     fn __set_cache_status_with_null<Metadata>(
-        this: &KVNamespaceListResult<Metadata>,
+        this: &KvNamespaceListResult<Metadata>,
         val: &::wasm_bindgen::JsValue,
     );
 }
-impl<Metadata> KVNamespaceListResult<Metadata> {
+impl<Metadata> KvNamespaceListResult<Metadata> {
     pub fn set_cache_status_with_null(&self) {
         self.__set_cache_status_with_null(&::wasm_bindgen::JsValue::NULL)
     }
 }
-impl<Metadata: ::wasm_bindgen::convert::IntoWasmAbi> KVNamespaceListResult<Metadata> {
+impl<Metadata: ::wasm_bindgen::convert::IntoWasmAbi> KvNamespaceListResult<Metadata> {
     #[doc = " Construct with `list_complete: false`."]
     pub fn new_false(
-        keys: &[KVNamespaceListKey<Metadata>],
+        keys: &[KvNamespaceListKey<Metadata>],
         cursor: impl ::wasm_bindgen::JsStringLike,
         cache_status: impl ::wasm_bindgen::JsStringLike,
-    ) -> KVNamespaceListResult<Metadata> {
+    ) -> KvNamespaceListResult<Metadata> {
         Self::builder_false(keys, cursor, cache_status).build()
     }
     #[doc = " Construct with `list_complete: false`."]
     pub fn new_false_with_null(
-        keys: &[KVNamespaceListKey<Metadata>],
+        keys: &[KvNamespaceListKey<Metadata>],
         cursor: impl ::wasm_bindgen::JsStringLike,
-    ) -> KVNamespaceListResult<Metadata> {
+    ) -> KvNamespaceListResult<Metadata> {
         Self::builder_false_with_null(keys, cursor).build()
     }
     #[doc = " Construct with `list_complete: true`."]
     pub fn new_true(
-        keys: &[KVNamespaceListKey<Metadata>],
+        keys: &[KvNamespaceListKey<Metadata>],
         cache_status: impl ::wasm_bindgen::JsStringLike,
-    ) -> KVNamespaceListResult<Metadata> {
+    ) -> KvNamespaceListResult<Metadata> {
         Self::builder_true(keys, cache_status).build()
     }
     #[doc = " Construct with `list_complete: true`."]
     pub fn new_true_with_null(
-        keys: &[KVNamespaceListKey<Metadata>],
-    ) -> KVNamespaceListResult<Metadata> {
+        keys: &[KvNamespaceListKey<Metadata>],
+    ) -> KvNamespaceListResult<Metadata> {
         Self::builder_true_with_null(keys).build()
     }
     #[doc = " Start a builder with `list_complete: false`."]
     pub fn builder_false(
-        keys: &[KVNamespaceListKey<Metadata>],
+        keys: &[KvNamespaceListKey<Metadata>],
         cursor: impl ::wasm_bindgen::JsStringLike,
         cache_status: impl ::wasm_bindgen::JsStringLike,
-    ) -> KVNamespaceListResultBuilder<Metadata> {
-        let inner: KVNamespaceListResult<Metadata> = JsCast::unchecked_into(js_sys::Object::new());
+    ) -> KvNamespaceListResultBuilder<Metadata> {
+        let inner: KvNamespaceListResult<Metadata> = JsCast::unchecked_into(js_sys::Object::new());
         inner.set_list_complete(false);
         inner.set_keys(keys);
         inner.set_cursor(cursor);
         inner.set_cache_status(cache_status);
-        KVNamespaceListResultBuilder { inner }
+        KvNamespaceListResultBuilder { inner }
     }
     #[doc = " Start a builder with `list_complete: false`."]
     pub fn builder_false_with_null(
-        keys: &[KVNamespaceListKey<Metadata>],
+        keys: &[KvNamespaceListKey<Metadata>],
         cursor: impl ::wasm_bindgen::JsStringLike,
-    ) -> KVNamespaceListResultBuilder<Metadata> {
-        let inner: KVNamespaceListResult<Metadata> = JsCast::unchecked_into(js_sys::Object::new());
+    ) -> KvNamespaceListResultBuilder<Metadata> {
+        let inner: KvNamespaceListResult<Metadata> = JsCast::unchecked_into(js_sys::Object::new());
         inner.set_list_complete(false);
         inner.set_keys(keys);
         inner.set_cursor(cursor);
         inner.set_cache_status_with_null();
-        KVNamespaceListResultBuilder { inner }
+        KvNamespaceListResultBuilder { inner }
     }
     #[doc = " Start a builder with `list_complete: true`."]
     pub fn builder_true(
-        keys: &[KVNamespaceListKey<Metadata>],
+        keys: &[KvNamespaceListKey<Metadata>],
         cache_status: impl ::wasm_bindgen::JsStringLike,
-    ) -> KVNamespaceListResultBuilder<Metadata> {
-        let inner: KVNamespaceListResult<Metadata> = JsCast::unchecked_into(js_sys::Object::new());
+    ) -> KvNamespaceListResultBuilder<Metadata> {
+        let inner: KvNamespaceListResult<Metadata> = JsCast::unchecked_into(js_sys::Object::new());
         inner.set_list_complete(true);
         inner.set_keys(keys);
         inner.set_cache_status(cache_status);
-        KVNamespaceListResultBuilder { inner }
+        KvNamespaceListResultBuilder { inner }
     }
     #[doc = " Start a builder with `list_complete: true`."]
     pub fn builder_true_with_null(
-        keys: &[KVNamespaceListKey<Metadata>],
-    ) -> KVNamespaceListResultBuilder<Metadata> {
-        let inner: KVNamespaceListResult<Metadata> = JsCast::unchecked_into(js_sys::Object::new());
+        keys: &[KvNamespaceListKey<Metadata>],
+    ) -> KvNamespaceListResultBuilder<Metadata> {
+        let inner: KvNamespaceListResult<Metadata> = JsCast::unchecked_into(js_sys::Object::new());
         inner.set_list_complete(true);
         inner.set_keys(keys);
         inner.set_cache_status_with_null();
-        KVNamespaceListResultBuilder { inner }
+        KvNamespaceListResultBuilder { inner }
     }
 }
-pub struct KVNamespaceListResultBuilder<Metadata> {
-    inner: KVNamespaceListResult<Metadata>,
+#[doc = " Builds a new [`KvNamespaceListResult`]: set its optional fields, then [`build`](Self::build) it."]
+pub struct KvNamespaceListResultBuilder<Metadata> {
+    inner: KvNamespaceListResult<Metadata>,
 }
-impl<Metadata: ::wasm_bindgen::convert::IntoWasmAbi> KVNamespaceListResultBuilder<Metadata> {
+impl<Metadata: ::wasm_bindgen::convert::IntoWasmAbi> KvNamespaceListResultBuilder<Metadata> {
     pub fn cursor(self, val: impl ::wasm_bindgen::JsStringLike) -> Self {
         self.inner.set_cursor(val);
         self
     }
-    pub fn build(self) -> KVNamespaceListResult<Metadata> {
+    #[doc = " The [`KvNamespaceListResult`] built."]
+    pub fn build(self) -> KvNamespaceListResult<Metadata> {
         self.inner
     }
 }
-impl<Metadata: ::wasm_bindgen::convert::IntoWasmAbi> From<KVNamespaceListResult<Metadata>>
-    for KVNamespaceListResultBuilder<Metadata>
+impl<Metadata: ::wasm_bindgen::convert::IntoWasmAbi> From<KvNamespaceListResult<Metadata>>
+    for KvNamespaceListResultBuilder<Metadata>
 {
-    fn from(inner: KVNamespaceListResult<Metadata>) -> Self {
+    fn from(inner: KvNamespaceListResult<Metadata>) -> Self {
         Self { inner }
     }
 }
@@ -7083,127 +7332,127 @@ impl<Metadata: ::wasm_bindgen::convert::IntoWasmAbi> From<KVNamespaceListResult<
 extern "C" {
     # [wasm_bindgen (extends = Object , is_type_of = JsValue :: is_object)]
     #[derive(Debug, Clone, PartialEq, Eq)]
-    pub type KVNamespace;
+    pub type KvNamespace;
     #[wasm_bindgen(method, catch)]
     pub fn get(
-        this: &KVNamespace,
+        this: &KvNamespace,
         key: impl ::wasm_bindgen::JsStringLike,
     ) -> Promise<Option<String>, crate::Error>;
     #[wasm_bindgen(method, catch, js_name = "get")]
     pub fn get_js_string(
-        this: &KVNamespace,
+        this: &KvNamespace,
         key: impl ::wasm_bindgen::JsStringLike,
     ) -> Promise<Option<JsString>, crate::Error>;
     #[wasm_bindgen(method, catch, js_name = "get")]
     pub fn get_with_options(
-        this: &KVNamespace,
+        this: &KvNamespace,
         key: impl ::wasm_bindgen::JsStringLike,
         options: &PartialKvNamespaceGetOptionsUndefined,
     ) -> Promise<Option<String>, crate::Error>;
     #[wasm_bindgen(method, catch, js_name = "get")]
     pub fn get_with_options_js_string(
-        this: &KVNamespace,
+        this: &KvNamespace,
         key: impl ::wasm_bindgen::JsStringLike,
         options: &PartialKvNamespaceGetOptionsUndefined,
     ) -> Promise<Option<JsString>, crate::Error>;
     #[wasm_bindgen(method, catch, js_name = "get")]
     pub fn get_with_slice(
-        this: &KVNamespace,
+        this: &KvNamespace,
         key: &[impl ::wasm_bindgen::JsStringLike],
     ) -> Promise<Map<JsString, JsNullable<JsString>>, crate::Error>;
     #[wasm_bindgen(method, catch, js_name = "get")]
     pub fn get_with_slice_and_options(
-        this: &KVNamespace,
+        this: &KvNamespace,
         key: &[impl ::wasm_bindgen::JsStringLike],
         options: &PartialKvNamespaceGetOptionsUndefined,
     ) -> Promise<Map<JsString, JsNullable<JsString>>, crate::Error>;
     #[wasm_bindgen(method, catch, js_name = "get")]
     fn __get_text(
-        this: &KVNamespace,
+        this: &KvNamespace,
         key: impl ::wasm_bindgen::JsStringLike,
         r#type: impl ::wasm_bindgen::JsStringLike,
     ) -> Promise<Option<String>, crate::Error>;
     #[wasm_bindgen(method, catch, js_name = "get")]
     fn __get_text_js_string(
-        this: &KVNamespace,
+        this: &KvNamespace,
         key: impl ::wasm_bindgen::JsStringLike,
         r#type: impl ::wasm_bindgen::JsStringLike,
     ) -> Promise<Option<JsString>, crate::Error>;
     #[wasm_bindgen(method, catch, js_name = "get")]
     fn __get_text_with_options(
-        this: &KVNamespace,
+        this: &KvNamespace,
         key: impl ::wasm_bindgen::JsStringLike,
-        options: &KVNamespaceGetOptions,
+        options: &KvNamespaceGetOptions,
     ) -> Promise<Option<String>, crate::Error>;
     #[wasm_bindgen(method, catch, js_name = "get")]
     fn __get_text_with_options_js_string(
-        this: &KVNamespace,
+        this: &KvNamespace,
         key: impl ::wasm_bindgen::JsStringLike,
-        options: &KVNamespaceGetOptions,
+        options: &KvNamespaceGetOptions,
     ) -> Promise<Option<JsString>, crate::Error>;
     #[wasm_bindgen(method, catch, js_name = "get")]
     fn __get_text_with_slice(
-        this: &KVNamespace,
+        this: &KvNamespace,
         key: &[impl ::wasm_bindgen::JsStringLike],
         r#type: impl ::wasm_bindgen::JsStringLike,
     ) -> Promise<Map<JsString, JsNullable<JsString>>, crate::Error>;
     #[wasm_bindgen(method, catch, js_name = "get")]
     fn __get_text_with_slice_and_options(
-        this: &KVNamespace,
+        this: &KvNamespace,
         key: &[impl ::wasm_bindgen::JsStringLike],
-        options: &KVNamespaceGetOptions,
+        options: &KvNamespaceGetOptions,
     ) -> Promise<Map<JsString, JsNullable<JsString>>, crate::Error>;
     #[wasm_bindgen(method, catch, js_name = "get")]
     fn __get_json(
-        this: &KVNamespace,
+        this: &KvNamespace,
         key: impl ::wasm_bindgen::JsStringLike,
         r#type: impl ::wasm_bindgen::JsStringLike,
     ) -> Promise<JsValue, crate::Error>;
     #[wasm_bindgen(method, catch, js_name = "get")]
     fn __get_json_with_options(
-        this: &KVNamespace,
+        this: &KvNamespace,
         key: impl ::wasm_bindgen::JsStringLike,
-        options: &KVNamespaceGetOptions,
+        options: &KvNamespaceGetOptions,
     ) -> Promise<JsValue, crate::Error>;
     #[wasm_bindgen(method, catch, js_name = "get")]
     fn __get_json_with_slice(
-        this: &KVNamespace,
+        this: &KvNamespace,
         key: &[impl ::wasm_bindgen::JsStringLike],
         r#type: impl ::wasm_bindgen::JsStringLike,
     ) -> Promise<Map<JsString, JsValue>, crate::Error>;
     #[wasm_bindgen(method, catch, js_name = "get")]
     fn __get_json_with_slice_and_options(
-        this: &KVNamespace,
+        this: &KvNamespace,
         key: &[impl ::wasm_bindgen::JsStringLike],
-        options: &KVNamespaceGetOptions,
+        options: &KvNamespaceGetOptions,
     ) -> Promise<Map<JsString, JsValue>, crate::Error>;
     #[wasm_bindgen(method, catch, js_name = "get")]
     fn __get_array_buffer(
-        this: &KVNamespace,
+        this: &KvNamespace,
         key: impl ::wasm_bindgen::JsStringLike,
         r#type: impl ::wasm_bindgen::JsStringLike,
     ) -> Promise<Option<ArrayBuffer>, crate::Error>;
     #[wasm_bindgen(method, catch, js_name = "get")]
     fn __get_array_buffer_with_options(
-        this: &KVNamespace,
+        this: &KvNamespace,
         key: impl ::wasm_bindgen::JsStringLike,
-        options: &KVNamespaceGetOptions,
+        options: &KvNamespaceGetOptions,
     ) -> Promise<Option<ArrayBuffer>, crate::Error>;
     #[wasm_bindgen(method, catch, js_name = "get")]
     fn __get_stream(
-        this: &KVNamespace,
+        this: &KvNamespace,
         key: impl ::wasm_bindgen::JsStringLike,
         r#type: impl ::wasm_bindgen::JsStringLike,
     ) -> Promise<Option<ReadableStream>, crate::Error>;
     #[wasm_bindgen(method, catch, js_name = "get")]
     fn __get_stream_with_options(
-        this: &KVNamespace,
+        this: &KvNamespace,
         key: impl ::wasm_bindgen::JsStringLike,
-        options: &KVNamespaceGetOptions,
+        options: &KvNamespaceGetOptions,
     ) -> Promise<Option<ReadableStream>, crate::Error>;
     #[wasm_bindgen(method, catch, js_name = "get")]
     fn __get_json_typed<ExpectedValue>(
-        this: &KVNamespace,
+        this: &KvNamespace,
         key: impl ::wasm_bindgen::JsStringLike,
         r#type: impl ::wasm_bindgen::JsStringLike,
     ) -> Promise<Option<ExpectedValue>, crate::Error>
@@ -7212,16 +7461,16 @@ extern "C" {
         ExpectedValue: 'static;
     #[wasm_bindgen(method, catch, js_name = "get")]
     fn __get_json_with_options_typed<ExpectedValue>(
-        this: &KVNamespace,
+        this: &KvNamespace,
         key: impl ::wasm_bindgen::JsStringLike,
-        options: &KVNamespaceGetOptions,
+        options: &KvNamespaceGetOptions,
     ) -> Promise<Option<ExpectedValue>, crate::Error>
     where
         Option<ExpectedValue>: ::wasm_bindgen::convert::FromWasmAbi,
         ExpectedValue: 'static;
     #[wasm_bindgen(method, catch, js_name = "get")]
     fn __get_json_with_slice_typed<ExpectedValue>(
-        this: &KVNamespace,
+        this: &KvNamespace,
         key: &[impl ::wasm_bindgen::JsStringLike],
         r#type: impl ::wasm_bindgen::JsStringLike,
     ) -> Promise<Map<JsString, JsNullable<ExpectedValue>>, crate::Error>
@@ -7229,306 +7478,306 @@ extern "C" {
         ExpectedValue: 'static;
     #[wasm_bindgen(method, catch, js_name = "get")]
     fn __get_json_with_slice_and_options_typed<ExpectedValue>(
-        this: &KVNamespace,
+        this: &KvNamespace,
         key: &[impl ::wasm_bindgen::JsStringLike],
-        options: &KVNamespaceGetOptions,
+        options: &KvNamespaceGetOptions,
     ) -> Promise<Map<JsString, JsNullable<ExpectedValue>>, crate::Error>
     where
         ExpectedValue: 'static;
     #[wasm_bindgen(method, catch)]
-    pub fn list(this: &KVNamespace) -> Promise<KVNamespaceListResult, crate::Error>;
+    pub fn list(this: &KvNamespace) -> Promise<KvNamespaceListResult, crate::Error>;
     #[wasm_bindgen(method, catch, js_name = "list")]
     pub fn list_with_options(
-        this: &KVNamespace,
-        options: &KVNamespaceListOptions,
-    ) -> Promise<KVNamespaceListResult, crate::Error>;
+        this: &KvNamespace,
+        options: &KvNamespaceListOptions,
+    ) -> Promise<KvNamespaceListResult, crate::Error>;
     #[wasm_bindgen(method, catch, js_name = "list")]
     pub fn list_typed<Metadata>(
-        this: &KVNamespace,
-    ) -> Promise<KVNamespaceListResult<Metadata>, crate::Error>
+        this: &KvNamespace,
+    ) -> Promise<KvNamespaceListResult<Metadata>, crate::Error>
     where
         Metadata: 'static;
     #[wasm_bindgen(method, catch, js_name = "list")]
     pub fn list_with_options_typed<Metadata>(
-        this: &KVNamespace,
-        options: &KVNamespaceListOptions,
-    ) -> Promise<KVNamespaceListResult<Metadata>, crate::Error>
+        this: &KvNamespace,
+        options: &KvNamespaceListOptions,
+    ) -> Promise<KvNamespaceListResult<Metadata>, crate::Error>
     where
         Metadata: 'static;
     #[wasm_bindgen(method, catch)]
     pub fn put(
-        this: &KVNamespace,
+        this: &KvNamespace,
         key: impl ::wasm_bindgen::JsStringLike,
         value: impl ::wasm_bindgen::JsStringLike,
     ) -> Promise<(), crate::Error>;
     #[wasm_bindgen(method, catch, js_name = "put")]
     pub fn put_with_buffer(
-        this: &KVNamespace,
+        this: &KvNamespace,
         key: impl ::wasm_bindgen::JsStringLike,
         #[wasm_bindgen(slice = "view")] value: impl ::js_sys::BufferSourceLike,
     ) -> Promise<(), crate::Error>;
     #[wasm_bindgen(method, catch, js_name = "put")]
     pub fn put_with_readable_stream<R>(
-        this: &KVNamespace,
+        this: &KvNamespace,
         key: impl ::wasm_bindgen::JsStringLike,
         value: &ReadableStream<R>,
     ) -> Promise<(), crate::Error>;
     #[wasm_bindgen(method, catch, js_name = "put")]
     pub fn put_with_options(
-        this: &KVNamespace,
+        this: &KvNamespace,
         key: impl ::wasm_bindgen::JsStringLike,
         value: impl ::wasm_bindgen::JsStringLike,
-        options: &KVNamespacePutOptions,
+        options: &KvNamespacePutOptions,
     ) -> Promise<(), crate::Error>;
     #[wasm_bindgen(method, catch, js_name = "put")]
     pub fn put_with_buffer_and_options(
-        this: &KVNamespace,
+        this: &KvNamespace,
         key: impl ::wasm_bindgen::JsStringLike,
         #[wasm_bindgen(slice = "view")] value: impl ::js_sys::BufferSourceLike,
-        options: &KVNamespacePutOptions,
+        options: &KvNamespacePutOptions,
     ) -> Promise<(), crate::Error>;
     #[wasm_bindgen(method, catch, js_name = "put")]
     pub fn put_with_readable_stream_and_options<R>(
-        this: &KVNamespace,
+        this: &KvNamespace,
         key: impl ::wasm_bindgen::JsStringLike,
         value: &ReadableStream<R>,
-        options: &KVNamespacePutOptions,
+        options: &KvNamespacePutOptions,
     ) -> Promise<(), crate::Error>;
     #[wasm_bindgen(method, catch, js_name = "getWithMetadata")]
     pub fn get_with_metadata(
-        this: &KVNamespace,
+        this: &KvNamespace,
         key: impl ::wasm_bindgen::JsStringLike,
-    ) -> Promise<KVNamespaceGetWithMetadataResult<String>, crate::Error>;
+    ) -> Promise<KvNamespaceGetWithMetadataResult<String>, crate::Error>;
     #[wasm_bindgen(method, catch, js_name = "getWithMetadata")]
     pub fn get_with_metadata_js_string(
-        this: &KVNamespace,
+        this: &KvNamespace,
         key: impl ::wasm_bindgen::JsStringLike,
-    ) -> Promise<KVNamespaceGetWithMetadataResult<JsString>, crate::Error>;
+    ) -> Promise<KvNamespaceGetWithMetadataResult<JsString>, crate::Error>;
     #[wasm_bindgen(method, catch, js_name = "getWithMetadata")]
     pub fn get_with_metadata_with_options(
-        this: &KVNamespace,
+        this: &KvNamespace,
         key: impl ::wasm_bindgen::JsStringLike,
         options: &PartialKvNamespaceGetOptionsUndefined,
-    ) -> Promise<KVNamespaceGetWithMetadataResult<String>, crate::Error>;
+    ) -> Promise<KvNamespaceGetWithMetadataResult<String>, crate::Error>;
     #[wasm_bindgen(method, catch, js_name = "getWithMetadata")]
     pub fn get_with_metadata_with_options_js_string(
-        this: &KVNamespace,
+        this: &KvNamespace,
         key: impl ::wasm_bindgen::JsStringLike,
         options: &PartialKvNamespaceGetOptionsUndefined,
-    ) -> Promise<KVNamespaceGetWithMetadataResult<JsString>, crate::Error>;
+    ) -> Promise<KvNamespaceGetWithMetadataResult<JsString>, crate::Error>;
     #[wasm_bindgen(method, catch, js_name = "getWithMetadata")]
     pub fn get_with_metadata_with_slice(
-        this: &KVNamespace,
+        this: &KvNamespace,
         key: &[impl ::wasm_bindgen::JsStringLike],
-    ) -> Promise<Map<JsString, KVNamespaceGetWithMetadataResult<String>>, crate::Error>;
+    ) -> Promise<Map<JsString, KvNamespaceGetWithMetadataResult<String>>, crate::Error>;
     #[wasm_bindgen(method, catch, js_name = "getWithMetadata")]
     pub fn get_with_metadata_with_slice_and_options(
-        this: &KVNamespace,
+        this: &KvNamespace,
         key: &[impl ::wasm_bindgen::JsStringLike],
         options: &PartialKvNamespaceGetOptionsUndefined,
-    ) -> Promise<Map<JsString, KVNamespaceGetWithMetadataResult<String>>, crate::Error>;
+    ) -> Promise<Map<JsString, KvNamespaceGetWithMetadataResult<String>>, crate::Error>;
     #[wasm_bindgen(method, catch, js_name = "getWithMetadata")]
     fn __get_with_metadata_text(
-        this: &KVNamespace,
+        this: &KvNamespace,
         key: impl ::wasm_bindgen::JsStringLike,
         r#type: impl ::wasm_bindgen::JsStringLike,
-    ) -> Promise<KVNamespaceGetWithMetadataResult<String>, crate::Error>;
+    ) -> Promise<KvNamespaceGetWithMetadataResult<String>, crate::Error>;
     #[wasm_bindgen(method, catch, js_name = "getWithMetadata")]
     fn __get_with_metadata_text_js_string(
-        this: &KVNamespace,
+        this: &KvNamespace,
         key: impl ::wasm_bindgen::JsStringLike,
         r#type: impl ::wasm_bindgen::JsStringLike,
-    ) -> Promise<KVNamespaceGetWithMetadataResult<JsString>, crate::Error>;
+    ) -> Promise<KvNamespaceGetWithMetadataResult<JsString>, crate::Error>;
     #[wasm_bindgen(method, catch, js_name = "getWithMetadata")]
     fn __get_with_metadata_text_with_options(
-        this: &KVNamespace,
+        this: &KvNamespace,
         key: impl ::wasm_bindgen::JsStringLike,
-        options: &KVNamespaceGetOptions,
-    ) -> Promise<KVNamespaceGetWithMetadataResult<String>, crate::Error>;
+        options: &KvNamespaceGetOptions,
+    ) -> Promise<KvNamespaceGetWithMetadataResult<String>, crate::Error>;
     #[wasm_bindgen(method, catch, js_name = "getWithMetadata")]
     fn __get_with_metadata_text_with_options_js_string(
-        this: &KVNamespace,
+        this: &KvNamespace,
         key: impl ::wasm_bindgen::JsStringLike,
-        options: &KVNamespaceGetOptions,
-    ) -> Promise<KVNamespaceGetWithMetadataResult<JsString>, crate::Error>;
+        options: &KvNamespaceGetOptions,
+    ) -> Promise<KvNamespaceGetWithMetadataResult<JsString>, crate::Error>;
     #[wasm_bindgen(method, catch, js_name = "getWithMetadata")]
     fn __get_with_metadata_text_with_slice(
-        this: &KVNamespace,
+        this: &KvNamespace,
         key: &[impl ::wasm_bindgen::JsStringLike],
         r#type: impl ::wasm_bindgen::JsStringLike,
-    ) -> Promise<Map<JsString, KVNamespaceGetWithMetadataResult<String>>, crate::Error>;
+    ) -> Promise<Map<JsString, KvNamespaceGetWithMetadataResult<String>>, crate::Error>;
     #[wasm_bindgen(method, catch, js_name = "getWithMetadata")]
     fn __get_with_metadata_text_with_slice_and_options(
-        this: &KVNamespace,
+        this: &KvNamespace,
         key: &[impl ::wasm_bindgen::JsStringLike],
-        options: &KVNamespaceGetOptions,
-    ) -> Promise<Map<JsString, KVNamespaceGetWithMetadataResult<String>>, crate::Error>;
+        options: &KvNamespaceGetOptions,
+    ) -> Promise<Map<JsString, KvNamespaceGetWithMetadataResult<String>>, crate::Error>;
     #[wasm_bindgen(method, catch, js_name = "getWithMetadata")]
     fn __get_with_metadata_json(
-        this: &KVNamespace,
+        this: &KvNamespace,
         key: impl ::wasm_bindgen::JsStringLike,
         r#type: impl ::wasm_bindgen::JsStringLike,
-    ) -> Promise<KVNamespaceGetWithMetadataResult, crate::Error>;
+    ) -> Promise<KvNamespaceGetWithMetadataResult, crate::Error>;
     #[wasm_bindgen(method, catch, js_name = "getWithMetadata")]
     fn __get_with_metadata_json_with_options(
-        this: &KVNamespace,
+        this: &KvNamespace,
         key: impl ::wasm_bindgen::JsStringLike,
-        options: &KVNamespaceGetOptions,
-    ) -> Promise<KVNamespaceGetWithMetadataResult, crate::Error>;
+        options: &KvNamespaceGetOptions,
+    ) -> Promise<KvNamespaceGetWithMetadataResult, crate::Error>;
     #[wasm_bindgen(method, catch, js_name = "getWithMetadata")]
     fn __get_with_metadata_json_with_slice(
-        this: &KVNamespace,
+        this: &KvNamespace,
         key: &[impl ::wasm_bindgen::JsStringLike],
         r#type: impl ::wasm_bindgen::JsStringLike,
-    ) -> Promise<Map<JsString, KVNamespaceGetWithMetadataResult>, crate::Error>;
+    ) -> Promise<Map<JsString, KvNamespaceGetWithMetadataResult>, crate::Error>;
     #[wasm_bindgen(method, catch, js_name = "getWithMetadata")]
     fn __get_with_metadata_json_with_slice_and_options(
-        this: &KVNamespace,
+        this: &KvNamespace,
         key: &[impl ::wasm_bindgen::JsStringLike],
-        options: &KVNamespaceGetOptions,
-    ) -> Promise<Map<JsString, KVNamespaceGetWithMetadataResult>, crate::Error>;
+        options: &KvNamespaceGetOptions,
+    ) -> Promise<Map<JsString, KvNamespaceGetWithMetadataResult>, crate::Error>;
     #[wasm_bindgen(method, catch, js_name = "getWithMetadata")]
     fn __get_with_metadata_array_buffer(
-        this: &KVNamespace,
+        this: &KvNamespace,
         key: impl ::wasm_bindgen::JsStringLike,
         r#type: impl ::wasm_bindgen::JsStringLike,
-    ) -> Promise<KVNamespaceGetWithMetadataResult<ArrayBuffer>, crate::Error>;
+    ) -> Promise<KvNamespaceGetWithMetadataResult<ArrayBuffer>, crate::Error>;
     #[wasm_bindgen(method, catch, js_name = "getWithMetadata")]
     fn __get_with_metadata_array_buffer_with_options(
-        this: &KVNamespace,
+        this: &KvNamespace,
         key: impl ::wasm_bindgen::JsStringLike,
-        options: &KVNamespaceGetOptions,
-    ) -> Promise<KVNamespaceGetWithMetadataResult<ArrayBuffer>, crate::Error>;
+        options: &KvNamespaceGetOptions,
+    ) -> Promise<KvNamespaceGetWithMetadataResult<ArrayBuffer>, crate::Error>;
     #[wasm_bindgen(method, catch, js_name = "getWithMetadata")]
     fn __get_with_metadata_stream(
-        this: &KVNamespace,
+        this: &KvNamespace,
         key: impl ::wasm_bindgen::JsStringLike,
         r#type: impl ::wasm_bindgen::JsStringLike,
-    ) -> Promise<KVNamespaceGetWithMetadataResult<ReadableStream>, crate::Error>;
+    ) -> Promise<KvNamespaceGetWithMetadataResult<ReadableStream>, crate::Error>;
     #[wasm_bindgen(method, catch, js_name = "getWithMetadata")]
     fn __get_with_metadata_stream_with_options(
-        this: &KVNamespace,
+        this: &KvNamespace,
         key: impl ::wasm_bindgen::JsStringLike,
-        options: &KVNamespaceGetOptions,
-    ) -> Promise<KVNamespaceGetWithMetadataResult<ReadableStream>, crate::Error>;
+        options: &KvNamespaceGetOptions,
+    ) -> Promise<KvNamespaceGetWithMetadataResult<ReadableStream>, crate::Error>;
     #[wasm_bindgen(method, catch, js_name = "getWithMetadata")]
     pub fn get_with_metadata_typed<Metadata>(
-        this: &KVNamespace,
+        this: &KvNamespace,
         key: impl ::wasm_bindgen::JsStringLike,
-    ) -> Promise<KVNamespaceGetWithMetadataResult<String, Metadata>, crate::Error>
+    ) -> Promise<KvNamespaceGetWithMetadataResult<String, Metadata>, crate::Error>
     where
         Metadata: 'static;
     #[wasm_bindgen(method, catch, js_name = "getWithMetadata")]
     pub fn get_with_metadata_typed_js_string<Metadata>(
-        this: &KVNamespace,
+        this: &KvNamespace,
         key: impl ::wasm_bindgen::JsStringLike,
-    ) -> Promise<KVNamespaceGetWithMetadataResult<JsString, Metadata>, crate::Error>
+    ) -> Promise<KvNamespaceGetWithMetadataResult<JsString, Metadata>, crate::Error>
     where
         Metadata: 'static;
     #[wasm_bindgen(method, catch, js_name = "getWithMetadata")]
     pub fn get_with_metadata_with_options_typed<Metadata>(
-        this: &KVNamespace,
+        this: &KvNamespace,
         key: impl ::wasm_bindgen::JsStringLike,
         options: &PartialKvNamespaceGetOptionsUndefined,
-    ) -> Promise<KVNamespaceGetWithMetadataResult<String, Metadata>, crate::Error>
+    ) -> Promise<KvNamespaceGetWithMetadataResult<String, Metadata>, crate::Error>
     where
         Metadata: 'static;
     #[wasm_bindgen(method, catch, js_name = "getWithMetadata")]
     pub fn get_with_metadata_with_options_typed_js_string<Metadata>(
-        this: &KVNamespace,
+        this: &KvNamespace,
         key: impl ::wasm_bindgen::JsStringLike,
         options: &PartialKvNamespaceGetOptionsUndefined,
-    ) -> Promise<KVNamespaceGetWithMetadataResult<JsString, Metadata>, crate::Error>
+    ) -> Promise<KvNamespaceGetWithMetadataResult<JsString, Metadata>, crate::Error>
     where
         Metadata: 'static;
     #[wasm_bindgen(method, catch, js_name = "getWithMetadata")]
     pub fn get_with_metadata_with_slice_typed<Metadata>(
-        this: &KVNamespace,
+        this: &KvNamespace,
         key: &[impl ::wasm_bindgen::JsStringLike],
-    ) -> Promise<Map<JsString, KVNamespaceGetWithMetadataResult<String, Metadata>>, crate::Error>
+    ) -> Promise<Map<JsString, KvNamespaceGetWithMetadataResult<String, Metadata>>, crate::Error>
     where
         Metadata: 'static;
     #[wasm_bindgen(method, catch, js_name = "getWithMetadata")]
     pub fn get_with_metadata_with_slice_and_options_typed<Metadata>(
-        this: &KVNamespace,
+        this: &KvNamespace,
         key: &[impl ::wasm_bindgen::JsStringLike],
         options: &PartialKvNamespaceGetOptionsUndefined,
-    ) -> Promise<Map<JsString, KVNamespaceGetWithMetadataResult<String, Metadata>>, crate::Error>
+    ) -> Promise<Map<JsString, KvNamespaceGetWithMetadataResult<String, Metadata>>, crate::Error>
     where
         Metadata: 'static;
     #[wasm_bindgen(method, catch, js_name = "getWithMetadata")]
     fn __get_with_metadata_text_typed<Metadata>(
-        this: &KVNamespace,
+        this: &KvNamespace,
         key: impl ::wasm_bindgen::JsStringLike,
         r#type: impl ::wasm_bindgen::JsStringLike,
-    ) -> Promise<KVNamespaceGetWithMetadataResult<String, Metadata>, crate::Error>
+    ) -> Promise<KvNamespaceGetWithMetadataResult<String, Metadata>, crate::Error>
     where
         Metadata: 'static;
     #[wasm_bindgen(method, catch, js_name = "getWithMetadata")]
     fn __get_with_metadata_text_typed_js_string<Metadata>(
-        this: &KVNamespace,
+        this: &KvNamespace,
         key: impl ::wasm_bindgen::JsStringLike,
         r#type: impl ::wasm_bindgen::JsStringLike,
-    ) -> Promise<KVNamespaceGetWithMetadataResult<JsString, Metadata>, crate::Error>
+    ) -> Promise<KvNamespaceGetWithMetadataResult<JsString, Metadata>, crate::Error>
     where
         Metadata: 'static;
     #[wasm_bindgen(method, catch, js_name = "getWithMetadata")]
     fn __get_with_metadata_text_with_options_typed<Metadata>(
-        this: &KVNamespace,
+        this: &KvNamespace,
         key: impl ::wasm_bindgen::JsStringLike,
-        options: &KVNamespaceGetOptions,
-    ) -> Promise<KVNamespaceGetWithMetadataResult<String, Metadata>, crate::Error>
+        options: &KvNamespaceGetOptions,
+    ) -> Promise<KvNamespaceGetWithMetadataResult<String, Metadata>, crate::Error>
     where
         Metadata: 'static;
     #[wasm_bindgen(method, catch, js_name = "getWithMetadata")]
     fn __get_with_metadata_text_with_options_typed_js_string<Metadata>(
-        this: &KVNamespace,
+        this: &KvNamespace,
         key: impl ::wasm_bindgen::JsStringLike,
-        options: &KVNamespaceGetOptions,
-    ) -> Promise<KVNamespaceGetWithMetadataResult<JsString, Metadata>, crate::Error>
+        options: &KvNamespaceGetOptions,
+    ) -> Promise<KvNamespaceGetWithMetadataResult<JsString, Metadata>, crate::Error>
     where
         Metadata: 'static;
     #[wasm_bindgen(method, catch, js_name = "getWithMetadata")]
     fn __get_with_metadata_text_with_slice_typed<Metadata>(
-        this: &KVNamespace,
+        this: &KvNamespace,
         key: &[impl ::wasm_bindgen::JsStringLike],
         r#type: impl ::wasm_bindgen::JsStringLike,
-    ) -> Promise<Map<JsString, KVNamespaceGetWithMetadataResult<String, Metadata>>, crate::Error>
+    ) -> Promise<Map<JsString, KvNamespaceGetWithMetadataResult<String, Metadata>>, crate::Error>
     where
         Metadata: 'static;
     #[wasm_bindgen(method, catch, js_name = "getWithMetadata")]
     fn __get_with_metadata_text_with_slice_and_options_typed<Metadata>(
-        this: &KVNamespace,
+        this: &KvNamespace,
         key: &[impl ::wasm_bindgen::JsStringLike],
-        options: &KVNamespaceGetOptions,
-    ) -> Promise<Map<JsString, KVNamespaceGetWithMetadataResult<String, Metadata>>, crate::Error>
+        options: &KvNamespaceGetOptions,
+    ) -> Promise<Map<JsString, KvNamespaceGetWithMetadataResult<String, Metadata>>, crate::Error>
     where
         Metadata: 'static;
     #[wasm_bindgen(method, catch, js_name = "getWithMetadata")]
     fn __get_with_metadata_json_typed<ExpectedValue, Metadata>(
-        this: &KVNamespace,
+        this: &KvNamespace,
         key: impl ::wasm_bindgen::JsStringLike,
         r#type: impl ::wasm_bindgen::JsStringLike,
-    ) -> Promise<KVNamespaceGetWithMetadataResult<ExpectedValue, Metadata>, crate::Error>
+    ) -> Promise<KvNamespaceGetWithMetadataResult<ExpectedValue, Metadata>, crate::Error>
     where
         ExpectedValue: 'static,
         Metadata: 'static;
     #[wasm_bindgen(method, catch, js_name = "getWithMetadata")]
     fn __get_with_metadata_json_with_options_typed<ExpectedValue, Metadata>(
-        this: &KVNamespace,
+        this: &KvNamespace,
         key: impl ::wasm_bindgen::JsStringLike,
-        options: &KVNamespaceGetOptions,
-    ) -> Promise<KVNamespaceGetWithMetadataResult<ExpectedValue, Metadata>, crate::Error>
+        options: &KvNamespaceGetOptions,
+    ) -> Promise<KvNamespaceGetWithMetadataResult<ExpectedValue, Metadata>, crate::Error>
     where
         ExpectedValue: 'static,
         Metadata: 'static;
     #[wasm_bindgen(method, catch, js_name = "getWithMetadata")]
     fn __get_with_metadata_json_with_slice_typed<ExpectedValue, Metadata>(
-        this: &KVNamespace,
+        this: &KvNamespace,
         key: &[impl ::wasm_bindgen::JsStringLike],
         r#type: impl ::wasm_bindgen::JsStringLike,
     ) -> Promise<
-        Map<JsString, KVNamespaceGetWithMetadataResult<ExpectedValue, Metadata>>,
+        Map<JsString, KvNamespaceGetWithMetadataResult<ExpectedValue, Metadata>>,
         crate::Error,
     >
     where
@@ -7536,11 +7785,11 @@ extern "C" {
         Metadata: 'static;
     #[wasm_bindgen(method, catch, js_name = "getWithMetadata")]
     fn __get_with_metadata_json_with_slice_and_options_typed<ExpectedValue, Metadata>(
-        this: &KVNamespace,
+        this: &KvNamespace,
         key: &[impl ::wasm_bindgen::JsStringLike],
-        options: &KVNamespaceGetOptions,
+        options: &KvNamespaceGetOptions,
     ) -> Promise<
-        Map<JsString, KVNamespaceGetWithMetadataResult<ExpectedValue, Metadata>>,
+        Map<JsString, KvNamespaceGetWithMetadataResult<ExpectedValue, Metadata>>,
         crate::Error,
     >
     where
@@ -7548,43 +7797,43 @@ extern "C" {
         Metadata: 'static;
     #[wasm_bindgen(method, catch, js_name = "getWithMetadata")]
     fn __get_with_metadata_array_buffer_typed<Metadata>(
-        this: &KVNamespace,
+        this: &KvNamespace,
         key: impl ::wasm_bindgen::JsStringLike,
         r#type: impl ::wasm_bindgen::JsStringLike,
-    ) -> Promise<KVNamespaceGetWithMetadataResult<ArrayBuffer, Metadata>, crate::Error>
+    ) -> Promise<KvNamespaceGetWithMetadataResult<ArrayBuffer, Metadata>, crate::Error>
     where
         Metadata: 'static;
     #[wasm_bindgen(method, catch, js_name = "getWithMetadata")]
     fn __get_with_metadata_array_buffer_with_options_typed<Metadata>(
-        this: &KVNamespace,
+        this: &KvNamespace,
         key: impl ::wasm_bindgen::JsStringLike,
-        options: &KVNamespaceGetOptions,
-    ) -> Promise<KVNamespaceGetWithMetadataResult<ArrayBuffer, Metadata>, crate::Error>
+        options: &KvNamespaceGetOptions,
+    ) -> Promise<KvNamespaceGetWithMetadataResult<ArrayBuffer, Metadata>, crate::Error>
     where
         Metadata: 'static;
     #[wasm_bindgen(method, catch, js_name = "getWithMetadata")]
     fn __get_with_metadata_stream_typed<Metadata>(
-        this: &KVNamespace,
+        this: &KvNamespace,
         key: impl ::wasm_bindgen::JsStringLike,
         r#type: impl ::wasm_bindgen::JsStringLike,
-    ) -> Promise<KVNamespaceGetWithMetadataResult<ReadableStream, Metadata>, crate::Error>
+    ) -> Promise<KvNamespaceGetWithMetadataResult<ReadableStream, Metadata>, crate::Error>
     where
         Metadata: 'static;
     #[wasm_bindgen(method, catch, js_name = "getWithMetadata")]
     fn __get_with_metadata_stream_with_options_typed<Metadata>(
-        this: &KVNamespace,
+        this: &KvNamespace,
         key: impl ::wasm_bindgen::JsStringLike,
-        options: &KVNamespaceGetOptions,
-    ) -> Promise<KVNamespaceGetWithMetadataResult<ReadableStream, Metadata>, crate::Error>
+        options: &KvNamespaceGetOptions,
+    ) -> Promise<KvNamespaceGetWithMetadataResult<ReadableStream, Metadata>, crate::Error>
     where
         Metadata: 'static;
     #[wasm_bindgen(method, catch)]
     pub fn delete(
-        this: &KVNamespace,
+        this: &KvNamespace,
         key: impl ::wasm_bindgen::JsStringLike,
     ) -> Promise<(), crate::Error>;
 }
-impl KVNamespace {
+impl KvNamespace {
     pub fn get_text(
         &self,
         key: impl ::wasm_bindgen::JsStringLike,
@@ -7600,7 +7849,7 @@ impl KVNamespace {
     pub fn get_text_with_options(
         &self,
         key: impl ::wasm_bindgen::JsStringLike,
-        options: &KVNamespaceGetOptions,
+        options: &KvNamespaceGetOptions,
     ) -> Promise<Option<String>, crate::Error> {
         let options: ::js_sys::Object = ::js_sys::Object::assign(
             &::js_sys::Object::new(),
@@ -7616,7 +7865,7 @@ impl KVNamespace {
     pub fn get_text_with_options_js_string(
         &self,
         key: impl ::wasm_bindgen::JsStringLike,
-        options: &KVNamespaceGetOptions,
+        options: &KvNamespaceGetOptions,
     ) -> Promise<Option<JsString>, crate::Error> {
         let options: ::js_sys::Object = ::js_sys::Object::assign(
             &::js_sys::Object::new(),
@@ -7638,7 +7887,7 @@ impl KVNamespace {
     pub fn get_text_with_slice_and_options(
         &self,
         key: &[impl ::wasm_bindgen::JsStringLike],
-        options: &KVNamespaceGetOptions,
+        options: &KvNamespaceGetOptions,
     ) -> Promise<Map<JsString, JsNullable<JsString>>, crate::Error> {
         let options: ::js_sys::Object = ::js_sys::Object::assign(
             &::js_sys::Object::new(),
@@ -7660,7 +7909,7 @@ impl KVNamespace {
     pub fn get_json_with_options(
         &self,
         key: impl ::wasm_bindgen::JsStringLike,
-        options: &KVNamespaceGetOptions,
+        options: &KvNamespaceGetOptions,
     ) -> Promise<JsValue, crate::Error> {
         let options: ::js_sys::Object = ::js_sys::Object::assign(
             &::js_sys::Object::new(),
@@ -7682,7 +7931,7 @@ impl KVNamespace {
     pub fn get_json_with_slice_and_options(
         &self,
         key: &[impl ::wasm_bindgen::JsStringLike],
-        options: &KVNamespaceGetOptions,
+        options: &KvNamespaceGetOptions,
     ) -> Promise<Map<JsString, JsValue>, crate::Error> {
         let options: ::js_sys::Object = ::js_sys::Object::assign(
             &::js_sys::Object::new(),
@@ -7704,7 +7953,7 @@ impl KVNamespace {
     pub fn get_array_buffer_with_options(
         &self,
         key: impl ::wasm_bindgen::JsStringLike,
-        options: &KVNamespaceGetOptions,
+        options: &KvNamespaceGetOptions,
     ) -> Promise<Option<ArrayBuffer>, crate::Error> {
         let options: ::js_sys::Object = ::js_sys::Object::assign(
             &::js_sys::Object::new(),
@@ -7726,7 +7975,7 @@ impl KVNamespace {
     pub fn get_stream_with_options(
         &self,
         key: impl ::wasm_bindgen::JsStringLike,
-        options: &KVNamespaceGetOptions,
+        options: &KvNamespaceGetOptions,
     ) -> Promise<Option<ReadableStream>, crate::Error> {
         let options: ::js_sys::Object = ::js_sys::Object::assign(
             &::js_sys::Object::new(),
@@ -7752,7 +8001,7 @@ impl KVNamespace {
     pub fn get_json_with_options_typed<ExpectedValue>(
         &self,
         key: impl ::wasm_bindgen::JsStringLike,
-        options: &KVNamespaceGetOptions,
+        options: &KvNamespaceGetOptions,
     ) -> Promise<Option<ExpectedValue>, crate::Error>
     where
         Option<ExpectedValue>: ::wasm_bindgen::convert::FromWasmAbi,
@@ -7781,7 +8030,7 @@ impl KVNamespace {
     pub fn get_json_with_slice_and_options_typed<ExpectedValue>(
         &self,
         key: &[impl ::wasm_bindgen::JsStringLike],
-        options: &KVNamespaceGetOptions,
+        options: &KvNamespaceGetOptions,
     ) -> Promise<Map<JsString, JsNullable<ExpectedValue>>, crate::Error>
     where
         ExpectedValue: 'static,
@@ -7803,20 +8052,20 @@ impl KVNamespace {
     pub fn get_with_metadata_text(
         &self,
         key: impl ::wasm_bindgen::JsStringLike,
-    ) -> Promise<KVNamespaceGetWithMetadataResult<String>, crate::Error> {
+    ) -> Promise<KvNamespaceGetWithMetadataResult<String>, crate::Error> {
         self.__get_with_metadata_text(key, "text")
     }
     pub fn get_with_metadata_text_js_string(
         &self,
         key: impl ::wasm_bindgen::JsStringLike,
-    ) -> Promise<KVNamespaceGetWithMetadataResult<JsString>, crate::Error> {
+    ) -> Promise<KvNamespaceGetWithMetadataResult<JsString>, crate::Error> {
         self.__get_with_metadata_text_js_string(key, "text")
     }
     pub fn get_with_metadata_text_with_options(
         &self,
         key: impl ::wasm_bindgen::JsStringLike,
-        options: &KVNamespaceGetOptions,
-    ) -> Promise<KVNamespaceGetWithMetadataResult<String>, crate::Error> {
+        options: &KvNamespaceGetOptions,
+    ) -> Promise<KvNamespaceGetWithMetadataResult<String>, crate::Error> {
         let options: ::js_sys::Object = ::js_sys::Object::assign(
             &::js_sys::Object::new(),
             ::wasm_bindgen::JsCast::unchecked_ref(options),
@@ -7834,8 +8083,8 @@ impl KVNamespace {
     pub fn get_with_metadata_text_with_options_js_string(
         &self,
         key: impl ::wasm_bindgen::JsStringLike,
-        options: &KVNamespaceGetOptions,
-    ) -> Promise<KVNamespaceGetWithMetadataResult<JsString>, crate::Error> {
+        options: &KvNamespaceGetOptions,
+    ) -> Promise<KvNamespaceGetWithMetadataResult<JsString>, crate::Error> {
         let options: ::js_sys::Object = ::js_sys::Object::assign(
             &::js_sys::Object::new(),
             ::wasm_bindgen::JsCast::unchecked_ref(options),
@@ -7853,14 +8102,14 @@ impl KVNamespace {
     pub fn get_with_metadata_text_with_slice(
         &self,
         key: &[impl ::wasm_bindgen::JsStringLike],
-    ) -> Promise<Map<JsString, KVNamespaceGetWithMetadataResult<String>>, crate::Error> {
+    ) -> Promise<Map<JsString, KvNamespaceGetWithMetadataResult<String>>, crate::Error> {
         self.__get_with_metadata_text_with_slice(key, "text")
     }
     pub fn get_with_metadata_text_with_slice_and_options(
         &self,
         key: &[impl ::wasm_bindgen::JsStringLike],
-        options: &KVNamespaceGetOptions,
-    ) -> Promise<Map<JsString, KVNamespaceGetWithMetadataResult<String>>, crate::Error> {
+        options: &KvNamespaceGetOptions,
+    ) -> Promise<Map<JsString, KvNamespaceGetWithMetadataResult<String>>, crate::Error> {
         let options: ::js_sys::Object = ::js_sys::Object::assign(
             &::js_sys::Object::new(),
             ::wasm_bindgen::JsCast::unchecked_ref(options),
@@ -7878,14 +8127,14 @@ impl KVNamespace {
     pub fn get_with_metadata_json(
         &self,
         key: impl ::wasm_bindgen::JsStringLike,
-    ) -> Promise<KVNamespaceGetWithMetadataResult, crate::Error> {
+    ) -> Promise<KvNamespaceGetWithMetadataResult, crate::Error> {
         self.__get_with_metadata_json(key, "json")
     }
     pub fn get_with_metadata_json_with_options(
         &self,
         key: impl ::wasm_bindgen::JsStringLike,
-        options: &KVNamespaceGetOptions,
-    ) -> Promise<KVNamespaceGetWithMetadataResult, crate::Error> {
+        options: &KvNamespaceGetOptions,
+    ) -> Promise<KvNamespaceGetWithMetadataResult, crate::Error> {
         let options: ::js_sys::Object = ::js_sys::Object::assign(
             &::js_sys::Object::new(),
             ::wasm_bindgen::JsCast::unchecked_ref(options),
@@ -7903,14 +8152,14 @@ impl KVNamespace {
     pub fn get_with_metadata_json_with_slice(
         &self,
         key: &[impl ::wasm_bindgen::JsStringLike],
-    ) -> Promise<Map<JsString, KVNamespaceGetWithMetadataResult>, crate::Error> {
+    ) -> Promise<Map<JsString, KvNamespaceGetWithMetadataResult>, crate::Error> {
         self.__get_with_metadata_json_with_slice(key, "json")
     }
     pub fn get_with_metadata_json_with_slice_and_options(
         &self,
         key: &[impl ::wasm_bindgen::JsStringLike],
-        options: &KVNamespaceGetOptions,
-    ) -> Promise<Map<JsString, KVNamespaceGetWithMetadataResult>, crate::Error> {
+        options: &KvNamespaceGetOptions,
+    ) -> Promise<Map<JsString, KvNamespaceGetWithMetadataResult>, crate::Error> {
         let options: ::js_sys::Object = ::js_sys::Object::assign(
             &::js_sys::Object::new(),
             ::wasm_bindgen::JsCast::unchecked_ref(options),
@@ -7928,14 +8177,14 @@ impl KVNamespace {
     pub fn get_with_metadata_array_buffer(
         &self,
         key: impl ::wasm_bindgen::JsStringLike,
-    ) -> Promise<KVNamespaceGetWithMetadataResult<ArrayBuffer>, crate::Error> {
+    ) -> Promise<KvNamespaceGetWithMetadataResult<ArrayBuffer>, crate::Error> {
         self.__get_with_metadata_array_buffer(key, "arrayBuffer")
     }
     pub fn get_with_metadata_array_buffer_with_options(
         &self,
         key: impl ::wasm_bindgen::JsStringLike,
-        options: &KVNamespaceGetOptions,
-    ) -> Promise<KVNamespaceGetWithMetadataResult<ArrayBuffer>, crate::Error> {
+        options: &KvNamespaceGetOptions,
+    ) -> Promise<KvNamespaceGetWithMetadataResult<ArrayBuffer>, crate::Error> {
         let options: ::js_sys::Object = ::js_sys::Object::assign(
             &::js_sys::Object::new(),
             ::wasm_bindgen::JsCast::unchecked_ref(options),
@@ -7953,14 +8202,14 @@ impl KVNamespace {
     pub fn get_with_metadata_stream(
         &self,
         key: impl ::wasm_bindgen::JsStringLike,
-    ) -> Promise<KVNamespaceGetWithMetadataResult<ReadableStream>, crate::Error> {
+    ) -> Promise<KvNamespaceGetWithMetadataResult<ReadableStream>, crate::Error> {
         self.__get_with_metadata_stream(key, "stream")
     }
     pub fn get_with_metadata_stream_with_options(
         &self,
         key: impl ::wasm_bindgen::JsStringLike,
-        options: &KVNamespaceGetOptions,
-    ) -> Promise<KVNamespaceGetWithMetadataResult<ReadableStream>, crate::Error> {
+        options: &KvNamespaceGetOptions,
+    ) -> Promise<KvNamespaceGetWithMetadataResult<ReadableStream>, crate::Error> {
         let options: ::js_sys::Object = ::js_sys::Object::assign(
             &::js_sys::Object::new(),
             ::wasm_bindgen::JsCast::unchecked_ref(options),
@@ -7978,7 +8227,7 @@ impl KVNamespace {
     pub fn get_with_metadata_text_typed<Metadata>(
         &self,
         key: impl ::wasm_bindgen::JsStringLike,
-    ) -> Promise<KVNamespaceGetWithMetadataResult<String, Metadata>, crate::Error>
+    ) -> Promise<KvNamespaceGetWithMetadataResult<String, Metadata>, crate::Error>
     where
         Metadata: 'static,
     {
@@ -7987,7 +8236,7 @@ impl KVNamespace {
     pub fn get_with_metadata_text_typed_js_string<Metadata>(
         &self,
         key: impl ::wasm_bindgen::JsStringLike,
-    ) -> Promise<KVNamespaceGetWithMetadataResult<JsString, Metadata>, crate::Error>
+    ) -> Promise<KvNamespaceGetWithMetadataResult<JsString, Metadata>, crate::Error>
     where
         Metadata: 'static,
     {
@@ -7996,8 +8245,8 @@ impl KVNamespace {
     pub fn get_with_metadata_text_with_options_typed<Metadata>(
         &self,
         key: impl ::wasm_bindgen::JsStringLike,
-        options: &KVNamespaceGetOptions,
-    ) -> Promise<KVNamespaceGetWithMetadataResult<String, Metadata>, crate::Error>
+        options: &KvNamespaceGetOptions,
+    ) -> Promise<KvNamespaceGetWithMetadataResult<String, Metadata>, crate::Error>
     where
         Metadata: 'static,
     {
@@ -8018,8 +8267,8 @@ impl KVNamespace {
     pub fn get_with_metadata_text_with_options_typed_js_string<Metadata>(
         &self,
         key: impl ::wasm_bindgen::JsStringLike,
-        options: &KVNamespaceGetOptions,
-    ) -> Promise<KVNamespaceGetWithMetadataResult<JsString, Metadata>, crate::Error>
+        options: &KvNamespaceGetOptions,
+    ) -> Promise<KvNamespaceGetWithMetadataResult<JsString, Metadata>, crate::Error>
     where
         Metadata: 'static,
     {
@@ -8040,7 +8289,7 @@ impl KVNamespace {
     pub fn get_with_metadata_text_with_slice_typed<Metadata>(
         &self,
         key: &[impl ::wasm_bindgen::JsStringLike],
-    ) -> Promise<Map<JsString, KVNamespaceGetWithMetadataResult<String, Metadata>>, crate::Error>
+    ) -> Promise<Map<JsString, KvNamespaceGetWithMetadataResult<String, Metadata>>, crate::Error>
     where
         Metadata: 'static,
     {
@@ -8049,8 +8298,8 @@ impl KVNamespace {
     pub fn get_with_metadata_text_with_slice_and_options_typed<Metadata>(
         &self,
         key: &[impl ::wasm_bindgen::JsStringLike],
-        options: &KVNamespaceGetOptions,
-    ) -> Promise<Map<JsString, KVNamespaceGetWithMetadataResult<String, Metadata>>, crate::Error>
+        options: &KvNamespaceGetOptions,
+    ) -> Promise<Map<JsString, KvNamespaceGetWithMetadataResult<String, Metadata>>, crate::Error>
     where
         Metadata: 'static,
     {
@@ -8071,7 +8320,7 @@ impl KVNamespace {
     pub fn get_with_metadata_json_typed<ExpectedValue, Metadata>(
         &self,
         key: impl ::wasm_bindgen::JsStringLike,
-    ) -> Promise<KVNamespaceGetWithMetadataResult<ExpectedValue, Metadata>, crate::Error>
+    ) -> Promise<KvNamespaceGetWithMetadataResult<ExpectedValue, Metadata>, crate::Error>
     where
         ExpectedValue: 'static,
         Metadata: 'static,
@@ -8081,8 +8330,8 @@ impl KVNamespace {
     pub fn get_with_metadata_json_with_options_typed<ExpectedValue, Metadata>(
         &self,
         key: impl ::wasm_bindgen::JsStringLike,
-        options: &KVNamespaceGetOptions,
-    ) -> Promise<KVNamespaceGetWithMetadataResult<ExpectedValue, Metadata>, crate::Error>
+        options: &KvNamespaceGetOptions,
+    ) -> Promise<KvNamespaceGetWithMetadataResult<ExpectedValue, Metadata>, crate::Error>
     where
         ExpectedValue: 'static,
         Metadata: 'static,
@@ -8105,7 +8354,7 @@ impl KVNamespace {
         &self,
         key: &[impl ::wasm_bindgen::JsStringLike],
     ) -> Promise<
-        Map<JsString, KVNamespaceGetWithMetadataResult<ExpectedValue, Metadata>>,
+        Map<JsString, KvNamespaceGetWithMetadataResult<ExpectedValue, Metadata>>,
         crate::Error,
     >
     where
@@ -8117,9 +8366,9 @@ impl KVNamespace {
     pub fn get_with_metadata_json_with_slice_and_options_typed<ExpectedValue, Metadata>(
         &self,
         key: &[impl ::wasm_bindgen::JsStringLike],
-        options: &KVNamespaceGetOptions,
+        options: &KvNamespaceGetOptions,
     ) -> Promise<
-        Map<JsString, KVNamespaceGetWithMetadataResult<ExpectedValue, Metadata>>,
+        Map<JsString, KvNamespaceGetWithMetadataResult<ExpectedValue, Metadata>>,
         crate::Error,
     >
     where
@@ -8143,7 +8392,7 @@ impl KVNamespace {
     pub fn get_with_metadata_array_buffer_typed<Metadata>(
         &self,
         key: impl ::wasm_bindgen::JsStringLike,
-    ) -> Promise<KVNamespaceGetWithMetadataResult<ArrayBuffer, Metadata>, crate::Error>
+    ) -> Promise<KvNamespaceGetWithMetadataResult<ArrayBuffer, Metadata>, crate::Error>
     where
         Metadata: 'static,
     {
@@ -8152,8 +8401,8 @@ impl KVNamespace {
     pub fn get_with_metadata_array_buffer_with_options_typed<Metadata>(
         &self,
         key: impl ::wasm_bindgen::JsStringLike,
-        options: &KVNamespaceGetOptions,
-    ) -> Promise<KVNamespaceGetWithMetadataResult<ArrayBuffer, Metadata>, crate::Error>
+        options: &KvNamespaceGetOptions,
+    ) -> Promise<KvNamespaceGetWithMetadataResult<ArrayBuffer, Metadata>, crate::Error>
     where
         Metadata: 'static,
     {
@@ -8174,7 +8423,7 @@ impl KVNamespace {
     pub fn get_with_metadata_stream_typed<Metadata>(
         &self,
         key: impl ::wasm_bindgen::JsStringLike,
-    ) -> Promise<KVNamespaceGetWithMetadataResult<ReadableStream, Metadata>, crate::Error>
+    ) -> Promise<KvNamespaceGetWithMetadataResult<ReadableStream, Metadata>, crate::Error>
     where
         Metadata: 'static,
     {
@@ -8183,8 +8432,8 @@ impl KVNamespace {
     pub fn get_with_metadata_stream_with_options_typed<Metadata>(
         &self,
         key: impl ::wasm_bindgen::JsStringLike,
-        options: &KVNamespaceGetOptions,
-    ) -> Promise<KVNamespaceGetWithMetadataResult<ReadableStream, Metadata>, crate::Error>
+        options: &KvNamespaceGetOptions,
+    ) -> Promise<KvNamespaceGetWithMetadataResult<ReadableStream, Metadata>, crate::Error>
     where
         Metadata: 'static,
     {
@@ -8207,29 +8456,29 @@ impl KVNamespace {
 extern "C" {
     # [wasm_bindgen (extends = Object , is_type_of = JsValue :: is_object)]
     #[derive(Debug, Clone, PartialEq, Eq)]
-    pub type KVNamespaceListOptions;
+    pub type KvNamespaceListOptions;
     #[wasm_bindgen(method, getter)]
-    pub fn limit(this: &KVNamespaceListOptions) -> Option<::wasm_bindgen::SafeInteger<u64>>;
+    pub fn limit(this: &KvNamespaceListOptions) -> Option<::wasm_bindgen::SafeInteger<u64>>;
     #[wasm_bindgen(method, setter)]
-    pub fn set_limit(this: &KVNamespaceListOptions, val: ::wasm_bindgen::SafeInteger<u64>);
+    pub fn set_limit(this: &KvNamespaceListOptions, val: ::wasm_bindgen::SafeInteger<u64>);
     #[wasm_bindgen(method, getter)]
-    pub fn prefix(this: &KVNamespaceListOptions) -> Option<String>;
+    pub fn prefix(this: &KvNamespaceListOptions) -> Option<String>;
     #[wasm_bindgen(method, getter, js_name = "prefix")]
-    pub fn prefix_js_string(this: &KVNamespaceListOptions) -> Option<JsString>;
+    pub fn prefix_js_string(this: &KvNamespaceListOptions) -> Option<JsString>;
     #[wasm_bindgen(method, setter)]
-    pub fn set_prefix(this: &KVNamespaceListOptions, val: impl ::wasm_bindgen::JsStringLike);
+    pub fn set_prefix(this: &KvNamespaceListOptions, val: impl ::wasm_bindgen::JsStringLike);
     #[wasm_bindgen(method, setter, js_name = "prefix")]
-    fn __set_prefix_with_null(this: &KVNamespaceListOptions, val: &::wasm_bindgen::JsValue);
+    fn __set_prefix_with_null(this: &KvNamespaceListOptions, val: &::wasm_bindgen::JsValue);
     #[wasm_bindgen(method, getter)]
-    pub fn cursor(this: &KVNamespaceListOptions) -> Option<String>;
+    pub fn cursor(this: &KvNamespaceListOptions) -> Option<String>;
     #[wasm_bindgen(method, getter, js_name = "cursor")]
-    pub fn cursor_js_string(this: &KVNamespaceListOptions) -> Option<JsString>;
+    pub fn cursor_js_string(this: &KvNamespaceListOptions) -> Option<JsString>;
     #[wasm_bindgen(method, setter)]
-    pub fn set_cursor(this: &KVNamespaceListOptions, val: impl ::wasm_bindgen::JsStringLike);
+    pub fn set_cursor(this: &KvNamespaceListOptions, val: impl ::wasm_bindgen::JsStringLike);
     #[wasm_bindgen(method, setter, js_name = "cursor")]
-    fn __set_cursor_with_null(this: &KVNamespaceListOptions, val: &::wasm_bindgen::JsValue);
+    fn __set_cursor_with_null(this: &KvNamespaceListOptions, val: &::wasm_bindgen::JsValue);
 }
-impl KVNamespaceListOptions {
+impl KvNamespaceListOptions {
     pub fn set_prefix_with_null(&self) {
         self.__set_prefix_with_null(&::wasm_bindgen::JsValue::NULL)
     }
@@ -8237,25 +8486,28 @@ impl KVNamespaceListOptions {
         self.__set_cursor_with_null(&::wasm_bindgen::JsValue::NULL)
     }
 }
-impl KVNamespaceListOptions {
-    pub fn new() -> KVNamespaceListOptions {
+impl KvNamespaceListOptions {
+    #[doc = " Construct a new [`KvNamespaceListOptions`]."]
+    pub fn new() -> KvNamespaceListOptions {
         Self::builder().build()
     }
-    pub fn builder() -> KVNamespaceListOptionsBuilder {
-        KVNamespaceListOptionsBuilder {
+    #[doc = " Start building a new [`KvNamespaceListOptions`]."]
+    pub fn builder() -> KvNamespaceListOptionsBuilder {
+        KvNamespaceListOptionsBuilder {
             inner: JsCast::unchecked_into(js_sys::Object::new()),
         }
     }
 }
-impl Default for KVNamespaceListOptions {
+impl Default for KvNamespaceListOptions {
     fn default() -> Self {
         Self::new()
     }
 }
-pub struct KVNamespaceListOptionsBuilder {
-    inner: KVNamespaceListOptions,
+#[doc = " Builds a new [`KvNamespaceListOptions`]: set its optional fields, then [`build`](Self::build) it."]
+pub struct KvNamespaceListOptionsBuilder {
+    inner: KvNamespaceListOptions,
 }
-impl KVNamespaceListOptionsBuilder {
+impl KvNamespaceListOptionsBuilder {
     pub fn limit(self, val: ::wasm_bindgen::SafeInteger<u64>) -> Self {
         self.inner.set_limit(val);
         self
@@ -8276,12 +8528,13 @@ impl KVNamespaceListOptionsBuilder {
         self.inner.set_cursor_with_null();
         self
     }
-    pub fn build(self) -> KVNamespaceListOptions {
+    #[doc = " The [`KvNamespaceListOptions`] built."]
+    pub fn build(self) -> KvNamespaceListOptions {
         self.inner
     }
 }
-impl From<KVNamespaceListOptions> for KVNamespaceListOptionsBuilder {
-    fn from(inner: KVNamespaceListOptions) -> Self {
+impl From<KvNamespaceListOptions> for KvNamespaceListOptionsBuilder {
+    fn from(inner: KvNamespaceListOptions) -> Self {
         Self { inner }
     }
 }
@@ -8289,52 +8542,57 @@ impl From<KVNamespaceListOptions> for KVNamespaceListOptionsBuilder {
 extern "C" {
     # [wasm_bindgen (extends = Object , is_type_of = JsValue :: is_object)]
     #[derive(Debug, Clone, PartialEq, Eq)]
-    pub type KVNamespaceGetOptions<Type = JsValue>;
+    pub type KvNamespaceGetOptions<Type = JsValue>;
     #[wasm_bindgen(method, getter, js_name = "type")]
-    pub fn type_<Type>(this: &KVNamespaceGetOptions<Type>) -> Option<Type>
+    pub fn type_<Type>(this: &KvNamespaceGetOptions<Type>) -> Option<Type>
     where
         Option<Type>: ::wasm_bindgen::convert::FromWasmAbi;
     #[wasm_bindgen(method, setter)]
-    pub fn set_type<Type>(this: &KVNamespaceGetOptions<Type>, val: Type)
+    pub fn set_type<Type>(this: &KvNamespaceGetOptions<Type>, val: Type)
     where
         Type: ::wasm_bindgen::convert::IntoWasmAbi;
     #[wasm_bindgen(method, getter, js_name = "cacheTtl")]
     pub fn cache_ttl<Type>(
-        this: &KVNamespaceGetOptions<Type>,
+        this: &KvNamespaceGetOptions<Type>,
     ) -> Option<::wasm_bindgen::SafeInteger<u64>>;
     #[wasm_bindgen(method, setter, js_name = "cacheTtl")]
     pub fn set_cache_ttl<Type>(
-        this: &KVNamespaceGetOptions<Type>,
+        this: &KvNamespaceGetOptions<Type>,
         val: ::wasm_bindgen::SafeInteger<u64>,
     );
 }
-impl<Type: ::wasm_bindgen::convert::IntoWasmAbi> KVNamespaceGetOptions<Type> {
-    pub fn new_typed() -> KVNamespaceGetOptions<Type> {
+impl<Type: ::wasm_bindgen::convert::IntoWasmAbi> KvNamespaceGetOptions<Type> {
+    #[doc = " Construct a new [`KvNamespaceGetOptions`]."]
+    pub fn new_typed() -> KvNamespaceGetOptions<Type> {
         Self::builder_typed().build()
     }
-    pub fn builder_typed() -> KVNamespaceGetOptionsBuilder<Type> {
-        KVNamespaceGetOptionsBuilder {
+    #[doc = " Start building a new [`KvNamespaceGetOptions`]."]
+    pub fn builder_typed() -> KvNamespaceGetOptionsBuilder<Type> {
+        KvNamespaceGetOptionsBuilder {
             inner: JsCast::unchecked_into(js_sys::Object::new()),
         }
     }
 }
-impl KVNamespaceGetOptions<JsValue> {
+impl KvNamespaceGetOptions<JsValue> {
+    #[doc = " Construct a new [`KvNamespaceGetOptions`]."]
     pub fn new() -> Self {
         Self::new_typed()
     }
-    pub fn builder() -> KVNamespaceGetOptionsBuilder<JsValue> {
+    #[doc = " Start building a new [`KvNamespaceGetOptions`]."]
+    pub fn builder() -> KvNamespaceGetOptionsBuilder<JsValue> {
         Self::builder_typed()
     }
 }
-impl<Type: ::wasm_bindgen::convert::IntoWasmAbi> Default for KVNamespaceGetOptions<Type> {
+impl<Type: ::wasm_bindgen::convert::IntoWasmAbi> Default for KvNamespaceGetOptions<Type> {
     fn default() -> Self {
         Self::new_typed()
     }
 }
-pub struct KVNamespaceGetOptionsBuilder<Type> {
-    inner: KVNamespaceGetOptions<Type>,
+#[doc = " Builds a new [`KvNamespaceGetOptions`]: set its optional fields, then [`build`](Self::build) it."]
+pub struct KvNamespaceGetOptionsBuilder<Type> {
+    inner: KvNamespaceGetOptions<Type>,
 }
-impl<Type: ::wasm_bindgen::convert::IntoWasmAbi> KVNamespaceGetOptionsBuilder<Type> {
+impl<Type: ::wasm_bindgen::convert::IntoWasmAbi> KvNamespaceGetOptionsBuilder<Type> {
     pub fn type_(self, val: Type) -> Self {
         self.inner.set_type(val);
         self
@@ -8343,14 +8601,15 @@ impl<Type: ::wasm_bindgen::convert::IntoWasmAbi> KVNamespaceGetOptionsBuilder<Ty
         self.inner.set_cache_ttl(val);
         self
     }
-    pub fn build(self) -> KVNamespaceGetOptions<Type> {
+    #[doc = " The [`KvNamespaceGetOptions`] built."]
+    pub fn build(self) -> KvNamespaceGetOptions<Type> {
         self.inner
     }
 }
-impl<Type: ::wasm_bindgen::convert::IntoWasmAbi> From<KVNamespaceGetOptions<Type>>
-    for KVNamespaceGetOptionsBuilder<Type>
+impl<Type: ::wasm_bindgen::convert::IntoWasmAbi> From<KvNamespaceGetOptions<Type>>
+    for KvNamespaceGetOptionsBuilder<Type>
 {
-    fn from(inner: KVNamespaceGetOptions<Type>) -> Self {
+    fn from(inner: KvNamespaceGetOptions<Type>) -> Self {
         Self { inner }
     }
 }
@@ -8358,40 +8617,43 @@ impl<Type: ::wasm_bindgen::convert::IntoWasmAbi> From<KVNamespaceGetOptions<Type
 extern "C" {
     # [wasm_bindgen (extends = Object , is_type_of = JsValue :: is_object)]
     #[derive(Debug, Clone, PartialEq, Eq)]
-    pub type KVNamespacePutOptions;
+    pub type KvNamespacePutOptions;
     #[wasm_bindgen(method, getter)]
-    pub fn expiration(this: &KVNamespacePutOptions) -> Option<::wasm_bindgen::SafeInteger<u64>>;
+    pub fn expiration(this: &KvNamespacePutOptions) -> Option<::wasm_bindgen::SafeInteger<u64>>;
     #[wasm_bindgen(method, setter)]
-    pub fn set_expiration(this: &KVNamespacePutOptions, val: ::wasm_bindgen::SafeInteger<u64>);
+    pub fn set_expiration(this: &KvNamespacePutOptions, val: ::wasm_bindgen::SafeInteger<u64>);
     #[wasm_bindgen(method, getter, js_name = "expirationTtl")]
-    pub fn expiration_ttl(this: &KVNamespacePutOptions)
+    pub fn expiration_ttl(this: &KvNamespacePutOptions)
         -> Option<::wasm_bindgen::SafeInteger<u64>>;
     #[wasm_bindgen(method, setter, js_name = "expirationTtl")]
-    pub fn set_expiration_ttl(this: &KVNamespacePutOptions, val: ::wasm_bindgen::SafeInteger<u64>);
+    pub fn set_expiration_ttl(this: &KvNamespacePutOptions, val: ::wasm_bindgen::SafeInteger<u64>);
     #[wasm_bindgen(method, getter)]
-    pub fn metadata(this: &KVNamespacePutOptions) -> JsValue;
+    pub fn metadata(this: &KvNamespacePutOptions) -> JsValue;
     #[wasm_bindgen(method, setter)]
-    pub fn set_metadata(this: &KVNamespacePutOptions, val: &JsValue);
+    pub fn set_metadata(this: &KvNamespacePutOptions, val: &JsValue);
 }
-impl KVNamespacePutOptions {
-    pub fn new() -> KVNamespacePutOptions {
+impl KvNamespacePutOptions {
+    #[doc = " Construct a new [`KvNamespacePutOptions`]."]
+    pub fn new() -> KvNamespacePutOptions {
         Self::builder().build()
     }
-    pub fn builder() -> KVNamespacePutOptionsBuilder {
-        KVNamespacePutOptionsBuilder {
+    #[doc = " Start building a new [`KvNamespacePutOptions`]."]
+    pub fn builder() -> KvNamespacePutOptionsBuilder {
+        KvNamespacePutOptionsBuilder {
             inner: JsCast::unchecked_into(js_sys::Object::new()),
         }
     }
 }
-impl Default for KVNamespacePutOptions {
+impl Default for KvNamespacePutOptions {
     fn default() -> Self {
         Self::new()
     }
 }
-pub struct KVNamespacePutOptionsBuilder {
-    inner: KVNamespacePutOptions,
+#[doc = " Builds a new [`KvNamespacePutOptions`]: set its optional fields, then [`build`](Self::build) it."]
+pub struct KvNamespacePutOptionsBuilder {
+    inner: KvNamespacePutOptions,
 }
-impl KVNamespacePutOptionsBuilder {
+impl KvNamespacePutOptionsBuilder {
     pub fn expiration(self, val: ::wasm_bindgen::SafeInteger<u64>) -> Self {
         self.inner.set_expiration(val);
         self
@@ -8404,12 +8666,13 @@ impl KVNamespacePutOptionsBuilder {
         self.inner.set_metadata(val);
         self
     }
-    pub fn build(self) -> KVNamespacePutOptions {
+    #[doc = " The [`KvNamespacePutOptions`] built."]
+    pub fn build(self) -> KvNamespacePutOptions {
         self.inner
     }
 }
-impl From<KVNamespacePutOptions> for KVNamespacePutOptionsBuilder {
-    fn from(inner: KVNamespacePutOptions) -> Self {
+impl From<KvNamespacePutOptions> for KvNamespacePutOptionsBuilder {
+    fn from(inner: KvNamespacePutOptions) -> Self {
         Self { inner }
     }
 }
@@ -8417,61 +8680,61 @@ impl From<KVNamespacePutOptions> for KVNamespacePutOptionsBuilder {
 extern "C" {
     # [wasm_bindgen (extends = Object , is_type_of = JsValue :: is_object)]
     #[derive(Debug, Clone, PartialEq, Eq)]
-    pub type KVNamespaceGetWithMetadataResult<Value = JsValue, Metadata = JsValue>;
+    pub type KvNamespaceGetWithMetadataResult<Value = JsValue, Metadata = JsValue>;
     #[wasm_bindgen(method, getter)]
     pub fn value<Value, Metadata>(
-        this: &KVNamespaceGetWithMetadataResult<Value, Metadata>,
+        this: &KvNamespaceGetWithMetadataResult<Value, Metadata>,
     ) -> Option<Value>
     where
         Option<Value>: ::wasm_bindgen::convert::FromWasmAbi;
     #[wasm_bindgen(method, setter)]
     pub fn set_value<Value, Metadata>(
-        this: &KVNamespaceGetWithMetadataResult<Value, Metadata>,
+        this: &KvNamespaceGetWithMetadataResult<Value, Metadata>,
         val: Value,
     ) where
         Value: ::wasm_bindgen::convert::IntoWasmAbi;
     #[wasm_bindgen(method, setter, js_name = "value")]
     fn __set_value_with_null<Value, Metadata>(
-        this: &KVNamespaceGetWithMetadataResult<Value, Metadata>,
+        this: &KvNamespaceGetWithMetadataResult<Value, Metadata>,
         val: &::wasm_bindgen::JsValue,
     );
     #[wasm_bindgen(method, getter)]
     pub fn metadata<Value, Metadata>(
-        this: &KVNamespaceGetWithMetadataResult<Value, Metadata>,
+        this: &KvNamespaceGetWithMetadataResult<Value, Metadata>,
     ) -> Option<Metadata>
     where
         Option<Metadata>: ::wasm_bindgen::convert::FromWasmAbi;
     #[wasm_bindgen(method, setter)]
     pub fn set_metadata<Value, Metadata>(
-        this: &KVNamespaceGetWithMetadataResult<Value, Metadata>,
+        this: &KvNamespaceGetWithMetadataResult<Value, Metadata>,
         val: Metadata,
     ) where
         Metadata: ::wasm_bindgen::convert::IntoWasmAbi;
     #[wasm_bindgen(method, setter, js_name = "metadata")]
     fn __set_metadata_with_null<Value, Metadata>(
-        this: &KVNamespaceGetWithMetadataResult<Value, Metadata>,
+        this: &KvNamespaceGetWithMetadataResult<Value, Metadata>,
         val: &::wasm_bindgen::JsValue,
     );
     #[wasm_bindgen(method, getter, js_name = "cacheStatus")]
     pub fn cache_status<Value, Metadata>(
-        this: &KVNamespaceGetWithMetadataResult<Value, Metadata>,
+        this: &KvNamespaceGetWithMetadataResult<Value, Metadata>,
     ) -> Option<String>;
     #[wasm_bindgen(method, getter, js_name = "cacheStatus")]
     pub fn cache_status_js_string<Value, Metadata>(
-        this: &KVNamespaceGetWithMetadataResult<Value, Metadata>,
+        this: &KvNamespaceGetWithMetadataResult<Value, Metadata>,
     ) -> Option<JsString>;
     #[wasm_bindgen(method, setter, js_name = "cacheStatus")]
     pub fn set_cache_status<Value, Metadata>(
-        this: &KVNamespaceGetWithMetadataResult<Value, Metadata>,
+        this: &KvNamespaceGetWithMetadataResult<Value, Metadata>,
         val: impl ::wasm_bindgen::JsStringLike,
     );
     #[wasm_bindgen(method, setter, js_name = "cacheStatus")]
     fn __set_cache_status_with_null<Value, Metadata>(
-        this: &KVNamespaceGetWithMetadataResult<Value, Metadata>,
+        this: &KvNamespaceGetWithMetadataResult<Value, Metadata>,
         val: &::wasm_bindgen::JsValue,
     );
 }
-impl<Value, Metadata> KVNamespaceGetWithMetadataResult<Value, Metadata> {
+impl<Value, Metadata> KvNamespaceGetWithMetadataResult<Value, Metadata> {
     pub fn set_value_with_null(&self) {
         self.__set_value_with_null(&::wasm_bindgen::JsValue::NULL)
     }
@@ -8485,86 +8748,94 @@ impl<Value, Metadata> KVNamespaceGetWithMetadataResult<Value, Metadata> {
 impl<
         Value: ::wasm_bindgen::convert::IntoWasmAbi,
         Metadata: ::wasm_bindgen::convert::IntoWasmAbi,
-    > KVNamespaceGetWithMetadataResult<Value, Metadata>
+    > KvNamespaceGetWithMetadataResult<Value, Metadata>
 {
+    #[doc = " Construct a new [`KvNamespaceGetWithMetadataResult`]."]
     pub fn new(
         value: Value,
         metadata: Metadata,
         cache_status: impl ::wasm_bindgen::JsStringLike,
-    ) -> KVNamespaceGetWithMetadataResult<Value, Metadata> {
-        let inner: KVNamespaceGetWithMetadataResult<Value, Metadata> =
+    ) -> KvNamespaceGetWithMetadataResult<Value, Metadata> {
+        let inner: KvNamespaceGetWithMetadataResult<Value, Metadata> =
             JsCast::unchecked_into(js_sys::Object::new());
         inner.set_value(value);
         inner.set_metadata(metadata);
         inner.set_cache_status(cache_status);
         inner
     }
+    #[doc = " Construct a new [`KvNamespaceGetWithMetadataResult`]."]
     pub fn new_with_cache_status_null(
         value: Value,
         metadata: Metadata,
-    ) -> KVNamespaceGetWithMetadataResult<Value, Metadata> {
-        let inner: KVNamespaceGetWithMetadataResult<Value, Metadata> =
+    ) -> KvNamespaceGetWithMetadataResult<Value, Metadata> {
+        let inner: KvNamespaceGetWithMetadataResult<Value, Metadata> =
             JsCast::unchecked_into(js_sys::Object::new());
         inner.set_value(value);
         inner.set_metadata(metadata);
         inner.set_cache_status_with_null();
         inner
     }
+    #[doc = " Construct a new [`KvNamespaceGetWithMetadataResult`]."]
     pub fn new_with_metadata_null_typed(
         value: Value,
         cache_status: impl ::wasm_bindgen::JsStringLike,
-    ) -> KVNamespaceGetWithMetadataResult<Value, Metadata> {
-        let inner: KVNamespaceGetWithMetadataResult<Value, Metadata> =
+    ) -> KvNamespaceGetWithMetadataResult<Value, Metadata> {
+        let inner: KvNamespaceGetWithMetadataResult<Value, Metadata> =
             JsCast::unchecked_into(js_sys::Object::new());
         inner.set_value(value);
         inner.set_metadata_with_null();
         inner.set_cache_status(cache_status);
         inner
     }
+    #[doc = " Construct a new [`KvNamespaceGetWithMetadataResult`]."]
     pub fn new_with_metadata_null_and_cache_status_null_typed(
         value: Value,
-    ) -> KVNamespaceGetWithMetadataResult<Value, Metadata> {
-        let inner: KVNamespaceGetWithMetadataResult<Value, Metadata> =
+    ) -> KvNamespaceGetWithMetadataResult<Value, Metadata> {
+        let inner: KvNamespaceGetWithMetadataResult<Value, Metadata> =
             JsCast::unchecked_into(js_sys::Object::new());
         inner.set_value(value);
         inner.set_metadata_with_null();
         inner.set_cache_status_with_null();
         inner
     }
+    #[doc = " Construct a new [`KvNamespaceGetWithMetadataResult`]."]
     pub fn new_with_value_null_typed(
         metadata: Metadata,
         cache_status: impl ::wasm_bindgen::JsStringLike,
-    ) -> KVNamespaceGetWithMetadataResult<Value, Metadata> {
-        let inner: KVNamespaceGetWithMetadataResult<Value, Metadata> =
+    ) -> KvNamespaceGetWithMetadataResult<Value, Metadata> {
+        let inner: KvNamespaceGetWithMetadataResult<Value, Metadata> =
             JsCast::unchecked_into(js_sys::Object::new());
         inner.set_value_with_null();
         inner.set_metadata(metadata);
         inner.set_cache_status(cache_status);
         inner
     }
+    #[doc = " Construct a new [`KvNamespaceGetWithMetadataResult`]."]
     pub fn new_with_value_null_and_cache_status_null_typed(
         metadata: Metadata,
-    ) -> KVNamespaceGetWithMetadataResult<Value, Metadata> {
-        let inner: KVNamespaceGetWithMetadataResult<Value, Metadata> =
+    ) -> KvNamespaceGetWithMetadataResult<Value, Metadata> {
+        let inner: KvNamespaceGetWithMetadataResult<Value, Metadata> =
             JsCast::unchecked_into(js_sys::Object::new());
         inner.set_value_with_null();
         inner.set_metadata(metadata);
         inner.set_cache_status_with_null();
         inner
     }
+    #[doc = " Construct a new [`KvNamespaceGetWithMetadataResult`]."]
     pub fn new_with_value_null_and_metadata_null_typed(
         cache_status: impl ::wasm_bindgen::JsStringLike,
-    ) -> KVNamespaceGetWithMetadataResult<Value, Metadata> {
-        let inner: KVNamespaceGetWithMetadataResult<Value, Metadata> =
+    ) -> KvNamespaceGetWithMetadataResult<Value, Metadata> {
+        let inner: KvNamespaceGetWithMetadataResult<Value, Metadata> =
             JsCast::unchecked_into(js_sys::Object::new());
         inner.set_value_with_null();
         inner.set_metadata_with_null();
         inner.set_cache_status(cache_status);
         inner
     }
+    #[doc = " Construct a new [`KvNamespaceGetWithMetadataResult`]."]
     pub fn new_with_value_null_and_metadata_null_and_cache_status_null_typed(
-    ) -> KVNamespaceGetWithMetadataResult<Value, Metadata> {
-        let inner: KVNamespaceGetWithMetadataResult<Value, Metadata> =
+    ) -> KvNamespaceGetWithMetadataResult<Value, Metadata> {
+        let inner: KvNamespaceGetWithMetadataResult<Value, Metadata> =
             JsCast::unchecked_into(js_sys::Object::new());
         inner.set_value_with_null();
         inner.set_metadata_with_null();
@@ -8572,36 +8843,42 @@ impl<
         inner
     }
 }
-impl<Value: ::wasm_bindgen::convert::IntoWasmAbi> KVNamespaceGetWithMetadataResult<Value, JsValue> {
+impl<Value: ::wasm_bindgen::convert::IntoWasmAbi> KvNamespaceGetWithMetadataResult<Value, JsValue> {
+    #[doc = " Construct a new [`KvNamespaceGetWithMetadataResult`]."]
     pub fn new_with_metadata_null(
         value: Value,
         cache_status: impl ::wasm_bindgen::JsStringLike,
     ) -> Self {
         Self::new_with_metadata_null_typed(value, cache_status)
     }
+    #[doc = " Construct a new [`KvNamespaceGetWithMetadataResult`]."]
     pub fn new_with_metadata_null_and_cache_status_null(value: Value) -> Self {
         Self::new_with_metadata_null_and_cache_status_null_typed(value)
     }
 }
 impl<Metadata: ::wasm_bindgen::convert::IntoWasmAbi>
-    KVNamespaceGetWithMetadataResult<JsValue, Metadata>
+    KvNamespaceGetWithMetadataResult<JsValue, Metadata>
 {
+    #[doc = " Construct a new [`KvNamespaceGetWithMetadataResult`]."]
     pub fn new_with_value_null(
         metadata: Metadata,
         cache_status: impl ::wasm_bindgen::JsStringLike,
     ) -> Self {
         Self::new_with_value_null_typed(metadata, cache_status)
     }
+    #[doc = " Construct a new [`KvNamespaceGetWithMetadataResult`]."]
     pub fn new_with_value_null_and_cache_status_null(metadata: Metadata) -> Self {
         Self::new_with_value_null_and_cache_status_null_typed(metadata)
     }
 }
-impl KVNamespaceGetWithMetadataResult<JsValue, JsValue> {
+impl KvNamespaceGetWithMetadataResult<JsValue, JsValue> {
+    #[doc = " Construct a new [`KvNamespaceGetWithMetadataResult`]."]
     pub fn new_with_value_null_and_metadata_null(
         cache_status: impl ::wasm_bindgen::JsStringLike,
     ) -> Self {
         Self::new_with_value_null_and_metadata_null_typed(cache_status)
     }
+    #[doc = " Construct a new [`KvNamespaceGetWithMetadataResult`]."]
     pub fn new_with_value_null_and_metadata_null_and_cache_status_null() -> Self {
         Self::new_with_value_null_and_metadata_null_and_cache_status_null_typed()
     }
@@ -8667,9 +8944,11 @@ extern "C" {
     pub fn set_oldest_message_timestamp(this: &QueueSendMetrics, val: &Date);
 }
 impl QueueSendMetrics {
+    #[doc = " Construct a new [`QueueSendMetrics`]."]
     pub fn new(backlog_count: f64, backlog_bytes: f64) -> QueueSendMetrics {
         Self::builder(backlog_count, backlog_bytes).build()
     }
+    #[doc = " Start building a new [`QueueSendMetrics`]."]
     pub fn builder(backlog_count: f64, backlog_bytes: f64) -> QueueSendMetricsBuilder {
         let inner: QueueSendMetrics = JsCast::unchecked_into(js_sys::Object::new());
         inner.set_backlog_count(backlog_count);
@@ -8677,6 +8956,7 @@ impl QueueSendMetrics {
         QueueSendMetricsBuilder { inner }
     }
 }
+#[doc = " Builds a new [`QueueSendMetrics`]: set its optional fields, then [`build`](Self::build) it."]
 pub struct QueueSendMetricsBuilder {
     inner: QueueSendMetrics,
 }
@@ -8685,6 +8965,7 @@ impl QueueSendMetricsBuilder {
         self.inner.set_oldest_message_timestamp(val);
         self
     }
+    #[doc = " The [`QueueSendMetrics`] built."]
     pub fn build(self) -> QueueSendMetrics {
         self.inner
     }
@@ -8705,6 +8986,7 @@ extern "C" {
     pub fn set_metrics(this: &QueueSendMetadata, val: &QueueSendMetrics);
 }
 impl QueueSendMetadata {
+    #[doc = " Construct a new [`QueueSendMetadata`]."]
     pub fn new(metrics: &QueueSendMetrics) -> QueueSendMetadata {
         let inner: QueueSendMetadata = JsCast::unchecked_into(js_sys::Object::new());
         inner.set_metrics(metrics);
@@ -8722,6 +9004,7 @@ extern "C" {
     pub fn set_metadata(this: &QueueSendResponse, val: &QueueSendMetadata);
 }
 impl QueueSendResponse {
+    #[doc = " Construct a new [`QueueSendResponse`]."]
     pub fn new(metadata: &QueueSendMetadata) -> QueueSendResponse {
         let inner: QueueSendResponse = JsCast::unchecked_into(js_sys::Object::new());
         inner.set_metadata(metadata);
@@ -8747,9 +9030,11 @@ extern "C" {
     pub fn set_oldest_message_timestamp(this: &QueueSendBatchMetrics, val: &Date);
 }
 impl QueueSendBatchMetrics {
+    #[doc = " Construct a new [`QueueSendBatchMetrics`]."]
     pub fn new(backlog_count: f64, backlog_bytes: f64) -> QueueSendBatchMetrics {
         Self::builder(backlog_count, backlog_bytes).build()
     }
+    #[doc = " Start building a new [`QueueSendBatchMetrics`]."]
     pub fn builder(backlog_count: f64, backlog_bytes: f64) -> QueueSendBatchMetricsBuilder {
         let inner: QueueSendBatchMetrics = JsCast::unchecked_into(js_sys::Object::new());
         inner.set_backlog_count(backlog_count);
@@ -8757,6 +9042,7 @@ impl QueueSendBatchMetrics {
         QueueSendBatchMetricsBuilder { inner }
     }
 }
+#[doc = " Builds a new [`QueueSendBatchMetrics`]: set its optional fields, then [`build`](Self::build) it."]
 pub struct QueueSendBatchMetricsBuilder {
     inner: QueueSendBatchMetrics,
 }
@@ -8765,6 +9051,7 @@ impl QueueSendBatchMetricsBuilder {
         self.inner.set_oldest_message_timestamp(val);
         self
     }
+    #[doc = " The [`QueueSendBatchMetrics`] built."]
     pub fn build(self) -> QueueSendBatchMetrics {
         self.inner
     }
@@ -8785,6 +9072,7 @@ extern "C" {
     pub fn set_metrics(this: &QueueSendBatchMetadata, val: &QueueSendBatchMetrics);
 }
 impl QueueSendBatchMetadata {
+    #[doc = " Construct a new [`QueueSendBatchMetadata`]."]
     pub fn new(metrics: &QueueSendBatchMetrics) -> QueueSendBatchMetadata {
         let inner: QueueSendBatchMetadata = JsCast::unchecked_into(js_sys::Object::new());
         inner.set_metrics(metrics);
@@ -8802,6 +9090,7 @@ extern "C" {
     pub fn set_metadata(this: &QueueSendBatchResponse, val: &QueueSendBatchMetadata);
 }
 impl QueueSendBatchResponse {
+    #[doc = " Construct a new [`QueueSendBatchResponse`]."]
     pub fn new(metadata: &QueueSendBatchMetadata) -> QueueSendBatchResponse {
         let inner: QueueSendBatchResponse = JsCast::unchecked_into(js_sys::Object::new());
         inner.set_metadata(metadata);
@@ -8823,9 +9112,11 @@ extern "C" {
     pub fn set_delay_seconds(this: &QueueSendOptions, val: u32);
 }
 impl QueueSendOptions {
+    #[doc = " Construct a new [`QueueSendOptions`]."]
     pub fn new() -> QueueSendOptions {
         Self::builder().build()
     }
+    #[doc = " Start building a new [`QueueSendOptions`]."]
     pub fn builder() -> QueueSendOptionsBuilder {
         QueueSendOptionsBuilder {
             inner: JsCast::unchecked_into(js_sys::Object::new()),
@@ -8837,6 +9128,7 @@ impl Default for QueueSendOptions {
         Self::new()
     }
 }
+#[doc = " Builds a new [`QueueSendOptions`]: set its optional fields, then [`build`](Self::build) it."]
 pub struct QueueSendOptionsBuilder {
     inner: QueueSendOptions,
 }
@@ -8849,6 +9141,7 @@ impl QueueSendOptionsBuilder {
         self.inner.set_delay_seconds(val);
         self
     }
+    #[doc = " The [`QueueSendOptions`] built."]
     pub fn build(self) -> QueueSendOptions {
         self.inner
     }
@@ -8869,9 +9162,11 @@ extern "C" {
     pub fn set_delay_seconds(this: &QueueSendBatchOptions, val: u32);
 }
 impl QueueSendBatchOptions {
+    #[doc = " Construct a new [`QueueSendBatchOptions`]."]
     pub fn new() -> QueueSendBatchOptions {
         Self::builder().build()
     }
+    #[doc = " Start building a new [`QueueSendBatchOptions`]."]
     pub fn builder() -> QueueSendBatchOptionsBuilder {
         QueueSendBatchOptionsBuilder {
             inner: JsCast::unchecked_into(js_sys::Object::new()),
@@ -8883,6 +9178,7 @@ impl Default for QueueSendBatchOptions {
         Self::new()
     }
 }
+#[doc = " Builds a new [`QueueSendBatchOptions`]: set its optional fields, then [`build`](Self::build) it."]
 pub struct QueueSendBatchOptionsBuilder {
     inner: QueueSendBatchOptions,
 }
@@ -8891,6 +9187,7 @@ impl QueueSendBatchOptionsBuilder {
         self.inner.set_delay_seconds(val);
         self
     }
+    #[doc = " The [`QueueSendBatchOptions`] built."]
     pub fn build(self) -> QueueSendBatchOptions {
         self.inner
     }
@@ -8923,15 +9220,18 @@ extern "C" {
     pub fn set_delay_seconds<Body>(this: &MessageSendRequest<Body>, val: f64);
 }
 impl<Body: ::wasm_bindgen::convert::IntoWasmAbi> MessageSendRequest<Body> {
+    #[doc = " Construct a new [`MessageSendRequest`]."]
     pub fn new(body: Body) -> MessageSendRequest<Body> {
         Self::builder(body).build()
     }
+    #[doc = " Start building a new [`MessageSendRequest`]."]
     pub fn builder(body: Body) -> MessageSendRequestBuilder<Body> {
         let inner: MessageSendRequest<Body> = JsCast::unchecked_into(js_sys::Object::new());
         inner.set_body(body);
         MessageSendRequestBuilder { inner }
     }
 }
+#[doc = " Builds a new [`MessageSendRequest`]: set its optional fields, then [`build`](Self::build) it."]
 pub struct MessageSendRequestBuilder<Body> {
     inner: MessageSendRequest<Body>,
 }
@@ -8944,6 +9244,7 @@ impl<Body: ::wasm_bindgen::convert::IntoWasmAbi> MessageSendRequestBuilder<Body>
         self.inner.set_delay_seconds(val);
         self
     }
+    #[doc = " The [`MessageSendRequest`] built."]
     pub fn build(self) -> MessageSendRequest<Body> {
         self.inner
     }
@@ -8974,9 +9275,11 @@ extern "C" {
     pub fn set_oldest_message_timestamp(this: &QueueMetrics, val: &Date);
 }
 impl QueueMetrics {
+    #[doc = " Construct a new [`QueueMetrics`]."]
     pub fn new(backlog_count: f64, backlog_bytes: f64) -> QueueMetrics {
         Self::builder(backlog_count, backlog_bytes).build()
     }
+    #[doc = " Start building a new [`QueueMetrics`]."]
     pub fn builder(backlog_count: f64, backlog_bytes: f64) -> QueueMetricsBuilder {
         let inner: QueueMetrics = JsCast::unchecked_into(js_sys::Object::new());
         inner.set_backlog_count(backlog_count);
@@ -8984,6 +9287,7 @@ impl QueueMetrics {
         QueueMetricsBuilder { inner }
     }
 }
+#[doc = " Builds a new [`QueueMetrics`]: set its optional fields, then [`build`](Self::build) it."]
 pub struct QueueMetricsBuilder {
     inner: QueueMetrics,
 }
@@ -8992,6 +9296,7 @@ impl QueueMetricsBuilder {
         self.inner.set_oldest_message_timestamp(val);
         self
     }
+    #[doc = " The [`QueueMetrics`] built."]
     pub fn build(self) -> QueueMetrics {
         self.inner
     }
@@ -9020,9 +9325,11 @@ extern "C" {
     pub fn set_oldest_message_timestamp(this: &MessageBatchMetrics, val: &Date);
 }
 impl MessageBatchMetrics {
+    #[doc = " Construct a new [`MessageBatchMetrics`]."]
     pub fn new(backlog_count: f64, backlog_bytes: f64) -> MessageBatchMetrics {
         Self::builder(backlog_count, backlog_bytes).build()
     }
+    #[doc = " Start building a new [`MessageBatchMetrics`]."]
     pub fn builder(backlog_count: f64, backlog_bytes: f64) -> MessageBatchMetricsBuilder {
         let inner: MessageBatchMetrics = JsCast::unchecked_into(js_sys::Object::new());
         inner.set_backlog_count(backlog_count);
@@ -9030,6 +9337,7 @@ impl MessageBatchMetrics {
         MessageBatchMetricsBuilder { inner }
     }
 }
+#[doc = " Builds a new [`MessageBatchMetrics`]: set its optional fields, then [`build`](Self::build) it."]
 pub struct MessageBatchMetricsBuilder {
     inner: MessageBatchMetrics,
 }
@@ -9038,6 +9346,7 @@ impl MessageBatchMetricsBuilder {
         self.inner.set_oldest_message_timestamp(val);
         self
     }
+    #[doc = " The [`MessageBatchMetrics`] built."]
     pub fn build(self) -> MessageBatchMetrics {
         self.inner
     }
@@ -9058,6 +9367,7 @@ extern "C" {
     pub fn set_metrics(this: &MessageBatchMetadata, val: &MessageBatchMetrics);
 }
 impl MessageBatchMetadata {
+    #[doc = " Construct a new [`MessageBatchMetadata`]."]
     pub fn new(metrics: &MessageBatchMetrics) -> MessageBatchMetadata {
         let inner: MessageBatchMetadata = JsCast::unchecked_into(js_sys::Object::new());
         inner.set_metrics(metrics);
@@ -9075,9 +9385,11 @@ extern "C" {
     pub fn set_delay_seconds(this: &QueueRetryOptions, val: u32);
 }
 impl QueueRetryOptions {
+    #[doc = " Construct a new [`QueueRetryOptions`]."]
     pub fn new() -> QueueRetryOptions {
         Self::builder().build()
     }
+    #[doc = " Start building a new [`QueueRetryOptions`]."]
     pub fn builder() -> QueueRetryOptionsBuilder {
         QueueRetryOptionsBuilder {
             inner: JsCast::unchecked_into(js_sys::Object::new()),
@@ -9089,6 +9401,7 @@ impl Default for QueueRetryOptions {
         Self::new()
     }
 }
+#[doc = " Builds a new [`QueueRetryOptions`]: set its optional fields, then [`build`](Self::build) it."]
 pub struct QueueRetryOptionsBuilder {
     inner: QueueRetryOptions,
 }
@@ -9097,6 +9410,7 @@ impl QueueRetryOptionsBuilder {
         self.inner.set_delay_seconds(val);
         self
     }
+    #[doc = " The [`QueueRetryOptions`] built."]
     pub fn build(self) -> QueueRetryOptions {
         self.inner
     }
@@ -9197,9 +9511,11 @@ extern "C" {
     pub fn set_include(this: &R2ListOptions, val: &[R2ListOptionsInclude]);
 }
 impl R2ListOptions {
+    #[doc = " Construct a new [`R2ListOptions`]."]
     pub fn new() -> R2ListOptions {
         Self::builder().build()
     }
+    #[doc = " Start building a new [`R2ListOptions`]."]
     pub fn builder() -> R2ListOptionsBuilder {
         R2ListOptionsBuilder {
             inner: JsCast::unchecked_into(js_sys::Object::new()),
@@ -9211,6 +9527,7 @@ impl Default for R2ListOptions {
         Self::new()
     }
 }
+#[doc = " Builds a new [`R2ListOptions`]: set its optional fields, then [`build`](Self::build) it."]
 pub struct R2ListOptionsBuilder {
     inner: R2ListOptions,
 }
@@ -9239,6 +9556,7 @@ impl R2ListOptionsBuilder {
         self.inner.set_include(val);
         self
     }
+    #[doc = " The [`R2ListOptions`] built."]
     pub fn build(self) -> R2ListOptions {
         self.inner
     }
@@ -9434,6 +9752,7 @@ impl R2Bucket {
 }
 #[wasm_bindgen(experimental_generic_mono)]
 extern "C" {
+    #[doc = " The type of the `options` argument of `R2Bucket.get`."]
     # [wasm_bindgen (extends = R2GetOptions , extends = Object , is_type_of = JsValue :: is_object)]
     #[derive(Debug, Clone, PartialEq, Eq)]
     pub type R2BucketOptions;
@@ -9447,31 +9766,38 @@ extern "C" {
     pub fn set_only_if_with_r2_conditional(this: &R2BucketOptions, val: &R2Conditional);
 }
 impl R2BucketOptions {
+    #[doc = " Construct a new [`R2BucketOptions`]."]
     pub fn new(only_if: &R2BucketOptionsOnlyIf) -> R2BucketOptions {
         Self::builder(only_if).build()
     }
+    #[doc = " Construct a new [`R2BucketOptions`]."]
     pub fn new_with_headers(only_if: &Headers) -> R2BucketOptions {
         Self::builder_with_headers(only_if).build()
     }
+    #[doc = " Construct a new [`R2BucketOptions`]."]
     pub fn new_with_r2_conditional(only_if: &R2Conditional) -> R2BucketOptions {
         Self::builder_with_r2_conditional(only_if).build()
     }
+    #[doc = " Start building a new [`R2BucketOptions`]."]
     pub fn builder(only_if: &R2BucketOptionsOnlyIf) -> R2BucketOptionsBuilder {
         let inner: R2BucketOptions = JsCast::unchecked_into(js_sys::Object::new());
         inner.set_only_if(only_if);
         R2BucketOptionsBuilder { inner }
     }
+    #[doc = " Start building a new [`R2BucketOptions`]."]
     pub fn builder_with_headers(only_if: &Headers) -> R2BucketOptionsBuilder {
         let inner: R2BucketOptions = JsCast::unchecked_into(js_sys::Object::new());
         inner.set_only_if_with_headers(only_if);
         R2BucketOptionsBuilder { inner }
     }
+    #[doc = " Start building a new [`R2BucketOptions`]."]
     pub fn builder_with_r2_conditional(only_if: &R2Conditional) -> R2BucketOptionsBuilder {
         let inner: R2BucketOptions = JsCast::unchecked_into(js_sys::Object::new());
         inner.set_only_if_with_r2_conditional(only_if);
         R2BucketOptionsBuilder { inner }
     }
 }
+#[doc = " Builds a new [`R2BucketOptions`]: set its optional fields, then [`build`](Self::build) it."]
 pub struct R2BucketOptionsBuilder {
     inner: R2BucketOptions,
 }
@@ -9500,6 +9826,7 @@ impl R2BucketOptionsBuilder {
         self.inner.set_ssec_key_with_str(val);
         self
     }
+    #[doc = " The [`R2BucketOptions`] built."]
     pub fn build(self) -> R2BucketOptions {
         self.inner
     }
@@ -9511,6 +9838,7 @@ impl From<R2BucketOptions> for R2BucketOptionsBuilder {
 }
 #[wasm_bindgen(experimental_generic_mono)]
 extern "C" {
+    #[doc = " The type of the `options` argument of `R2Bucket.put`."]
     # [wasm_bindgen (extends = R2PutOptions , extends = Object , is_type_of = JsValue :: is_object)]
     #[derive(Debug, Clone, PartialEq, Eq)]
     pub type R2BucketPutOptions;
@@ -9524,31 +9852,38 @@ extern "C" {
     pub fn set_only_if_with_r2_conditional(this: &R2BucketPutOptions, val: &R2Conditional);
 }
 impl R2BucketPutOptions {
+    #[doc = " Construct a new [`R2BucketPutOptions`]."]
     pub fn new(only_if: &R2BucketPutOptionsOnlyIf) -> R2BucketPutOptions {
         Self::builder(only_if).build()
     }
+    #[doc = " Construct a new [`R2BucketPutOptions`]."]
     pub fn new_with_headers(only_if: &Headers) -> R2BucketPutOptions {
         Self::builder_with_headers(only_if).build()
     }
+    #[doc = " Construct a new [`R2BucketPutOptions`]."]
     pub fn new_with_r2_conditional(only_if: &R2Conditional) -> R2BucketPutOptions {
         Self::builder_with_r2_conditional(only_if).build()
     }
+    #[doc = " Start building a new [`R2BucketPutOptions`]."]
     pub fn builder(only_if: &R2BucketPutOptionsOnlyIf) -> R2BucketPutOptionsBuilder {
         let inner: R2BucketPutOptions = JsCast::unchecked_into(js_sys::Object::new());
         inner.set_only_if(only_if);
         R2BucketPutOptionsBuilder { inner }
     }
+    #[doc = " Start building a new [`R2BucketPutOptions`]."]
     pub fn builder_with_headers(only_if: &Headers) -> R2BucketPutOptionsBuilder {
         let inner: R2BucketPutOptions = JsCast::unchecked_into(js_sys::Object::new());
         inner.set_only_if_with_headers(only_if);
         R2BucketPutOptionsBuilder { inner }
     }
+    #[doc = " Start building a new [`R2BucketPutOptions`]."]
     pub fn builder_with_r2_conditional(only_if: &R2Conditional) -> R2BucketPutOptionsBuilder {
         let inner: R2BucketPutOptions = JsCast::unchecked_into(js_sys::Object::new());
         inner.set_only_if_with_r2_conditional(only_if);
         R2BucketPutOptionsBuilder { inner }
     }
 }
+#[doc = " Builds a new [`R2BucketPutOptions`]: set its optional fields, then [`build`](Self::build) it."]
 pub struct R2BucketPutOptionsBuilder {
     inner: R2BucketPutOptions,
 }
@@ -9561,8 +9896,8 @@ impl R2BucketPutOptionsBuilder {
         self.inner.set_http_metadata_with_headers(val);
         self
     }
-    pub fn http_metadata_with_r2_http_metadata(self, val: &R2HTTPMetadata) -> Self {
-        self.inner.set_http_metadata_with_r2_http_metadata(val);
+    pub fn http_metadata_with_r2http_metadata(self, val: &R2httpMetadata) -> Self {
+        self.inner.set_http_metadata_with_r2http_metadata(val);
         self
     }
     pub fn custom_metadata(self, val: &Object<JsString>) -> Self {
@@ -9645,6 +9980,7 @@ impl R2BucketPutOptionsBuilder {
         self.inner.set_ssec_key_with_str(val);
         self
     }
+    #[doc = " The [`R2BucketPutOptions`] built."]
     pub fn build(self) -> R2BucketPutOptions {
         self.inner
     }
@@ -9744,6 +10080,7 @@ extern "C" {
     pub fn set_etag(this: &R2UploadedPart, val: impl ::wasm_bindgen::JsStringLike);
 }
 impl R2UploadedPart {
+    #[doc = " Construct a new [`R2UploadedPart`]."]
     pub fn new(part_number: u16, etag: impl ::wasm_bindgen::JsStringLike) -> R2UploadedPart {
         let inner: R2UploadedPart = JsCast::unchecked_into(js_sys::Object::new());
         inner.set_part_number(part_number);
@@ -9779,7 +10116,7 @@ extern "C" {
     #[wasm_bindgen(method, getter)]
     pub fn uploaded(this: &R2Object) -> Date;
     #[wasm_bindgen(method, getter, js_name = "httpMetadata")]
-    pub fn http_metadata(this: &R2Object) -> Option<R2HTTPMetadata>;
+    pub fn http_metadata(this: &R2Object) -> Option<R2httpMetadata>;
     #[wasm_bindgen(method, getter, js_name = "customMetadata")]
     pub fn custom_metadata(this: &R2Object) -> Option<Object<JsString>>;
     #[wasm_bindgen(method, getter)]
@@ -9840,9 +10177,11 @@ extern "C" {
     pub fn set_suffix(this: &R2Range, val: f64);
 }
 impl R2Range {
+    #[doc = " Construct a new [`R2Range`]."]
     pub fn new() -> R2Range {
         Self::builder().build()
     }
+    #[doc = " Start building a new [`R2Range`]."]
     pub fn builder() -> R2RangeBuilder {
         R2RangeBuilder {
             inner: JsCast::unchecked_into(js_sys::Object::new()),
@@ -9854,6 +10193,7 @@ impl Default for R2Range {
         Self::new()
     }
 }
+#[doc = " Builds a new [`R2Range`]: set its optional fields, then [`build`](Self::build) it."]
 pub struct R2RangeBuilder {
     inner: R2Range,
 }
@@ -9870,6 +10210,7 @@ impl R2RangeBuilder {
         self.inner.set_suffix(val);
         self
     }
+    #[doc = " The [`R2Range`] built."]
     pub fn build(self) -> R2Range {
         self.inner
     }
@@ -9910,9 +10251,11 @@ extern "C" {
     pub fn set_seconds_granularity(this: &R2Conditional, val: bool);
 }
 impl R2Conditional {
+    #[doc = " Construct a new [`R2Conditional`]."]
     pub fn new() -> R2Conditional {
         Self::builder().build()
     }
+    #[doc = " Start building a new [`R2Conditional`]."]
     pub fn builder() -> R2ConditionalBuilder {
         R2ConditionalBuilder {
             inner: JsCast::unchecked_into(js_sys::Object::new()),
@@ -9924,6 +10267,7 @@ impl Default for R2Conditional {
         Self::new()
     }
 }
+#[doc = " Builds a new [`R2Conditional`]: set its optional fields, then [`build`](Self::build) it."]
 pub struct R2ConditionalBuilder {
     inner: R2Conditional,
 }
@@ -9948,6 +10292,7 @@ impl R2ConditionalBuilder {
         self.inner.set_seconds_granularity(val);
         self
     }
+    #[doc = " The [`R2Conditional`] built."]
     pub fn build(self) -> R2Conditional {
         self.inner
     }
@@ -9988,9 +10333,11 @@ extern "C" {
     pub fn set_ssec_key_with_str(this: &R2GetOptions, val: impl ::wasm_bindgen::JsStringLike);
 }
 impl R2GetOptions {
+    #[doc = " Construct a new [`R2GetOptions`]."]
     pub fn new() -> R2GetOptions {
         Self::builder().build()
     }
+    #[doc = " Start building a new [`R2GetOptions`]."]
     pub fn builder() -> R2GetOptionsBuilder {
         R2GetOptionsBuilder {
             inner: JsCast::unchecked_into(js_sys::Object::new()),
@@ -10002,6 +10349,7 @@ impl Default for R2GetOptions {
         Self::new()
     }
 }
+#[doc = " Builds a new [`R2GetOptions`]: set its optional fields, then [`build`](Self::build) it."]
 pub struct R2GetOptionsBuilder {
     inner: R2GetOptions,
 }
@@ -10042,6 +10390,7 @@ impl R2GetOptionsBuilder {
         self.inner.set_ssec_key_with_str(val);
         self
     }
+    #[doc = " The [`R2GetOptions`] built."]
     pub fn build(self) -> R2GetOptions {
         self.inner
     }
@@ -10071,7 +10420,7 @@ extern "C" {
     #[wasm_bindgen(method, setter, js_name = "httpMetadata")]
     pub fn set_http_metadata_with_headers(this: &R2PutOptions, val: &Headers);
     #[wasm_bindgen(method, setter, js_name = "httpMetadata")]
-    pub fn set_http_metadata_with_r2_http_metadata(this: &R2PutOptions, val: &R2HTTPMetadata);
+    pub fn set_http_metadata_with_r2http_metadata(this: &R2PutOptions, val: &R2httpMetadata);
     #[wasm_bindgen(method, getter, js_name = "customMetadata")]
     pub fn custom_metadata(this: &R2PutOptions) -> Option<Object<JsString>>;
     #[wasm_bindgen(method, setter, js_name = "customMetadata")]
@@ -10147,9 +10496,11 @@ extern "C" {
     pub fn set_ssec_key_with_str(this: &R2PutOptions, val: impl ::wasm_bindgen::JsStringLike);
 }
 impl R2PutOptions {
+    #[doc = " Construct a new [`R2PutOptions`]."]
     pub fn new() -> R2PutOptions {
         Self::builder().build()
     }
+    #[doc = " Start building a new [`R2PutOptions`]."]
     pub fn builder() -> R2PutOptionsBuilder {
         R2PutOptionsBuilder {
             inner: JsCast::unchecked_into(js_sys::Object::new()),
@@ -10161,6 +10512,7 @@ impl Default for R2PutOptions {
         Self::new()
     }
 }
+#[doc = " Builds a new [`R2PutOptions`]: set its optional fields, then [`build`](Self::build) it."]
 pub struct R2PutOptionsBuilder {
     inner: R2PutOptions,
 }
@@ -10185,8 +10537,8 @@ impl R2PutOptionsBuilder {
         self.inner.set_http_metadata_with_headers(val);
         self
     }
-    pub fn http_metadata_with_r2_http_metadata(self, val: &R2HTTPMetadata) -> Self {
-        self.inner.set_http_metadata_with_r2_http_metadata(val);
+    pub fn http_metadata_with_r2http_metadata(self, val: &R2httpMetadata) -> Self {
+        self.inner.set_http_metadata_with_r2http_metadata(val);
         self
     }
     pub fn custom_metadata(self, val: &Object<JsString>) -> Self {
@@ -10269,6 +10621,7 @@ impl R2PutOptionsBuilder {
         self.inner.set_ssec_key_with_str(val);
         self
     }
+    #[doc = " The [`R2PutOptions`] built."]
     pub fn build(self) -> R2PutOptions {
         self.inner
     }
@@ -10290,7 +10643,7 @@ extern "C" {
     #[wasm_bindgen(method, setter, js_name = "httpMetadata")]
     pub fn set_http_metadata_with_headers(this: &R2MultipartOptions, val: &Headers);
     #[wasm_bindgen(method, setter, js_name = "httpMetadata")]
-    pub fn set_http_metadata_with_r2_http_metadata(this: &R2MultipartOptions, val: &R2HTTPMetadata);
+    pub fn set_http_metadata_with_r2http_metadata(this: &R2MultipartOptions, val: &R2httpMetadata);
     #[wasm_bindgen(method, getter, js_name = "customMetadata")]
     pub fn custom_metadata(this: &R2MultipartOptions) -> Option<Object<JsString>>;
     #[wasm_bindgen(method, setter, js_name = "customMetadata")]
@@ -10311,9 +10664,11 @@ extern "C" {
     pub fn set_ssec_key_with_str(this: &R2MultipartOptions, val: impl ::wasm_bindgen::JsStringLike);
 }
 impl R2MultipartOptions {
+    #[doc = " Construct a new [`R2MultipartOptions`]."]
     pub fn new() -> R2MultipartOptions {
         Self::builder().build()
     }
+    #[doc = " Start building a new [`R2MultipartOptions`]."]
     pub fn builder() -> R2MultipartOptionsBuilder {
         R2MultipartOptionsBuilder {
             inner: JsCast::unchecked_into(js_sys::Object::new()),
@@ -10325,6 +10680,7 @@ impl Default for R2MultipartOptions {
         Self::new()
     }
 }
+#[doc = " Builds a new [`R2MultipartOptions`]: set its optional fields, then [`build`](Self::build) it."]
 pub struct R2MultipartOptionsBuilder {
     inner: R2MultipartOptions,
 }
@@ -10337,8 +10693,8 @@ impl R2MultipartOptionsBuilder {
         self.inner.set_http_metadata_with_headers(val);
         self
     }
-    pub fn http_metadata_with_r2_http_metadata(self, val: &R2HTTPMetadata) -> Self {
-        self.inner.set_http_metadata_with_r2_http_metadata(val);
+    pub fn http_metadata_with_r2http_metadata(self, val: &R2httpMetadata) -> Self {
+        self.inner.set_http_metadata_with_r2http_metadata(val);
         self
     }
     pub fn custom_metadata(self, val: &Object<JsString>) -> Self {
@@ -10361,6 +10717,7 @@ impl R2MultipartOptionsBuilder {
         self.inner.set_ssec_key_with_str(val);
         self
     }
+    #[doc = " The [`R2MultipartOptions`] built."]
     pub fn build(self) -> R2MultipartOptions {
         self.inner
     }
@@ -10425,9 +10782,11 @@ extern "C" {
     pub fn set_sha512(this: &R2StringChecksums, val: impl ::wasm_bindgen::JsStringLike);
 }
 impl R2StringChecksums {
+    #[doc = " Construct a new [`R2StringChecksums`]."]
     pub fn new() -> R2StringChecksums {
         Self::builder().build()
     }
+    #[doc = " Start building a new [`R2StringChecksums`]."]
     pub fn builder() -> R2StringChecksumsBuilder {
         R2StringChecksumsBuilder {
             inner: JsCast::unchecked_into(js_sys::Object::new()),
@@ -10439,6 +10798,7 @@ impl Default for R2StringChecksums {
         Self::new()
     }
 }
+#[doc = " Builds a new [`R2StringChecksums`]: set its optional fields, then [`build`](Self::build) it."]
 pub struct R2StringChecksumsBuilder {
     inner: R2StringChecksums,
 }
@@ -10463,6 +10823,7 @@ impl R2StringChecksumsBuilder {
         self.inner.set_sha512(val);
         self
     }
+    #[doc = " The [`R2StringChecksums`] built."]
     pub fn build(self) -> R2StringChecksums {
         self.inner
     }
@@ -10476,61 +10837,64 @@ impl From<R2StringChecksums> for R2StringChecksumsBuilder {
 extern "C" {
     # [wasm_bindgen (extends = Object , is_type_of = JsValue :: is_object)]
     #[derive(Debug, Clone, PartialEq, Eq)]
-    pub type R2HTTPMetadata;
+    pub type R2httpMetadata;
     #[wasm_bindgen(method, getter, js_name = "contentType")]
-    pub fn content_type(this: &R2HTTPMetadata) -> Option<String>;
+    pub fn content_type(this: &R2httpMetadata) -> Option<String>;
     #[wasm_bindgen(method, getter, js_name = "contentType")]
-    pub fn content_type_js_string(this: &R2HTTPMetadata) -> Option<JsString>;
+    pub fn content_type_js_string(this: &R2httpMetadata) -> Option<JsString>;
     #[wasm_bindgen(method, setter, js_name = "contentType")]
-    pub fn set_content_type(this: &R2HTTPMetadata, val: impl ::wasm_bindgen::JsStringLike);
+    pub fn set_content_type(this: &R2httpMetadata, val: impl ::wasm_bindgen::JsStringLike);
     #[wasm_bindgen(method, getter, js_name = "contentLanguage")]
-    pub fn content_language(this: &R2HTTPMetadata) -> Option<String>;
+    pub fn content_language(this: &R2httpMetadata) -> Option<String>;
     #[wasm_bindgen(method, getter, js_name = "contentLanguage")]
-    pub fn content_language_js_string(this: &R2HTTPMetadata) -> Option<JsString>;
+    pub fn content_language_js_string(this: &R2httpMetadata) -> Option<JsString>;
     #[wasm_bindgen(method, setter, js_name = "contentLanguage")]
-    pub fn set_content_language(this: &R2HTTPMetadata, val: impl ::wasm_bindgen::JsStringLike);
+    pub fn set_content_language(this: &R2httpMetadata, val: impl ::wasm_bindgen::JsStringLike);
     #[wasm_bindgen(method, getter, js_name = "contentDisposition")]
-    pub fn content_disposition(this: &R2HTTPMetadata) -> Option<String>;
+    pub fn content_disposition(this: &R2httpMetadata) -> Option<String>;
     #[wasm_bindgen(method, getter, js_name = "contentDisposition")]
-    pub fn content_disposition_js_string(this: &R2HTTPMetadata) -> Option<JsString>;
+    pub fn content_disposition_js_string(this: &R2httpMetadata) -> Option<JsString>;
     #[wasm_bindgen(method, setter, js_name = "contentDisposition")]
-    pub fn set_content_disposition(this: &R2HTTPMetadata, val: impl ::wasm_bindgen::JsStringLike);
+    pub fn set_content_disposition(this: &R2httpMetadata, val: impl ::wasm_bindgen::JsStringLike);
     #[wasm_bindgen(method, getter, js_name = "contentEncoding")]
-    pub fn content_encoding(this: &R2HTTPMetadata) -> Option<String>;
+    pub fn content_encoding(this: &R2httpMetadata) -> Option<String>;
     #[wasm_bindgen(method, getter, js_name = "contentEncoding")]
-    pub fn content_encoding_js_string(this: &R2HTTPMetadata) -> Option<JsString>;
+    pub fn content_encoding_js_string(this: &R2httpMetadata) -> Option<JsString>;
     #[wasm_bindgen(method, setter, js_name = "contentEncoding")]
-    pub fn set_content_encoding(this: &R2HTTPMetadata, val: impl ::wasm_bindgen::JsStringLike);
+    pub fn set_content_encoding(this: &R2httpMetadata, val: impl ::wasm_bindgen::JsStringLike);
     #[wasm_bindgen(method, getter, js_name = "cacheControl")]
-    pub fn cache_control(this: &R2HTTPMetadata) -> Option<String>;
+    pub fn cache_control(this: &R2httpMetadata) -> Option<String>;
     #[wasm_bindgen(method, getter, js_name = "cacheControl")]
-    pub fn cache_control_js_string(this: &R2HTTPMetadata) -> Option<JsString>;
+    pub fn cache_control_js_string(this: &R2httpMetadata) -> Option<JsString>;
     #[wasm_bindgen(method, setter, js_name = "cacheControl")]
-    pub fn set_cache_control(this: &R2HTTPMetadata, val: impl ::wasm_bindgen::JsStringLike);
+    pub fn set_cache_control(this: &R2httpMetadata, val: impl ::wasm_bindgen::JsStringLike);
     #[wasm_bindgen(method, getter, js_name = "cacheExpiry")]
-    pub fn cache_expiry(this: &R2HTTPMetadata) -> Option<Date>;
+    pub fn cache_expiry(this: &R2httpMetadata) -> Option<Date>;
     #[wasm_bindgen(method, setter, js_name = "cacheExpiry")]
-    pub fn set_cache_expiry(this: &R2HTTPMetadata, val: &Date);
+    pub fn set_cache_expiry(this: &R2httpMetadata, val: &Date);
 }
-impl R2HTTPMetadata {
-    pub fn new() -> R2HTTPMetadata {
+impl R2httpMetadata {
+    #[doc = " Construct a new [`R2httpMetadata`]."]
+    pub fn new() -> R2httpMetadata {
         Self::builder().build()
     }
-    pub fn builder() -> R2HTTPMetadataBuilder {
-        R2HTTPMetadataBuilder {
+    #[doc = " Start building a new [`R2httpMetadata`]."]
+    pub fn builder() -> R2httpMetadataBuilder {
+        R2httpMetadataBuilder {
             inner: JsCast::unchecked_into(js_sys::Object::new()),
         }
     }
 }
-impl Default for R2HTTPMetadata {
+impl Default for R2httpMetadata {
     fn default() -> Self {
         Self::new()
     }
 }
-pub struct R2HTTPMetadataBuilder {
-    inner: R2HTTPMetadata,
+#[doc = " Builds a new [`R2httpMetadata`]: set its optional fields, then [`build`](Self::build) it."]
+pub struct R2httpMetadataBuilder {
+    inner: R2httpMetadata,
 }
-impl R2HTTPMetadataBuilder {
+impl R2httpMetadataBuilder {
     pub fn content_type(self, val: impl ::wasm_bindgen::JsStringLike) -> Self {
         self.inner.set_content_type(val);
         self
@@ -10555,12 +10919,13 @@ impl R2HTTPMetadataBuilder {
         self.inner.set_cache_expiry(val);
         self
     }
-    pub fn build(self) -> R2HTTPMetadata {
+    #[doc = " The [`R2httpMetadata`] built."]
+    pub fn build(self) -> R2httpMetadata {
         self.inner
     }
 }
-impl From<R2HTTPMetadata> for R2HTTPMetadataBuilder {
-    fn from(inner: R2HTTPMetadata) -> Self {
+impl From<R2httpMetadata> for R2httpMetadataBuilder {
+    fn from(inner: R2httpMetadata) -> Self {
         Self { inner }
     }
 }
@@ -10591,6 +10956,7 @@ extern "C" {
     pub fn set_delimited_prefixes(this: &R2Objects, val: &[impl ::wasm_bindgen::JsStringLike]);
 }
 impl R2Objects {
+    #[doc = " Construct a new [`R2Objects`]."]
     pub fn new(
         truncated: bool,
         objects: &[R2Object],
@@ -10598,6 +10964,7 @@ impl R2Objects {
     ) -> R2Objects {
         Self::builder(truncated, objects, delimited_prefixes).build()
     }
+    #[doc = " Start building a new [`R2Objects`]."]
     pub fn builder(
         truncated: bool,
         objects: &[R2Object],
@@ -10610,6 +10977,7 @@ impl R2Objects {
         R2ObjectsBuilder { inner }
     }
 }
+#[doc = " Builds a new [`R2Objects`]: set its optional fields, then [`build`](Self::build) it."]
 pub struct R2ObjectsBuilder {
     inner: R2Objects,
 }
@@ -10618,6 +10986,7 @@ impl R2ObjectsBuilder {
         self.inner.set_cursor(val);
         self
     }
+    #[doc = " The [`R2Objects`] built."]
     pub fn build(self) -> R2Objects {
         self.inner
     }
@@ -10645,9 +11014,11 @@ extern "C" {
     );
 }
 impl R2UploadPartOptions {
+    #[doc = " Construct a new [`R2UploadPartOptions`]."]
     pub fn new() -> R2UploadPartOptions {
         Self::builder().build()
     }
+    #[doc = " Start building a new [`R2UploadPartOptions`]."]
     pub fn builder() -> R2UploadPartOptionsBuilder {
         R2UploadPartOptionsBuilder {
             inner: JsCast::unchecked_into(js_sys::Object::new()),
@@ -10659,6 +11030,7 @@ impl Default for R2UploadPartOptions {
         Self::new()
     }
 }
+#[doc = " Builds a new [`R2UploadPartOptions`]: set its optional fields, then [`build`](Self::build) it."]
 pub struct R2UploadPartOptionsBuilder {
     inner: R2UploadPartOptions,
 }
@@ -10675,6 +11047,7 @@ impl R2UploadPartOptionsBuilder {
         self.inner.set_ssec_key_with_str(val);
         self
     }
+    #[doc = " The [`R2UploadPartOptions`] built."]
     pub fn build(self) -> R2UploadPartOptions {
         self.inner
     }
@@ -10719,9 +11092,11 @@ extern "C" {
     pub fn set_size<T>(this: &QueuingStrategy<T>, val: &Function<fn(T) -> JsValue>);
 }
 impl<T: ::wasm_bindgen::convert::IntoWasmAbi> QueuingStrategy<T> {
+    #[doc = " Construct a new [`QueuingStrategy`]."]
     pub fn new_typed() -> QueuingStrategy<T> {
         Self::builder_typed().build()
     }
+    #[doc = " Start building a new [`QueuingStrategy`]."]
     pub fn builder_typed() -> QueuingStrategyBuilder<T> {
         QueuingStrategyBuilder {
             inner: JsCast::unchecked_into(js_sys::Object::new()),
@@ -10729,9 +11104,11 @@ impl<T: ::wasm_bindgen::convert::IntoWasmAbi> QueuingStrategy<T> {
     }
 }
 impl QueuingStrategy<JsValue> {
+    #[doc = " Construct a new [`QueuingStrategy`]."]
     pub fn new() -> Self {
         Self::new_typed()
     }
+    #[doc = " Start building a new [`QueuingStrategy`]."]
     pub fn builder() -> QueuingStrategyBuilder<JsValue> {
         Self::builder_typed()
     }
@@ -10741,6 +11118,7 @@ impl<T: ::wasm_bindgen::convert::IntoWasmAbi> Default for QueuingStrategy<T> {
         Self::new_typed()
     }
 }
+#[doc = " Builds a new [`QueuingStrategy`]: set its optional fields, then [`build`](Self::build) it."]
 pub struct QueuingStrategyBuilder<T> {
     inner: QueuingStrategy<T>,
 }
@@ -10761,6 +11139,7 @@ impl<T: ::wasm_bindgen::convert::IntoWasmAbi> QueuingStrategyBuilder<T> {
         self.inner.set_size(val);
         self
     }
+    #[doc = " The [`QueuingStrategy`] built."]
     pub fn build(self) -> QueuingStrategy<T> {
         self.inner
     }
@@ -10824,9 +11203,11 @@ extern "C" {
     );
 }
 impl<W: ::wasm_bindgen::convert::IntoWasmAbi> UnderlyingSink<W> {
+    #[doc = " Construct a new [`UnderlyingSink`]."]
     pub fn new_typed() -> UnderlyingSink<W> {
         Self::builder_typed().build()
     }
+    #[doc = " Start building a new [`UnderlyingSink`]."]
     pub fn builder_typed() -> UnderlyingSinkBuilder<W> {
         UnderlyingSinkBuilder {
             inner: JsCast::unchecked_into(js_sys::Object::new()),
@@ -10834,9 +11215,11 @@ impl<W: ::wasm_bindgen::convert::IntoWasmAbi> UnderlyingSink<W> {
     }
 }
 impl UnderlyingSink<JsValue> {
+    #[doc = " Construct a new [`UnderlyingSink`]."]
     pub fn new() -> Self {
         Self::new_typed()
     }
+    #[doc = " Start building a new [`UnderlyingSink`]."]
     pub fn builder() -> UnderlyingSinkBuilder<JsValue> {
         Self::builder_typed()
     }
@@ -10846,6 +11229,7 @@ impl<W: ::wasm_bindgen::convert::IntoWasmAbi> Default for UnderlyingSink<W> {
         Self::new_typed()
     }
 }
+#[doc = " Builds a new [`UnderlyingSink`]: set its optional fields, then [`build`](Self::build) it."]
 pub struct UnderlyingSinkBuilder<W> {
     inner: UnderlyingSink<W>,
 }
@@ -10876,6 +11260,7 @@ impl<W: ::wasm_bindgen::convert::IntoWasmAbi> UnderlyingSinkBuilder<W> {
         self.inner.set_close(val);
         self
     }
+    #[doc = " The [`UnderlyingSink`] built."]
     pub fn build(self) -> UnderlyingSink<W> {
         self.inner
     }
@@ -10950,6 +11335,7 @@ impl Default for UnderlyingByteSource {
         Self::new()
     }
 }
+#[doc = " Builds a new [`UnderlyingByteSource`]: set its optional fields, then [`build`](Self::build) it."]
 pub struct UnderlyingByteSourceBuilder {
     inner: UnderlyingByteSource,
 }
@@ -10976,6 +11362,7 @@ impl UnderlyingByteSourceBuilder {
         self.inner.set_cancel(val);
         self
     }
+    #[doc = " The [`UnderlyingByteSource`] built."]
     pub fn build(self) -> UnderlyingByteSource {
         self.inner
     }
@@ -11045,9 +11432,11 @@ impl<R> UnderlyingSource<R> {
     }
 }
 impl<R: ::wasm_bindgen::convert::IntoWasmAbi> UnderlyingSource<R> {
+    #[doc = " Construct a new [`UnderlyingSource`]."]
     pub fn new_typed() -> UnderlyingSource<R> {
         Self::builder_typed().build()
     }
+    #[doc = " Start building a new [`UnderlyingSource`]."]
     pub fn builder_typed() -> UnderlyingSourceBuilder<R> {
         UnderlyingSourceBuilder {
             inner: JsCast::unchecked_into(js_sys::Object::new()),
@@ -11055,9 +11444,11 @@ impl<R: ::wasm_bindgen::convert::IntoWasmAbi> UnderlyingSource<R> {
     }
 }
 impl UnderlyingSource<JsValue> {
+    #[doc = " Construct a new [`UnderlyingSource`]."]
     pub fn new() -> Self {
         Self::new_typed()
     }
+    #[doc = " Start building a new [`UnderlyingSource`]."]
     pub fn builder() -> UnderlyingSourceBuilder<JsValue> {
         Self::builder_typed()
     }
@@ -11067,6 +11458,7 @@ impl<R: ::wasm_bindgen::convert::IntoWasmAbi> Default for UnderlyingSource<R> {
         Self::new_typed()
     }
 }
+#[doc = " Builds a new [`UnderlyingSource`]: set its optional fields, then [`build`](Self::build) it."]
 pub struct UnderlyingSourceBuilder<R> {
     inner: UnderlyingSource<R>,
 }
@@ -11109,6 +11501,7 @@ impl<R: ::wasm_bindgen::convert::IntoWasmAbi> UnderlyingSourceBuilder<R> {
         self.inner.set_expected_length_with_big_int(val);
         self
     }
+    #[doc = " The [`UnderlyingSource`] built."]
     pub fn build(self) -> UnderlyingSource<R> {
         self.inner
     }
@@ -11197,9 +11590,11 @@ extern "C" {
 impl<I: ::wasm_bindgen::convert::IntoWasmAbi, O: ::wasm_bindgen::convert::IntoWasmAbi>
     Transformer<I, O>
 {
+    #[doc = " Construct a new [`Transformer`]."]
     pub fn new_typed() -> Transformer<I, O> {
         Self::builder_typed().build()
     }
+    #[doc = " Start building a new [`Transformer`]."]
     pub fn builder_typed() -> TransformerBuilder<I, O> {
         TransformerBuilder {
             inner: JsCast::unchecked_into(js_sys::Object::new()),
@@ -11207,9 +11602,11 @@ impl<I: ::wasm_bindgen::convert::IntoWasmAbi, O: ::wasm_bindgen::convert::IntoWa
     }
 }
 impl Transformer<JsValue, JsValue> {
+    #[doc = " Construct a new [`Transformer`]."]
     pub fn new() -> Self {
         Self::new_typed()
     }
+    #[doc = " Start building a new [`Transformer`]."]
     pub fn builder() -> TransformerBuilder<JsValue, JsValue> {
         Self::builder_typed()
     }
@@ -11221,6 +11618,7 @@ impl<I: ::wasm_bindgen::convert::IntoWasmAbi, O: ::wasm_bindgen::convert::IntoWa
         Self::new_typed()
     }
 }
+#[doc = " Builds a new [`Transformer`]: set its optional fields, then [`build`](Self::build) it."]
 pub struct TransformerBuilder<I, O> {
     inner: Transformer<I, O>,
 }
@@ -11264,6 +11662,7 @@ impl<I: ::wasm_bindgen::convert::IntoWasmAbi, O: ::wasm_bindgen::convert::IntoWa
         self.inner.set_expected_length(val);
         self
     }
+    #[doc = " The [`Transformer`] built."]
     pub fn build(self) -> Transformer<I, O> {
         self.inner
     }
@@ -11305,6 +11704,21 @@ extern "C" {
     #[doc = " The signal option can be set to an AbortSignal to allow aborting an ongoing pipe operation via the corresponding AbortController. In this case, this source readable stream will be canceled, and destination aborted, unless the respective options preventCancel or preventAbort are set."]
     #[wasm_bindgen(method, getter, js_name = "preventClose")]
     pub fn prevent_close(this: &StreamPipeOptions) -> Option<bool>;
+    #[doc = " Pipes this readable stream to a given writable stream destination. The way in which the piping process behaves under various error conditions can be customized with a number of passed options. It returns a promise that fulfills when the piping process completes successfully, or rejects if any errors were encountered."]
+    #[doc = ""]
+    #[doc = " Piping a stream will lock it for the duration of the pipe, preventing any other consumer from acquiring a reader."]
+    #[doc = ""]
+    #[doc = " Errors and closures of the source and destination streams propagate as follows:"]
+    #[doc = ""]
+    #[doc = " An error in this source readable stream will abort destination, unless preventAbort is truthy. The returned promise will be rejected with the source's error, or with any error that occurs during aborting the destination."]
+    #[doc = ""]
+    #[doc = " An error in destination will cancel this source readable stream, unless preventCancel is truthy. The returned promise will be rejected with the destination's error, or with any error that occurs during canceling the source."]
+    #[doc = ""]
+    #[doc = " When this source readable stream closes, destination will be closed, unless preventClose is truthy. The returned promise will be fulfilled once this process completes, unless an error is encountered while closing the destination, in which case it will be rejected with that error."]
+    #[doc = ""]
+    #[doc = " If destination starts out closed or closing, this source readable stream will be canceled, unless preventCancel is true. The returned promise will be rejected with an error indicating piping to a closed stream failed, or with any error that occurs during canceling the source."]
+    #[doc = ""]
+    #[doc = " The signal option can be set to an AbortSignal to allow aborting an ongoing pipe operation via the corresponding AbortController. In this case, this source readable stream will be canceled, and destination aborted, unless the respective options preventCancel or preventAbort are set."]
     #[wasm_bindgen(method, setter, js_name = "preventClose")]
     pub fn set_prevent_close(this: &StreamPipeOptions, val: bool);
     #[wasm_bindgen(method, getter)]
@@ -11313,9 +11727,11 @@ extern "C" {
     pub fn set_signal(this: &StreamPipeOptions, val: &AbortSignal);
 }
 impl StreamPipeOptions {
+    #[doc = " Construct a new [`StreamPipeOptions`]."]
     pub fn new() -> StreamPipeOptions {
         Self::builder().build()
     }
+    #[doc = " Start building a new [`StreamPipeOptions`]."]
     pub fn builder() -> StreamPipeOptionsBuilder {
         StreamPipeOptionsBuilder {
             inner: JsCast::unchecked_into(js_sys::Object::new()),
@@ -11327,6 +11743,7 @@ impl Default for StreamPipeOptions {
         Self::new()
     }
 }
+#[doc = " Builds a new [`StreamPipeOptions`]: set its optional fields, then [`build`](Self::build) it."]
 pub struct StreamPipeOptionsBuilder {
     inner: StreamPipeOptions,
 }
@@ -11339,6 +11756,21 @@ impl StreamPipeOptionsBuilder {
         self.inner.set_prevent_cancel(val);
         self
     }
+    #[doc = " Pipes this readable stream to a given writable stream destination. The way in which the piping process behaves under various error conditions can be customized with a number of passed options. It returns a promise that fulfills when the piping process completes successfully, or rejects if any errors were encountered."]
+    #[doc = ""]
+    #[doc = " Piping a stream will lock it for the duration of the pipe, preventing any other consumer from acquiring a reader."]
+    #[doc = ""]
+    #[doc = " Errors and closures of the source and destination streams propagate as follows:"]
+    #[doc = ""]
+    #[doc = " An error in this source readable stream will abort destination, unless preventAbort is truthy. The returned promise will be rejected with the source's error, or with any error that occurs during aborting the destination."]
+    #[doc = ""]
+    #[doc = " An error in destination will cancel this source readable stream, unless preventCancel is truthy. The returned promise will be rejected with the destination's error, or with any error that occurs during canceling the source."]
+    #[doc = ""]
+    #[doc = " When this source readable stream closes, destination will be closed, unless preventClose is truthy. The returned promise will be fulfilled once this process completes, unless an error is encountered while closing the destination, in which case it will be rejected with that error."]
+    #[doc = ""]
+    #[doc = " If destination starts out closed or closing, this source readable stream will be canceled, unless preventCancel is true. The returned promise will be rejected with an error indicating piping to a closed stream failed, or with any error that occurs during canceling the source."]
+    #[doc = ""]
+    #[doc = " The signal option can be set to an AbortSignal to allow aborting an ongoing pipe operation via the corresponding AbortController. In this case, this source readable stream will be canceled, and destination aborted, unless the respective options preventCancel or preventAbort are set."]
     pub fn prevent_close(self, val: bool) -> Self {
         self.inner.set_prevent_close(val);
         self
@@ -11347,6 +11779,7 @@ impl StreamPipeOptionsBuilder {
         self.inner.set_signal(val);
         self
     }
+    #[doc = " The [`StreamPipeOptions`] built."]
     pub fn build(self) -> StreamPipeOptions {
         self.inner
     }
@@ -11407,6 +11840,7 @@ impl ReadableStreamReadResult<JsValue> {
         Self::builder_true_typed()
     }
 }
+#[doc = " Builds a new [`ReadableStreamReadResult`]: set its optional fields, then [`build`](Self::build) it."]
 pub struct ReadableStreamReadResultBuilder<R> {
     inner: ReadableStreamReadResult<R>,
 }
@@ -11415,6 +11849,7 @@ impl<R: ::wasm_bindgen::convert::IntoWasmAbi> ReadableStreamReadResultBuilder<R>
         self.inner.set_value(val);
         self
     }
+    #[doc = " The [`ReadableStreamReadResult`] built."]
     pub fn build(self) -> ReadableStreamReadResult<R> {
         self.inner
     }
@@ -11428,6 +11863,9 @@ impl<R: ::wasm_bindgen::convert::IntoWasmAbi> From<ReadableStreamReadResult<R>>
 }
 #[wasm_bindgen(experimental_generic_mono)]
 extern "C" {
+    #[doc = " The **`ReadableStream`** interface of the Streams API represents a readable stream of byte data. The Fetch API offers a concrete instance of a ReadableStream through the body property of a Response object."]
+    #[doc = ""]
+    #[doc = " [MDN Reference](https://developer.mozilla.org/docs/Web/API/ReadableStream)"]
     # [wasm_bindgen (extends = Object)]
     #[derive(Debug, Clone, PartialEq, Eq)]
     pub type ReadableStream<R = JsValue>;
@@ -11495,7 +11933,7 @@ extern "C" {
     fn __get_reader_byob<R>(
         this: &ReadableStream<R>,
         options: &ReadableStreamGetReaderOptions,
-    ) -> Result<ReadableStreamBYOBReader, JsException>;
+    ) -> Result<ReadableStreamByobReader, JsException>;
     #[doc = " The **`pipeThrough()`** method of the ReadableStream interface provides a chainable way of piping the current stream through a transform stream or any other writable/readable pair."]
     #[doc = ""]
     #[doc = " [MDN Reference](https://developer.mozilla.org/docs/Web/API/ReadableStream/pipeThrough)"]
@@ -11560,7 +11998,7 @@ impl<R> ReadableStream<R> {
     #[doc = " ## Errors"]
     #[doc = ""]
     #[doc = " * `TypeError` — if the stream is already locked to a reader"]
-    pub fn get_reader_byob(&self) -> Result<ReadableStreamBYOBReader, JsException> {
+    pub fn get_reader_byob(&self) -> Result<ReadableStreamByobReader, JsException> {
         let options = ::js_sys::Object::new();
         let _ = ::js_sys::Reflect::set_str(
             &options,
@@ -11572,6 +12010,9 @@ impl<R> ReadableStream<R> {
 }
 #[wasm_bindgen(experimental_generic_mono)]
 extern "C" {
+    #[doc = " The **`ReadableStreamDefaultReader`** interface of the Streams API represents a default reader that can be used to read stream data supplied from a network (such as a fetch request)."]
+    #[doc = ""]
+    #[doc = " [MDN Reference](https://developer.mozilla.org/docs/Web/API/ReadableStreamDefaultReader)"]
     # [wasm_bindgen (extends = Object)]
     #[derive(Debug, Clone, PartialEq, Eq)]
     pub type ReadableStreamDefaultReader<R = JsValue>;
@@ -11607,18 +12048,21 @@ extern "C" {
 }
 #[wasm_bindgen(experimental_generic_mono)]
 extern "C" {
-    # [wasm_bindgen (extends = Object)]
+    #[doc = " The **`ReadableStreamBYOBReader`** interface of the Streams API defines a reader for a ReadableStream that supports zero-copy reading from an underlying byte source. It is used for efficient copying from underlying sources where the data is delivered as an \"anonymous\" sequence of bytes, such as files."]
+    #[doc = ""]
+    #[doc = " [MDN Reference](https://developer.mozilla.org/docs/Web/API/ReadableStreamBYOBReader)"]
+    # [wasm_bindgen (extends = Object , js_name = "ReadableStreamBYOBReader")]
     #[derive(Debug, Clone, PartialEq, Eq)]
-    pub type ReadableStreamBYOBReader;
-    #[wasm_bindgen(constructor, catch)]
-    pub fn new<R>(stream: &ReadableStream<R>) -> Result<ReadableStreamBYOBReader, crate::Error>;
+    pub type ReadableStreamByobReader;
+    #[wasm_bindgen(constructor, js_class = "ReadableStreamBYOBReader", catch)]
+    pub fn new<R>(stream: &ReadableStream<R>) -> Result<ReadableStreamByobReader, crate::Error>;
     #[wasm_bindgen(method, getter)]
-    pub fn closed(this: &ReadableStreamBYOBReader) -> Promise<Undefined>;
+    pub fn closed(this: &ReadableStreamByobReader) -> Promise<Undefined>;
     #[wasm_bindgen(method, catch)]
-    pub fn cancel(this: &ReadableStreamBYOBReader) -> Promise<(), crate::Error>;
+    pub fn cancel(this: &ReadableStreamByobReader) -> Promise<(), crate::Error>;
     #[wasm_bindgen(method, catch, js_name = "cancel")]
     pub fn cancel_with_reason(
-        this: &ReadableStreamBYOBReader,
+        this: &ReadableStreamByobReader,
         reason: &JsValue,
     ) -> Promise<(), crate::Error>;
     #[doc = " The **`read()`** method of the ReadableStreamBYOBReader interface is used to read data into a view on a user-supplied buffer from an associated readable byte stream. A request for data will be satisfied from the stream's internal queues if there is any data present. If the stream queues are empty, the request may be supplied as a zero-copy transfer from the underlying byte source."]
@@ -11626,7 +12070,7 @@ extern "C" {
     #[doc = " [MDN Reference](https://developer.mozilla.org/docs/Web/API/ReadableStreamBYOBReader/read)"]
     #[wasm_bindgen(method, catch)]
     pub fn read<T>(
-        this: &ReadableStreamBYOBReader,
+        this: &ReadableStreamByobReader,
         view: T,
     ) -> Promise<ReadableStreamReadResult<T>, crate::Error>
     where
@@ -11635,10 +12079,10 @@ extern "C" {
     #[doc = ""]
     #[doc = " [MDN Reference](https://developer.mozilla.org/docs/Web/API/ReadableStreamBYOBReader/releaseLock)"]
     #[wasm_bindgen(method, catch, js_name = "releaseLock")]
-    pub fn release_lock(this: &ReadableStreamBYOBReader) -> Result<(), crate::Error>;
+    pub fn release_lock(this: &ReadableStreamByobReader) -> Result<(), crate::Error>;
     #[wasm_bindgen(method, catch, js_name = "readAtLeast")]
     pub fn read_at_least<T>(
-        this: &ReadableStreamBYOBReader,
+        this: &ReadableStreamByobReader,
         min_elements: f64,
         view: T,
     ) -> Promise<ReadableStreamReadResult<T>, crate::Error>
@@ -11655,6 +12099,9 @@ extern "C" {
     #[doc = " This call behaves the same way as the no-argument variant, except that it only works on readable byte streams, i.e. streams which were constructed specifically with the ability to handle \"bring your own buffer\" reading. The returned BYOB reader provides the ability to directly read individual chunks from the stream via its read() method, into developer-supplied buffers, allowing more precise control over allocation."]
     #[wasm_bindgen(method, getter)]
     pub fn mode(this: &ReadableStreamGetReaderOptions) -> ReadableStreamGetReaderOptionsMode;
+    #[doc = " Creates a ReadableStreamBYOBReader and locks the stream to the new reader."]
+    #[doc = ""]
+    #[doc = " This call behaves the same way as the no-argument variant, except that it only works on readable byte streams, i.e. streams which were constructed specifically with the ability to handle \"bring your own buffer\" reading. The returned BYOB reader provides the ability to directly read individual chunks from the stream via its read() method, into developer-supplied buffers, allowing more precise control over allocation."]
     #[wasm_bindgen(method, setter)]
     pub fn set_mode(this: &ReadableStreamGetReaderOptions, val: ReadableStreamGetReaderOptionsMode);
     #[wasm_bindgen(method, setter, js_name = "mode")]
@@ -11664,6 +12111,9 @@ extern "C" {
     );
 }
 impl ReadableStreamGetReaderOptions {
+    #[doc = " Creates a ReadableStreamBYOBReader and locks the stream to the new reader."]
+    #[doc = ""]
+    #[doc = " This call behaves the same way as the no-argument variant, except that it only works on readable byte streams, i.e. streams which were constructed specifically with the ability to handle \"bring your own buffer\" reading. The returned BYOB reader provides the ability to directly read individual chunks from the stream via its read() method, into developer-supplied buffers, allowing more precise control over allocation."]
     pub fn set_mode_byob(&self) {
         self.__set_mode_byob("byob")
     }
@@ -11674,8 +12124,6 @@ impl ReadableStreamGetReaderOptions {
     #[doc = " ## Inlined fields"]
     #[doc = ""]
     #[doc = " * `mode: \"byob\"` - Creates a ReadableStreamBYOBReader and locks the stream to the new reader."]
-    #[doc = ""]
-    #[doc = " This call behaves the same way as the no-argument variant, except that it only works on readable byte streams, i.e. streams which were constructed specifically with the ability to handle \"bring your own buffer\" reading. The returned BYOB reader provides the ability to directly read individual chunks from the stream via its read() method, into developer-supplied buffers, allowing more precise control over allocation."]
     pub fn new() -> ReadableStreamGetReaderOptions {
         let inner: ReadableStreamGetReaderOptions = JsCast::unchecked_into(js_sys::Object::new());
         inner.set_mode_byob();
@@ -11689,20 +12137,23 @@ impl Default for ReadableStreamGetReaderOptions {
 }
 #[wasm_bindgen(experimental_generic_mono)]
 extern "C" {
-    # [wasm_bindgen (extends = Object)]
+    #[doc = " The **`ReadableStreamBYOBRequest`** interface of the Streams API represents a \"pull request\" for data from an underlying source that will made as a zero-copy transfer to a consumer (bypassing the stream's internal queues)."]
+    #[doc = ""]
+    #[doc = " [MDN Reference](https://developer.mozilla.org/docs/Web/API/ReadableStreamBYOBRequest)"]
+    # [wasm_bindgen (extends = Object , js_name = "ReadableStreamBYOBRequest")]
     #[derive(Debug, Clone, PartialEq, Eq)]
-    pub type ReadableStreamBYOBRequest;
+    pub type ReadableStreamByobRequest;
     #[doc = " The **`view`** getter property of the ReadableStreamBYOBRequest interface returns the current view."]
     #[doc = ""]
     #[doc = " [MDN Reference](https://developer.mozilla.org/docs/Web/API/ReadableStreamBYOBRequest/view)"]
     #[wasm_bindgen(method, getter)]
-    pub fn view(this: &ReadableStreamBYOBRequest) -> Option<Uint8Array>;
+    pub fn view(this: &ReadableStreamByobRequest) -> Option<Uint8Array>;
     #[doc = " The **`respond()`** method of the ReadableStreamBYOBRequest interface is used to signal to the associated readable byte stream that the specified number of bytes were written into the ReadableStreamBYOBRequest.view."]
     #[doc = ""]
     #[doc = " [MDN Reference](https://developer.mozilla.org/docs/Web/API/ReadableStreamBYOBRequest/respond)"]
     #[wasm_bindgen(method, catch)]
     pub fn respond(
-        this: &ReadableStreamBYOBRequest,
+        this: &ReadableStreamByobRequest,
         bytes_written: f64,
     ) -> Result<(), crate::Error>;
     #[doc = " The **`respondWithNewView()`** method of the ReadableStreamBYOBRequest interface specifies a new view that the consumer of the associated readable byte stream should write to instead of ReadableStreamBYOBRequest.view."]
@@ -11710,14 +12161,17 @@ extern "C" {
     #[doc = " [MDN Reference](https://developer.mozilla.org/docs/Web/API/ReadableStreamBYOBRequest/respondWithNewView)"]
     #[wasm_bindgen(method, catch, js_name = "respondWithNewView")]
     pub fn respond_with_new_view(
-        this: &ReadableStreamBYOBRequest,
+        this: &ReadableStreamByobRequest,
         #[wasm_bindgen(slice = "copy")] view: impl ::js_sys::BufferSourceLike,
     ) -> Result<(), crate::Error>;
     #[wasm_bindgen(method, getter, js_name = "atLeast")]
-    pub fn at_least(this: &ReadableStreamBYOBRequest) -> Option<f64>;
+    pub fn at_least(this: &ReadableStreamByobRequest) -> Option<f64>;
 }
 #[wasm_bindgen(experimental_generic_mono)]
 extern "C" {
+    #[doc = " The **`ReadableStreamDefaultController`** interface of the Streams API represents a controller allowing control of a ReadableStream's state and internal queue. Default controllers are for streams that are not byte streams."]
+    #[doc = ""]
+    #[doc = " [MDN Reference](https://developer.mozilla.org/docs/Web/API/ReadableStreamDefaultController)"]
     # [wasm_bindgen (extends = Object)]
     #[derive(Debug, Clone, PartialEq, Eq)]
     pub type ReadableStreamDefaultController<R = JsValue>;
@@ -11757,6 +12211,9 @@ extern "C" {
 }
 #[wasm_bindgen(experimental_generic_mono)]
 extern "C" {
+    #[doc = " The **`ReadableByteStreamController`** interface of the Streams API represents a controller for a readable byte stream. It allows control of the state and internal queue of a ReadableStream with an underlying byte source, and enables efficient zero-copy transfer of data from the underlying source to a consumer when the stream's internal queue is empty."]
+    #[doc = ""]
+    #[doc = " [MDN Reference](https://developer.mozilla.org/docs/Web/API/ReadableByteStreamController)"]
     # [wasm_bindgen (extends = Object)]
     #[derive(Debug, Clone, PartialEq, Eq)]
     pub type ReadableByteStreamController;
@@ -11764,7 +12221,7 @@ extern "C" {
     #[doc = ""]
     #[doc = " [MDN Reference](https://developer.mozilla.org/docs/Web/API/ReadableByteStreamController/byobRequest)"]
     #[wasm_bindgen(method, getter, js_name = "byobRequest")]
-    pub fn byob_request(this: &ReadableByteStreamController) -> Option<ReadableStreamBYOBRequest>;
+    pub fn byob_request(this: &ReadableByteStreamController) -> Option<ReadableStreamByobRequest>;
     #[doc = " The **`desiredSize`** read-only property of the ReadableByteStreamController interface returns the number of bytes required to fill the stream's internal queue to its \"desired size\"."]
     #[doc = ""]
     #[doc = " [MDN Reference](https://developer.mozilla.org/docs/Web/API/ReadableByteStreamController/desiredSize)"]
@@ -11792,6 +12249,9 @@ extern "C" {
 }
 #[wasm_bindgen(experimental_generic_mono)]
 extern "C" {
+    #[doc = " The **`WritableStreamDefaultController`** interface of the Streams API represents a controller allowing control of a WritableStream's state. When constructing a WritableStream, the underlying sink is given a corresponding WritableStreamDefaultController instance to manipulate."]
+    #[doc = ""]
+    #[doc = " [MDN Reference](https://developer.mozilla.org/docs/Web/API/WritableStreamDefaultController)"]
     # [wasm_bindgen (extends = Object)]
     #[derive(Debug, Clone, PartialEq, Eq)]
     pub type WritableStreamDefaultController;
@@ -11816,6 +12276,9 @@ extern "C" {
 }
 #[wasm_bindgen(experimental_generic_mono)]
 extern "C" {
+    #[doc = " The **`TransformStreamDefaultController`** interface of the Streams API provides methods to manipulate the associated ReadableStream and WritableStream."]
+    #[doc = ""]
+    #[doc = " [MDN Reference](https://developer.mozilla.org/docs/Web/API/TransformStreamDefaultController)"]
     # [wasm_bindgen (extends = Object)]
     #[derive(Debug, Clone, PartialEq, Eq)]
     pub type TransformStreamDefaultController<O = JsValue>;
@@ -11867,15 +12330,20 @@ extern "C" {
     #[doc = " Piping a stream will lock it for the duration of the pipe, preventing any other consumer from acquiring a reader."]
     #[wasm_bindgen(method, getter)]
     pub fn writable<R, W>(this: &ReadableWritablePair<R, W>) -> WritableStream<W>;
+    #[doc = " Provides a convenient, chainable way of piping this readable stream through a transform stream (or any other { writable, readable } pair). It simply pipes the stream into the writable side of the supplied pair, and returns the readable side for further use."]
+    #[doc = ""]
+    #[doc = " Piping a stream will lock it for the duration of the pipe, preventing any other consumer from acquiring a reader."]
     #[wasm_bindgen(method, setter)]
     pub fn set_writable<R, W>(this: &ReadableWritablePair<R, W>, val: &WritableStream<W>);
 }
 impl<R: ::wasm_bindgen::convert::IntoWasmAbi, W: ::wasm_bindgen::convert::IntoWasmAbi>
     ReadableWritablePair<R, W>
 {
-    #[doc = " * `writable` - Provides a convenient, chainable way of piping this readable stream through a transform stream (or any other { writable, readable } pair). It simply pipes the stream into the writable side of the supplied pair, and returns the readable side for further use."]
+    #[doc = " Construct a new [`ReadableWritablePair`]."]
     #[doc = ""]
-    #[doc = " Piping a stream will lock it for the duration of the pipe, preventing any other consumer from acquiring a reader."]
+    #[doc = " ## Arguments"]
+    #[doc = ""]
+    #[doc = " * `writable` - Provides a convenient, chainable way of piping this readable stream through a transform stream (or any other { writable, readable } pair). It simply pipes the stream into the writable side of the supplied pair, and returns the readable side for further use."]
     pub fn new(
         readable: &ReadableStream<R>,
         writable: &WritableStream<W>,
@@ -11888,6 +12356,9 @@ impl<R: ::wasm_bindgen::convert::IntoWasmAbi, W: ::wasm_bindgen::convert::IntoWa
 }
 #[wasm_bindgen(experimental_generic_mono)]
 extern "C" {
+    #[doc = " The **`WritableStream`** interface of the Streams API provides a standard abstraction for writing streaming data to a destination, known as a sink. This object comes with built-in backpressure and queuing."]
+    #[doc = ""]
+    #[doc = " [MDN Reference](https://developer.mozilla.org/docs/Web/API/WritableStream)"]
     # [wasm_bindgen (extends = Object)]
     #[derive(Debug, Clone, PartialEq, Eq)]
     pub type WritableStream<W = JsValue>;
@@ -11946,6 +12417,9 @@ extern "C" {
 }
 #[wasm_bindgen(experimental_generic_mono)]
 extern "C" {
+    #[doc = " The **`WritableStreamDefaultWriter`** interface of the Streams API is the object returned by WritableStream.getWriter() and once created locks the writer to the WritableStream ensuring that no other streams can write to the underlying sink."]
+    #[doc = ""]
+    #[doc = " [MDN Reference](https://developer.mozilla.org/docs/Web/API/WritableStreamDefaultWriter)"]
     # [wasm_bindgen (extends = Object)]
     #[derive(Debug, Clone, PartialEq, Eq)]
     pub type WritableStreamDefaultWriter<W = JsValue>;
@@ -12011,6 +12485,9 @@ extern "C" {
 }
 #[wasm_bindgen(experimental_generic_mono)]
 extern "C" {
+    #[doc = " The **`TransformStream`** interface of the Streams API represents a concrete implementation of the pipe chain transform stream concept."]
+    #[doc = ""]
+    #[doc = " [MDN Reference](https://developer.mozilla.org/docs/Web/API/TransformStream)"]
     # [wasm_bindgen (extends = Object)]
     #[derive(Debug, Clone, PartialEq, Eq)]
     pub type TransformStream<I = JsValue, O = JsValue>;
@@ -12046,7 +12523,7 @@ extern "C" {
 }
 #[wasm_bindgen(experimental_generic_mono)]
 extern "C" {
-    # [wasm_bindgen (extends = IdentityTransformStream , extends = Object)]
+    # [wasm_bindgen (extends = IdentityTransformStream , extends = TransformStream < JsValue , Uint8Array > , extends = Object)]
     #[derive(Debug, Clone, PartialEq, Eq)]
     pub type FixedLengthStream;
     #[wasm_bindgen(constructor, catch)]
@@ -12099,9 +12576,11 @@ extern "C" {
     );
 }
 impl IdentityTransformStreamQueuingStrategy {
+    #[doc = " Construct a new [`IdentityTransformStreamQueuingStrategy`]."]
     pub fn new() -> IdentityTransformStreamQueuingStrategy {
         Self::builder().build()
     }
+    #[doc = " Start building a new [`IdentityTransformStreamQueuingStrategy`]."]
     pub fn builder() -> IdentityTransformStreamQueuingStrategyBuilder {
         IdentityTransformStreamQueuingStrategyBuilder {
             inner: JsCast::unchecked_into(js_sys::Object::new()),
@@ -12113,6 +12592,7 @@ impl Default for IdentityTransformStreamQueuingStrategy {
         Self::new()
     }
 }
+#[doc = " Builds a new [`IdentityTransformStreamQueuingStrategy`]: set its optional fields, then [`build`](Self::build) it."]
 pub struct IdentityTransformStreamQueuingStrategyBuilder {
     inner: IdentityTransformStreamQueuingStrategy,
 }
@@ -12132,6 +12612,7 @@ impl IdentityTransformStreamQueuingStrategyBuilder {
         self.inner.set_high_water_mark_with_big_int(val);
         self
     }
+    #[doc = " The [`IdentityTransformStreamQueuingStrategy`] built."]
     pub fn build(self) -> IdentityTransformStreamQueuingStrategy {
         self.inner
     }
@@ -12154,9 +12635,11 @@ extern "C" {
     pub fn set_prevent_cancel(this: &ReadableStreamValuesOptions, val: bool);
 }
 impl ReadableStreamValuesOptions {
+    #[doc = " Construct a new [`ReadableStreamValuesOptions`]."]
     pub fn new() -> ReadableStreamValuesOptions {
         Self::builder().build()
     }
+    #[doc = " Start building a new [`ReadableStreamValuesOptions`]."]
     pub fn builder() -> ReadableStreamValuesOptionsBuilder {
         ReadableStreamValuesOptionsBuilder {
             inner: JsCast::unchecked_into(js_sys::Object::new()),
@@ -12168,6 +12651,7 @@ impl Default for ReadableStreamValuesOptions {
         Self::new()
     }
 }
+#[doc = " Builds a new [`ReadableStreamValuesOptions`]: set its optional fields, then [`build`](Self::build) it."]
 pub struct ReadableStreamValuesOptionsBuilder {
     inner: ReadableStreamValuesOptions,
 }
@@ -12176,6 +12660,7 @@ impl ReadableStreamValuesOptionsBuilder {
         self.inner.set_prevent_cancel(val);
         self
     }
+    #[doc = " The [`ReadableStreamValuesOptions`] built."]
     pub fn build(self) -> ReadableStreamValuesOptions {
         self.inner
     }
@@ -12187,6 +12672,9 @@ impl From<ReadableStreamValuesOptions> for ReadableStreamValuesOptionsBuilder {
 }
 #[wasm_bindgen(experimental_generic_mono)]
 extern "C" {
+    #[doc = " The **`TextEncoderStream`** interface of the Encoding API converts a stream of strings into bytes in the UTF-8 encoding. It is the streaming equivalent of TextEncoder. It implements the same shape as a TransformStream, allowing it to be used in ReadableStream.pipeThrough() and similar methods."]
+    #[doc = ""]
+    #[doc = " [MDN Reference](https://developer.mozilla.org/docs/Web/API/TextEncoderStream)"]
     # [wasm_bindgen (extends = TransformStream , extends = Object)]
     #[derive(Debug, Clone, PartialEq, Eq)]
     pub type TextEncoderStream;
@@ -12199,218 +12687,221 @@ extern "C" {
 }
 #[wasm_bindgen(experimental_generic_mono)]
 extern "C" {
-    # [wasm_bindgen (extends = Object)]
+    #[doc = " The **`URL`** interface is used to parse, construct, normalize, and encode URLs. It works by providing properties which allow you to easily read and modify the components of a URL."]
+    #[doc = ""]
+    #[doc = " [MDN Reference](https://developer.mozilla.org/docs/Web/API/URL)"]
+    # [wasm_bindgen (extends = Object , js_name = "URL")]
     #[derive(Debug, Clone, PartialEq, Eq)]
-    pub type URL;
-    #[wasm_bindgen(constructor, catch)]
-    pub fn new(url: impl ::wasm_bindgen::JsStringLike) -> Result<URL, crate::Error>;
-    #[wasm_bindgen(constructor, catch)]
-    pub fn new_with_url(url: &URL) -> Result<URL, crate::Error>;
-    #[wasm_bindgen(constructor, catch)]
+    pub type Url;
+    #[wasm_bindgen(constructor, js_class = "URL", catch)]
+    pub fn new(url: impl ::wasm_bindgen::JsStringLike) -> Result<Url, crate::Error>;
+    #[wasm_bindgen(constructor, js_class = "URL", catch)]
+    pub fn new_with_url(url: &Url) -> Result<Url, crate::Error>;
+    #[wasm_bindgen(constructor, js_class = "URL", catch)]
     pub fn new_with_str_and_str(
         url: impl ::wasm_bindgen::JsStringLike,
         base: impl ::wasm_bindgen::JsStringLike,
-    ) -> Result<URL, crate::Error>;
-    #[wasm_bindgen(constructor, catch)]
+    ) -> Result<Url, crate::Error>;
+    #[wasm_bindgen(constructor, js_class = "URL", catch)]
     pub fn new_with_url_and_str(
-        url: &URL,
+        url: &Url,
         base: impl ::wasm_bindgen::JsStringLike,
-    ) -> Result<URL, crate::Error>;
-    #[wasm_bindgen(constructor, catch)]
+    ) -> Result<Url, crate::Error>;
+    #[wasm_bindgen(constructor, js_class = "URL", catch)]
     pub fn new_with_str_and_url(
         url: impl ::wasm_bindgen::JsStringLike,
-        base: &URL,
-    ) -> Result<URL, crate::Error>;
-    #[wasm_bindgen(constructor, catch)]
-    pub fn new_with_url_and_url(url: &URL, base: &URL) -> Result<URL, crate::Error>;
+        base: &Url,
+    ) -> Result<Url, crate::Error>;
+    #[wasm_bindgen(constructor, js_class = "URL", catch)]
+    pub fn new_with_url_and_url(url: &Url, base: &Url) -> Result<Url, crate::Error>;
     #[doc = " The **`origin`** read-only property of the URL interface returns a string containing the Unicode serialization of the origin of the represented URL."]
     #[doc = ""]
     #[doc = " [MDN Reference](https://developer.mozilla.org/docs/Web/API/URL/origin)"]
     #[wasm_bindgen(method, getter)]
-    pub fn origin(this: &URL) -> String;
+    pub fn origin(this: &Url) -> String;
     #[doc = " The **`origin`** read-only property of the URL interface returns a string containing the Unicode serialization of the origin of the represented URL."]
     #[doc = ""]
     #[doc = " [MDN Reference](https://developer.mozilla.org/docs/Web/API/URL/origin)"]
     #[wasm_bindgen(method, getter, js_name = "origin")]
-    pub fn origin_js_string(this: &URL) -> JsString;
+    pub fn origin_js_string(this: &Url) -> JsString;
     #[doc = " The **`href`** property of the URL interface is a string containing the whole URL."]
     #[doc = ""]
     #[doc = " [MDN Reference](https://developer.mozilla.org/docs/Web/API/URL/href)"]
     #[wasm_bindgen(method, getter)]
-    pub fn href(this: &URL) -> String;
+    pub fn href(this: &Url) -> String;
     #[doc = " The **`href`** property of the URL interface is a string containing the whole URL."]
     #[doc = ""]
     #[doc = " [MDN Reference](https://developer.mozilla.org/docs/Web/API/URL/href)"]
     #[wasm_bindgen(method, getter, js_name = "href")]
-    pub fn href_js_string(this: &URL) -> JsString;
+    pub fn href_js_string(this: &Url) -> JsString;
     #[doc = " The **`href`** property of the URL interface is a string containing the whole URL."]
     #[doc = ""]
     #[doc = " [MDN Reference](https://developer.mozilla.org/docs/Web/API/URL/href)"]
     #[wasm_bindgen(method, setter)]
-    pub fn set_href(this: &URL, val: impl ::wasm_bindgen::JsStringLike);
+    pub fn set_href(this: &Url, val: impl ::wasm_bindgen::JsStringLike);
     #[doc = " The **`protocol`** property of the URL interface is a string containing the protocol or scheme of the URL, including the final \":\"."]
     #[doc = ""]
     #[doc = " [MDN Reference](https://developer.mozilla.org/docs/Web/API/URL/protocol)"]
     #[wasm_bindgen(method, getter)]
-    pub fn protocol(this: &URL) -> String;
+    pub fn protocol(this: &Url) -> String;
     #[doc = " The **`protocol`** property of the URL interface is a string containing the protocol or scheme of the URL, including the final \":\"."]
     #[doc = ""]
     #[doc = " [MDN Reference](https://developer.mozilla.org/docs/Web/API/URL/protocol)"]
     #[wasm_bindgen(method, getter, js_name = "protocol")]
-    pub fn protocol_js_string(this: &URL) -> JsString;
+    pub fn protocol_js_string(this: &Url) -> JsString;
     #[doc = " The **`protocol`** property of the URL interface is a string containing the protocol or scheme of the URL, including the final \":\"."]
     #[doc = ""]
     #[doc = " [MDN Reference](https://developer.mozilla.org/docs/Web/API/URL/protocol)"]
     #[wasm_bindgen(method, setter)]
-    pub fn set_protocol(this: &URL, val: impl ::wasm_bindgen::JsStringLike);
+    pub fn set_protocol(this: &Url, val: impl ::wasm_bindgen::JsStringLike);
     #[doc = " The **`username`** property of the URL interface is a string containing the username component of the URL. If the URL does not have a username, this property contains an empty string, \"\"."]
     #[doc = ""]
     #[doc = " [MDN Reference](https://developer.mozilla.org/docs/Web/API/URL/username)"]
     #[wasm_bindgen(method, getter)]
-    pub fn username(this: &URL) -> String;
+    pub fn username(this: &Url) -> String;
     #[doc = " The **`username`** property of the URL interface is a string containing the username component of the URL. If the URL does not have a username, this property contains an empty string, \"\"."]
     #[doc = ""]
     #[doc = " [MDN Reference](https://developer.mozilla.org/docs/Web/API/URL/username)"]
     #[wasm_bindgen(method, getter, js_name = "username")]
-    pub fn username_js_string(this: &URL) -> JsString;
+    pub fn username_js_string(this: &Url) -> JsString;
     #[doc = " The **`username`** property of the URL interface is a string containing the username component of the URL. If the URL does not have a username, this property contains an empty string, \"\"."]
     #[doc = ""]
     #[doc = " [MDN Reference](https://developer.mozilla.org/docs/Web/API/URL/username)"]
     #[wasm_bindgen(method, setter)]
-    pub fn set_username(this: &URL, val: impl ::wasm_bindgen::JsStringLike);
+    pub fn set_username(this: &Url, val: impl ::wasm_bindgen::JsStringLike);
     #[doc = " The **`password`** property of the URL interface is a string containing the password component of the URL. If the URL does not have a password, this property contains an empty string, \"\"."]
     #[doc = ""]
     #[doc = " [MDN Reference](https://developer.mozilla.org/docs/Web/API/URL/password)"]
     #[wasm_bindgen(method, getter)]
-    pub fn password(this: &URL) -> String;
+    pub fn password(this: &Url) -> String;
     #[doc = " The **`password`** property of the URL interface is a string containing the password component of the URL. If the URL does not have a password, this property contains an empty string, \"\"."]
     #[doc = ""]
     #[doc = " [MDN Reference](https://developer.mozilla.org/docs/Web/API/URL/password)"]
     #[wasm_bindgen(method, getter, js_name = "password")]
-    pub fn password_js_string(this: &URL) -> JsString;
+    pub fn password_js_string(this: &Url) -> JsString;
     #[doc = " The **`password`** property of the URL interface is a string containing the password component of the URL. If the URL does not have a password, this property contains an empty string, \"\"."]
     #[doc = ""]
     #[doc = " [MDN Reference](https://developer.mozilla.org/docs/Web/API/URL/password)"]
     #[wasm_bindgen(method, setter)]
-    pub fn set_password(this: &URL, val: impl ::wasm_bindgen::JsStringLike);
+    pub fn set_password(this: &Url, val: impl ::wasm_bindgen::JsStringLike);
     #[doc = " The **`host`** property of the URL interface is a string containing the host, which is the hostname, and then, if the port of the URL is nonempty, a \":\", followed by the port of the URL. If the URL does not have a hostname, this property contains an empty string, \"\"."]
     #[doc = ""]
     #[doc = " [MDN Reference](https://developer.mozilla.org/docs/Web/API/URL/host)"]
     #[wasm_bindgen(method, getter)]
-    pub fn host(this: &URL) -> String;
+    pub fn host(this: &Url) -> String;
     #[doc = " The **`host`** property of the URL interface is a string containing the host, which is the hostname, and then, if the port of the URL is nonempty, a \":\", followed by the port of the URL. If the URL does not have a hostname, this property contains an empty string, \"\"."]
     #[doc = ""]
     #[doc = " [MDN Reference](https://developer.mozilla.org/docs/Web/API/URL/host)"]
     #[wasm_bindgen(method, getter, js_name = "host")]
-    pub fn host_js_string(this: &URL) -> JsString;
+    pub fn host_js_string(this: &Url) -> JsString;
     #[doc = " The **`host`** property of the URL interface is a string containing the host, which is the hostname, and then, if the port of the URL is nonempty, a \":\", followed by the port of the URL. If the URL does not have a hostname, this property contains an empty string, \"\"."]
     #[doc = ""]
     #[doc = " [MDN Reference](https://developer.mozilla.org/docs/Web/API/URL/host)"]
     #[wasm_bindgen(method, setter)]
-    pub fn set_host(this: &URL, val: impl ::wasm_bindgen::JsStringLike);
+    pub fn set_host(this: &Url, val: impl ::wasm_bindgen::JsStringLike);
     #[doc = " The **`hostname`** property of the URL interface is a string containing either the domain name or IP address of the URL. If the URL does not have a hostname, this property contains an empty string, \"\". IPv4 and IPv6 addresses are normalized, such as stripping leading zeros, and domain names are converted to IDN."]
     #[doc = ""]
     #[doc = " [MDN Reference](https://developer.mozilla.org/docs/Web/API/URL/hostname)"]
     #[wasm_bindgen(method, getter)]
-    pub fn hostname(this: &URL) -> String;
+    pub fn hostname(this: &Url) -> String;
     #[doc = " The **`hostname`** property of the URL interface is a string containing either the domain name or IP address of the URL. If the URL does not have a hostname, this property contains an empty string, \"\". IPv4 and IPv6 addresses are normalized, such as stripping leading zeros, and domain names are converted to IDN."]
     #[doc = ""]
     #[doc = " [MDN Reference](https://developer.mozilla.org/docs/Web/API/URL/hostname)"]
     #[wasm_bindgen(method, getter, js_name = "hostname")]
-    pub fn hostname_js_string(this: &URL) -> JsString;
+    pub fn hostname_js_string(this: &Url) -> JsString;
     #[doc = " The **`hostname`** property of the URL interface is a string containing either the domain name or IP address of the URL. If the URL does not have a hostname, this property contains an empty string, \"\". IPv4 and IPv6 addresses are normalized, such as stripping leading zeros, and domain names are converted to IDN."]
     #[doc = ""]
     #[doc = " [MDN Reference](https://developer.mozilla.org/docs/Web/API/URL/hostname)"]
     #[wasm_bindgen(method, setter)]
-    pub fn set_hostname(this: &URL, val: impl ::wasm_bindgen::JsStringLike);
+    pub fn set_hostname(this: &Url, val: impl ::wasm_bindgen::JsStringLike);
     #[doc = " The **`port`** property of the URL interface is a string containing the port number of the URL. If the port is the default for the protocol (80 for ws: and http:, 443 for wss: and https:, and 21 for ftp:), this property contains an empty string, \"\"."]
     #[doc = ""]
     #[doc = " [MDN Reference](https://developer.mozilla.org/docs/Web/API/URL/port)"]
     #[wasm_bindgen(method, getter)]
-    pub fn port(this: &URL) -> String;
+    pub fn port(this: &Url) -> String;
     #[doc = " The **`port`** property of the URL interface is a string containing the port number of the URL. If the port is the default for the protocol (80 for ws: and http:, 443 for wss: and https:, and 21 for ftp:), this property contains an empty string, \"\"."]
     #[doc = ""]
     #[doc = " [MDN Reference](https://developer.mozilla.org/docs/Web/API/URL/port)"]
     #[wasm_bindgen(method, getter, js_name = "port")]
-    pub fn port_js_string(this: &URL) -> JsString;
+    pub fn port_js_string(this: &Url) -> JsString;
     #[doc = " The **`port`** property of the URL interface is a string containing the port number of the URL. If the port is the default for the protocol (80 for ws: and http:, 443 for wss: and https:, and 21 for ftp:), this property contains an empty string, \"\"."]
     #[doc = ""]
     #[doc = " [MDN Reference](https://developer.mozilla.org/docs/Web/API/URL/port)"]
     #[wasm_bindgen(method, setter)]
-    pub fn set_port(this: &URL, val: impl ::wasm_bindgen::JsStringLike);
+    pub fn set_port(this: &Url, val: impl ::wasm_bindgen::JsStringLike);
     #[doc = " The **`pathname`** property of the URL interface represents a location in a hierarchical structure. It is a string constructed from a list of path segments, each of which is prefixed by a / character."]
     #[doc = ""]
     #[doc = " [MDN Reference](https://developer.mozilla.org/docs/Web/API/URL/pathname)"]
     #[wasm_bindgen(method, getter)]
-    pub fn pathname(this: &URL) -> String;
+    pub fn pathname(this: &Url) -> String;
     #[doc = " The **`pathname`** property of the URL interface represents a location in a hierarchical structure. It is a string constructed from a list of path segments, each of which is prefixed by a / character."]
     #[doc = ""]
     #[doc = " [MDN Reference](https://developer.mozilla.org/docs/Web/API/URL/pathname)"]
     #[wasm_bindgen(method, getter, js_name = "pathname")]
-    pub fn pathname_js_string(this: &URL) -> JsString;
+    pub fn pathname_js_string(this: &Url) -> JsString;
     #[doc = " The **`pathname`** property of the URL interface represents a location in a hierarchical structure. It is a string constructed from a list of path segments, each of which is prefixed by a / character."]
     #[doc = ""]
     #[doc = " [MDN Reference](https://developer.mozilla.org/docs/Web/API/URL/pathname)"]
     #[wasm_bindgen(method, setter)]
-    pub fn set_pathname(this: &URL, val: impl ::wasm_bindgen::JsStringLike);
+    pub fn set_pathname(this: &Url, val: impl ::wasm_bindgen::JsStringLike);
     #[doc = " The **`search`** property of the URL interface is a search string, also called a query string, that is a string containing a \"?\" followed by the parameters of the URL. If the URL does not have a search query, this property contains an empty string, \"\"."]
     #[doc = ""]
     #[doc = " [MDN Reference](https://developer.mozilla.org/docs/Web/API/URL/search)"]
     #[wasm_bindgen(method, getter)]
-    pub fn search(this: &URL) -> String;
+    pub fn search(this: &Url) -> String;
     #[doc = " The **`search`** property of the URL interface is a search string, also called a query string, that is a string containing a \"?\" followed by the parameters of the URL. If the URL does not have a search query, this property contains an empty string, \"\"."]
     #[doc = ""]
     #[doc = " [MDN Reference](https://developer.mozilla.org/docs/Web/API/URL/search)"]
     #[wasm_bindgen(method, getter, js_name = "search")]
-    pub fn search_js_string(this: &URL) -> JsString;
+    pub fn search_js_string(this: &Url) -> JsString;
     #[doc = " The **`search`** property of the URL interface is a search string, also called a query string, that is a string containing a \"?\" followed by the parameters of the URL. If the URL does not have a search query, this property contains an empty string, \"\"."]
     #[doc = ""]
     #[doc = " [MDN Reference](https://developer.mozilla.org/docs/Web/API/URL/search)"]
     #[wasm_bindgen(method, setter)]
-    pub fn set_search(this: &URL, val: impl ::wasm_bindgen::JsStringLike);
+    pub fn set_search(this: &Url, val: impl ::wasm_bindgen::JsStringLike);
     #[doc = " The **`hash`** property of the URL interface is a string containing a \"#\" followed by the fragment identifier of the URL. If the URL does not have a fragment identifier, this property contains an empty string, \"\"."]
     #[doc = ""]
     #[doc = " [MDN Reference](https://developer.mozilla.org/docs/Web/API/URL/hash)"]
     #[wasm_bindgen(method, getter)]
-    pub fn hash(this: &URL) -> String;
+    pub fn hash(this: &Url) -> String;
     #[doc = " The **`hash`** property of the URL interface is a string containing a \"#\" followed by the fragment identifier of the URL. If the URL does not have a fragment identifier, this property contains an empty string, \"\"."]
     #[doc = ""]
     #[doc = " [MDN Reference](https://developer.mozilla.org/docs/Web/API/URL/hash)"]
     #[wasm_bindgen(method, getter, js_name = "hash")]
-    pub fn hash_js_string(this: &URL) -> JsString;
+    pub fn hash_js_string(this: &Url) -> JsString;
     #[doc = " The **`hash`** property of the URL interface is a string containing a \"#\" followed by the fragment identifier of the URL. If the URL does not have a fragment identifier, this property contains an empty string, \"\"."]
     #[doc = ""]
     #[doc = " [MDN Reference](https://developer.mozilla.org/docs/Web/API/URL/hash)"]
     #[wasm_bindgen(method, setter)]
-    pub fn set_hash(this: &URL, val: impl ::wasm_bindgen::JsStringLike);
+    pub fn set_hash(this: &Url, val: impl ::wasm_bindgen::JsStringLike);
     #[doc = " The **`searchParams`** read-only property of the URL interface returns a URLSearchParams object allowing access to the GET decoded query arguments contained in the URL."]
     #[doc = ""]
     #[doc = " [MDN Reference](https://developer.mozilla.org/docs/Web/API/URL/searchParams)"]
     #[wasm_bindgen(method, getter, js_name = "searchParams")]
-    pub fn search_params(this: &URL) -> URLSearchParams;
+    pub fn search_params(this: &Url) -> UrlSearchParams;
     #[doc = " The **`toJSON()`** method of the URL interface returns a string containing a serialized version of the URL, although in practice it seems to have the same effect as URL.toString()."]
     #[doc = ""]
     #[doc = " [MDN Reference](https://developer.mozilla.org/docs/Web/API/URL/toJSON)"]
     #[wasm_bindgen(method, catch, js_name = "toJSON")]
-    pub fn to_json(this: &URL) -> Result<String, crate::Error>;
+    pub fn to_json(this: &Url) -> Result<String, crate::Error>;
     #[doc = " The **`toJSON()`** method of the URL interface returns a string containing a serialized version of the URL, although in practice it seems to have the same effect as URL.toString()."]
     #[doc = ""]
     #[doc = " [MDN Reference](https://developer.mozilla.org/docs/Web/API/URL/toJSON)"]
     #[wasm_bindgen(method, catch, js_name = "toJSON")]
-    pub fn to_json_js_string(this: &URL) -> Result<JsString, crate::Error>;
+    pub fn to_json_js_string(this: &Url) -> Result<JsString, crate::Error>;
     #[wasm_bindgen(method, catch, js_name = "toString")]
-    pub fn try_to_string(this: &URL) -> Result<String, crate::Error>;
+    pub fn try_to_string(this: &Url) -> Result<String, crate::Error>;
     #[wasm_bindgen(method, catch, js_name = "toString")]
-    pub fn to_string_js_string(this: &URL) -> Result<JsString, crate::Error>;
+    pub fn to_string_js_string(this: &Url) -> Result<JsString, crate::Error>;
     #[doc = " The **`URL.canParse()`** static method of the URL interface returns a boolean indicating whether or not an absolute URL, or a relative URL combined with a base URL, are parsable and valid."]
     #[doc = ""]
     #[doc = " [MDN Reference](https://developer.mozilla.org/docs/Web/API/URL/canParse_static)"]
-    # [wasm_bindgen (static_method_of = URL , catch , js_name = "canParse")]
+    # [wasm_bindgen (static_method_of = Url , js_class = "URL" , catch , js_name = "canParse")]
     pub fn can_parse(url: impl ::wasm_bindgen::JsStringLike) -> Result<bool, crate::Error>;
     #[doc = " The **`URL.canParse()`** static method of the URL interface returns a boolean indicating whether or not an absolute URL, or a relative URL combined with a base URL, are parsable and valid."]
     #[doc = ""]
     #[doc = " [MDN Reference](https://developer.mozilla.org/docs/Web/API/URL/canParse_static)"]
-    # [wasm_bindgen (static_method_of = URL , catch , js_name = "canParse")]
+    # [wasm_bindgen (static_method_of = Url , js_class = "URL" , catch , js_name = "canParse")]
     pub fn can_parse_with_base(
         url: impl ::wasm_bindgen::JsStringLike,
         base: impl ::wasm_bindgen::JsStringLike,
@@ -12418,75 +12909,78 @@ extern "C" {
     #[doc = " The **`URL.parse()`** static method of the URL interface returns a newly created URL object representing the URL defined by the parameters."]
     #[doc = ""]
     #[doc = " [MDN Reference](https://developer.mozilla.org/docs/Web/API/URL/parse_static)"]
-    # [wasm_bindgen (static_method_of = URL , catch)]
-    pub fn parse(url: impl ::wasm_bindgen::JsStringLike) -> Result<Option<URL>, crate::Error>;
+    # [wasm_bindgen (static_method_of = Url , js_class = "URL" , catch)]
+    pub fn parse(url: impl ::wasm_bindgen::JsStringLike) -> Result<Option<Url>, crate::Error>;
     #[doc = " The **`URL.parse()`** static method of the URL interface returns a newly created URL object representing the URL defined by the parameters."]
     #[doc = ""]
     #[doc = " [MDN Reference](https://developer.mozilla.org/docs/Web/API/URL/parse_static)"]
-    # [wasm_bindgen (static_method_of = URL , catch , js_name = "parse")]
+    # [wasm_bindgen (static_method_of = Url , js_class = "URL" , catch , js_name = "parse")]
     pub fn parse_with_base(
         url: impl ::wasm_bindgen::JsStringLike,
         base: impl ::wasm_bindgen::JsStringLike,
-    ) -> Result<Option<URL>, crate::Error>;
+    ) -> Result<Option<Url>, crate::Error>;
     #[doc = " The **`createObjectURL()`** static method of the URL interface creates a string containing a blob URL pointing to the object given in the parameter."]
     #[doc = ""]
     #[doc = " [MDN Reference](https://developer.mozilla.org/docs/Web/API/URL/createObjectURL_static)"]
-    # [wasm_bindgen (static_method_of = URL , catch , js_name = "createObjectURL")]
+    # [wasm_bindgen (static_method_of = Url , js_class = "URL" , catch , js_name = "createObjectURL")]
     pub fn create_object_url(object: &File) -> Result<String, crate::Error>;
     #[doc = " The **`createObjectURL()`** static method of the URL interface creates a string containing a blob URL pointing to the object given in the parameter."]
     #[doc = ""]
     #[doc = " [MDN Reference](https://developer.mozilla.org/docs/Web/API/URL/createObjectURL_static)"]
-    # [wasm_bindgen (static_method_of = URL , catch , js_name = "createObjectURL")]
+    # [wasm_bindgen (static_method_of = Url , js_class = "URL" , catch , js_name = "createObjectURL")]
     pub fn create_object_url_js_string(object: &File) -> Result<JsString, crate::Error>;
     #[doc = " The **`createObjectURL()`** static method of the URL interface creates a string containing a blob URL pointing to the object given in the parameter."]
     #[doc = ""]
     #[doc = " [MDN Reference](https://developer.mozilla.org/docs/Web/API/URL/createObjectURL_static)"]
-    # [wasm_bindgen (static_method_of = URL , catch , js_name = "createObjectURL")]
+    # [wasm_bindgen (static_method_of = Url , js_class = "URL" , catch , js_name = "createObjectURL")]
     pub fn create_object_url_with_blob(object: &Blob) -> Result<String, crate::Error>;
     #[doc = " The **`createObjectURL()`** static method of the URL interface creates a string containing a blob URL pointing to the object given in the parameter."]
     #[doc = ""]
     #[doc = " [MDN Reference](https://developer.mozilla.org/docs/Web/API/URL/createObjectURL_static)"]
-    # [wasm_bindgen (static_method_of = URL , catch , js_name = "createObjectURL")]
+    # [wasm_bindgen (static_method_of = Url , js_class = "URL" , catch , js_name = "createObjectURL")]
     pub fn create_object_url_with_blob_js_string(object: &Blob) -> Result<JsString, crate::Error>;
     #[doc = " The **`revokeObjectURL()`** static method of the URL interface releases an existing object URL which was previously created by calling URL.createObjectURL()."]
     #[doc = ""]
     #[doc = " [MDN Reference](https://developer.mozilla.org/docs/Web/API/URL/revokeObjectURL_static)"]
-    # [wasm_bindgen (static_method_of = URL , catch , js_name = "revokeObjectURL")]
+    # [wasm_bindgen (static_method_of = Url , js_class = "URL" , catch , js_name = "revokeObjectURL")]
     pub fn revoke_object_url(
         object_url: impl ::wasm_bindgen::JsStringLike,
     ) -> Result<(), crate::Error>;
 }
-impl core::fmt::Display for URL {
+impl core::fmt::Display for Url {
     fn fmt(&self, f: &mut core::fmt::Formatter<'_>) -> core::fmt::Result {
         f.write_str(&self.try_to_string().map_err(|_| core::fmt::Error)?)
     }
 }
 #[wasm_bindgen(experimental_generic_mono)]
 extern "C" {
-    # [wasm_bindgen (extends = Object)]
+    #[doc = " The **`URLSearchParams`** interface defines utility methods to work with the query string of a URL."]
+    #[doc = ""]
+    #[doc = " [MDN Reference](https://developer.mozilla.org/docs/Web/API/URLSearchParams)"]
+    # [wasm_bindgen (extends = Object , js_name = "URLSearchParams")]
     #[derive(Debug, Clone, PartialEq, Eq)]
-    pub type URLSearchParams;
-    #[wasm_bindgen(constructor, catch)]
-    pub fn new() -> Result<URLSearchParams, crate::Error>;
-    #[wasm_bindgen(constructor, catch)]
-    pub fn new_with_iterable(init: &JsValue) -> Result<URLSearchParams, crate::Error>;
-    #[wasm_bindgen(constructor, catch)]
-    pub fn new_with_record(init: &Object<JsString>) -> Result<URLSearchParams, crate::Error>;
-    #[wasm_bindgen(constructor, catch)]
+    pub type UrlSearchParams;
+    #[wasm_bindgen(constructor, js_class = "URLSearchParams", catch)]
+    pub fn new() -> Result<UrlSearchParams, crate::Error>;
+    #[wasm_bindgen(constructor, js_class = "URLSearchParams", catch)]
+    pub fn new_with_iterable(init: &JsValue) -> Result<UrlSearchParams, crate::Error>;
+    #[wasm_bindgen(constructor, js_class = "URLSearchParams", catch)]
+    pub fn new_with_record(init: &Object<JsString>) -> Result<UrlSearchParams, crate::Error>;
+    #[wasm_bindgen(constructor, js_class = "URLSearchParams", catch)]
     pub fn new_with_str(
         init: impl ::wasm_bindgen::JsStringLike,
-    ) -> Result<URLSearchParams, crate::Error>;
+    ) -> Result<UrlSearchParams, crate::Error>;
     #[doc = " The **`size`** read-only property of the URLSearchParams interface indicates the total number of search parameter entries."]
     #[doc = ""]
     #[doc = " [MDN Reference](https://developer.mozilla.org/docs/Web/API/URLSearchParams/size)"]
     #[wasm_bindgen(method, getter)]
-    pub fn size(this: &URLSearchParams) -> u32;
+    pub fn size(this: &UrlSearchParams) -> u32;
     #[doc = " The **`append()`** method of the URLSearchParams interface appends a specified key/value pair as a new search parameter."]
     #[doc = ""]
     #[doc = " [MDN Reference](https://developer.mozilla.org/docs/Web/API/URLSearchParams/append)"]
     #[wasm_bindgen(method, catch)]
     pub fn append(
-        this: &URLSearchParams,
+        this: &UrlSearchParams,
         name: impl ::wasm_bindgen::JsStringLike,
         value: impl ::wasm_bindgen::JsStringLike,
     ) -> Result<(), crate::Error>;
@@ -12495,7 +12989,7 @@ extern "C" {
     #[doc = " [MDN Reference](https://developer.mozilla.org/docs/Web/API/URLSearchParams/delete)"]
     #[wasm_bindgen(method, catch)]
     pub fn delete(
-        this: &URLSearchParams,
+        this: &UrlSearchParams,
         name: impl ::wasm_bindgen::JsStringLike,
     ) -> Result<(), crate::Error>;
     #[doc = " The **`delete()`** method of the URLSearchParams interface deletes specified parameters and their associated value(s) from the list of all search parameters."]
@@ -12503,7 +12997,7 @@ extern "C" {
     #[doc = " [MDN Reference](https://developer.mozilla.org/docs/Web/API/URLSearchParams/delete)"]
     #[wasm_bindgen(method, catch, js_name = "delete")]
     pub fn delete_with_value(
-        this: &URLSearchParams,
+        this: &UrlSearchParams,
         name: impl ::wasm_bindgen::JsStringLike,
         value: impl ::wasm_bindgen::JsStringLike,
     ) -> Result<(), crate::Error>;
@@ -12512,7 +13006,7 @@ extern "C" {
     #[doc = " [MDN Reference](https://developer.mozilla.org/docs/Web/API/URLSearchParams/get)"]
     #[wasm_bindgen(method, catch)]
     pub fn get(
-        this: &URLSearchParams,
+        this: &UrlSearchParams,
         name: impl ::wasm_bindgen::JsStringLike,
     ) -> Result<Option<String>, crate::Error>;
     #[doc = " The **`get()`** method of the URLSearchParams interface returns the first value associated to the given search parameter."]
@@ -12520,7 +13014,7 @@ extern "C" {
     #[doc = " [MDN Reference](https://developer.mozilla.org/docs/Web/API/URLSearchParams/get)"]
     #[wasm_bindgen(method, catch, js_name = "get")]
     pub fn get_js_string(
-        this: &URLSearchParams,
+        this: &UrlSearchParams,
         name: impl ::wasm_bindgen::JsStringLike,
     ) -> Result<Option<JsString>, crate::Error>;
     #[doc = " The **`getAll()`** method of the URLSearchParams interface returns all the values associated with a given search parameter as an array."]
@@ -12528,7 +13022,7 @@ extern "C" {
     #[doc = " [MDN Reference](https://developer.mozilla.org/docs/Web/API/URLSearchParams/getAll)"]
     #[wasm_bindgen(method, catch, js_name = "getAll")]
     pub fn get_all(
-        this: &URLSearchParams,
+        this: &UrlSearchParams,
         name: impl ::wasm_bindgen::JsStringLike,
     ) -> Result<Vec<String>, crate::Error>;
     #[doc = " The **`getAll()`** method of the URLSearchParams interface returns all the values associated with a given search parameter as an array."]
@@ -12536,7 +13030,7 @@ extern "C" {
     #[doc = " [MDN Reference](https://developer.mozilla.org/docs/Web/API/URLSearchParams/getAll)"]
     #[wasm_bindgen(method, catch, js_name = "getAll")]
     pub fn get_all_js_string(
-        this: &URLSearchParams,
+        this: &UrlSearchParams,
         name: impl ::wasm_bindgen::JsStringLike,
     ) -> Result<Array<JsString>, crate::Error>;
     #[doc = " The **`has()`** method of the URLSearchParams interface returns a boolean value that indicates whether the specified parameter is in the search parameters."]
@@ -12544,7 +13038,7 @@ extern "C" {
     #[doc = " [MDN Reference](https://developer.mozilla.org/docs/Web/API/URLSearchParams/has)"]
     #[wasm_bindgen(method, catch)]
     pub fn has(
-        this: &URLSearchParams,
+        this: &UrlSearchParams,
         name: impl ::wasm_bindgen::JsStringLike,
     ) -> Result<bool, crate::Error>;
     #[doc = " The **`has()`** method of the URLSearchParams interface returns a boolean value that indicates whether the specified parameter is in the search parameters."]
@@ -12552,7 +13046,7 @@ extern "C" {
     #[doc = " [MDN Reference](https://developer.mozilla.org/docs/Web/API/URLSearchParams/has)"]
     #[wasm_bindgen(method, catch, js_name = "has")]
     pub fn has_with_value(
-        this: &URLSearchParams,
+        this: &UrlSearchParams,
         name: impl ::wasm_bindgen::JsStringLike,
         value: impl ::wasm_bindgen::JsStringLike,
     ) -> Result<bool, crate::Error>;
@@ -12561,7 +13055,7 @@ extern "C" {
     #[doc = " [MDN Reference](https://developer.mozilla.org/docs/Web/API/URLSearchParams/set)"]
     #[wasm_bindgen(method, catch)]
     pub fn set(
-        this: &URLSearchParams,
+        this: &UrlSearchParams,
         name: impl ::wasm_bindgen::JsStringLike,
         value: impl ::wasm_bindgen::JsStringLike,
     ) -> Result<(), crate::Error>;
@@ -12569,40 +13063,40 @@ extern "C" {
     #[doc = ""]
     #[doc = " [MDN Reference](https://developer.mozilla.org/docs/Web/API/URLSearchParams/sort)"]
     #[wasm_bindgen(method, catch)]
-    pub fn sort(this: &URLSearchParams) -> Result<(), crate::Error>;
+    pub fn sort(this: &UrlSearchParams) -> Result<(), crate::Error>;
     #[wasm_bindgen(method, catch)]
     pub fn entries(
-        this: &URLSearchParams,
+        this: &UrlSearchParams,
     ) -> Result<Iterator<ArrayTuple<(JsString, JsString)>>, crate::Error>;
     #[wasm_bindgen(method, catch)]
-    pub fn keys(this: &URLSearchParams) -> Result<Iterator<JsString>, crate::Error>;
+    pub fn keys(this: &UrlSearchParams) -> Result<Iterator<JsString>, crate::Error>;
     #[wasm_bindgen(method, catch)]
-    pub fn values(this: &URLSearchParams) -> Result<Iterator<JsString>, crate::Error>;
+    pub fn values(this: &UrlSearchParams) -> Result<Iterator<JsString>, crate::Error>;
     #[wasm_bindgen(method, catch, js_name = "forEach")]
     pub fn for_each(
-        this: &URLSearchParams,
-        callback: &Function<fn(JsString, JsString, URLSearchParams) -> Undefined>,
+        this: &UrlSearchParams,
+        callback: &Function<fn(JsString, JsString, UrlSearchParams) -> Undefined>,
     ) -> Result<(), crate::Error>;
     #[wasm_bindgen(method, catch, js_name = "forEach")]
     pub fn for_each_with_this_arg<This>(
-        this: &URLSearchParams,
-        callback: &Function<fn(JsString, JsString, URLSearchParams) -> Undefined>,
+        this: &UrlSearchParams,
+        callback: &Function<fn(JsString, JsString, UrlSearchParams) -> Undefined>,
         this_arg: This,
     ) -> Result<(), crate::Error>
     where
         This: ::wasm_bindgen::convert::IntoWasmAbi;
     #[wasm_bindgen(method, catch, js_name = "toString")]
-    pub fn try_to_string(this: &URLSearchParams) -> Result<String, crate::Error>;
+    pub fn try_to_string(this: &UrlSearchParams) -> Result<String, crate::Error>;
     #[wasm_bindgen(method, catch, js_name = "toString")]
-    pub fn to_string_js_string(this: &URLSearchParams) -> Result<JsString, crate::Error>;
+    pub fn to_string_js_string(this: &UrlSearchParams) -> Result<JsString, crate::Error>;
     #[wasm_bindgen(method, js_name = "[Symbol.iterator]")]
-    fn __iterator(this: &URLSearchParams) -> Iterator<ArrayTuple<(JsString, JsString)>>;
+    fn __iterator(this: &UrlSearchParams) -> Iterator<ArrayTuple<(JsString, JsString)>>;
     #[wasm_bindgen(method, catch, js_name = "[Symbol.iterator]")]
     pub fn iterator(
-        this: &URLSearchParams,
+        this: &UrlSearchParams,
     ) -> Result<Iterator<ArrayTuple<(JsString, JsString)>>, crate::Error>;
 }
-impl<'a> ::core::iter::IntoIterator for &'a URLSearchParams {
+impl<'a> ::core::iter::IntoIterator for &'a UrlSearchParams {
     type Item = (JsString, JsString);
     type IntoIter = ::core::iter::Scan<
         ::core::iter::Repeat<()>,
@@ -12610,19 +13104,29 @@ impl<'a> ::core::iter::IntoIterator for &'a URLSearchParams {
         fn(&mut Iterator<ArrayTuple<(JsString, JsString)>>, ()) -> Option<(JsString, JsString)>,
     >;
     fn into_iter(self) -> Self::IntoIter {
-        ::core::iter::repeat(()).scan(self.__iterator(), |iter, ()| {
-            let next = iter.next().unwrap_or_else(|e| ::wasm_bindgen::throw_val(e));
-            (!next.done()).then(|| next.value().into_tuple())
-        })
+        let read = |iter: &mut Iterator<ArrayTuple<(JsString, JsString)>>, ()| {
+            let next: IteratorNext<_> = match iter.next() {
+                Ok(next) => next,
+                Err(e) => ::wasm_bindgen::throw_val(e),
+            };
+            match next.done() {
+                true => None,
+                false => Some(ArrayTuple::<(JsString, JsString)>::into_tuple(next.value())),
+            }
+        };
+        ::core::iter::Iterator::scan(::core::iter::repeat(()), self.__iterator(), read)
     }
 }
-impl core::fmt::Display for URLSearchParams {
+impl core::fmt::Display for UrlSearchParams {
     fn fmt(&self, f: &mut core::fmt::Formatter<'_>) -> core::fmt::Result {
         f.write_str(&self.try_to_string().map_err(|_| core::fmt::Error)?)
     }
 }
 #[wasm_bindgen(experimental_generic_mono)]
 extern "C" {
+    #[doc = " A **`CloseEvent`** is sent to clients using WebSockets when the connection is closed. This is delivered to the listener indicated by the WebSocket object's onclose attribute."]
+    #[doc = ""]
+    #[doc = " [MDN Reference](https://developer.mozilla.org/docs/Web/API/CloseEvent)"]
     # [wasm_bindgen (extends = Event , extends = Object)]
     #[derive(Debug, Clone, PartialEq, Eq)]
     pub type CloseEvent;
@@ -12675,9 +13179,11 @@ extern "C" {
     pub fn set_was_clean(this: &CloseEventInit, val: bool);
 }
 impl CloseEventInit {
+    #[doc = " Construct a new [`CloseEventInit`]."]
     pub fn new() -> CloseEventInit {
         Self::builder().build()
     }
+    #[doc = " Start building a new [`CloseEventInit`]."]
     pub fn builder() -> CloseEventInitBuilder {
         CloseEventInitBuilder {
             inner: JsCast::unchecked_into(js_sys::Object::new()),
@@ -12689,6 +13195,7 @@ impl Default for CloseEventInit {
         Self::new()
     }
 }
+#[doc = " Builds a new [`CloseEventInit`]: set its optional fields, then [`build`](Self::build) it."]
 pub struct CloseEventInitBuilder {
     inner: CloseEventInit,
 }
@@ -12705,6 +13212,7 @@ impl CloseEventInitBuilder {
         self.inner.set_was_clean(val);
         self
     }
+    #[doc = " The [`CloseEventInit`] built."]
     pub fn build(self) -> CloseEventInit {
         self.inner
     }
@@ -12737,6 +13245,7 @@ extern "C" {
     pub fn set_error(this: &WebSocketEventMap, val: &ErrorEvent);
 }
 impl WebSocketEventMap {
+    #[doc = " Construct a new [`WebSocketEventMap`]."]
     pub fn new(
         close: &CloseEvent,
         message: &MessageEvent,
@@ -12753,6 +13262,9 @@ impl WebSocketEventMap {
 }
 #[wasm_bindgen(experimental_generic_mono)]
 extern "C" {
+    #[doc = " The **`WebSocket`** object provides the API for creating and managing a WebSocket connection to a server, as well as for sending and receiving data on the connection."]
+    #[doc = ""]
+    #[doc = " [MDN Reference](https://developer.mozilla.org/docs/Web/API/WebSocket)"]
     # [wasm_bindgen (extends = EventTarget , extends = Object)]
     #[derive(Debug, Clone, PartialEq, Eq)]
     pub type WebSocket;
@@ -12871,6 +13383,9 @@ extern "C" {
     #[doc = " [MDN Reference](https://developer.mozilla.org/docs/Web/API/WebSocket/binaryType)"]
     #[wasm_bindgen(method, getter, js_name = "binaryType")]
     pub fn binary_type(this: &WebSocket) -> WebSocketBinaryType;
+    #[doc = " The **`WebSocket.binaryType`** property controls the type of binary data being received over the WebSocket connection."]
+    #[doc = ""]
+    #[doc = " [MDN Reference](https://developer.mozilla.org/docs/Web/API/WebSocket/binaryType)"]
     #[wasm_bindgen(method, setter, js_name = "binaryType")]
     pub fn set_binary_type(this: &WebSocket, val: WebSocketBinaryType);
 }
@@ -12886,13 +13401,20 @@ extern "C" {
     #[doc = " `no_web_socket_half_open_by_default` compatibility flag is enabled."]
     #[wasm_bindgen(method, getter, js_name = "allowHalfOpen")]
     pub fn allow_half_open(this: &WebSocketAcceptOptions) -> Option<bool>;
+    #[doc = " When set to `true`, receiving a server-initiated WebSocket Close frame will not"]
+    #[doc = " automatically send a reciprocal Close frame, leaving the connection in a half-open"]
+    #[doc = " state. This is useful for proxying scenarios where you need to coordinate closing"]
+    #[doc = " both sides independently. Defaults to `false` when the"]
+    #[doc = " `no_web_socket_half_open_by_default` compatibility flag is enabled."]
     #[wasm_bindgen(method, setter, js_name = "allowHalfOpen")]
     pub fn set_allow_half_open(this: &WebSocketAcceptOptions, val: bool);
 }
 impl WebSocketAcceptOptions {
+    #[doc = " Construct a new [`WebSocketAcceptOptions`]."]
     pub fn new() -> WebSocketAcceptOptions {
         Self::builder().build()
     }
+    #[doc = " Start building a new [`WebSocketAcceptOptions`]."]
     pub fn builder() -> WebSocketAcceptOptionsBuilder {
         WebSocketAcceptOptionsBuilder {
             inner: JsCast::unchecked_into(js_sys::Object::new()),
@@ -12904,14 +13426,21 @@ impl Default for WebSocketAcceptOptions {
         Self::new()
     }
 }
+#[doc = " Builds a new [`WebSocketAcceptOptions`]: set its optional fields, then [`build`](Self::build) it."]
 pub struct WebSocketAcceptOptionsBuilder {
     inner: WebSocketAcceptOptions,
 }
 impl WebSocketAcceptOptionsBuilder {
+    #[doc = " When set to `true`, receiving a server-initiated WebSocket Close frame will not"]
+    #[doc = " automatically send a reciprocal Close frame, leaving the connection in a half-open"]
+    #[doc = " state. This is useful for proxying scenarios where you need to coordinate closing"]
+    #[doc = " both sides independently. Defaults to `false` when the"]
+    #[doc = " `no_web_socket_half_open_by_default` compatibility flag is enabled."]
     pub fn allow_half_open(self, val: bool) -> Self {
         self.inner.set_allow_half_open(val);
         self
     }
+    #[doc = " The [`WebSocketAcceptOptions`] built."]
     pub fn build(self) -> WebSocketAcceptOptions {
         self.inner
     }
@@ -13006,14 +13535,22 @@ where
         fn(&mut Iterator<T>, ()) -> Option<T>,
     >;
     fn into_iter(self) -> Self::IntoIter {
-        ::core::iter::repeat(()).scan(self.__iterator(), |iter, ()| {
-            let next = iter.next().unwrap_or_else(|e| ::wasm_bindgen::throw_val(e));
-            (!next.done()).then(|| next.value())
-        })
+        let read = |iter: &mut Iterator<T>, ()| {
+            let next: IteratorNext<_> = match iter.next() {
+                Ok(next) => next,
+                Err(e) => ::wasm_bindgen::throw_val(e),
+            };
+            match next.done() {
+                true => None,
+                false => Some(next.value()),
+            }
+        };
+        ::core::iter::Iterator::scan(::core::iter::repeat(()), self.__iterator(), read)
     }
 }
 #[wasm_bindgen(experimental_generic_mono)]
 extern "C" {
+    #[doc = " What `SqlStorageCursor.next` returns."]
     # [wasm_bindgen (extends = Object , is_type_of = JsValue :: is_object)]
     #[derive(Debug, Clone, PartialEq, Eq)]
     pub type SqlStorageCursorNextReturn<T = JsValue>;
@@ -13031,9 +13568,11 @@ extern "C" {
         T: ::wasm_bindgen::convert::IntoWasmAbi;
 }
 impl<T: ::wasm_bindgen::convert::IntoWasmAbi> SqlStorageCursorNextReturn<T> {
+    #[doc = " Construct a new [`SqlStorageCursorNextReturn`]."]
     pub fn new_typed() -> SqlStorageCursorNextReturn<T> {
         Self::builder_typed().build()
     }
+    #[doc = " Start building a new [`SqlStorageCursorNextReturn`]."]
     pub fn builder_typed() -> SqlStorageCursorNextReturnBuilder<T> {
         SqlStorageCursorNextReturnBuilder {
             inner: JsCast::unchecked_into(js_sys::Object::new()),
@@ -13041,9 +13580,11 @@ impl<T: ::wasm_bindgen::convert::IntoWasmAbi> SqlStorageCursorNextReturn<T> {
     }
 }
 impl SqlStorageCursorNextReturn<JsValue> {
+    #[doc = " Construct a new [`SqlStorageCursorNextReturn`]."]
     pub fn new() -> Self {
         Self::new_typed()
     }
+    #[doc = " Start building a new [`SqlStorageCursorNextReturn`]."]
     pub fn builder() -> SqlStorageCursorNextReturnBuilder<JsValue> {
         Self::builder_typed()
     }
@@ -13053,6 +13594,7 @@ impl<T: ::wasm_bindgen::convert::IntoWasmAbi> Default for SqlStorageCursorNextRe
         Self::new_typed()
     }
 }
+#[doc = " Builds a new [`SqlStorageCursorNextReturn`]: set its optional fields, then [`build`](Self::build) it."]
 pub struct SqlStorageCursorNextReturnBuilder<T> {
     inner: SqlStorageCursorNextReturn<T>,
 }
@@ -13065,6 +13607,7 @@ impl<T: ::wasm_bindgen::convert::IntoWasmAbi> SqlStorageCursorNextReturnBuilder<
         self.inner.set_value(val);
         self
     }
+    #[doc = " The [`SqlStorageCursorNextReturn`] built."]
     pub fn build(self) -> SqlStorageCursorNextReturn<T> {
         self.inner
     }
@@ -13128,15 +13671,18 @@ extern "C" {
     pub fn set_high_water_mark_with_big_int(this: &SocketOptions, val: &BigInt);
 }
 impl SocketOptions {
+    #[doc = " Construct a new [`SocketOptions`]."]
     pub fn new(allow_half_open: bool) -> SocketOptions {
         Self::builder(allow_half_open).build()
     }
+    #[doc = " Start building a new [`SocketOptions`]."]
     pub fn builder(allow_half_open: bool) -> SocketOptionsBuilder {
         let inner: SocketOptions = JsCast::unchecked_into(js_sys::Object::new());
         inner.set_allow_half_open(allow_half_open);
         SocketOptionsBuilder { inner }
     }
 }
+#[doc = " Builds a new [`SocketOptions`]: set its optional fields, then [`build`](Self::build) it."]
 pub struct SocketOptionsBuilder {
     inner: SocketOptions,
 }
@@ -13157,6 +13703,7 @@ impl SocketOptionsBuilder {
         self.inner.set_high_water_mark_with_big_int(val);
         self
     }
+    #[doc = " The [`SocketOptions`] built."]
     pub fn build(self) -> SocketOptions {
         self.inner
     }
@@ -13183,6 +13730,7 @@ extern "C" {
     pub fn set_port(this: &SocketAddress, val: u16);
 }
 impl SocketAddress {
+    #[doc = " Construct a new [`SocketAddress`]."]
     pub fn new(hostname: impl ::wasm_bindgen::JsStringLike, port: u16) -> SocketAddress {
         let inner: SocketAddress = JsCast::unchecked_into(js_sys::Object::new());
         inner.set_hostname(hostname);
@@ -13203,9 +13751,11 @@ extern "C" {
     pub fn set_expected_server_hostname(this: &TlsOptions, val: impl ::wasm_bindgen::JsStringLike);
 }
 impl TlsOptions {
+    #[doc = " Construct a new [`TlsOptions`]."]
     pub fn new() -> TlsOptions {
         Self::builder().build()
     }
+    #[doc = " Start building a new [`TlsOptions`]."]
     pub fn builder() -> TlsOptionsBuilder {
         TlsOptionsBuilder {
             inner: JsCast::unchecked_into(js_sys::Object::new()),
@@ -13217,6 +13767,7 @@ impl Default for TlsOptions {
         Self::new()
     }
 }
+#[doc = " Builds a new [`TlsOptions`]: set its optional fields, then [`build`](Self::build) it."]
 pub struct TlsOptionsBuilder {
     inner: TlsOptions,
 }
@@ -13225,6 +13776,7 @@ impl TlsOptionsBuilder {
         self.inner.set_expected_server_hostname(val);
         self
     }
+    #[doc = " The [`TlsOptions`] built."]
     pub fn build(self) -> TlsOptions {
         self.inner
     }
@@ -13253,9 +13805,11 @@ extern "C" {
     pub fn set_local_address(this: &SocketInfo, val: impl ::wasm_bindgen::JsStringLike);
 }
 impl SocketInfo {
+    #[doc = " Construct a new [`SocketInfo`]."]
     pub fn new() -> SocketInfo {
         Self::builder().build()
     }
+    #[doc = " Start building a new [`SocketInfo`]."]
     pub fn builder() -> SocketInfoBuilder {
         SocketInfoBuilder {
             inner: JsCast::unchecked_into(js_sys::Object::new()),
@@ -13267,6 +13821,7 @@ impl Default for SocketInfo {
         Self::new()
     }
 }
+#[doc = " Builds a new [`SocketInfo`]: set its optional fields, then [`build`](Self::build) it."]
 pub struct SocketInfoBuilder {
     inner: SocketInfo,
 }
@@ -13279,6 +13834,7 @@ impl SocketInfoBuilder {
         self.inner.set_local_address(val);
         self
     }
+    #[doc = " The [`SocketInfo`] built."]
     pub fn build(self) -> SocketInfo {
         self.inner
     }
@@ -13301,6 +13857,7 @@ extern "C" {
     pub fn exit_code(this: &ExecOutput) -> f64;
 }
 impl ExecOutput {
+    #[doc = " Construct a new [`ExecOutput`]."]
     pub fn new(stdout: &ArrayBuffer, stderr: &ArrayBuffer, exit_code: f64) -> ExecOutput {
         let inner: ExecOutput = JsCast::unchecked_into(js_sys::Object::new());
         inner.set_stdout(stdout);
@@ -13377,9 +13934,11 @@ impl ContainerExecOptions {
     }
 }
 impl ContainerExecOptions {
+    #[doc = " Construct a new [`ContainerExecOptions`]."]
     pub fn new() -> ContainerExecOptions {
         Self::builder().build()
     }
+    #[doc = " Start building a new [`ContainerExecOptions`]."]
     pub fn builder() -> ContainerExecOptionsBuilder {
         ContainerExecOptionsBuilder {
             inner: JsCast::unchecked_into(js_sys::Object::new()),
@@ -13391,6 +13950,7 @@ impl Default for ContainerExecOptions {
         Self::new()
     }
 }
+#[doc = " Builds a new [`ContainerExecOptions`]: set its optional fields, then [`build`](Self::build) it."]
 pub struct ContainerExecOptionsBuilder {
     inner: ContainerExecOptions,
 }
@@ -13443,6 +14003,7 @@ impl ContainerExecOptionsBuilder {
         self.inner.set_stderr(val);
         self
     }
+    #[doc = " The [`ContainerExecOptions`] built."]
     pub fn build(self) -> ContainerExecOptions {
         self.inner
     }
@@ -13467,9 +14028,11 @@ extern "C" {
     pub fn set_rows(this: &ContainerExecPtyOptions, val: f64);
 }
 impl ContainerExecPtyOptions {
+    #[doc = " Construct a new [`ContainerExecPtyOptions`]."]
     pub fn new() -> ContainerExecPtyOptions {
         Self::builder().build()
     }
+    #[doc = " Start building a new [`ContainerExecPtyOptions`]."]
     pub fn builder() -> ContainerExecPtyOptionsBuilder {
         ContainerExecPtyOptionsBuilder {
             inner: JsCast::unchecked_into(js_sys::Object::new()),
@@ -13481,6 +14044,7 @@ impl Default for ContainerExecPtyOptions {
         Self::new()
     }
 }
+#[doc = " Builds a new [`ContainerExecPtyOptions`]: set its optional fields, then [`build`](Self::build) it."]
 pub struct ContainerExecPtyOptionsBuilder {
     inner: ContainerExecPtyOptions,
 }
@@ -13493,6 +14057,7 @@ impl ContainerExecPtyOptionsBuilder {
         self.inner.set_rows(val);
         self
     }
+    #[doc = " The [`ContainerExecPtyOptions`] built."]
     pub fn build(self) -> ContainerExecPtyOptions {
         self.inner
     }
@@ -13627,6 +14192,7 @@ extern "C" {
     pub fn set_name(this: &ContainerDirectorySnapshot, val: impl ::wasm_bindgen::JsStringLike);
 }
 impl ContainerDirectorySnapshot {
+    #[doc = " Construct a new [`ContainerDirectorySnapshot`]."]
     pub fn new(
         id: impl ::wasm_bindgen::JsStringLike,
         size: f64,
@@ -13634,6 +14200,7 @@ impl ContainerDirectorySnapshot {
     ) -> ContainerDirectorySnapshot {
         Self::builder(id, size, dir).build()
     }
+    #[doc = " Start building a new [`ContainerDirectorySnapshot`]."]
     pub fn builder(
         id: impl ::wasm_bindgen::JsStringLike,
         size: f64,
@@ -13646,6 +14213,7 @@ impl ContainerDirectorySnapshot {
         ContainerDirectorySnapshotBuilder { inner }
     }
 }
+#[doc = " Builds a new [`ContainerDirectorySnapshot`]: set its optional fields, then [`build`](Self::build) it."]
 pub struct ContainerDirectorySnapshotBuilder {
     inner: ContainerDirectorySnapshot,
 }
@@ -13654,6 +14222,7 @@ impl ContainerDirectorySnapshotBuilder {
         self.inner.set_name(val);
         self
     }
+    #[doc = " The [`ContainerDirectorySnapshot`] built."]
     pub fn build(self) -> ContainerDirectorySnapshot {
         self.inner
     }
@@ -13688,9 +14257,11 @@ extern "C" {
     );
 }
 impl ContainerDirectorySnapshotOptions {
+    #[doc = " Construct a new [`ContainerDirectorySnapshotOptions`]."]
     pub fn new(dir: impl ::wasm_bindgen::JsStringLike) -> ContainerDirectorySnapshotOptions {
         Self::builder(dir).build()
     }
+    #[doc = " Start building a new [`ContainerDirectorySnapshotOptions`]."]
     pub fn builder(
         dir: impl ::wasm_bindgen::JsStringLike,
     ) -> ContainerDirectorySnapshotOptionsBuilder {
@@ -13700,6 +14271,7 @@ impl ContainerDirectorySnapshotOptions {
         ContainerDirectorySnapshotOptionsBuilder { inner }
     }
 }
+#[doc = " Builds a new [`ContainerDirectorySnapshotOptions`]: set its optional fields, then [`build`](Self::build) it."]
 pub struct ContainerDirectorySnapshotOptionsBuilder {
     inner: ContainerDirectorySnapshotOptions,
 }
@@ -13708,6 +14280,7 @@ impl ContainerDirectorySnapshotOptionsBuilder {
         self.inner.set_name(val);
         self
     }
+    #[doc = " The [`ContainerDirectorySnapshotOptions`] built."]
     pub fn build(self) -> ContainerDirectorySnapshotOptions {
         self.inner
     }
@@ -13742,9 +14315,11 @@ extern "C" {
     );
 }
 impl ContainerDirectorySnapshotRestoreParams {
+    #[doc = " Construct a new [`ContainerDirectorySnapshotRestoreParams`]."]
     pub fn new(snapshot: &ContainerDirectorySnapshot) -> ContainerDirectorySnapshotRestoreParams {
         Self::builder(snapshot).build()
     }
+    #[doc = " Start building a new [`ContainerDirectorySnapshotRestoreParams`]."]
     pub fn builder(
         snapshot: &ContainerDirectorySnapshot,
     ) -> ContainerDirectorySnapshotRestoreParamsBuilder {
@@ -13754,6 +14329,7 @@ impl ContainerDirectorySnapshotRestoreParams {
         ContainerDirectorySnapshotRestoreParamsBuilder { inner }
     }
 }
+#[doc = " Builds a new [`ContainerDirectorySnapshotRestoreParams`]: set its optional fields, then [`build`](Self::build) it."]
 pub struct ContainerDirectorySnapshotRestoreParamsBuilder {
     inner: ContainerDirectorySnapshotRestoreParams,
 }
@@ -13762,6 +14338,7 @@ impl ContainerDirectorySnapshotRestoreParamsBuilder {
         self.inner.set_mount_point(val);
         self
     }
+    #[doc = " The [`ContainerDirectorySnapshotRestoreParams`] built."]
     pub fn build(self) -> ContainerDirectorySnapshotRestoreParams {
         self.inner
     }
@@ -13796,9 +14373,11 @@ extern "C" {
     pub fn set_name(this: &ContainerSnapshot, val: impl ::wasm_bindgen::JsStringLike);
 }
 impl ContainerSnapshot {
+    #[doc = " Construct a new [`ContainerSnapshot`]."]
     pub fn new(id: impl ::wasm_bindgen::JsStringLike, size: f64) -> ContainerSnapshot {
         Self::builder(id, size).build()
     }
+    #[doc = " Start building a new [`ContainerSnapshot`]."]
     pub fn builder(id: impl ::wasm_bindgen::JsStringLike, size: f64) -> ContainerSnapshotBuilder {
         let inner: ContainerSnapshot = JsCast::unchecked_into(js_sys::Object::new());
         inner.set_id(id);
@@ -13806,6 +14385,7 @@ impl ContainerSnapshot {
         ContainerSnapshotBuilder { inner }
     }
 }
+#[doc = " Builds a new [`ContainerSnapshot`]: set its optional fields, then [`build`](Self::build) it."]
 pub struct ContainerSnapshotBuilder {
     inner: ContainerSnapshot,
 }
@@ -13814,6 +14394,7 @@ impl ContainerSnapshotBuilder {
         self.inner.set_name(val);
         self
     }
+    #[doc = " The [`ContainerSnapshot`] built."]
     pub fn build(self) -> ContainerSnapshot {
         self.inner
     }
@@ -13836,6 +14417,7 @@ extern "C" {
     pub fn set_id(this: &ContainerSnapshotRestoreParams, val: impl ::wasm_bindgen::JsStringLike);
 }
 impl ContainerSnapshotRestoreParams {
+    #[doc = " Construct a new [`ContainerSnapshotRestoreParams`]."]
     pub fn new(id: impl ::wasm_bindgen::JsStringLike) -> ContainerSnapshotRestoreParams {
         let inner: ContainerSnapshotRestoreParams = JsCast::unchecked_into(js_sys::Object::new());
         inner.set_id(id);
@@ -13855,9 +14437,11 @@ extern "C" {
     pub fn set_name(this: &ContainerSnapshotOptions, val: impl ::wasm_bindgen::JsStringLike);
 }
 impl ContainerSnapshotOptions {
+    #[doc = " Construct a new [`ContainerSnapshotOptions`]."]
     pub fn new() -> ContainerSnapshotOptions {
         Self::builder().build()
     }
+    #[doc = " Start building a new [`ContainerSnapshotOptions`]."]
     pub fn builder() -> ContainerSnapshotOptionsBuilder {
         ContainerSnapshotOptionsBuilder {
             inner: JsCast::unchecked_into(js_sys::Object::new()),
@@ -13869,6 +14453,7 @@ impl Default for ContainerSnapshotOptions {
         Self::new()
     }
 }
+#[doc = " Builds a new [`ContainerSnapshotOptions`]: set its optional fields, then [`build`](Self::build) it."]
 pub struct ContainerSnapshotOptionsBuilder {
     inner: ContainerSnapshotOptions,
 }
@@ -13877,6 +14462,7 @@ impl ContainerSnapshotOptionsBuilder {
         self.inner.set_name(val);
         self
     }
+    #[doc = " The [`ContainerSnapshotOptions`] built."]
     pub fn build(self) -> ContainerSnapshotOptions {
         self.inner
     }
@@ -13932,15 +14518,18 @@ extern "C" {
     );
 }
 impl ContainerStartupOptions {
+    #[doc = " Construct a new [`ContainerStartupOptions`]."]
     pub fn new(enable_internet: bool) -> ContainerStartupOptions {
         Self::builder(enable_internet).build()
     }
+    #[doc = " Start building a new [`ContainerStartupOptions`]."]
     pub fn builder(enable_internet: bool) -> ContainerStartupOptionsBuilder {
         let inner: ContainerStartupOptions = JsCast::unchecked_into(js_sys::Object::new());
         inner.set_enable_internet(enable_internet);
         ContainerStartupOptionsBuilder { inner }
     }
 }
+#[doc = " Builds a new [`ContainerStartupOptions`]: set its optional fields, then [`build`](Self::build) it."]
 pub struct ContainerStartupOptionsBuilder {
     inner: ContainerStartupOptions,
 }
@@ -13965,6 +14554,7 @@ impl ContainerStartupOptionsBuilder {
         self.inner.set_container_snapshot(val);
         self
     }
+    #[doc = " The [`ContainerStartupOptions`] built."]
     pub fn build(self) -> ContainerStartupOptions {
         self.inner
     }
@@ -13976,6 +14566,9 @@ impl From<ContainerStartupOptions> for ContainerStartupOptionsBuilder {
 }
 #[wasm_bindgen(experimental_generic_mono)]
 extern "C" {
+    #[doc = " The **`MessagePort`** interface of the Channel Messaging API represents one of the two ports of a MessageChannel, allowing messages to be sent from one port and listening out for them arriving at the other."]
+    #[doc = ""]
+    #[doc = " [MDN Reference](https://developer.mozilla.org/docs/Web/API/MessagePort)"]
     # [wasm_bindgen (extends = EventTarget , extends = Object)]
     #[derive(Debug, Clone, PartialEq, Eq)]
     pub type MessagePort;
@@ -14033,9 +14626,11 @@ extern "C" {
     pub fn set_transfer(this: &MessagePortPostMessageOptions, val: &[JsValue]);
 }
 impl MessagePortPostMessageOptions {
+    #[doc = " Construct a new [`MessagePortPostMessageOptions`]."]
     pub fn new() -> MessagePortPostMessageOptions {
         Self::builder().build()
     }
+    #[doc = " Start building a new [`MessagePortPostMessageOptions`]."]
     pub fn builder() -> MessagePortPostMessageOptionsBuilder {
         MessagePortPostMessageOptionsBuilder {
             inner: JsCast::unchecked_into(js_sys::Object::new()),
@@ -14047,6 +14642,7 @@ impl Default for MessagePortPostMessageOptions {
         Self::new()
     }
 }
+#[doc = " Builds a new [`MessagePortPostMessageOptions`]: set its optional fields, then [`build`](Self::build) it."]
 pub struct MessagePortPostMessageOptionsBuilder {
     inner: MessagePortPostMessageOptions,
 }
@@ -14055,6 +14651,7 @@ impl MessagePortPostMessageOptionsBuilder {
         self.inner.set_transfer(val);
         self
     }
+    #[doc = " The [`MessagePortPostMessageOptions`] built."]
     pub fn build(self) -> MessagePortPostMessageOptions {
         self.inner
     }
@@ -14111,6 +14708,7 @@ extern "C" {
 }
 #[wasm_bindgen(experimental_generic_mono)]
 extern "C" {
+    #[doc = " What `SyncKvStorage.list` returns: an iterable."]
     # [wasm_bindgen (extends = Object , is_type_of = JsValue :: is_object)]
     #[derive(Debug, Clone, PartialEq, Eq)]
     pub type SyncKvStorageList<T = JsValue>;
@@ -14133,10 +14731,17 @@ where
         fn(&mut Iterator<ArrayTuple<(JsString, T)>>, ()) -> Option<(JsString, T)>,
     >;
     fn into_iter(self) -> Self::IntoIter {
-        ::core::iter::repeat(()).scan(self.__iterator(), |iter, ()| {
-            let next = iter.next().unwrap_or_else(|e| ::wasm_bindgen::throw_val(e));
-            (!next.done()).then(|| next.value().into_tuple())
-        })
+        let read = |iter: &mut Iterator<ArrayTuple<(JsString, T)>>, ()| {
+            let next: IteratorNext<_> = match iter.next() {
+                Ok(next) => next,
+                Err(e) => ::wasm_bindgen::throw_val(e),
+            };
+            match next.done() {
+                true => None,
+                false => Some(ArrayTuple::<(JsString, T)>::into_tuple(next.value())),
+            }
+        };
+        ::core::iter::Iterator::scan(::core::iter::repeat(()), self.__iterator(), read)
     }
 }
 #[wasm_bindgen(experimental_generic_mono)]
@@ -14178,9 +14783,11 @@ extern "C" {
     pub fn set_limit(this: &SyncKvListOptions, val: f64);
 }
 impl SyncKvListOptions {
+    #[doc = " Construct a new [`SyncKvListOptions`]."]
     pub fn new() -> SyncKvListOptions {
         Self::builder().build()
     }
+    #[doc = " Start building a new [`SyncKvListOptions`]."]
     pub fn builder() -> SyncKvListOptionsBuilder {
         SyncKvListOptionsBuilder {
             inner: JsCast::unchecked_into(js_sys::Object::new()),
@@ -14192,6 +14799,7 @@ impl Default for SyncKvListOptions {
         Self::new()
     }
 }
+#[doc = " Builds a new [`SyncKvListOptions`]: set its optional fields, then [`build`](Self::build) it."]
 pub struct SyncKvListOptionsBuilder {
     inner: SyncKvListOptions,
 }
@@ -14220,6 +14828,7 @@ impl SyncKvListOptionsBuilder {
         self.inner.set_limit(val);
         self
     }
+    #[doc = " The [`SyncKvListOptions`] built."]
     pub fn build(self) -> SyncKvListOptions {
         self.inner
     }
@@ -14231,6 +14840,10 @@ impl From<SyncKvListOptions> for SyncKvListOptionsBuilder {
 }
 #[wasm_bindgen(experimental_generic_mono)]
 extern "C" {
+    #[doc = " The Workers runtime supports a subset of the Performance API, used to measure timing and performance,"]
+    #[doc = " as well as timing of subrequests and other operations."]
+    #[doc = ""]
+    #[doc = " [Cloudflare Docs Reference](https://developers.cloudflare.com/workers/runtime-apis/performance/)"]
     # [wasm_bindgen (extends = EventTarget , extends = Object)]
     #[derive(Debug, Clone, PartialEq, Eq)]
     pub type Performance;
@@ -14410,6 +15023,7 @@ extern "C" {
     pub fn set_utilization(this: &PerformanceEventLoopUtilization, val: f64);
 }
 impl PerformanceEventLoopUtilization {
+    #[doc = " Construct a new [`PerformanceEventLoopUtilization`]."]
     pub fn new(idle: f64, active: f64, utilization: f64) -> PerformanceEventLoopUtilization {
         let inner: PerformanceEventLoopUtilization = JsCast::unchecked_into(js_sys::Object::new());
         inner.set_idle(idle);
@@ -14461,6 +15075,7 @@ extern "C" {
     pub fn set_events_waiting(this: &UvMetricsInfo, val: f64);
 }
 impl UvMetricsInfo {
+    #[doc = " Construct a new [`UvMetricsInfo`]."]
     pub fn new(loop_count: f64, events: f64, events_waiting: f64) -> UvMetricsInfo {
         let inner: UvMetricsInfo = JsCast::unchecked_into(js_sys::Object::new());
         inner.set_loop_count(loop_count);
@@ -14471,6 +15086,9 @@ impl UvMetricsInfo {
 }
 #[wasm_bindgen(experimental_generic_mono)]
 extern "C" {
+    #[doc = " **`PerformanceMark`** is an interface for PerformanceEntry objects with an entryType of \"mark\"."]
+    #[doc = ""]
+    #[doc = " [MDN Reference](https://developer.mozilla.org/docs/Web/API/PerformanceMark)"]
     # [wasm_bindgen (extends = PerformanceEntry , extends = Object)]
     #[derive(Debug, Clone, PartialEq, Eq)]
     pub type PerformanceMark;
@@ -14484,6 +15102,9 @@ extern "C" {
 }
 #[wasm_bindgen(experimental_generic_mono)]
 extern "C" {
+    #[doc = " **`PerformanceMeasure`** is an abstract interface for PerformanceEntry objects with an entryType of \"measure\". Entries of this type are created by calling performance.measure() to add a named DOMHighResTimeStamp (the measure) between two marks to the browser's performance timeline."]
+    #[doc = ""]
+    #[doc = " [MDN Reference](https://developer.mozilla.org/docs/Web/API/PerformanceMeasure)"]
     # [wasm_bindgen (extends = PerformanceEntry , extends = Object)]
     #[derive(Debug, Clone, PartialEq, Eq)]
     pub type PerformanceMeasure;
@@ -14510,9 +15131,11 @@ extern "C" {
     pub fn set_start_time(this: &PerformanceMarkOptions, val: f64);
 }
 impl PerformanceMarkOptions {
+    #[doc = " Construct a new [`PerformanceMarkOptions`]."]
     pub fn new() -> PerformanceMarkOptions {
         Self::builder().build()
     }
+    #[doc = " Start building a new [`PerformanceMarkOptions`]."]
     pub fn builder() -> PerformanceMarkOptionsBuilder {
         PerformanceMarkOptionsBuilder {
             inner: JsCast::unchecked_into(js_sys::Object::new()),
@@ -14524,6 +15147,7 @@ impl Default for PerformanceMarkOptions {
         Self::new()
     }
 }
+#[doc = " Builds a new [`PerformanceMarkOptions`]: set its optional fields, then [`build`](Self::build) it."]
 pub struct PerformanceMarkOptionsBuilder {
     inner: PerformanceMarkOptions,
 }
@@ -14536,6 +15160,7 @@ impl PerformanceMarkOptionsBuilder {
         self.inner.set_start_time(val);
         self
     }
+    #[doc = " The [`PerformanceMarkOptions`] built."]
     pub fn build(self) -> PerformanceMarkOptions {
         self.inner
     }
@@ -14568,9 +15193,11 @@ extern "C" {
     pub fn set_end(this: &PerformanceMeasureOptions, val: f64);
 }
 impl PerformanceMeasureOptions {
+    #[doc = " Construct a new [`PerformanceMeasureOptions`]."]
     pub fn new() -> PerformanceMeasureOptions {
         Self::builder().build()
     }
+    #[doc = " Start building a new [`PerformanceMeasureOptions`]."]
     pub fn builder() -> PerformanceMeasureOptionsBuilder {
         PerformanceMeasureOptionsBuilder {
             inner: JsCast::unchecked_into(js_sys::Object::new()),
@@ -14582,6 +15209,7 @@ impl Default for PerformanceMeasureOptions {
         Self::new()
     }
 }
+#[doc = " Builds a new [`PerformanceMeasureOptions`]: set its optional fields, then [`build`](Self::build) it."]
 pub struct PerformanceMeasureOptionsBuilder {
     inner: PerformanceMeasureOptions,
 }
@@ -14602,6 +15230,7 @@ impl PerformanceMeasureOptionsBuilder {
         self.inner.set_end(val);
         self
     }
+    #[doc = " The [`PerformanceMeasureOptions`] built."]
     pub fn build(self) -> PerformanceMeasureOptions {
         self.inner
     }
@@ -14613,6 +15242,9 @@ impl From<PerformanceMeasureOptions> for PerformanceMeasureOptionsBuilder {
 }
 #[wasm_bindgen(experimental_generic_mono)]
 extern "C" {
+    #[doc = " The **`PerformanceEntry`** object encapsulates a single performance metric that is part of the browser's performance timeline."]
+    #[doc = ""]
+    #[doc = " [MDN Reference](https://developer.mozilla.org/docs/Web/API/PerformanceEntry)"]
     # [wasm_bindgen (extends = Object)]
     #[derive(Debug, Clone, PartialEq, Eq)]
     pub type PerformanceEntry;
@@ -14699,10 +15331,17 @@ impl<'a> ::core::iter::IntoIterator for &'a EventCounts {
         fn(&mut Iterator<Array<JsString>>, ()) -> Option<Array<JsString>>,
     >;
     fn into_iter(self) -> Self::IntoIter {
-        ::core::iter::repeat(()).scan(self.__iterator(), |iter, ()| {
-            let next = iter.next().unwrap_or_else(|e| ::wasm_bindgen::throw_val(e));
-            (!next.done()).then(|| next.value())
-        })
+        let read = |iter: &mut Iterator<Array<JsString>>, ()| {
+            let next: IteratorNext<_> = match iter.next() {
+                Ok(next) => next,
+                Err(e) => ::wasm_bindgen::throw_val(e),
+            };
+            match next.done() {
+                true => None,
+                false => Some(next.value()),
+            }
+        };
+        ::core::iter::Iterator::scan(::core::iter::repeat(()), self.__iterator(), read)
     }
 }
 #[wasm_bindgen(experimental_generic_mono)]
@@ -14784,6 +15423,12 @@ extern "C" {
 }
 #[wasm_bindgen(experimental_generic_mono)]
 extern "C" {
+    #[doc = " Represents the identity of a user authenticated via Cloudflare Access."]
+    #[doc = " This matches the result of calling /cdn-cgi/access/get-identity."]
+    #[doc = ""]
+    #[doc = " The exact structure of the returned object depends on the identity provider"]
+    #[doc = " configuration for the Access application. The fields below represent commonly"]
+    #[doc = " available properties, but additional provider-specific fields may be present."]
     # [wasm_bindgen (extends = Object , is_type_of = JsValue :: is_object)]
     #[derive(Debug, Clone, PartialEq, Eq)]
     pub type CloudflareAccessIdentity;
@@ -14793,6 +15438,7 @@ extern "C" {
     #[doc = " The user's email address, if available from the identity provider."]
     #[wasm_bindgen(method, getter, js_name = "email")]
     pub fn email_js_string(this: &CloudflareAccessIdentity) -> Option<JsString>;
+    #[doc = " The user's email address, if available from the identity provider."]
     #[wasm_bindgen(method, setter)]
     pub fn set_email(this: &CloudflareAccessIdentity, val: impl ::wasm_bindgen::JsStringLike);
     #[doc = " The user's display name."]
@@ -14801,6 +15447,7 @@ extern "C" {
     #[doc = " The user's display name."]
     #[wasm_bindgen(method, getter, js_name = "name")]
     pub fn name_js_string(this: &CloudflareAccessIdentity) -> Option<JsString>;
+    #[doc = " The user's display name."]
     #[wasm_bindgen(method, setter)]
     pub fn set_name(this: &CloudflareAccessIdentity, val: impl ::wasm_bindgen::JsStringLike);
     #[doc = " The user's unique identifier."]
@@ -14809,6 +15456,7 @@ extern "C" {
     #[doc = " The user's unique identifier."]
     #[wasm_bindgen(method, getter, js_name = "user_uuid")]
     pub fn user_uuid_js_string(this: &CloudflareAccessIdentity) -> Option<JsString>;
+    #[doc = " The user's unique identifier."]
     #[wasm_bindgen(method, setter)]
     pub fn set_user_uuid(this: &CloudflareAccessIdentity, val: impl ::wasm_bindgen::JsStringLike);
     #[doc = " The Cloudflare account ID."]
@@ -14817,11 +15465,13 @@ extern "C" {
     #[doc = " The Cloudflare account ID."]
     #[wasm_bindgen(method, getter, js_name = "account_id")]
     pub fn account_id_js_string(this: &CloudflareAccessIdentity) -> Option<JsString>;
+    #[doc = " The Cloudflare account ID."]
     #[wasm_bindgen(method, setter)]
     pub fn set_account_id(this: &CloudflareAccessIdentity, val: impl ::wasm_bindgen::JsStringLike);
     #[doc = " Login timestamp (Unix epoch seconds)."]
     #[wasm_bindgen(method, getter)]
     pub fn iat(this: &CloudflareAccessIdentity) -> Option<f64>;
+    #[doc = " Login timestamp (Unix epoch seconds)."]
     #[wasm_bindgen(method, setter)]
     pub fn set_iat(this: &CloudflareAccessIdentity, val: f64);
     #[doc = " The user's IP address at authentication time."]
@@ -14830,6 +15480,7 @@ extern "C" {
     #[doc = " The user's IP address at authentication time."]
     #[wasm_bindgen(method, getter, js_name = "ip")]
     pub fn ip_js_string(this: &CloudflareAccessIdentity) -> Option<JsString>;
+    #[doc = " The user's IP address at authentication time."]
     #[wasm_bindgen(method, setter)]
     pub fn set_ip(this: &CloudflareAccessIdentity, val: impl ::wasm_bindgen::JsStringLike);
     #[doc = " Authentication methods used (e.g., \"pwd\")."]
@@ -14838,43 +15489,52 @@ extern "C" {
     #[doc = " Authentication methods used (e.g., \"pwd\")."]
     #[wasm_bindgen(method, getter, js_name = "amr")]
     pub fn amr_js_string(this: &CloudflareAccessIdentity) -> Option<Array<JsString>>;
+    #[doc = " Authentication methods used (e.g., \"pwd\")."]
     #[wasm_bindgen(method, setter)]
     pub fn set_amr(this: &CloudflareAccessIdentity, val: &[impl ::wasm_bindgen::JsStringLike]);
     #[doc = " Identity provider information."]
     #[wasm_bindgen(method, getter)]
     pub fn idp(this: &CloudflareAccessIdentity) -> Option<CloudflareAccessIdentityIdp>;
+    #[doc = " Identity provider information."]
     #[wasm_bindgen(method, setter)]
     pub fn set_idp(this: &CloudflareAccessIdentity, val: &CloudflareAccessIdentityIdp);
     #[doc = " Geographic information about where the user authenticated."]
     #[wasm_bindgen(method, getter)]
     pub fn geo(this: &CloudflareAccessIdentity) -> Option<CloudflareAccessIdentityGeo>;
+    #[doc = " Geographic information about where the user authenticated."]
     #[wasm_bindgen(method, setter)]
     pub fn set_geo(this: &CloudflareAccessIdentity, val: &CloudflareAccessIdentityGeo);
     #[doc = " Group memberships from the identity provider."]
     #[wasm_bindgen(method, getter)]
     pub fn groups(this: &CloudflareAccessIdentity) -> Option<Vec<CloudflareAccessIdentityGroups>>;
+    #[doc = " Group memberships from the identity provider."]
     #[wasm_bindgen(method, setter)]
     pub fn set_groups(this: &CloudflareAccessIdentity, val: &[CloudflareAccessIdentityGroups]);
     #[doc = " Device posture check results, keyed by check ID."]
     #[wasm_bindgen(method, getter, js_name = "devicePosture")]
     pub fn device_posture(this: &CloudflareAccessIdentity) -> Option<Object>;
+    #[doc = " Device posture check results, keyed by check ID."]
     #[wasm_bindgen(method, setter, js_name = "devicePosture")]
     pub fn set_device_posture(this: &CloudflareAccessIdentity, val: &Object);
     #[doc = " True if the user connected via Cloudflare WARP."]
     #[wasm_bindgen(method, getter)]
     pub fn is_warp(this: &CloudflareAccessIdentity) -> Option<bool>;
+    #[doc = " True if the user connected via Cloudflare WARP."]
     #[wasm_bindgen(method, setter)]
     pub fn set_is_warp(this: &CloudflareAccessIdentity, val: bool);
     #[doc = " True if the user is authenticated via Cloudflare Gateway."]
     #[wasm_bindgen(method, getter)]
     pub fn is_gateway(this: &CloudflareAccessIdentity) -> Option<bool>;
+    #[doc = " True if the user is authenticated via Cloudflare Gateway."]
     #[wasm_bindgen(method, setter)]
     pub fn set_is_gateway(this: &CloudflareAccessIdentity, val: bool);
 }
 impl CloudflareAccessIdentity {
+    #[doc = " Construct a new [`CloudflareAccessIdentity`]."]
     pub fn new() -> CloudflareAccessIdentity {
         Self::builder().build()
     }
+    #[doc = " Start building a new [`CloudflareAccessIdentity`]."]
     pub fn builder() -> CloudflareAccessIdentityBuilder {
         CloudflareAccessIdentityBuilder {
             inner: JsCast::unchecked_into(js_sys::Object::new()),
@@ -14886,62 +15546,77 @@ impl Default for CloudflareAccessIdentity {
         Self::new()
     }
 }
+#[doc = " Builds a new [`CloudflareAccessIdentity`]: set its optional fields, then [`build`](Self::build) it."]
 pub struct CloudflareAccessIdentityBuilder {
     inner: CloudflareAccessIdentity,
 }
 impl CloudflareAccessIdentityBuilder {
+    #[doc = " The user's email address, if available from the identity provider."]
     pub fn email(self, val: impl ::wasm_bindgen::JsStringLike) -> Self {
         self.inner.set_email(val);
         self
     }
+    #[doc = " The user's display name."]
     pub fn name(self, val: impl ::wasm_bindgen::JsStringLike) -> Self {
         self.inner.set_name(val);
         self
     }
+    #[doc = " The user's unique identifier."]
     pub fn user_uuid(self, val: impl ::wasm_bindgen::JsStringLike) -> Self {
         self.inner.set_user_uuid(val);
         self
     }
+    #[doc = " The Cloudflare account ID."]
     pub fn account_id(self, val: impl ::wasm_bindgen::JsStringLike) -> Self {
         self.inner.set_account_id(val);
         self
     }
+    #[doc = " Login timestamp (Unix epoch seconds)."]
     pub fn iat(self, val: f64) -> Self {
         self.inner.set_iat(val);
         self
     }
+    #[doc = " The user's IP address at authentication time."]
     pub fn ip(self, val: impl ::wasm_bindgen::JsStringLike) -> Self {
         self.inner.set_ip(val);
         self
     }
+    #[doc = " Authentication methods used (e.g., \"pwd\")."]
     pub fn amr(self, val: &[impl ::wasm_bindgen::JsStringLike]) -> Self {
         self.inner.set_amr(val);
         self
     }
+    #[doc = " Identity provider information."]
     pub fn idp(self, val: &CloudflareAccessIdentityIdp) -> Self {
         self.inner.set_idp(val);
         self
     }
+    #[doc = " Geographic information about where the user authenticated."]
     pub fn geo(self, val: &CloudflareAccessIdentityGeo) -> Self {
         self.inner.set_geo(val);
         self
     }
+    #[doc = " Group memberships from the identity provider."]
     pub fn groups(self, val: &[CloudflareAccessIdentityGroups]) -> Self {
         self.inner.set_groups(val);
         self
     }
+    #[doc = " Device posture check results, keyed by check ID."]
     pub fn device_posture(self, val: &Object) -> Self {
         self.inner.set_device_posture(val);
         self
     }
+    #[doc = " True if the user connected via Cloudflare WARP."]
     pub fn is_warp(self, val: bool) -> Self {
         self.inner.set_is_warp(val);
         self
     }
+    #[doc = " True if the user is authenticated via Cloudflare Gateway."]
     pub fn is_gateway(self, val: bool) -> Self {
         self.inner.set_is_gateway(val);
         self
     }
+    #[doc = " The [`CloudflareAccessIdentity`] built."]
     pub fn build(self) -> CloudflareAccessIdentity {
         self.inner
     }
@@ -14953,6 +15628,13 @@ impl From<CloudflareAccessIdentity> for CloudflareAccessIdentityBuilder {
 }
 #[wasm_bindgen(experimental_generic_mono)]
 extern "C" {
+    #[doc = " In addition to the properties you can set in the RequestInit dict"]
+    #[doc = " that you pass as an argument to the Request constructor, you can"]
+    #[doc = " set certain properties of a `cf` object to control how Cloudflare"]
+    #[doc = " features are applied to that new Request."]
+    #[doc = ""]
+    #[doc = " Note: Currently, these properties cannot be tested in the"]
+    #[doc = " playground."]
     # [wasm_bindgen (extends = Object , is_type_of = JsValue :: is_object)]
     #[derive(Debug, Clone, PartialEq, Eq)]
     pub type RequestInitCfProperties;
@@ -14976,6 +15658,12 @@ extern "C" {
     #[doc = " Only available for Enterprise customers."]
     #[wasm_bindgen(method, getter, js_name = "cacheKey")]
     pub fn cache_key_js_string(this: &RequestInitCfProperties) -> Option<JsString>;
+    #[doc = " A request's cache key is what determines if two requests are"]
+    #[doc = " \"the same\" for caching purposes. If a request has the same cache key"]
+    #[doc = " as some previous request, then we can serve the same cached response for"]
+    #[doc = " both. (e.g. 'some-key')"]
+    #[doc = ""]
+    #[doc = " Only available for Enterprise customers."]
     #[wasm_bindgen(method, setter, js_name = "cacheKey")]
     pub fn set_cache_key(this: &RequestInitCfProperties, val: impl ::wasm_bindgen::JsStringLike);
     #[doc = " This allows you to append additional Cache-Tag response headers"]
@@ -14994,6 +15682,12 @@ extern "C" {
     #[doc = " Only available for Enterprise customers."]
     #[wasm_bindgen(method, getter, js_name = "cacheTags")]
     pub fn cache_tags_js_string(this: &RequestInitCfProperties) -> Option<Array<JsString>>;
+    #[doc = " This allows you to append additional Cache-Tag response headers"]
+    #[doc = " to the origin response without modifications to the origin server."]
+    #[doc = " This will allow for greater control over the Purge by Cache Tag feature"]
+    #[doc = " utilizing changes only in the Workers process."]
+    #[doc = ""]
+    #[doc = " Only available for Enterprise customers."]
     #[wasm_bindgen(method, setter, js_name = "cacheTags")]
     pub fn set_cache_tags(
         this: &RequestInitCfProperties,
@@ -15002,17 +15696,21 @@ extern "C" {
     #[doc = " Force response to be cached for a given number of seconds. (e.g. 300)"]
     #[wasm_bindgen(method, getter, js_name = "cacheTtl")]
     pub fn cache_ttl(this: &RequestInitCfProperties) -> Option<i32>;
+    #[doc = " Force response to be cached for a given number of seconds. (e.g. 300)"]
     #[wasm_bindgen(method, setter, js_name = "cacheTtl")]
     pub fn set_cache_ttl(this: &RequestInitCfProperties, val: i32);
     #[doc = " Force response to be cached for a given number of seconds based on the Origin status code."]
     #[doc = " (e.g. { '200-299': 86400, '404': 1, '500-599': 0 })"]
     #[wasm_bindgen(method, getter, js_name = "cacheTtlByStatus")]
     pub fn cache_ttl_by_status(this: &RequestInitCfProperties) -> Option<Object<Number>>;
+    #[doc = " Force response to be cached for a given number of seconds based on the Origin status code."]
+    #[doc = " (e.g. { '200-299': 86400, '404': 1, '500-599': 0 })"]
     #[wasm_bindgen(method, setter, js_name = "cacheTtlByStatus")]
     pub fn set_cache_ttl_by_status(this: &RequestInitCfProperties, val: &Object<Number>);
     #[doc = " Controls how responses with a `Vary` header are cached for this request."]
     #[wasm_bindgen(method, getter)]
     pub fn vary(this: &RequestInitCfProperties) -> Option<RequestInitCfPropertiesVary>;
+    #[doc = " Controls how responses with a `Vary` header are cached for this request."]
     #[wasm_bindgen(method, setter)]
     pub fn set_vary(this: &RequestInitCfProperties, val: &RequestInitCfPropertiesVary);
     #[doc = " Explicit Cache-Control header value to set on the response stored in cache."]
@@ -15033,6 +15731,13 @@ extern "C" {
     #[doc = " Can be used together with `cacheTtlByStatus`."]
     #[wasm_bindgen(method, getter, js_name = "cacheControl")]
     pub fn cache_control_js_string(this: &RequestInitCfProperties) -> Option<JsString>;
+    #[doc = " Explicit Cache-Control header value to set on the response stored in cache."]
+    #[doc = " This gives full control over cache directives (e.g. 'public, max-age=3600, s-maxage=86400')."]
+    #[doc = ""]
+    #[doc = " Cannot be used together with `cacheTtl` or the `cache` request option (`no-store`/`no-cache`),"]
+    #[doc = " as these are mutually exclusive cache control mechanisms. Setting both will throw a TypeError."]
+    #[doc = ""]
+    #[doc = " Can be used together with `cacheTtlByStatus`."]
     #[wasm_bindgen(method, setter, js_name = "cacheControl")]
     pub fn set_cache_control(
         this: &RequestInitCfProperties,
@@ -15041,32 +15746,39 @@ extern "C" {
     #[doc = " Whether the response should be eligible for Cache Reserve storage."]
     #[wasm_bindgen(method, getter, js_name = "cacheReserveEligible")]
     pub fn cache_reserve_eligible(this: &RequestInitCfProperties) -> Option<bool>;
+    #[doc = " Whether the response should be eligible for Cache Reserve storage."]
     #[wasm_bindgen(method, setter, js_name = "cacheReserveEligible")]
     pub fn set_cache_reserve_eligible(this: &RequestInitCfProperties, val: bool);
     #[doc = " Whether to respect strong ETags (as opposed to weak ETags) from the origin."]
     #[wasm_bindgen(method, getter, js_name = "respectStrongEtag")]
     pub fn respect_strong_etag(this: &RequestInitCfProperties) -> Option<bool>;
+    #[doc = " Whether to respect strong ETags (as opposed to weak ETags) from the origin."]
     #[wasm_bindgen(method, setter, js_name = "respectStrongEtag")]
     pub fn set_respect_strong_etag(this: &RequestInitCfProperties, val: bool);
     #[doc = " Whether to strip ETag headers from the origin response before caching."]
     #[wasm_bindgen(method, getter, js_name = "stripEtags")]
     pub fn strip_etags(this: &RequestInitCfProperties) -> Option<bool>;
+    #[doc = " Whether to strip ETag headers from the origin response before caching."]
     #[wasm_bindgen(method, setter, js_name = "stripEtags")]
     pub fn set_strip_etags(this: &RequestInitCfProperties, val: bool);
     #[doc = " Whether to strip Last-Modified headers from the origin response before caching."]
     #[wasm_bindgen(method, getter, js_name = "stripLastModified")]
     pub fn strip_last_modified(this: &RequestInitCfProperties) -> Option<bool>;
+    #[doc = " Whether to strip Last-Modified headers from the origin response before caching."]
     #[wasm_bindgen(method, setter, js_name = "stripLastModified")]
     pub fn set_strip_last_modified(this: &RequestInitCfProperties, val: bool);
     #[doc = " Whether to enable Cache Deception Armor, which protects against web cache"]
     #[doc = " deception attacks by verifying the Content-Type matches the URL extension."]
     #[wasm_bindgen(method, getter, js_name = "cacheDeceptionArmor")]
     pub fn cache_deception_armor(this: &RequestInitCfProperties) -> Option<bool>;
+    #[doc = " Whether to enable Cache Deception Armor, which protects against web cache"]
+    #[doc = " deception attacks by verifying the Content-Type matches the URL extension."]
     #[wasm_bindgen(method, setter, js_name = "cacheDeceptionArmor")]
     pub fn set_cache_deception_armor(this: &RequestInitCfProperties, val: bool);
     #[doc = " Minimum file size in bytes for a response to be eligible for Cache Reserve storage."]
     #[wasm_bindgen(method, getter, js_name = "cacheReserveMinimumFileSize")]
     pub fn cache_reserve_minimum_file_size(this: &RequestInitCfProperties) -> Option<f64>;
+    #[doc = " Minimum file size in bytes for a response to be eligible for Cache Reserve storage."]
     #[wasm_bindgen(method, setter, js_name = "cacheReserveMinimumFileSize")]
     pub fn set_cache_reserve_minimum_file_size(this: &RequestInitCfProperties, val: f64);
     #[wasm_bindgen(method, getter, js_name = "scrapeShield")]
@@ -15087,6 +15799,14 @@ extern "C" {
     #[doc = " gated by the `auto_grpc_convert` compatibility flag."]
     #[wasm_bindgen(method, getter, js_name = "grpcWeb")]
     pub fn grpc_web(this: &RequestInitCfProperties) -> Option<RequestInitCfPropertiesGrpcWeb>;
+    #[doc = " Controls whether an outbound gRPC-web subrequest from this Worker is"]
+    #[doc = " converted to gRPC at the Cloudflare edge."]
+    #[doc = ""]
+    #[doc = " - `\"passthrough\"`: forward the subrequest unchanged as gRPC-web (default)."]
+    #[doc = " - `\"convert\"`: convert the gRPC-web subrequest to gRPC at the edge."]
+    #[doc = ""]
+    #[doc = " Provides per-request control over the same edge conversion behavior"]
+    #[doc = " gated by the `auto_grpc_convert` compatibility flag."]
     #[wasm_bindgen(method, setter, js_name = "grpcWeb")]
     pub fn set_grpc_web(this: &RequestInitCfProperties, val: RequestInitCfPropertiesGrpcWeb);
     #[wasm_bindgen(method, getter)]
@@ -15135,6 +15855,17 @@ extern "C" {
     #[doc = " to point to that CNAME record."]
     #[wasm_bindgen(method, getter, js_name = "resolveOverride")]
     pub fn resolve_override_js_string(this: &RequestInitCfProperties) -> Option<JsString>;
+    #[doc = " Redirects the request to an alternate origin server. You can use this,"]
+    #[doc = " for example, to implement load balancing across several origins."]
+    #[doc = " (e.g.us-east.example.com)"]
+    #[doc = ""]
+    #[doc = " Note - For security reasons, the hostname set in resolveOverride must"]
+    #[doc = " be proxied on the same Cloudflare zone of the incoming request."]
+    #[doc = " Otherwise, the setting is ignored. CNAME hosts are allowed, so to"]
+    #[doc = " resolve to a host under a different domain or a DNS only domain first"]
+    #[doc = " declare a CNAME record within your own zone’s DNS mapping to the"]
+    #[doc = " external hostname, set proxy on Cloudflare, then set resolveOverride"]
+    #[doc = " to point to that CNAME record."]
     #[wasm_bindgen(method, setter, js_name = "resolveOverride")]
     pub fn set_resolve_override(
         this: &RequestInitCfProperties,
@@ -15142,9 +15873,11 @@ extern "C" {
     );
 }
 impl RequestInitCfProperties {
+    #[doc = " Construct a new [`RequestInitCfProperties`]."]
     pub fn new() -> RequestInitCfProperties {
         Self::builder().build()
     }
+    #[doc = " Start building a new [`RequestInitCfProperties`]."]
     pub fn builder() -> RequestInitCfPropertiesBuilder {
         RequestInitCfPropertiesBuilder {
             inner: JsCast::unchecked_into(js_sys::Object::new()),
@@ -15156,6 +15889,7 @@ impl Default for RequestInitCfProperties {
         Self::new()
     }
 }
+#[doc = " Builds a new [`RequestInitCfProperties`]: set its optional fields, then [`build`](Self::build) it."]
 pub struct RequestInitCfPropertiesBuilder {
     inner: RequestInitCfProperties,
 }
@@ -15164,50 +15898,80 @@ impl RequestInitCfPropertiesBuilder {
         self.inner.set_cache_everything(val);
         self
     }
+    #[doc = " A request's cache key is what determines if two requests are"]
+    #[doc = " \"the same\" for caching purposes. If a request has the same cache key"]
+    #[doc = " as some previous request, then we can serve the same cached response for"]
+    #[doc = " both. (e.g. 'some-key')"]
+    #[doc = ""]
+    #[doc = " Only available for Enterprise customers."]
     pub fn cache_key(self, val: impl ::wasm_bindgen::JsStringLike) -> Self {
         self.inner.set_cache_key(val);
         self
     }
+    #[doc = " This allows you to append additional Cache-Tag response headers"]
+    #[doc = " to the origin response without modifications to the origin server."]
+    #[doc = " This will allow for greater control over the Purge by Cache Tag feature"]
+    #[doc = " utilizing changes only in the Workers process."]
+    #[doc = ""]
+    #[doc = " Only available for Enterprise customers."]
     pub fn cache_tags(self, val: &[impl ::wasm_bindgen::JsStringLike]) -> Self {
         self.inner.set_cache_tags(val);
         self
     }
+    #[doc = " Force response to be cached for a given number of seconds. (e.g. 300)"]
     pub fn cache_ttl(self, val: i32) -> Self {
         self.inner.set_cache_ttl(val);
         self
     }
+    #[doc = " Force response to be cached for a given number of seconds based on the Origin status code."]
+    #[doc = " (e.g. { '200-299': 86400, '404': 1, '500-599': 0 })"]
     pub fn cache_ttl_by_status(self, val: &Object<Number>) -> Self {
         self.inner.set_cache_ttl_by_status(val);
         self
     }
+    #[doc = " Controls how responses with a `Vary` header are cached for this request."]
     pub fn vary(self, val: &RequestInitCfPropertiesVary) -> Self {
         self.inner.set_vary(val);
         self
     }
+    #[doc = " Explicit Cache-Control header value to set on the response stored in cache."]
+    #[doc = " This gives full control over cache directives (e.g. 'public, max-age=3600, s-maxage=86400')."]
+    #[doc = ""]
+    #[doc = " Cannot be used together with `cacheTtl` or the `cache` request option (`no-store`/`no-cache`),"]
+    #[doc = " as these are mutually exclusive cache control mechanisms. Setting both will throw a TypeError."]
+    #[doc = ""]
+    #[doc = " Can be used together with `cacheTtlByStatus`."]
     pub fn cache_control(self, val: impl ::wasm_bindgen::JsStringLike) -> Self {
         self.inner.set_cache_control(val);
         self
     }
+    #[doc = " Whether the response should be eligible for Cache Reserve storage."]
     pub fn cache_reserve_eligible(self, val: bool) -> Self {
         self.inner.set_cache_reserve_eligible(val);
         self
     }
+    #[doc = " Whether to respect strong ETags (as opposed to weak ETags) from the origin."]
     pub fn respect_strong_etag(self, val: bool) -> Self {
         self.inner.set_respect_strong_etag(val);
         self
     }
+    #[doc = " Whether to strip ETag headers from the origin response before caching."]
     pub fn strip_etags(self, val: bool) -> Self {
         self.inner.set_strip_etags(val);
         self
     }
+    #[doc = " Whether to strip Last-Modified headers from the origin response before caching."]
     pub fn strip_last_modified(self, val: bool) -> Self {
         self.inner.set_strip_last_modified(val);
         self
     }
+    #[doc = " Whether to enable Cache Deception Armor, which protects against web cache"]
+    #[doc = " deception attacks by verifying the Content-Type matches the URL extension."]
     pub fn cache_deception_armor(self, val: bool) -> Self {
         self.inner.set_cache_deception_armor(val);
         self
     }
+    #[doc = " Minimum file size in bytes for a response to be eligible for Cache Reserve storage."]
     pub fn cache_reserve_minimum_file_size(self, val: f64) -> Self {
         self.inner.set_cache_reserve_minimum_file_size(val);
         self
@@ -15220,6 +15984,14 @@ impl RequestInitCfPropertiesBuilder {
         self.inner.set_apps(val);
         self
     }
+    #[doc = " Controls whether an outbound gRPC-web subrequest from this Worker is"]
+    #[doc = " converted to gRPC at the Cloudflare edge."]
+    #[doc = ""]
+    #[doc = " - `\"passthrough\"`: forward the subrequest unchanged as gRPC-web (default)."]
+    #[doc = " - `\"convert\"`: convert the gRPC-web subrequest to gRPC at the edge."]
+    #[doc = ""]
+    #[doc = " Provides per-request control over the same edge conversion behavior"]
+    #[doc = " gated by the `auto_grpc_convert` compatibility flag."]
     pub fn grpc_web(self, val: RequestInitCfPropertiesGrpcWeb) -> Self {
         self.inner.set_grpc_web(val);
         self
@@ -15244,10 +16016,22 @@ impl RequestInitCfPropertiesBuilder {
         self.inner.set_r2(val);
         self
     }
+    #[doc = " Redirects the request to an alternate origin server. You can use this,"]
+    #[doc = " for example, to implement load balancing across several origins."]
+    #[doc = " (e.g.us-east.example.com)"]
+    #[doc = ""]
+    #[doc = " Note - For security reasons, the hostname set in resolveOverride must"]
+    #[doc = " be proxied on the same Cloudflare zone of the incoming request."]
+    #[doc = " Otherwise, the setting is ignored. CNAME hosts are allowed, so to"]
+    #[doc = " resolve to a host under a different domain or a DNS only domain first"]
+    #[doc = " declare a CNAME record within your own zone’s DNS mapping to the"]
+    #[doc = " external hostname, set proxy on Cloudflare, then set resolveOverride"]
+    #[doc = " to point to that CNAME record."]
     pub fn resolve_override(self, val: impl ::wasm_bindgen::JsStringLike) -> Self {
         self.inner.set_resolve_override(val);
         self
     }
+    #[doc = " The [`RequestInitCfProperties`] built."]
     pub fn build(self) -> RequestInitCfProperties {
         self.inner
     }
@@ -15257,6 +16041,15 @@ impl From<RequestInitCfProperties> for RequestInitCfPropertiesBuilder {
         Self { inner }
     }
 }
+#[doc = " Controls how Workers Standard Vary handles a request header listed by an"]
+#[doc = " origin `Vary` response header:"]
+#[doc = ""]
+#[doc = " - `\"normalize\"`: normalize the request header value before it is used in the"]
+#[doc = "   cache variance key."]
+#[doc = " - `\"passthrough\"`: use the raw request header value in the cache variance"]
+#[doc = "   key."]
+#[doc = " - `\"bypass\"`: bypass cache when the header appears in the origin `Vary`"]
+#[doc = "   response header."]
 #[wasm_bindgen(private)]
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum RequestInitCfPropertiesVaryAction {
@@ -15266,12 +16059,14 @@ pub enum RequestInitCfPropertiesVaryAction {
 }
 #[wasm_bindgen(experimental_generic_mono)]
 extern "C" {
+    #[doc = " Configuration for Workers Standard Vary support."]
     # [wasm_bindgen (extends = Object , is_type_of = JsValue :: is_object)]
     #[derive(Debug, Clone, PartialEq, Eq)]
     pub type RequestInitCfPropertiesVary;
     #[doc = " The fallback action for varied request headers not listed in `headers`."]
     #[wasm_bindgen(method, getter)]
     pub fn default(this: &RequestInitCfPropertiesVary) -> RequestInitCfPropertiesVaryHeader;
+    #[doc = " The fallback action for varied request headers not listed in `headers`."]
     #[wasm_bindgen(method, setter)]
     pub fn set_default(this: &RequestInitCfPropertiesVary, val: &RequestInitCfPropertiesVaryHeader);
     #[doc = " Lowercase request header names and their Vary configuration."]
@@ -15282,6 +16077,10 @@ extern "C" {
     pub fn headers(
         this: &RequestInitCfPropertiesVary,
     ) -> Option<RequestInitCfPropertiesVaryHeaders>;
+    #[doc = " Lowercase request header names and their Vary configuration."]
+    #[doc = ""]
+    #[doc = " The `accept` header can include `media_types`, the `accept-language`"]
+    #[doc = " header can include `languages`, and other headers support only `action`."]
     #[wasm_bindgen(method, setter)]
     pub fn set_headers(
         this: &RequestInitCfPropertiesVary,
@@ -15289,10 +16088,18 @@ extern "C" {
     );
 }
 impl RequestInitCfPropertiesVary {
+    #[doc = " Construct a new [`RequestInitCfPropertiesVary`]."]
+    #[doc = ""]
+    #[doc = " ## Arguments"]
+    #[doc = ""]
     #[doc = " * `default` - The fallback action for varied request headers not listed in `headers`."]
     pub fn new(default: &RequestInitCfPropertiesVaryHeader) -> RequestInitCfPropertiesVary {
         Self::builder(default).build()
     }
+    #[doc = " Start building a new [`RequestInitCfPropertiesVary`]."]
+    #[doc = ""]
+    #[doc = " ## Arguments"]
+    #[doc = ""]
     #[doc = " * `default` - The fallback action for varied request headers not listed in `headers`."]
     pub fn builder(
         default: &RequestInitCfPropertiesVaryHeader,
@@ -15302,14 +16109,20 @@ impl RequestInitCfPropertiesVary {
         RequestInitCfPropertiesVaryBuilder { inner }
     }
 }
+#[doc = " Builds a new [`RequestInitCfPropertiesVary`]: set its optional fields, then [`build`](Self::build) it."]
 pub struct RequestInitCfPropertiesVaryBuilder {
     inner: RequestInitCfPropertiesVary,
 }
 impl RequestInitCfPropertiesVaryBuilder {
+    #[doc = " Lowercase request header names and their Vary configuration."]
+    #[doc = ""]
+    #[doc = " The `accept` header can include `media_types`, the `accept-language`"]
+    #[doc = " header can include `languages`, and other headers support only `action`."]
     pub fn headers(self, val: &RequestInitCfPropertiesVaryHeaders) -> Self {
         self.inner.set_headers(val);
         self
     }
+    #[doc = " The [`RequestInitCfPropertiesVary`] built."]
     pub fn build(self) -> RequestInitCfPropertiesVary {
         self.inner
     }
@@ -15321,12 +16134,14 @@ impl From<RequestInitCfPropertiesVary> for RequestInitCfPropertiesVaryBuilder {
 }
 #[wasm_bindgen(experimental_generic_mono)]
 extern "C" {
+    #[doc = " Common Vary behavior for a single request header."]
     # [wasm_bindgen (extends = Object , is_type_of = JsValue :: is_object)]
     #[derive(Debug, Clone, PartialEq, Eq)]
     pub type RequestInitCfPropertiesVaryHeader;
     #[doc = " How this request header contributes to cache variance."]
     #[wasm_bindgen(method, getter)]
     pub fn action(this: &RequestInitCfPropertiesVaryHeader) -> RequestInitCfPropertiesVaryAction;
+    #[doc = " How this request header contributes to cache variance."]
     #[wasm_bindgen(method, setter)]
     pub fn set_action(
         this: &RequestInitCfPropertiesVaryHeader,
@@ -15334,6 +16149,10 @@ extern "C" {
     );
 }
 impl RequestInitCfPropertiesVaryHeader {
+    #[doc = " Construct a new [`RequestInitCfPropertiesVaryHeader`]."]
+    #[doc = ""]
+    #[doc = " ## Arguments"]
+    #[doc = ""]
     #[doc = " * `action` - How this request header contributes to cache variance."]
     pub fn new(action: RequestInitCfPropertiesVaryAction) -> RequestInitCfPropertiesVaryHeader {
         let inner: RequestInitCfPropertiesVaryHeader =
@@ -15344,6 +16163,7 @@ impl RequestInitCfPropertiesVaryHeader {
 }
 #[wasm_bindgen(experimental_generic_mono)]
 extern "C" {
+    #[doc = " Vary behavior for the `accept` request header."]
     # [wasm_bindgen (extends = RequestInitCfPropertiesVaryHeader , extends = Object , is_type_of = JsValue :: is_object)]
     #[derive(Debug, Clone, PartialEq, Eq)]
     pub type RequestInitCfPropertiesVaryAcceptHeader;
@@ -15359,6 +16179,9 @@ extern "C" {
     pub fn media_types_js_string(
         this: &RequestInitCfPropertiesVaryAcceptHeader,
     ) -> Option<Array<JsString>>;
+    #[doc = " Media types to keep when normalizing the `Accept` request header."]
+    #[doc = ""]
+    #[doc = " Named `media_types` to match the serialized `cf.vary` configuration."]
     #[wasm_bindgen(method, setter)]
     pub fn set_media_types(
         this: &RequestInitCfPropertiesVaryAcceptHeader,
@@ -15366,12 +16189,20 @@ extern "C" {
     );
 }
 impl RequestInitCfPropertiesVaryAcceptHeader {
+    #[doc = " Construct a new [`RequestInitCfPropertiesVaryAcceptHeader`]."]
+    #[doc = ""]
+    #[doc = " ## Arguments"]
+    #[doc = ""]
     #[doc = " * `action` - How this request header contributes to cache variance."]
     pub fn new(
         action: RequestInitCfPropertiesVaryAction,
     ) -> RequestInitCfPropertiesVaryAcceptHeader {
         Self::builder(action).build()
     }
+    #[doc = " Start building a new [`RequestInitCfPropertiesVaryAcceptHeader`]."]
+    #[doc = ""]
+    #[doc = " ## Arguments"]
+    #[doc = ""]
     #[doc = " * `action` - How this request header contributes to cache variance."]
     pub fn builder(
         action: RequestInitCfPropertiesVaryAction,
@@ -15382,14 +16213,19 @@ impl RequestInitCfPropertiesVaryAcceptHeader {
         RequestInitCfPropertiesVaryAcceptHeaderBuilder { inner }
     }
 }
+#[doc = " Builds a new [`RequestInitCfPropertiesVaryAcceptHeader`]: set its optional fields, then [`build`](Self::build) it."]
 pub struct RequestInitCfPropertiesVaryAcceptHeaderBuilder {
     inner: RequestInitCfPropertiesVaryAcceptHeader,
 }
 impl RequestInitCfPropertiesVaryAcceptHeaderBuilder {
+    #[doc = " Media types to keep when normalizing the `Accept` request header."]
+    #[doc = ""]
+    #[doc = " Named `media_types` to match the serialized `cf.vary` configuration."]
     pub fn media_types(self, val: &[impl ::wasm_bindgen::JsStringLike]) -> Self {
         self.inner.set_media_types(val);
         self
     }
+    #[doc = " The [`RequestInitCfPropertiesVaryAcceptHeader`] built."]
     pub fn build(self) -> RequestInitCfPropertiesVaryAcceptHeader {
         self.inner
     }
@@ -15403,6 +16239,7 @@ impl From<RequestInitCfPropertiesVaryAcceptHeader>
 }
 #[wasm_bindgen(experimental_generic_mono)]
 extern "C" {
+    #[doc = " Vary behavior for the `accept-language` request header."]
     # [wasm_bindgen (extends = RequestInitCfPropertiesVaryHeader , extends = Object , is_type_of = JsValue :: is_object)]
     #[derive(Debug, Clone, PartialEq, Eq)]
     pub type RequestInitCfPropertiesVaryAcceptLanguageHeader;
@@ -15417,6 +16254,8 @@ extern "C" {
     pub fn languages_js_string(
         this: &RequestInitCfPropertiesVaryAcceptLanguageHeader,
     ) -> Option<Array<JsString>>;
+    #[doc = " Language tags to keep when normalizing the `Accept-Language` request"]
+    #[doc = " header."]
     #[wasm_bindgen(method, setter)]
     pub fn set_languages(
         this: &RequestInitCfPropertiesVaryAcceptLanguageHeader,
@@ -15424,12 +16263,20 @@ extern "C" {
     );
 }
 impl RequestInitCfPropertiesVaryAcceptLanguageHeader {
+    #[doc = " Construct a new [`RequestInitCfPropertiesVaryAcceptLanguageHeader`]."]
+    #[doc = ""]
+    #[doc = " ## Arguments"]
+    #[doc = ""]
     #[doc = " * `action` - How this request header contributes to cache variance."]
     pub fn new(
         action: RequestInitCfPropertiesVaryAction,
     ) -> RequestInitCfPropertiesVaryAcceptLanguageHeader {
         Self::builder(action).build()
     }
+    #[doc = " Start building a new [`RequestInitCfPropertiesVaryAcceptLanguageHeader`]."]
+    #[doc = ""]
+    #[doc = " ## Arguments"]
+    #[doc = ""]
     #[doc = " * `action` - How this request header contributes to cache variance."]
     pub fn builder(
         action: RequestInitCfPropertiesVaryAction,
@@ -15440,14 +16287,18 @@ impl RequestInitCfPropertiesVaryAcceptLanguageHeader {
         RequestInitCfPropertiesVaryAcceptLanguageHeaderBuilder { inner }
     }
 }
+#[doc = " Builds a new [`RequestInitCfPropertiesVaryAcceptLanguageHeader`]: set its optional fields, then [`build`](Self::build) it."]
 pub struct RequestInitCfPropertiesVaryAcceptLanguageHeaderBuilder {
     inner: RequestInitCfPropertiesVaryAcceptLanguageHeader,
 }
 impl RequestInitCfPropertiesVaryAcceptLanguageHeaderBuilder {
+    #[doc = " Language tags to keep when normalizing the `Accept-Language` request"]
+    #[doc = " header."]
     pub fn languages(self, val: &[impl ::wasm_bindgen::JsStringLike]) -> Self {
         self.inner.set_languages(val);
         self
     }
+    #[doc = " The [`RequestInitCfPropertiesVaryAcceptLanguageHeader`] built."]
     pub fn build(self) -> RequestInitCfPropertiesVaryAcceptLanguageHeader {
         self.inner
     }
@@ -15461,6 +16312,10 @@ impl From<RequestInitCfPropertiesVaryAcceptLanguageHeader>
 }
 #[wasm_bindgen(experimental_generic_mono)]
 extern "C" {
+    #[doc = " Lowercase request header names and their Vary behavior."]
+    #[doc = ""]
+    #[doc = " The index signature allows arbitrary custom request headers beyond the"]
+    #[doc = " well-known `accept` and `accept-language` specializations."]
     # [wasm_bindgen (extends = Object , is_type_of = JsValue :: is_object)]
     #[derive(Debug, Clone, PartialEq, Eq)]
     pub type RequestInitCfPropertiesVaryHeaders;
@@ -15482,11 +16337,36 @@ extern "C" {
         this: &RequestInitCfPropertiesVaryHeaders,
         val: &RequestInitCfPropertiesVaryAcceptLanguageHeader,
     );
+    #[wasm_bindgen(method, indexing_getter)]
+    pub fn at(
+        this: &RequestInitCfPropertiesVaryHeaders,
+        key: impl ::wasm_bindgen::JsStringLike,
+    ) -> Option<Object>;
+    #[wasm_bindgen(method, indexing_setter)]
+    pub fn set_at(
+        this: &RequestInitCfPropertiesVaryHeaders,
+        key: impl ::wasm_bindgen::JsStringLike,
+        value: Option<&RequestInitCfPropertiesVaryHeader>,
+    );
+    #[wasm_bindgen(method, indexing_setter)]
+    pub fn set_at_with_request_init_cf_properties_vary_accept_header(
+        this: &RequestInitCfPropertiesVaryHeaders,
+        key: impl ::wasm_bindgen::JsStringLike,
+        value: &RequestInitCfPropertiesVaryAcceptHeader,
+    );
+    #[wasm_bindgen(method, indexing_setter)]
+    pub fn set_at_with_request_init_cf_properties_vary_accept_language_header(
+        this: &RequestInitCfPropertiesVaryHeaders,
+        key: impl ::wasm_bindgen::JsStringLike,
+        value: &RequestInitCfPropertiesVaryAcceptLanguageHeader,
+    );
 }
 impl RequestInitCfPropertiesVaryHeaders {
+    #[doc = " Construct a new [`RequestInitCfPropertiesVaryHeaders`]."]
     pub fn new() -> RequestInitCfPropertiesVaryHeaders {
         Self::builder().build()
     }
+    #[doc = " Start building a new [`RequestInitCfPropertiesVaryHeaders`]."]
     pub fn builder() -> RequestInitCfPropertiesVaryHeadersBuilder {
         RequestInitCfPropertiesVaryHeadersBuilder {
             inner: JsCast::unchecked_into(js_sys::Object::new()),
@@ -15498,6 +16378,7 @@ impl Default for RequestInitCfPropertiesVaryHeaders {
         Self::new()
     }
 }
+#[doc = " Builds a new [`RequestInitCfPropertiesVaryHeaders`]: set its optional fields, then [`build`](Self::build) it."]
 pub struct RequestInitCfPropertiesVaryHeadersBuilder {
     inner: RequestInitCfPropertiesVaryHeaders,
 }
@@ -15510,6 +16391,7 @@ impl RequestInitCfPropertiesVaryHeadersBuilder {
         self.inner.set_accept_language(val);
         self
     }
+    #[doc = " The [`RequestInitCfPropertiesVaryHeaders`] built."]
     pub fn build(self) -> RequestInitCfPropertiesVaryHeaders {
         self.inner
     }
@@ -15527,11 +16409,13 @@ extern "C" {
     #[doc = " Maximum width in image pixels. The value must be an integer."]
     #[wasm_bindgen(method, getter)]
     pub fn width(this: &BasicImageTransformations) -> Option<u32>;
+    #[doc = " Maximum width in image pixels. The value must be an integer."]
     #[wasm_bindgen(method, setter)]
     pub fn set_width(this: &BasicImageTransformations, val: u32);
     #[doc = " Maximum height in image pixels. The value must be an integer."]
     #[wasm_bindgen(method, getter)]
     pub fn height(this: &BasicImageTransformations) -> Option<u32>;
+    #[doc = " Maximum height in image pixels. The value must be an integer."]
     #[wasm_bindgen(method, setter)]
     pub fn set_height(this: &BasicImageTransformations, val: u32);
     #[doc = " When cropping with fit: \"cover\", this defines the side or point that should"]
@@ -15546,8 +16430,28 @@ extern "C" {
     #[doc = " source image."]
     #[wasm_bindgen(method, getter)]
     pub fn gravity(this: &BasicImageTransformations) -> Option<BasicImageTransformationsGravity>;
+    #[doc = " When cropping with fit: \"cover\", this defines the side or point that should"]
+    #[doc = " be left uncropped. The value is either a string"]
+    #[doc = " \"left\", \"right\", \"top\", \"bottom\", \"auto\", or \"center\" (the default),"]
+    #[doc = " or an object {x, y} containing focal point coordinates in the original"]
+    #[doc = " image expressed as fractions ranging from 0.0 (top or left) to 1.0"]
+    #[doc = " (bottom or right), 0.5 being the center. {fit: \"cover\", gravity: \"top\"} will"]
+    #[doc = " crop bottom or left and right sides as necessary, but won’t crop anything"]
+    #[doc = " from the top. {fit: \"cover\", gravity: {x:0.5, y:0.2}} will crop each side to"]
+    #[doc = " preserve as much as possible around a point at 20% of the height of the"]
+    #[doc = " source image."]
     #[wasm_bindgen(method, setter)]
     pub fn set_gravity(this: &BasicImageTransformations, val: &BasicImageTransformationsGravity);
+    #[doc = " When cropping with fit: \"cover\", this defines the side or point that should"]
+    #[doc = " be left uncropped. The value is either a string"]
+    #[doc = " \"left\", \"right\", \"top\", \"bottom\", \"auto\", or \"center\" (the default),"]
+    #[doc = " or an object {x, y} containing focal point coordinates in the original"]
+    #[doc = " image expressed as fractions ranging from 0.0 (top or left) to 1.0"]
+    #[doc = " (bottom or right), 0.5 being the center. {fit: \"cover\", gravity: \"top\"} will"]
+    #[doc = " crop bottom or left and right sides as necessary, but won’t crop anything"]
+    #[doc = " from the top. {fit: \"cover\", gravity: {x:0.5, y:0.2}} will crop each side to"]
+    #[doc = " preserve as much as possible around a point at 20% of the height of the"]
+    #[doc = " source image."]
     #[wasm_bindgen(method, setter, js_name = "gravity")]
     pub fn set_gravity_with_basic_image_transformations_gravity_coordinates(
         this: &BasicImageTransformations,
@@ -15587,6 +16491,10 @@ extern "C" {
     #[doc = " possible). The default is 0."]
     #[wasm_bindgen(method, getter)]
     pub fn zoom(this: &BasicImageTransformations) -> Option<f64>;
+    #[doc = " Specifies how closely the image is cropped toward detected faces when combined"]
+    #[doc = " with the gravity=face option. Accepts a valid range between 0.0 (includes as much"]
+    #[doc = " of the background as possible) and 1.0 (crops the image as closely to the face as"]
+    #[doc = " possible). The default is 0."]
     #[wasm_bindgen(method, setter)]
     pub fn set_zoom(this: &BasicImageTransformations, val: f64);
     #[doc = " Resizing mode as a string. It affects interpretation of width and height"]
@@ -15618,6 +16526,33 @@ extern "C" {
     #[doc = "    breaks aspect ratio"]
     #[wasm_bindgen(method, getter)]
     pub fn fit(this: &BasicImageTransformations) -> Option<BasicImageTransformationsFit>;
+    #[doc = " Resizing mode as a string. It affects interpretation of width and height"]
+    #[doc = " options:"]
+    #[doc = "  - scale-down: Similar to contain, but the image is never enlarged. If"]
+    #[doc = "    the image is larger than given width or height, it will be resized."]
+    #[doc = "    Otherwise its original size will be kept."]
+    #[doc = "  - scale-up: Similar to contain, but the image is never shrunk. If the"]
+    #[doc = "    image is smaller than the given width or height, it will be resized."]
+    #[doc = "    Otherwise its original size will be kept."]
+    #[doc = "  - contain: Resizes to maximum size that fits within the given width and"]
+    #[doc = "    height. If only a single dimension is given (e.g. only width), the"]
+    #[doc = "    image will be shrunk or enlarged to exactly match that dimension."]
+    #[doc = "    Aspect ratio is always preserved."]
+    #[doc = "  - cover: Resizes (shrinks or enlarges) to fill the entire area of width"]
+    #[doc = "    and height. If the image has an aspect ratio different from the ratio"]
+    #[doc = "    of width and height, it will be cropped to fit."]
+    #[doc = "  - crop: The image will be shrunk and cropped to fit within the area"]
+    #[doc = "    specified by width and height. The image will not be enlarged. For images"]
+    #[doc = "    smaller than the given dimensions it's the same as scale-down. For"]
+    #[doc = "    images larger than the given dimensions, it's the same as cover."]
+    #[doc = "    See also trim."]
+    #[doc = "  - pad: Resizes to the maximum size that fits within the given width and"]
+    #[doc = "    height, and then fills the remaining area with a background color"]
+    #[doc = "    (white by default). Use of this mode is not recommended, as the same"]
+    #[doc = "    effect can be more efficiently achieved with the contain mode and the"]
+    #[doc = "    CSS object-fit: contain property."]
+    #[doc = "  - squeeze: Stretches and deforms to the width and height given, even if it"]
+    #[doc = "    breaks aspect ratio"]
     #[wasm_bindgen(method, setter)]
     pub fn set_fit(this: &BasicImageTransformations, val: BasicImageTransformationsFit);
     #[doc = " Allows you to trim your image. Takes dpr into account and is performed before"]
@@ -15635,8 +16570,34 @@ extern "C" {
     #[doc = "    - keep: the number of pixels of border to keep"]
     #[wasm_bindgen(method, getter)]
     pub fn trim(this: &BasicImageTransformations) -> Option<BasicImageTransformationsTrimKind>;
+    #[doc = " Allows you to trim your image. Takes dpr into account and is performed before"]
+    #[doc = " resizing or rotation."]
+    #[doc = ""]
+    #[doc = " It can be used as:"]
+    #[doc = " - left, top, right, bottom - it will specify the number of pixels to cut"]
+    #[doc = "   off each side"]
+    #[doc = " - width, height - the width/height you'd like to end up with - can be used"]
+    #[doc = "   in combination with the properties above"]
+    #[doc = " - border - this will automatically trim the surroundings of an image based on"]
+    #[doc = "   it's color. It consists of three properties:"]
+    #[doc = "    - color: rgb or hex representation of the color you wish to trim (todo: verify the rgba bit)"]
+    #[doc = "    - tolerance: difference from color to treat as color"]
+    #[doc = "    - keep: the number of pixels of border to keep"]
     #[wasm_bindgen(method, setter)]
     pub fn set_trim(this: &BasicImageTransformations, val: &BasicImageTransformationsTrimKind);
+    #[doc = " Allows you to trim your image. Takes dpr into account and is performed before"]
+    #[doc = " resizing or rotation."]
+    #[doc = ""]
+    #[doc = " It can be used as:"]
+    #[doc = " - left, top, right, bottom - it will specify the number of pixels to cut"]
+    #[doc = "   off each side"]
+    #[doc = " - width, height - the width/height you'd like to end up with - can be used"]
+    #[doc = "   in combination with the properties above"]
+    #[doc = " - border - this will automatically trim the surroundings of an image based on"]
+    #[doc = "   it's color. It consists of three properties:"]
+    #[doc = "    - color: rgb or hex representation of the color you wish to trim (todo: verify the rgba bit)"]
+    #[doc = "    - tolerance: difference from color to treat as color"]
+    #[doc = "    - keep: the number of pixels of border to keep"]
     #[wasm_bindgen(method, setter, js_name = "trim")]
     pub fn set_trim_with_basic_image_transformations_trim(
         this: &BasicImageTransformations,
@@ -15654,6 +16615,9 @@ extern "C" {
     #[doc = " hsl(…), etc.)"]
     #[wasm_bindgen(method, getter, js_name = "background")]
     pub fn background_js_string(this: &BasicImageTransformations) -> Option<JsString>;
+    #[doc = " Background color to add underneath the image. Applies only to images with"]
+    #[doc = " transparency (such as PNG). Accepts any CSS color (#RRGGBB, rgba(…),"]
+    #[doc = " hsl(…), etc.)"]
     #[wasm_bindgen(method, setter)]
     pub fn set_background(this: &BasicImageTransformations, val: impl ::wasm_bindgen::JsStringLike);
     #[doc = " Flips the images horizontally, vertically, or both. Flipping is applied before"]
@@ -15661,12 +16625,17 @@ extern "C" {
     #[doc = " horizontally, then rotated by 90 degrees."]
     #[wasm_bindgen(method, getter)]
     pub fn flip(this: &BasicImageTransformations) -> Option<BasicImageTransformationsFlip>;
+    #[doc = " Flips the images horizontally, vertically, or both. Flipping is applied before"]
+    #[doc = " rotation, so if you apply flip=h,rotate=90 then the image will be flipped"]
+    #[doc = " horizontally, then rotated by 90 degrees."]
     #[wasm_bindgen(method, setter)]
     pub fn set_flip(this: &BasicImageTransformations, val: BasicImageTransformationsFlip);
     #[doc = " Number of degrees (90, 180, 270) to rotate the image by. width and height"]
     #[doc = " options refer to axes after rotation."]
     #[wasm_bindgen(method, getter)]
     pub fn rotate(this: &BasicImageTransformations) -> Option<BasicImageTransformationsRotate>;
+    #[doc = " Number of degrees (90, 180, 270) to rotate the image by. width and height"]
+    #[doc = " options refer to axes after rotation."]
     #[wasm_bindgen(method, setter)]
     pub fn set_rotate(this: &BasicImageTransformations, val: BasicImageTransformationsRotate);
     #[doc = " Strength of sharpening filter to apply to the image. Floating-point"]
@@ -15674,12 +16643,17 @@ extern "C" {
     #[doc = " recommended value for downscaled images."]
     #[wasm_bindgen(method, getter)]
     pub fn sharpen(this: &BasicImageTransformations) -> Option<f64>;
+    #[doc = " Strength of sharpening filter to apply to the image. Floating-point"]
+    #[doc = " number between 0 (no sharpening, default) and 10 (maximum). 1.0 is a"]
+    #[doc = " recommended value for downscaled images."]
     #[wasm_bindgen(method, setter)]
     pub fn set_sharpen(this: &BasicImageTransformations, val: f64);
     #[doc = " Radius of a blur filter (approximate gaussian). Maximum supported radius"]
     #[doc = " is 250."]
     #[wasm_bindgen(method, getter)]
     pub fn blur(this: &BasicImageTransformations) -> Option<u8>;
+    #[doc = " Radius of a blur filter (approximate gaussian). Maximum supported radius"]
+    #[doc = " is 250."]
     #[wasm_bindgen(method, setter)]
     pub fn set_blur(this: &BasicImageTransformations, val: u8);
     #[doc = " Increase contrast by a factor. A value of 1.0 equals no change, a value of"]
@@ -15687,6 +16661,9 @@ extern "C" {
     #[doc = " ignored."]
     #[wasm_bindgen(method, getter)]
     pub fn contrast(this: &BasicImageTransformations) -> Option<f64>;
+    #[doc = " Increase contrast by a factor. A value of 1.0 equals no change, a value of"]
+    #[doc = " 0.5 equals low contrast, and a value of 2.0 equals high contrast. 0 is"]
+    #[doc = " ignored."]
     #[wasm_bindgen(method, setter)]
     pub fn set_contrast(this: &BasicImageTransformations, val: f64);
     #[doc = " Increase brightness by a factor. A value of 1.0 equals no change, a value"]
@@ -15694,12 +16671,17 @@ extern "C" {
     #[doc = " 0 is ignored."]
     #[wasm_bindgen(method, getter)]
     pub fn brightness(this: &BasicImageTransformations) -> Option<f64>;
+    #[doc = " Increase brightness by a factor. A value of 1.0 equals no change, a value"]
+    #[doc = " of 0.5 equals half brightness, and a value of 2.0 equals twice as bright."]
+    #[doc = " 0 is ignored."]
     #[wasm_bindgen(method, setter)]
     pub fn set_brightness(this: &BasicImageTransformations, val: f64);
     #[doc = " Increase exposure by a factor. A value of 1.0 equals no change, a value of"]
     #[doc = " 0.5 darkens the image, and a value of 2.0 lightens the image. 0 is ignored."]
     #[wasm_bindgen(method, getter)]
     pub fn gamma(this: &BasicImageTransformations) -> Option<f64>;
+    #[doc = " Increase exposure by a factor. A value of 1.0 equals no change, a value of"]
+    #[doc = " 0.5 darkens the image, and a value of 2.0 lightens the image. 0 is ignored."]
     #[wasm_bindgen(method, setter)]
     pub fn set_gamma(this: &BasicImageTransformations, val: f64);
     #[doc = " Increase contrast by a factor. A value of 1.0 equals no change, a value of"]
@@ -15707,12 +16689,17 @@ extern "C" {
     #[doc = " ignored."]
     #[wasm_bindgen(method, getter)]
     pub fn saturation(this: &BasicImageTransformations) -> Option<f64>;
+    #[doc = " Increase contrast by a factor. A value of 1.0 equals no change, a value of"]
+    #[doc = " 0.5 equals low contrast, and a value of 2.0 equals high contrast. 0 is"]
+    #[doc = " ignored."]
     #[wasm_bindgen(method, setter)]
     pub fn set_saturation(this: &BasicImageTransformations, val: f64);
     #[doc = " Device Pixel Ratio. Default 1. Multiplier for width/height that makes it"]
     #[doc = " easier to specify higher-DPI sizes in <img srcset>."]
     #[wasm_bindgen(method, getter)]
     pub fn dpr(this: &BasicImageTransformations) -> Option<f64>;
+    #[doc = " Device Pixel Ratio. Default 1. Multiplier for width/height that makes it"]
+    #[doc = " easier to specify higher-DPI sizes in <img srcset>."]
     #[wasm_bindgen(method, setter)]
     pub fn set_dpr(this: &BasicImageTransformations, val: f64);
     #[doc = " Adds a border around the image. The border is added after resizing. Border"]
@@ -15720,13 +16707,22 @@ extern "C" {
     #[doc = " width property, or individually for each side."]
     #[wasm_bindgen(method, getter)]
     pub fn border(this: &BasicImageTransformations) -> Option<Object>;
+    #[doc = " Adds a border around the image. The border is added after resizing. Border"]
+    #[doc = " width takes dpr into account, and can be specified either using a single"]
+    #[doc = " width property, or individually for each side."]
     #[wasm_bindgen(method, setter)]
     pub fn set_border(this: &BasicImageTransformations, val: &Object);
+    #[doc = " Adds a border around the image. The border is added after resizing. Border"]
+    #[doc = " width takes dpr into account, and can be specified either using a single"]
+    #[doc = " width property, or individually for each side."]
     #[wasm_bindgen(method, setter, js_name = "border")]
     pub fn set_border_with_basic_image_transformations_border_width(
         this: &BasicImageTransformations,
         val: &BasicImageTransformationsBorderWidth,
     );
+    #[doc = " Adds a border around the image. The border is added after resizing. Border"]
+    #[doc = " width takes dpr into account, and can be specified either using a single"]
+    #[doc = " width property, or individually for each side."]
     #[wasm_bindgen(method, setter, js_name = "border")]
     pub fn set_border_with_basic_image_transformations_border_top(
         this: &BasicImageTransformations,
@@ -15737,6 +16733,9 @@ extern "C" {
     #[doc = " background pixel as transparent."]
     #[wasm_bindgen(method, getter)]
     pub fn segment(this: &BasicImageTransformations) -> Option<BasicImageTransformationsSegment>;
+    #[doc = " Image segmentation using artificial intelligence models. Sets pixels not"]
+    #[doc = " within selected segment area to transparent e.g \"foreground\" sets every"]
+    #[doc = " background pixel as transparent."]
     #[wasm_bindgen(method, setter)]
     pub fn set_segment(this: &BasicImageTransformations, val: BasicImageTransformationsSegment);
     #[wasm_bindgen(method, setter, js_name = "segment")]
@@ -15754,45 +16753,151 @@ extern "C" {
     #[doc = "   when enlarging images."]
     #[wasm_bindgen(method, getter)]
     pub fn upscale(this: &BasicImageTransformations) -> Option<BasicImageTransformationsUpscale>;
+    #[doc = " Controls the algorithm used when an image needs to be enlarged. This"]
+    #[doc = " parameter works with any fit mode that upscales, such as `contain`,"]
+    #[doc = " `cover`, and `scale-up`. It has no effect when `fit=scale-down` or when"]
+    #[doc = " the target dimensions are smaller than the source."]
+    #[doc = " - interpolate: Uses bicubic interpolation, which may reduce image quality."]
+    #[doc = "   This is the default behavior when `upscale` is not specified."]
+    #[doc = " - generate: Uses AI upscaling to produce sharper, more detailed results"]
+    #[doc = "   when enlarging images."]
     #[wasm_bindgen(method, setter)]
     pub fn set_upscale(this: &BasicImageTransformations, val: BasicImageTransformationsUpscale);
 }
 impl BasicImageTransformations {
+    #[doc = " When cropping with fit: \"cover\", this defines the side or point that should"]
+    #[doc = " be left uncropped. The value is either a string"]
+    #[doc = " \"left\", \"right\", \"top\", \"bottom\", \"auto\", or \"center\" (the default),"]
+    #[doc = " or an object {x, y} containing focal point coordinates in the original"]
+    #[doc = " image expressed as fractions ranging from 0.0 (top or left) to 1.0"]
+    #[doc = " (bottom or right), 0.5 being the center. {fit: \"cover\", gravity: \"top\"} will"]
+    #[doc = " crop bottom or left and right sides as necessary, but won’t crop anything"]
+    #[doc = " from the top. {fit: \"cover\", gravity: {x:0.5, y:0.2}} will crop each side to"]
+    #[doc = " preserve as much as possible around a point at 20% of the height of the"]
+    #[doc = " source image."]
     pub fn set_gravity_face(&self) {
         self.__set_gravity_face("face")
     }
+    #[doc = " When cropping with fit: \"cover\", this defines the side or point that should"]
+    #[doc = " be left uncropped. The value is either a string"]
+    #[doc = " \"left\", \"right\", \"top\", \"bottom\", \"auto\", or \"center\" (the default),"]
+    #[doc = " or an object {x, y} containing focal point coordinates in the original"]
+    #[doc = " image expressed as fractions ranging from 0.0 (top or left) to 1.0"]
+    #[doc = " (bottom or right), 0.5 being the center. {fit: \"cover\", gravity: \"top\"} will"]
+    #[doc = " crop bottom or left and right sides as necessary, but won’t crop anything"]
+    #[doc = " from the top. {fit: \"cover\", gravity: {x:0.5, y:0.2}} will crop each side to"]
+    #[doc = " preserve as much as possible around a point at 20% of the height of the"]
+    #[doc = " source image."]
     pub fn set_gravity_left(&self) {
         self.__set_gravity_left("left")
     }
+    #[doc = " When cropping with fit: \"cover\", this defines the side or point that should"]
+    #[doc = " be left uncropped. The value is either a string"]
+    #[doc = " \"left\", \"right\", \"top\", \"bottom\", \"auto\", or \"center\" (the default),"]
+    #[doc = " or an object {x, y} containing focal point coordinates in the original"]
+    #[doc = " image expressed as fractions ranging from 0.0 (top or left) to 1.0"]
+    #[doc = " (bottom or right), 0.5 being the center. {fit: \"cover\", gravity: \"top\"} will"]
+    #[doc = " crop bottom or left and right sides as necessary, but won’t crop anything"]
+    #[doc = " from the top. {fit: \"cover\", gravity: {x:0.5, y:0.2}} will crop each side to"]
+    #[doc = " preserve as much as possible around a point at 20% of the height of the"]
+    #[doc = " source image."]
     pub fn set_gravity_right(&self) {
         self.__set_gravity_right("right")
     }
+    #[doc = " When cropping with fit: \"cover\", this defines the side or point that should"]
+    #[doc = " be left uncropped. The value is either a string"]
+    #[doc = " \"left\", \"right\", \"top\", \"bottom\", \"auto\", or \"center\" (the default),"]
+    #[doc = " or an object {x, y} containing focal point coordinates in the original"]
+    #[doc = " image expressed as fractions ranging from 0.0 (top or left) to 1.0"]
+    #[doc = " (bottom or right), 0.5 being the center. {fit: \"cover\", gravity: \"top\"} will"]
+    #[doc = " crop bottom or left and right sides as necessary, but won’t crop anything"]
+    #[doc = " from the top. {fit: \"cover\", gravity: {x:0.5, y:0.2}} will crop each side to"]
+    #[doc = " preserve as much as possible around a point at 20% of the height of the"]
+    #[doc = " source image."]
     pub fn set_gravity_top(&self) {
         self.__set_gravity_top("top")
     }
+    #[doc = " When cropping with fit: \"cover\", this defines the side or point that should"]
+    #[doc = " be left uncropped. The value is either a string"]
+    #[doc = " \"left\", \"right\", \"top\", \"bottom\", \"auto\", or \"center\" (the default),"]
+    #[doc = " or an object {x, y} containing focal point coordinates in the original"]
+    #[doc = " image expressed as fractions ranging from 0.0 (top or left) to 1.0"]
+    #[doc = " (bottom or right), 0.5 being the center. {fit: \"cover\", gravity: \"top\"} will"]
+    #[doc = " crop bottom or left and right sides as necessary, but won’t crop anything"]
+    #[doc = " from the top. {fit: \"cover\", gravity: {x:0.5, y:0.2}} will crop each side to"]
+    #[doc = " preserve as much as possible around a point at 20% of the height of the"]
+    #[doc = " source image."]
     pub fn set_gravity_bottom(&self) {
         self.__set_gravity_bottom("bottom")
     }
+    #[doc = " When cropping with fit: \"cover\", this defines the side or point that should"]
+    #[doc = " be left uncropped. The value is either a string"]
+    #[doc = " \"left\", \"right\", \"top\", \"bottom\", \"auto\", or \"center\" (the default),"]
+    #[doc = " or an object {x, y} containing focal point coordinates in the original"]
+    #[doc = " image expressed as fractions ranging from 0.0 (top or left) to 1.0"]
+    #[doc = " (bottom or right), 0.5 being the center. {fit: \"cover\", gravity: \"top\"} will"]
+    #[doc = " crop bottom or left and right sides as necessary, but won’t crop anything"]
+    #[doc = " from the top. {fit: \"cover\", gravity: {x:0.5, y:0.2}} will crop each side to"]
+    #[doc = " preserve as much as possible around a point at 20% of the height of the"]
+    #[doc = " source image."]
     pub fn set_gravity_center(&self) {
         self.__set_gravity_center("center")
     }
+    #[doc = " When cropping with fit: \"cover\", this defines the side or point that should"]
+    #[doc = " be left uncropped. The value is either a string"]
+    #[doc = " \"left\", \"right\", \"top\", \"bottom\", \"auto\", or \"center\" (the default),"]
+    #[doc = " or an object {x, y} containing focal point coordinates in the original"]
+    #[doc = " image expressed as fractions ranging from 0.0 (top or left) to 1.0"]
+    #[doc = " (bottom or right), 0.5 being the center. {fit: \"cover\", gravity: \"top\"} will"]
+    #[doc = " crop bottom or left and right sides as necessary, but won’t crop anything"]
+    #[doc = " from the top. {fit: \"cover\", gravity: {x:0.5, y:0.2}} will crop each side to"]
+    #[doc = " preserve as much as possible around a point at 20% of the height of the"]
+    #[doc = " source image."]
     pub fn set_gravity_auto(&self) {
         self.__set_gravity_auto("auto")
     }
+    #[doc = " When cropping with fit: \"cover\", this defines the side or point that should"]
+    #[doc = " be left uncropped. The value is either a string"]
+    #[doc = " \"left\", \"right\", \"top\", \"bottom\", \"auto\", or \"center\" (the default),"]
+    #[doc = " or an object {x, y} containing focal point coordinates in the original"]
+    #[doc = " image expressed as fractions ranging from 0.0 (top or left) to 1.0"]
+    #[doc = " (bottom or right), 0.5 being the center. {fit: \"cover\", gravity: \"top\"} will"]
+    #[doc = " crop bottom or left and right sides as necessary, but won’t crop anything"]
+    #[doc = " from the top. {fit: \"cover\", gravity: {x:0.5, y:0.2}} will crop each side to"]
+    #[doc = " preserve as much as possible around a point at 20% of the height of the"]
+    #[doc = " source image."]
     pub fn set_gravity_entropy(&self) {
         self.__set_gravity_entropy("entropy")
     }
+    #[doc = " Allows you to trim your image. Takes dpr into account and is performed before"]
+    #[doc = " resizing or rotation."]
+    #[doc = ""]
+    #[doc = " It can be used as:"]
+    #[doc = " - left, top, right, bottom - it will specify the number of pixels to cut"]
+    #[doc = "   off each side"]
+    #[doc = " - width, height - the width/height you'd like to end up with - can be used"]
+    #[doc = "   in combination with the properties above"]
+    #[doc = " - border - this will automatically trim the surroundings of an image based on"]
+    #[doc = "   it's color. It consists of three properties:"]
+    #[doc = "    - color: rgb or hex representation of the color you wish to trim (todo: verify the rgba bit)"]
+    #[doc = "    - tolerance: difference from color to treat as color"]
+    #[doc = "    - keep: the number of pixels of border to keep"]
     pub fn set_trim_border(&self) {
         self.__set_trim_border("border")
     }
+    #[doc = " Image segmentation using artificial intelligence models. Sets pixels not"]
+    #[doc = " within selected segment area to transparent e.g \"foreground\" sets every"]
+    #[doc = " background pixel as transparent."]
     pub fn set_segment_foreground(&self) {
         self.__set_segment_foreground("foreground")
     }
 }
 impl BasicImageTransformations {
+    #[doc = " Construct a new [`BasicImageTransformations`]."]
     pub fn new() -> BasicImageTransformations {
         Self::builder().build()
     }
+    #[doc = " Start building a new [`BasicImageTransformations`]."]
     pub fn builder() -> BasicImageTransformationsBuilder {
         BasicImageTransformationsBuilder {
             inner: JsCast::unchecked_into(js_sys::Object::new()),
@@ -15804,22 +16909,45 @@ impl Default for BasicImageTransformations {
         Self::new()
     }
 }
+#[doc = " Builds a new [`BasicImageTransformations`]: set its optional fields, then [`build`](Self::build) it."]
 pub struct BasicImageTransformationsBuilder {
     inner: BasicImageTransformations,
 }
 impl BasicImageTransformationsBuilder {
+    #[doc = " Maximum width in image pixels. The value must be an integer."]
     pub fn width(self, val: u32) -> Self {
         self.inner.set_width(val);
         self
     }
+    #[doc = " Maximum height in image pixels. The value must be an integer."]
     pub fn height(self, val: u32) -> Self {
         self.inner.set_height(val);
         self
     }
+    #[doc = " When cropping with fit: \"cover\", this defines the side or point that should"]
+    #[doc = " be left uncropped. The value is either a string"]
+    #[doc = " \"left\", \"right\", \"top\", \"bottom\", \"auto\", or \"center\" (the default),"]
+    #[doc = " or an object {x, y} containing focal point coordinates in the original"]
+    #[doc = " image expressed as fractions ranging from 0.0 (top or left) to 1.0"]
+    #[doc = " (bottom or right), 0.5 being the center. {fit: \"cover\", gravity: \"top\"} will"]
+    #[doc = " crop bottom or left and right sides as necessary, but won’t crop anything"]
+    #[doc = " from the top. {fit: \"cover\", gravity: {x:0.5, y:0.2}} will crop each side to"]
+    #[doc = " preserve as much as possible around a point at 20% of the height of the"]
+    #[doc = " source image."]
     pub fn gravity(self, val: &BasicImageTransformationsGravity) -> Self {
         self.inner.set_gravity(val);
         self
     }
+    #[doc = " When cropping with fit: \"cover\", this defines the side or point that should"]
+    #[doc = " be left uncropped. The value is either a string"]
+    #[doc = " \"left\", \"right\", \"top\", \"bottom\", \"auto\", or \"center\" (the default),"]
+    #[doc = " or an object {x, y} containing focal point coordinates in the original"]
+    #[doc = " image expressed as fractions ranging from 0.0 (top or left) to 1.0"]
+    #[doc = " (bottom or right), 0.5 being the center. {fit: \"cover\", gravity: \"top\"} will"]
+    #[doc = " crop bottom or left and right sides as necessary, but won’t crop anything"]
+    #[doc = " from the top. {fit: \"cover\", gravity: {x:0.5, y:0.2}} will crop each side to"]
+    #[doc = " preserve as much as possible around a point at 20% of the height of the"]
+    #[doc = " source image."]
     pub fn gravity_with_basic_image_transformations_gravity_coordinates(
         self,
         val: &BasicImageTransformationsGravityCoordinates,
@@ -15828,50 +16956,187 @@ impl BasicImageTransformationsBuilder {
             .set_gravity_with_basic_image_transformations_gravity_coordinates(val);
         self
     }
+    #[doc = " When cropping with fit: \"cover\", this defines the side or point that should"]
+    #[doc = " be left uncropped. The value is either a string"]
+    #[doc = " \"left\", \"right\", \"top\", \"bottom\", \"auto\", or \"center\" (the default),"]
+    #[doc = " or an object {x, y} containing focal point coordinates in the original"]
+    #[doc = " image expressed as fractions ranging from 0.0 (top or left) to 1.0"]
+    #[doc = " (bottom or right), 0.5 being the center. {fit: \"cover\", gravity: \"top\"} will"]
+    #[doc = " crop bottom or left and right sides as necessary, but won’t crop anything"]
+    #[doc = " from the top. {fit: \"cover\", gravity: {x:0.5, y:0.2}} will crop each side to"]
+    #[doc = " preserve as much as possible around a point at 20% of the height of the"]
+    #[doc = " source image."]
     pub fn gravity_face(self) -> Self {
         self.inner.set_gravity_face();
         self
     }
+    #[doc = " When cropping with fit: \"cover\", this defines the side or point that should"]
+    #[doc = " be left uncropped. The value is either a string"]
+    #[doc = " \"left\", \"right\", \"top\", \"bottom\", \"auto\", or \"center\" (the default),"]
+    #[doc = " or an object {x, y} containing focal point coordinates in the original"]
+    #[doc = " image expressed as fractions ranging from 0.0 (top or left) to 1.0"]
+    #[doc = " (bottom or right), 0.5 being the center. {fit: \"cover\", gravity: \"top\"} will"]
+    #[doc = " crop bottom or left and right sides as necessary, but won’t crop anything"]
+    #[doc = " from the top. {fit: \"cover\", gravity: {x:0.5, y:0.2}} will crop each side to"]
+    #[doc = " preserve as much as possible around a point at 20% of the height of the"]
+    #[doc = " source image."]
     pub fn gravity_left(self) -> Self {
         self.inner.set_gravity_left();
         self
     }
+    #[doc = " When cropping with fit: \"cover\", this defines the side or point that should"]
+    #[doc = " be left uncropped. The value is either a string"]
+    #[doc = " \"left\", \"right\", \"top\", \"bottom\", \"auto\", or \"center\" (the default),"]
+    #[doc = " or an object {x, y} containing focal point coordinates in the original"]
+    #[doc = " image expressed as fractions ranging from 0.0 (top or left) to 1.0"]
+    #[doc = " (bottom or right), 0.5 being the center. {fit: \"cover\", gravity: \"top\"} will"]
+    #[doc = " crop bottom or left and right sides as necessary, but won’t crop anything"]
+    #[doc = " from the top. {fit: \"cover\", gravity: {x:0.5, y:0.2}} will crop each side to"]
+    #[doc = " preserve as much as possible around a point at 20% of the height of the"]
+    #[doc = " source image."]
     pub fn gravity_right(self) -> Self {
         self.inner.set_gravity_right();
         self
     }
+    #[doc = " When cropping with fit: \"cover\", this defines the side or point that should"]
+    #[doc = " be left uncropped. The value is either a string"]
+    #[doc = " \"left\", \"right\", \"top\", \"bottom\", \"auto\", or \"center\" (the default),"]
+    #[doc = " or an object {x, y} containing focal point coordinates in the original"]
+    #[doc = " image expressed as fractions ranging from 0.0 (top or left) to 1.0"]
+    #[doc = " (bottom or right), 0.5 being the center. {fit: \"cover\", gravity: \"top\"} will"]
+    #[doc = " crop bottom or left and right sides as necessary, but won’t crop anything"]
+    #[doc = " from the top. {fit: \"cover\", gravity: {x:0.5, y:0.2}} will crop each side to"]
+    #[doc = " preserve as much as possible around a point at 20% of the height of the"]
+    #[doc = " source image."]
     pub fn gravity_top(self) -> Self {
         self.inner.set_gravity_top();
         self
     }
+    #[doc = " When cropping with fit: \"cover\", this defines the side or point that should"]
+    #[doc = " be left uncropped. The value is either a string"]
+    #[doc = " \"left\", \"right\", \"top\", \"bottom\", \"auto\", or \"center\" (the default),"]
+    #[doc = " or an object {x, y} containing focal point coordinates in the original"]
+    #[doc = " image expressed as fractions ranging from 0.0 (top or left) to 1.0"]
+    #[doc = " (bottom or right), 0.5 being the center. {fit: \"cover\", gravity: \"top\"} will"]
+    #[doc = " crop bottom or left and right sides as necessary, but won’t crop anything"]
+    #[doc = " from the top. {fit: \"cover\", gravity: {x:0.5, y:0.2}} will crop each side to"]
+    #[doc = " preserve as much as possible around a point at 20% of the height of the"]
+    #[doc = " source image."]
     pub fn gravity_bottom(self) -> Self {
         self.inner.set_gravity_bottom();
         self
     }
+    #[doc = " When cropping with fit: \"cover\", this defines the side or point that should"]
+    #[doc = " be left uncropped. The value is either a string"]
+    #[doc = " \"left\", \"right\", \"top\", \"bottom\", \"auto\", or \"center\" (the default),"]
+    #[doc = " or an object {x, y} containing focal point coordinates in the original"]
+    #[doc = " image expressed as fractions ranging from 0.0 (top or left) to 1.0"]
+    #[doc = " (bottom or right), 0.5 being the center. {fit: \"cover\", gravity: \"top\"} will"]
+    #[doc = " crop bottom or left and right sides as necessary, but won’t crop anything"]
+    #[doc = " from the top. {fit: \"cover\", gravity: {x:0.5, y:0.2}} will crop each side to"]
+    #[doc = " preserve as much as possible around a point at 20% of the height of the"]
+    #[doc = " source image."]
     pub fn gravity_center(self) -> Self {
         self.inner.set_gravity_center();
         self
     }
+    #[doc = " When cropping with fit: \"cover\", this defines the side or point that should"]
+    #[doc = " be left uncropped. The value is either a string"]
+    #[doc = " \"left\", \"right\", \"top\", \"bottom\", \"auto\", or \"center\" (the default),"]
+    #[doc = " or an object {x, y} containing focal point coordinates in the original"]
+    #[doc = " image expressed as fractions ranging from 0.0 (top or left) to 1.0"]
+    #[doc = " (bottom or right), 0.5 being the center. {fit: \"cover\", gravity: \"top\"} will"]
+    #[doc = " crop bottom or left and right sides as necessary, but won’t crop anything"]
+    #[doc = " from the top. {fit: \"cover\", gravity: {x:0.5, y:0.2}} will crop each side to"]
+    #[doc = " preserve as much as possible around a point at 20% of the height of the"]
+    #[doc = " source image."]
     pub fn gravity_auto(self) -> Self {
         self.inner.set_gravity_auto();
         self
     }
+    #[doc = " When cropping with fit: \"cover\", this defines the side or point that should"]
+    #[doc = " be left uncropped. The value is either a string"]
+    #[doc = " \"left\", \"right\", \"top\", \"bottom\", \"auto\", or \"center\" (the default),"]
+    #[doc = " or an object {x, y} containing focal point coordinates in the original"]
+    #[doc = " image expressed as fractions ranging from 0.0 (top or left) to 1.0"]
+    #[doc = " (bottom or right), 0.5 being the center. {fit: \"cover\", gravity: \"top\"} will"]
+    #[doc = " crop bottom or left and right sides as necessary, but won’t crop anything"]
+    #[doc = " from the top. {fit: \"cover\", gravity: {x:0.5, y:0.2}} will crop each side to"]
+    #[doc = " preserve as much as possible around a point at 20% of the height of the"]
+    #[doc = " source image."]
     pub fn gravity_entropy(self) -> Self {
         self.inner.set_gravity_entropy();
         self
     }
+    #[doc = " Specifies how closely the image is cropped toward detected faces when combined"]
+    #[doc = " with the gravity=face option. Accepts a valid range between 0.0 (includes as much"]
+    #[doc = " of the background as possible) and 1.0 (crops the image as closely to the face as"]
+    #[doc = " possible). The default is 0."]
     pub fn zoom(self, val: f64) -> Self {
         self.inner.set_zoom(val);
         self
     }
+    #[doc = " Resizing mode as a string. It affects interpretation of width and height"]
+    #[doc = " options:"]
+    #[doc = "  - scale-down: Similar to contain, but the image is never enlarged. If"]
+    #[doc = "    the image is larger than given width or height, it will be resized."]
+    #[doc = "    Otherwise its original size will be kept."]
+    #[doc = "  - scale-up: Similar to contain, but the image is never shrunk. If the"]
+    #[doc = "    image is smaller than the given width or height, it will be resized."]
+    #[doc = "    Otherwise its original size will be kept."]
+    #[doc = "  - contain: Resizes to maximum size that fits within the given width and"]
+    #[doc = "    height. If only a single dimension is given (e.g. only width), the"]
+    #[doc = "    image will be shrunk or enlarged to exactly match that dimension."]
+    #[doc = "    Aspect ratio is always preserved."]
+    #[doc = "  - cover: Resizes (shrinks or enlarges) to fill the entire area of width"]
+    #[doc = "    and height. If the image has an aspect ratio different from the ratio"]
+    #[doc = "    of width and height, it will be cropped to fit."]
+    #[doc = "  - crop: The image will be shrunk and cropped to fit within the area"]
+    #[doc = "    specified by width and height. The image will not be enlarged. For images"]
+    #[doc = "    smaller than the given dimensions it's the same as scale-down. For"]
+    #[doc = "    images larger than the given dimensions, it's the same as cover."]
+    #[doc = "    See also trim."]
+    #[doc = "  - pad: Resizes to the maximum size that fits within the given width and"]
+    #[doc = "    height, and then fills the remaining area with a background color"]
+    #[doc = "    (white by default). Use of this mode is not recommended, as the same"]
+    #[doc = "    effect can be more efficiently achieved with the contain mode and the"]
+    #[doc = "    CSS object-fit: contain property."]
+    #[doc = "  - squeeze: Stretches and deforms to the width and height given, even if it"]
+    #[doc = "    breaks aspect ratio"]
     pub fn fit(self, val: BasicImageTransformationsFit) -> Self {
         self.inner.set_fit(val);
         self
     }
+    #[doc = " Allows you to trim your image. Takes dpr into account and is performed before"]
+    #[doc = " resizing or rotation."]
+    #[doc = ""]
+    #[doc = " It can be used as:"]
+    #[doc = " - left, top, right, bottom - it will specify the number of pixels to cut"]
+    #[doc = "   off each side"]
+    #[doc = " - width, height - the width/height you'd like to end up with - can be used"]
+    #[doc = "   in combination with the properties above"]
+    #[doc = " - border - this will automatically trim the surroundings of an image based on"]
+    #[doc = "   it's color. It consists of three properties:"]
+    #[doc = "    - color: rgb or hex representation of the color you wish to trim (todo: verify the rgba bit)"]
+    #[doc = "    - tolerance: difference from color to treat as color"]
+    #[doc = "    - keep: the number of pixels of border to keep"]
     pub fn trim(self, val: &BasicImageTransformationsTrimKind) -> Self {
         self.inner.set_trim(val);
         self
     }
+    #[doc = " Allows you to trim your image. Takes dpr into account and is performed before"]
+    #[doc = " resizing or rotation."]
+    #[doc = ""]
+    #[doc = " It can be used as:"]
+    #[doc = " - left, top, right, bottom - it will specify the number of pixels to cut"]
+    #[doc = "   off each side"]
+    #[doc = " - width, height - the width/height you'd like to end up with - can be used"]
+    #[doc = "   in combination with the properties above"]
+    #[doc = " - border - this will automatically trim the surroundings of an image based on"]
+    #[doc = "   it's color. It consists of three properties:"]
+    #[doc = "    - color: rgb or hex representation of the color you wish to trim (todo: verify the rgba bit)"]
+    #[doc = "    - tolerance: difference from color to treat as color"]
+    #[doc = "    - keep: the number of pixels of border to keep"]
     pub fn trim_with_basic_image_transformations_trim(
         self,
         val: &BasicImageTransformationsTrim,
@@ -15880,54 +17145,99 @@ impl BasicImageTransformationsBuilder {
             .set_trim_with_basic_image_transformations_trim(val);
         self
     }
+    #[doc = " Allows you to trim your image. Takes dpr into account and is performed before"]
+    #[doc = " resizing or rotation."]
+    #[doc = ""]
+    #[doc = " It can be used as:"]
+    #[doc = " - left, top, right, bottom - it will specify the number of pixels to cut"]
+    #[doc = "   off each side"]
+    #[doc = " - width, height - the width/height you'd like to end up with - can be used"]
+    #[doc = "   in combination with the properties above"]
+    #[doc = " - border - this will automatically trim the surroundings of an image based on"]
+    #[doc = "   it's color. It consists of three properties:"]
+    #[doc = "    - color: rgb or hex representation of the color you wish to trim (todo: verify the rgba bit)"]
+    #[doc = "    - tolerance: difference from color to treat as color"]
+    #[doc = "    - keep: the number of pixels of border to keep"]
     pub fn trim_border(self) -> Self {
         self.inner.set_trim_border();
         self
     }
+    #[doc = " Background color to add underneath the image. Applies only to images with"]
+    #[doc = " transparency (such as PNG). Accepts any CSS color (#RRGGBB, rgba(…),"]
+    #[doc = " hsl(…), etc.)"]
     pub fn background(self, val: impl ::wasm_bindgen::JsStringLike) -> Self {
         self.inner.set_background(val);
         self
     }
+    #[doc = " Flips the images horizontally, vertically, or both. Flipping is applied before"]
+    #[doc = " rotation, so if you apply flip=h,rotate=90 then the image will be flipped"]
+    #[doc = " horizontally, then rotated by 90 degrees."]
     pub fn flip(self, val: BasicImageTransformationsFlip) -> Self {
         self.inner.set_flip(val);
         self
     }
+    #[doc = " Number of degrees (90, 180, 270) to rotate the image by. width and height"]
+    #[doc = " options refer to axes after rotation."]
     pub fn rotate(self, val: BasicImageTransformationsRotate) -> Self {
         self.inner.set_rotate(val);
         self
     }
+    #[doc = " Strength of sharpening filter to apply to the image. Floating-point"]
+    #[doc = " number between 0 (no sharpening, default) and 10 (maximum). 1.0 is a"]
+    #[doc = " recommended value for downscaled images."]
     pub fn sharpen(self, val: f64) -> Self {
         self.inner.set_sharpen(val);
         self
     }
+    #[doc = " Radius of a blur filter (approximate gaussian). Maximum supported radius"]
+    #[doc = " is 250."]
     pub fn blur(self, val: u8) -> Self {
         self.inner.set_blur(val);
         self
     }
+    #[doc = " Increase contrast by a factor. A value of 1.0 equals no change, a value of"]
+    #[doc = " 0.5 equals low contrast, and a value of 2.0 equals high contrast. 0 is"]
+    #[doc = " ignored."]
     pub fn contrast(self, val: f64) -> Self {
         self.inner.set_contrast(val);
         self
     }
+    #[doc = " Increase brightness by a factor. A value of 1.0 equals no change, a value"]
+    #[doc = " of 0.5 equals half brightness, and a value of 2.0 equals twice as bright."]
+    #[doc = " 0 is ignored."]
     pub fn brightness(self, val: f64) -> Self {
         self.inner.set_brightness(val);
         self
     }
+    #[doc = " Increase exposure by a factor. A value of 1.0 equals no change, a value of"]
+    #[doc = " 0.5 darkens the image, and a value of 2.0 lightens the image. 0 is ignored."]
     pub fn gamma(self, val: f64) -> Self {
         self.inner.set_gamma(val);
         self
     }
+    #[doc = " Increase contrast by a factor. A value of 1.0 equals no change, a value of"]
+    #[doc = " 0.5 equals low contrast, and a value of 2.0 equals high contrast. 0 is"]
+    #[doc = " ignored."]
     pub fn saturation(self, val: f64) -> Self {
         self.inner.set_saturation(val);
         self
     }
+    #[doc = " Device Pixel Ratio. Default 1. Multiplier for width/height that makes it"]
+    #[doc = " easier to specify higher-DPI sizes in <img srcset>."]
     pub fn dpr(self, val: f64) -> Self {
         self.inner.set_dpr(val);
         self
     }
+    #[doc = " Adds a border around the image. The border is added after resizing. Border"]
+    #[doc = " width takes dpr into account, and can be specified either using a single"]
+    #[doc = " width property, or individually for each side."]
     pub fn border(self, val: &Object) -> Self {
         self.inner.set_border(val);
         self
     }
+    #[doc = " Adds a border around the image. The border is added after resizing. Border"]
+    #[doc = " width takes dpr into account, and can be specified either using a single"]
+    #[doc = " width property, or individually for each side."]
     pub fn border_with_basic_image_transformations_border_width(
         self,
         val: &BasicImageTransformationsBorderWidth,
@@ -15936,6 +17246,9 @@ impl BasicImageTransformationsBuilder {
             .set_border_with_basic_image_transformations_border_width(val);
         self
     }
+    #[doc = " Adds a border around the image. The border is added after resizing. Border"]
+    #[doc = " width takes dpr into account, and can be specified either using a single"]
+    #[doc = " width property, or individually for each side."]
     pub fn border_with_basic_image_transformations_border_top(
         self,
         val: &BasicImageTransformationsBorderTop,
@@ -15944,18 +17257,33 @@ impl BasicImageTransformationsBuilder {
             .set_border_with_basic_image_transformations_border_top(val);
         self
     }
+    #[doc = " Image segmentation using artificial intelligence models. Sets pixels not"]
+    #[doc = " within selected segment area to transparent e.g \"foreground\" sets every"]
+    #[doc = " background pixel as transparent."]
     pub fn segment(self, val: BasicImageTransformationsSegment) -> Self {
         self.inner.set_segment(val);
         self
     }
+    #[doc = " Image segmentation using artificial intelligence models. Sets pixels not"]
+    #[doc = " within selected segment area to transparent e.g \"foreground\" sets every"]
+    #[doc = " background pixel as transparent."]
     pub fn segment_foreground(self) -> Self {
         self.inner.set_segment_foreground();
         self
     }
+    #[doc = " Controls the algorithm used when an image needs to be enlarged. This"]
+    #[doc = " parameter works with any fit mode that upscales, such as `contain`,"]
+    #[doc = " `cover`, and `scale-up`. It has no effect when `fit=scale-down` or when"]
+    #[doc = " the target dimensions are smaller than the source."]
+    #[doc = " - interpolate: Uses bicubic interpolation, which may reduce image quality."]
+    #[doc = "   This is the default behavior when `upscale` is not specified."]
+    #[doc = " - generate: Uses AI upscaling to produce sharper, more detailed results"]
+    #[doc = "   when enlarging images."]
     pub fn upscale(self, val: BasicImageTransformationsUpscale) -> Self {
         self.inner.set_upscale(val);
         self
     }
+    #[doc = " The [`BasicImageTransformations`] built."]
     pub fn build(self) -> BasicImageTransformations {
         self.inner
     }
@@ -15989,9 +17317,11 @@ extern "C" {
     );
 }
 impl BasicImageTransformationsGravityCoordinates {
+    #[doc = " Construct a new [`BasicImageTransformationsGravityCoordinates`]."]
     pub fn new() -> BasicImageTransformationsGravityCoordinates {
         Self::builder().build()
     }
+    #[doc = " Start building a new [`BasicImageTransformationsGravityCoordinates`]."]
     pub fn builder() -> BasicImageTransformationsGravityCoordinatesBuilder {
         BasicImageTransformationsGravityCoordinatesBuilder {
             inner: JsCast::unchecked_into(js_sys::Object::new()),
@@ -16003,6 +17333,7 @@ impl Default for BasicImageTransformationsGravityCoordinates {
         Self::new()
     }
 }
+#[doc = " Builds a new [`BasicImageTransformationsGravityCoordinates`]: set its optional fields, then [`build`](Self::build) it."]
 pub struct BasicImageTransformationsGravityCoordinatesBuilder {
     inner: BasicImageTransformationsGravityCoordinates,
 }
@@ -16019,6 +17350,7 @@ impl BasicImageTransformationsGravityCoordinatesBuilder {
         self.inner.set_mode(val);
         self
     }
+    #[doc = " The [`BasicImageTransformationsGravityCoordinates`] built."]
     pub fn build(self) -> BasicImageTransformationsGravityCoordinates {
         self.inner
     }
@@ -16045,12 +17377,17 @@ extern "C" {
     #[doc = " overlays we recommend using PNG or WebP images."]
     #[wasm_bindgen(method, getter, js_name = "url")]
     pub fn url_js_string(this: &RequestInitCfPropertiesImageDraw) -> JsString;
+    #[doc = " Absolute URL of the image file to use for the drawing. It can be any of"]
+    #[doc = " the supported file formats. For drawing of watermarks or non-rectangular"]
+    #[doc = " overlays we recommend using PNG or WebP images."]
     #[wasm_bindgen(method, setter)]
     pub fn set_url(this: &RequestInitCfPropertiesImageDraw, val: impl ::wasm_bindgen::JsStringLike);
     #[doc = " Floating-point number between 0 (transparent) and 1 (opaque)."]
     #[doc = " For example, opacity: 0.5 makes overlay semitransparent."]
     #[wasm_bindgen(method, getter)]
     pub fn opacity(this: &RequestInitCfPropertiesImageDraw) -> Option<f64>;
+    #[doc = " Floating-point number between 0 (transparent) and 1 (opaque)."]
+    #[doc = " For example, opacity: 0.5 makes overlay semitransparent."]
     #[wasm_bindgen(method, setter)]
     pub fn set_opacity(this: &RequestInitCfPropertiesImageDraw, val: f64);
     #[doc = " - If set to true, the overlay image will be tiled to cover the entire"]
@@ -16063,6 +17400,12 @@ extern "C" {
     pub fn repeat(
         this: &RequestInitCfPropertiesImageDraw,
     ) -> Option<RequestInitCfPropertiesImageDrawRepeat>;
+    #[doc = " - If set to true, the overlay image will be tiled to cover the entire"]
+    #[doc = "   area. This is useful for stock-photo-like watermarks."]
+    #[doc = " - If set to \"x\", the overlay image will be tiled horizontally only"]
+    #[doc = "   (form a line)."]
+    #[doc = " - If set to \"y\", the overlay image will be tiled vertically only"]
+    #[doc = "   (form a line)."]
     #[wasm_bindgen(method, setter)]
     pub fn set_repeat(
         this: &RequestInitCfPropertiesImageDraw,
@@ -16073,6 +17416,7 @@ extern "C" {
     pub fn composite(
         this: &RequestInitCfPropertiesImageDraw,
     ) -> Option<RequestInitCfPropertiesImageDrawComposite>;
+    #[doc = " How to combine the foreground and backdrop pixels to create the result"]
     #[wasm_bindgen(method, setter)]
     pub fn set_composite(
         this: &RequestInitCfPropertiesImageDraw,
@@ -16089,6 +17433,15 @@ extern "C" {
     #[doc = " If no position is specified, the image will be centered."]
     #[wasm_bindgen(method, getter)]
     pub fn top(this: &RequestInitCfPropertiesImageDraw) -> Option<u32>;
+    #[doc = " Position of the overlay image relative to a given edge. Each property is"]
+    #[doc = " an offset in pixels. 0 aligns exactly to the edge. For example, left: 10"]
+    #[doc = " positions left side of the overlay 10 pixels from the left edge of the"]
+    #[doc = " image it's drawn over. bottom: 0 aligns bottom of the overlay with bottom"]
+    #[doc = " of the background image."]
+    #[doc = ""]
+    #[doc = " Setting both left & right, or both top & bottom is an error."]
+    #[doc = ""]
+    #[doc = " If no position is specified, the image will be centered."]
     #[wasm_bindgen(method, setter)]
     pub fn set_top(this: &RequestInitCfPropertiesImageDraw, val: u32);
     #[wasm_bindgen(method, getter)]
@@ -16105,15 +17458,23 @@ extern "C" {
     pub fn set_right(this: &RequestInitCfPropertiesImageDraw, val: u32);
 }
 impl RequestInitCfPropertiesImageDraw {
+    #[doc = " Construct a new [`RequestInitCfPropertiesImageDraw`]."]
+    #[doc = ""]
+    #[doc = " ## Arguments"]
+    #[doc = ""]
     #[doc = " * `url` - Absolute URL of the image file to use for the drawing. It can be any of"]
-    #[doc = " the supported file formats. For drawing of watermarks or non-rectangular"]
-    #[doc = " overlays we recommend using PNG or WebP images."]
+    #[doc = "   the supported file formats. For drawing of watermarks or non-rectangular"]
+    #[doc = "   overlays we recommend using PNG or WebP images."]
     pub fn new(url: impl ::wasm_bindgen::JsStringLike) -> RequestInitCfPropertiesImageDraw {
         Self::builder(url).build()
     }
+    #[doc = " Start building a new [`RequestInitCfPropertiesImageDraw`]."]
+    #[doc = ""]
+    #[doc = " ## Arguments"]
+    #[doc = ""]
     #[doc = " * `url` - Absolute URL of the image file to use for the drawing. It can be any of"]
-    #[doc = " the supported file formats. For drawing of watermarks or non-rectangular"]
-    #[doc = " overlays we recommend using PNG or WebP images."]
+    #[doc = "   the supported file formats. For drawing of watermarks or non-rectangular"]
+    #[doc = "   overlays we recommend using PNG or WebP images."]
     pub fn builder(
         url: impl ::wasm_bindgen::JsStringLike,
     ) -> RequestInitCfPropertiesImageDrawBuilder {
@@ -16122,22 +17483,45 @@ impl RequestInitCfPropertiesImageDraw {
         RequestInitCfPropertiesImageDrawBuilder { inner }
     }
 }
+#[doc = " Builds a new [`RequestInitCfPropertiesImageDraw`]: set its optional fields, then [`build`](Self::build) it."]
 pub struct RequestInitCfPropertiesImageDrawBuilder {
     inner: RequestInitCfPropertiesImageDraw,
 }
 impl RequestInitCfPropertiesImageDrawBuilder {
+    #[doc = " Maximum width in image pixels. The value must be an integer."]
     pub fn width(self, val: u32) -> Self {
         self.inner.set_width(val);
         self
     }
+    #[doc = " Maximum height in image pixels. The value must be an integer."]
     pub fn height(self, val: u32) -> Self {
         self.inner.set_height(val);
         self
     }
+    #[doc = " When cropping with fit: \"cover\", this defines the side or point that should"]
+    #[doc = " be left uncropped. The value is either a string"]
+    #[doc = " \"left\", \"right\", \"top\", \"bottom\", \"auto\", or \"center\" (the default),"]
+    #[doc = " or an object {x, y} containing focal point coordinates in the original"]
+    #[doc = " image expressed as fractions ranging from 0.0 (top or left) to 1.0"]
+    #[doc = " (bottom or right), 0.5 being the center. {fit: \"cover\", gravity: \"top\"} will"]
+    #[doc = " crop bottom or left and right sides as necessary, but won’t crop anything"]
+    #[doc = " from the top. {fit: \"cover\", gravity: {x:0.5, y:0.2}} will crop each side to"]
+    #[doc = " preserve as much as possible around a point at 20% of the height of the"]
+    #[doc = " source image."]
     pub fn gravity(self, val: &BasicImageTransformationsGravity) -> Self {
         self.inner.set_gravity(val);
         self
     }
+    #[doc = " When cropping with fit: \"cover\", this defines the side or point that should"]
+    #[doc = " be left uncropped. The value is either a string"]
+    #[doc = " \"left\", \"right\", \"top\", \"bottom\", \"auto\", or \"center\" (the default),"]
+    #[doc = " or an object {x, y} containing focal point coordinates in the original"]
+    #[doc = " image expressed as fractions ranging from 0.0 (top or left) to 1.0"]
+    #[doc = " (bottom or right), 0.5 being the center. {fit: \"cover\", gravity: \"top\"} will"]
+    #[doc = " crop bottom or left and right sides as necessary, but won’t crop anything"]
+    #[doc = " from the top. {fit: \"cover\", gravity: {x:0.5, y:0.2}} will crop each side to"]
+    #[doc = " preserve as much as possible around a point at 20% of the height of the"]
+    #[doc = " source image."]
     pub fn gravity_with_basic_image_transformations_gravity_coordinates(
         self,
         val: &BasicImageTransformationsGravityCoordinates,
@@ -16146,50 +17530,187 @@ impl RequestInitCfPropertiesImageDrawBuilder {
             .set_gravity_with_basic_image_transformations_gravity_coordinates(val);
         self
     }
+    #[doc = " When cropping with fit: \"cover\", this defines the side or point that should"]
+    #[doc = " be left uncropped. The value is either a string"]
+    #[doc = " \"left\", \"right\", \"top\", \"bottom\", \"auto\", or \"center\" (the default),"]
+    #[doc = " or an object {x, y} containing focal point coordinates in the original"]
+    #[doc = " image expressed as fractions ranging from 0.0 (top or left) to 1.0"]
+    #[doc = " (bottom or right), 0.5 being the center. {fit: \"cover\", gravity: \"top\"} will"]
+    #[doc = " crop bottom or left and right sides as necessary, but won’t crop anything"]
+    #[doc = " from the top. {fit: \"cover\", gravity: {x:0.5, y:0.2}} will crop each side to"]
+    #[doc = " preserve as much as possible around a point at 20% of the height of the"]
+    #[doc = " source image."]
     pub fn gravity_face(self) -> Self {
         self.inner.set_gravity_face();
         self
     }
+    #[doc = " When cropping with fit: \"cover\", this defines the side or point that should"]
+    #[doc = " be left uncropped. The value is either a string"]
+    #[doc = " \"left\", \"right\", \"top\", \"bottom\", \"auto\", or \"center\" (the default),"]
+    #[doc = " or an object {x, y} containing focal point coordinates in the original"]
+    #[doc = " image expressed as fractions ranging from 0.0 (top or left) to 1.0"]
+    #[doc = " (bottom or right), 0.5 being the center. {fit: \"cover\", gravity: \"top\"} will"]
+    #[doc = " crop bottom or left and right sides as necessary, but won’t crop anything"]
+    #[doc = " from the top. {fit: \"cover\", gravity: {x:0.5, y:0.2}} will crop each side to"]
+    #[doc = " preserve as much as possible around a point at 20% of the height of the"]
+    #[doc = " source image."]
     pub fn gravity_left(self) -> Self {
         self.inner.set_gravity_left();
         self
     }
+    #[doc = " When cropping with fit: \"cover\", this defines the side or point that should"]
+    #[doc = " be left uncropped. The value is either a string"]
+    #[doc = " \"left\", \"right\", \"top\", \"bottom\", \"auto\", or \"center\" (the default),"]
+    #[doc = " or an object {x, y} containing focal point coordinates in the original"]
+    #[doc = " image expressed as fractions ranging from 0.0 (top or left) to 1.0"]
+    #[doc = " (bottom or right), 0.5 being the center. {fit: \"cover\", gravity: \"top\"} will"]
+    #[doc = " crop bottom or left and right sides as necessary, but won’t crop anything"]
+    #[doc = " from the top. {fit: \"cover\", gravity: {x:0.5, y:0.2}} will crop each side to"]
+    #[doc = " preserve as much as possible around a point at 20% of the height of the"]
+    #[doc = " source image."]
     pub fn gravity_right(self) -> Self {
         self.inner.set_gravity_right();
         self
     }
+    #[doc = " When cropping with fit: \"cover\", this defines the side or point that should"]
+    #[doc = " be left uncropped. The value is either a string"]
+    #[doc = " \"left\", \"right\", \"top\", \"bottom\", \"auto\", or \"center\" (the default),"]
+    #[doc = " or an object {x, y} containing focal point coordinates in the original"]
+    #[doc = " image expressed as fractions ranging from 0.0 (top or left) to 1.0"]
+    #[doc = " (bottom or right), 0.5 being the center. {fit: \"cover\", gravity: \"top\"} will"]
+    #[doc = " crop bottom or left and right sides as necessary, but won’t crop anything"]
+    #[doc = " from the top. {fit: \"cover\", gravity: {x:0.5, y:0.2}} will crop each side to"]
+    #[doc = " preserve as much as possible around a point at 20% of the height of the"]
+    #[doc = " source image."]
     pub fn gravity_top(self) -> Self {
         self.inner.set_gravity_top();
         self
     }
+    #[doc = " When cropping with fit: \"cover\", this defines the side or point that should"]
+    #[doc = " be left uncropped. The value is either a string"]
+    #[doc = " \"left\", \"right\", \"top\", \"bottom\", \"auto\", or \"center\" (the default),"]
+    #[doc = " or an object {x, y} containing focal point coordinates in the original"]
+    #[doc = " image expressed as fractions ranging from 0.0 (top or left) to 1.0"]
+    #[doc = " (bottom or right), 0.5 being the center. {fit: \"cover\", gravity: \"top\"} will"]
+    #[doc = " crop bottom or left and right sides as necessary, but won’t crop anything"]
+    #[doc = " from the top. {fit: \"cover\", gravity: {x:0.5, y:0.2}} will crop each side to"]
+    #[doc = " preserve as much as possible around a point at 20% of the height of the"]
+    #[doc = " source image."]
     pub fn gravity_bottom(self) -> Self {
         self.inner.set_gravity_bottom();
         self
     }
+    #[doc = " When cropping with fit: \"cover\", this defines the side or point that should"]
+    #[doc = " be left uncropped. The value is either a string"]
+    #[doc = " \"left\", \"right\", \"top\", \"bottom\", \"auto\", or \"center\" (the default),"]
+    #[doc = " or an object {x, y} containing focal point coordinates in the original"]
+    #[doc = " image expressed as fractions ranging from 0.0 (top or left) to 1.0"]
+    #[doc = " (bottom or right), 0.5 being the center. {fit: \"cover\", gravity: \"top\"} will"]
+    #[doc = " crop bottom or left and right sides as necessary, but won’t crop anything"]
+    #[doc = " from the top. {fit: \"cover\", gravity: {x:0.5, y:0.2}} will crop each side to"]
+    #[doc = " preserve as much as possible around a point at 20% of the height of the"]
+    #[doc = " source image."]
     pub fn gravity_center(self) -> Self {
         self.inner.set_gravity_center();
         self
     }
+    #[doc = " When cropping with fit: \"cover\", this defines the side or point that should"]
+    #[doc = " be left uncropped. The value is either a string"]
+    #[doc = " \"left\", \"right\", \"top\", \"bottom\", \"auto\", or \"center\" (the default),"]
+    #[doc = " or an object {x, y} containing focal point coordinates in the original"]
+    #[doc = " image expressed as fractions ranging from 0.0 (top or left) to 1.0"]
+    #[doc = " (bottom or right), 0.5 being the center. {fit: \"cover\", gravity: \"top\"} will"]
+    #[doc = " crop bottom or left and right sides as necessary, but won’t crop anything"]
+    #[doc = " from the top. {fit: \"cover\", gravity: {x:0.5, y:0.2}} will crop each side to"]
+    #[doc = " preserve as much as possible around a point at 20% of the height of the"]
+    #[doc = " source image."]
     pub fn gravity_auto(self) -> Self {
         self.inner.set_gravity_auto();
         self
     }
+    #[doc = " When cropping with fit: \"cover\", this defines the side or point that should"]
+    #[doc = " be left uncropped. The value is either a string"]
+    #[doc = " \"left\", \"right\", \"top\", \"bottom\", \"auto\", or \"center\" (the default),"]
+    #[doc = " or an object {x, y} containing focal point coordinates in the original"]
+    #[doc = " image expressed as fractions ranging from 0.0 (top or left) to 1.0"]
+    #[doc = " (bottom or right), 0.5 being the center. {fit: \"cover\", gravity: \"top\"} will"]
+    #[doc = " crop bottom or left and right sides as necessary, but won’t crop anything"]
+    #[doc = " from the top. {fit: \"cover\", gravity: {x:0.5, y:0.2}} will crop each side to"]
+    #[doc = " preserve as much as possible around a point at 20% of the height of the"]
+    #[doc = " source image."]
     pub fn gravity_entropy(self) -> Self {
         self.inner.set_gravity_entropy();
         self
     }
+    #[doc = " Specifies how closely the image is cropped toward detected faces when combined"]
+    #[doc = " with the gravity=face option. Accepts a valid range between 0.0 (includes as much"]
+    #[doc = " of the background as possible) and 1.0 (crops the image as closely to the face as"]
+    #[doc = " possible). The default is 0."]
     pub fn zoom(self, val: f64) -> Self {
         self.inner.set_zoom(val);
         self
     }
+    #[doc = " Resizing mode as a string. It affects interpretation of width and height"]
+    #[doc = " options:"]
+    #[doc = "  - scale-down: Similar to contain, but the image is never enlarged. If"]
+    #[doc = "    the image is larger than given width or height, it will be resized."]
+    #[doc = "    Otherwise its original size will be kept."]
+    #[doc = "  - scale-up: Similar to contain, but the image is never shrunk. If the"]
+    #[doc = "    image is smaller than the given width or height, it will be resized."]
+    #[doc = "    Otherwise its original size will be kept."]
+    #[doc = "  - contain: Resizes to maximum size that fits within the given width and"]
+    #[doc = "    height. If only a single dimension is given (e.g. only width), the"]
+    #[doc = "    image will be shrunk or enlarged to exactly match that dimension."]
+    #[doc = "    Aspect ratio is always preserved."]
+    #[doc = "  - cover: Resizes (shrinks or enlarges) to fill the entire area of width"]
+    #[doc = "    and height. If the image has an aspect ratio different from the ratio"]
+    #[doc = "    of width and height, it will be cropped to fit."]
+    #[doc = "  - crop: The image will be shrunk and cropped to fit within the area"]
+    #[doc = "    specified by width and height. The image will not be enlarged. For images"]
+    #[doc = "    smaller than the given dimensions it's the same as scale-down. For"]
+    #[doc = "    images larger than the given dimensions, it's the same as cover."]
+    #[doc = "    See also trim."]
+    #[doc = "  - pad: Resizes to the maximum size that fits within the given width and"]
+    #[doc = "    height, and then fills the remaining area with a background color"]
+    #[doc = "    (white by default). Use of this mode is not recommended, as the same"]
+    #[doc = "    effect can be more efficiently achieved with the contain mode and the"]
+    #[doc = "    CSS object-fit: contain property."]
+    #[doc = "  - squeeze: Stretches and deforms to the width and height given, even if it"]
+    #[doc = "    breaks aspect ratio"]
     pub fn fit(self, val: BasicImageTransformationsFit) -> Self {
         self.inner.set_fit(val);
         self
     }
+    #[doc = " Allows you to trim your image. Takes dpr into account and is performed before"]
+    #[doc = " resizing or rotation."]
+    #[doc = ""]
+    #[doc = " It can be used as:"]
+    #[doc = " - left, top, right, bottom - it will specify the number of pixels to cut"]
+    #[doc = "   off each side"]
+    #[doc = " - width, height - the width/height you'd like to end up with - can be used"]
+    #[doc = "   in combination with the properties above"]
+    #[doc = " - border - this will automatically trim the surroundings of an image based on"]
+    #[doc = "   it's color. It consists of three properties:"]
+    #[doc = "    - color: rgb or hex representation of the color you wish to trim (todo: verify the rgba bit)"]
+    #[doc = "    - tolerance: difference from color to treat as color"]
+    #[doc = "    - keep: the number of pixels of border to keep"]
     pub fn trim(self, val: &BasicImageTransformationsTrimKind) -> Self {
         self.inner.set_trim(val);
         self
     }
+    #[doc = " Allows you to trim your image. Takes dpr into account and is performed before"]
+    #[doc = " resizing or rotation."]
+    #[doc = ""]
+    #[doc = " It can be used as:"]
+    #[doc = " - left, top, right, bottom - it will specify the number of pixels to cut"]
+    #[doc = "   off each side"]
+    #[doc = " - width, height - the width/height you'd like to end up with - can be used"]
+    #[doc = "   in combination with the properties above"]
+    #[doc = " - border - this will automatically trim the surroundings of an image based on"]
+    #[doc = "   it's color. It consists of three properties:"]
+    #[doc = "    - color: rgb or hex representation of the color you wish to trim (todo: verify the rgba bit)"]
+    #[doc = "    - tolerance: difference from color to treat as color"]
+    #[doc = "    - keep: the number of pixels of border to keep"]
     pub fn trim_with_basic_image_transformations_trim(
         self,
         val: &BasicImageTransformationsTrim,
@@ -16198,54 +17719,99 @@ impl RequestInitCfPropertiesImageDrawBuilder {
             .set_trim_with_basic_image_transformations_trim(val);
         self
     }
+    #[doc = " Allows you to trim your image. Takes dpr into account and is performed before"]
+    #[doc = " resizing or rotation."]
+    #[doc = ""]
+    #[doc = " It can be used as:"]
+    #[doc = " - left, top, right, bottom - it will specify the number of pixels to cut"]
+    #[doc = "   off each side"]
+    #[doc = " - width, height - the width/height you'd like to end up with - can be used"]
+    #[doc = "   in combination with the properties above"]
+    #[doc = " - border - this will automatically trim the surroundings of an image based on"]
+    #[doc = "   it's color. It consists of three properties:"]
+    #[doc = "    - color: rgb or hex representation of the color you wish to trim (todo: verify the rgba bit)"]
+    #[doc = "    - tolerance: difference from color to treat as color"]
+    #[doc = "    - keep: the number of pixels of border to keep"]
     pub fn trim_border(self) -> Self {
         self.inner.set_trim_border();
         self
     }
+    #[doc = " Background color to add underneath the image. Applies only to images with"]
+    #[doc = " transparency (such as PNG). Accepts any CSS color (#RRGGBB, rgba(…),"]
+    #[doc = " hsl(…), etc.)"]
     pub fn background(self, val: impl ::wasm_bindgen::JsStringLike) -> Self {
         self.inner.set_background(val);
         self
     }
+    #[doc = " Flips the images horizontally, vertically, or both. Flipping is applied before"]
+    #[doc = " rotation, so if you apply flip=h,rotate=90 then the image will be flipped"]
+    #[doc = " horizontally, then rotated by 90 degrees."]
     pub fn flip(self, val: BasicImageTransformationsFlip) -> Self {
         self.inner.set_flip(val);
         self
     }
+    #[doc = " Number of degrees (90, 180, 270) to rotate the image by. width and height"]
+    #[doc = " options refer to axes after rotation."]
     pub fn rotate(self, val: BasicImageTransformationsRotate) -> Self {
         self.inner.set_rotate(val);
         self
     }
+    #[doc = " Strength of sharpening filter to apply to the image. Floating-point"]
+    #[doc = " number between 0 (no sharpening, default) and 10 (maximum). 1.0 is a"]
+    #[doc = " recommended value for downscaled images."]
     pub fn sharpen(self, val: f64) -> Self {
         self.inner.set_sharpen(val);
         self
     }
+    #[doc = " Radius of a blur filter (approximate gaussian). Maximum supported radius"]
+    #[doc = " is 250."]
     pub fn blur(self, val: u8) -> Self {
         self.inner.set_blur(val);
         self
     }
+    #[doc = " Increase contrast by a factor. A value of 1.0 equals no change, a value of"]
+    #[doc = " 0.5 equals low contrast, and a value of 2.0 equals high contrast. 0 is"]
+    #[doc = " ignored."]
     pub fn contrast(self, val: f64) -> Self {
         self.inner.set_contrast(val);
         self
     }
+    #[doc = " Increase brightness by a factor. A value of 1.0 equals no change, a value"]
+    #[doc = " of 0.5 equals half brightness, and a value of 2.0 equals twice as bright."]
+    #[doc = " 0 is ignored."]
     pub fn brightness(self, val: f64) -> Self {
         self.inner.set_brightness(val);
         self
     }
+    #[doc = " Increase exposure by a factor. A value of 1.0 equals no change, a value of"]
+    #[doc = " 0.5 darkens the image, and a value of 2.0 lightens the image. 0 is ignored."]
     pub fn gamma(self, val: f64) -> Self {
         self.inner.set_gamma(val);
         self
     }
+    #[doc = " Increase contrast by a factor. A value of 1.0 equals no change, a value of"]
+    #[doc = " 0.5 equals low contrast, and a value of 2.0 equals high contrast. 0 is"]
+    #[doc = " ignored."]
     pub fn saturation(self, val: f64) -> Self {
         self.inner.set_saturation(val);
         self
     }
+    #[doc = " Device Pixel Ratio. Default 1. Multiplier for width/height that makes it"]
+    #[doc = " easier to specify higher-DPI sizes in <img srcset>."]
     pub fn dpr(self, val: f64) -> Self {
         self.inner.set_dpr(val);
         self
     }
+    #[doc = " Adds a border around the image. The border is added after resizing. Border"]
+    #[doc = " width takes dpr into account, and can be specified either using a single"]
+    #[doc = " width property, or individually for each side."]
     pub fn border(self, val: &Object) -> Self {
         self.inner.set_border(val);
         self
     }
+    #[doc = " Adds a border around the image. The border is added after resizing. Border"]
+    #[doc = " width takes dpr into account, and can be specified either using a single"]
+    #[doc = " width property, or individually for each side."]
     pub fn border_with_basic_image_transformations_border_width(
         self,
         val: &BasicImageTransformationsBorderWidth,
@@ -16254,6 +17820,9 @@ impl RequestInitCfPropertiesImageDrawBuilder {
             .set_border_with_basic_image_transformations_border_width(val);
         self
     }
+    #[doc = " Adds a border around the image. The border is added after resizing. Border"]
+    #[doc = " width takes dpr into account, and can be specified either using a single"]
+    #[doc = " width property, or individually for each side."]
     pub fn border_with_basic_image_transformations_border_top(
         self,
         val: &BasicImageTransformationsBorderTop,
@@ -16262,30 +17831,62 @@ impl RequestInitCfPropertiesImageDrawBuilder {
             .set_border_with_basic_image_transformations_border_top(val);
         self
     }
+    #[doc = " Image segmentation using artificial intelligence models. Sets pixels not"]
+    #[doc = " within selected segment area to transparent e.g \"foreground\" sets every"]
+    #[doc = " background pixel as transparent."]
     pub fn segment(self, val: BasicImageTransformationsSegment) -> Self {
         self.inner.set_segment(val);
         self
     }
+    #[doc = " Image segmentation using artificial intelligence models. Sets pixels not"]
+    #[doc = " within selected segment area to transparent e.g \"foreground\" sets every"]
+    #[doc = " background pixel as transparent."]
     pub fn segment_foreground(self) -> Self {
         self.inner.set_segment_foreground();
         self
     }
+    #[doc = " Controls the algorithm used when an image needs to be enlarged. This"]
+    #[doc = " parameter works with any fit mode that upscales, such as `contain`,"]
+    #[doc = " `cover`, and `scale-up`. It has no effect when `fit=scale-down` or when"]
+    #[doc = " the target dimensions are smaller than the source."]
+    #[doc = " - interpolate: Uses bicubic interpolation, which may reduce image quality."]
+    #[doc = "   This is the default behavior when `upscale` is not specified."]
+    #[doc = " - generate: Uses AI upscaling to produce sharper, more detailed results"]
+    #[doc = "   when enlarging images."]
     pub fn upscale(self, val: BasicImageTransformationsUpscale) -> Self {
         self.inner.set_upscale(val);
         self
     }
+    #[doc = " Floating-point number between 0 (transparent) and 1 (opaque)."]
+    #[doc = " For example, opacity: 0.5 makes overlay semitransparent."]
     pub fn opacity(self, val: f64) -> Self {
         self.inner.set_opacity(val);
         self
     }
+    #[doc = " - If set to true, the overlay image will be tiled to cover the entire"]
+    #[doc = "   area. This is useful for stock-photo-like watermarks."]
+    #[doc = " - If set to \"x\", the overlay image will be tiled horizontally only"]
+    #[doc = "   (form a line)."]
+    #[doc = " - If set to \"y\", the overlay image will be tiled vertically only"]
+    #[doc = "   (form a line)."]
     pub fn repeat(self, val: RequestInitCfPropertiesImageDrawRepeat) -> Self {
         self.inner.set_repeat(val);
         self
     }
+    #[doc = " How to combine the foreground and backdrop pixels to create the result"]
     pub fn composite(self, val: RequestInitCfPropertiesImageDrawComposite) -> Self {
         self.inner.set_composite(val);
         self
     }
+    #[doc = " Position of the overlay image relative to a given edge. Each property is"]
+    #[doc = " an offset in pixels. 0 aligns exactly to the edge. For example, left: 10"]
+    #[doc = " positions left side of the overlay 10 pixels from the left edge of the"]
+    #[doc = " image it's drawn over. bottom: 0 aligns bottom of the overlay with bottom"]
+    #[doc = " of the background image."]
+    #[doc = ""]
+    #[doc = " Setting both left & right, or both top & bottom is an error."]
+    #[doc = ""]
+    #[doc = " If no position is specified, the image will be centered."]
     pub fn top(self, val: u32) -> Self {
         self.inner.set_top(val);
         self
@@ -16302,6 +17903,7 @@ impl RequestInitCfPropertiesImageDrawBuilder {
         self.inner.set_right(val);
         self
     }
+    #[doc = " The [`RequestInitCfPropertiesImageDraw`] built."]
     pub fn build(self) -> RequestInitCfPropertiesImageDraw {
         self.inner
     }
@@ -16323,11 +17925,17 @@ extern "C" {
     pub fn quality(
         this: &RequestInitCfPropertiesImage,
     ) -> Option<RequestInitCfPropertiesImageQuality>;
+    #[doc = " Quality setting from 1-100 (useful values are in 60-90 range). Lower values"]
+    #[doc = " make images look worse, but load faster. The default is 85. It applies only"]
+    #[doc = " to JPEG and WebP images. It doesn’t have any effect on PNG."]
     #[wasm_bindgen(method, setter)]
     pub fn set_quality(
         this: &RequestInitCfPropertiesImage,
         val: &RequestInitCfPropertiesImageQuality,
     );
+    #[doc = " Quality setting from 1-100 (useful values are in 60-90 range). Lower values"]
+    #[doc = " make images look worse, but load faster. The default is 85. It applies only"]
+    #[doc = " to JPEG and WebP images. It doesn’t have any effect on PNG."]
     #[wasm_bindgen(method, setter, js_name = "quality")]
     pub fn set_quality_with_f64(this: &RequestInitCfPropertiesImage, val: f64);
     #[wasm_bindgen(method, setter, js_name = "quality")]
@@ -16363,6 +17971,15 @@ extern "C" {
     pub fn format(
         this: &RequestInitCfPropertiesImage,
     ) -> Option<RequestInitCfPropertiesImageFormat>;
+    #[doc = " Output format to generate. It can be:"]
+    #[doc = "  - avif: generate images in AVIF format."]
+    #[doc = "  - webp: generate images in Google WebP format. Set quality to 100 to get"]
+    #[doc = "    the WebP-lossless format."]
+    #[doc = "  - json: instead of generating an image, outputs information about the"]
+    #[doc = "    image, in JSON format. The JSON object will contain image size"]
+    #[doc = "    (before and after resizing), source image’s MIME type, file size, etc."]
+    #[doc = " - jpeg: generate images in JPEG format."]
+    #[doc = " - png: generate images in PNG format."]
     #[wasm_bindgen(method, setter)]
     pub fn set_format(this: &RequestInitCfPropertiesImage, val: RequestInitCfPropertiesImageFormat);
     #[doc = " Whether to preserve animation frames from input files. Default is true."]
@@ -16373,6 +17990,12 @@ extern "C" {
     #[doc = " response quicker without the number of frames."]
     #[wasm_bindgen(method, getter)]
     pub fn anim(this: &RequestInitCfPropertiesImage) -> Option<bool>;
+    #[doc = " Whether to preserve animation frames from input files. Default is true."]
+    #[doc = " Setting it to false reduces animations to still images. This setting is"]
+    #[doc = " recommended when enlarging images or processing arbitrary user content,"]
+    #[doc = " because large GIF animations can weigh tens or even hundreds of megabytes."]
+    #[doc = " It is also useful to set anim:false when using format:\"json\" to get the"]
+    #[doc = " response quicker without the number of frames."]
     #[wasm_bindgen(method, setter)]
     pub fn set_anim(this: &RequestInitCfPropertiesImage, val: bool);
     #[doc = " What EXIF data should be preserved in the output image. Note that EXIF"]
@@ -16390,6 +18013,17 @@ extern "C" {
     pub fn metadata(
         this: &RequestInitCfPropertiesImage,
     ) -> Option<RequestInitCfPropertiesImageMetadata>;
+    #[doc = " What EXIF data should be preserved in the output image. Note that EXIF"]
+    #[doc = " rotation and embedded color profiles are always applied (\"baked in\" into"]
+    #[doc = " the image), and aren't affected by this option. Note that if the Polish"]
+    #[doc = " feature is enabled, all metadata may have been removed already and this"]
+    #[doc = " option may have no effect."]
+    #[doc = "  - keep: Preserve most of EXIF metadata, including GPS location if there's"]
+    #[doc = "    any."]
+    #[doc = "  - copyright: Only keep the copyright tag, and discard everything else."]
+    #[doc = "    This is the default behavior for JPEG files."]
+    #[doc = "  - none: Discard all invisible EXIF metadata. Currently WebP and PNG"]
+    #[doc = "    output formats always discard metadata."]
     #[wasm_bindgen(method, setter)]
     pub fn set_metadata(
         this: &RequestInitCfPropertiesImage,
@@ -16401,6 +18035,8 @@ extern "C" {
     pub fn draw(
         this: &RequestInitCfPropertiesImage,
     ) -> Option<Vec<RequestInitCfPropertiesImageDraw>>;
+    #[doc = " Overlays are drawn in the order they appear in the array (last array"]
+    #[doc = " entry is the topmost layer)."]
     #[wasm_bindgen(method, setter)]
     pub fn set_draw(this: &RequestInitCfPropertiesImage, val: &[RequestInitCfPropertiesImageDraw]);
     #[doc = " Fetching image from authenticated origin. Setting this property will"]
@@ -16410,6 +18046,9 @@ extern "C" {
     pub fn origin_auth(
         this: &RequestInitCfPropertiesImage,
     ) -> Option<RequestInitCfPropertiesImageOriginAuth>;
+    #[doc = " Fetching image from authenticated origin. Setting this property will"]
+    #[doc = " pass authentication headers (Authorization, Cookie, etc.) through to"]
+    #[doc = " the origin."]
     #[wasm_bindgen(method, setter, js_name = "origin-auth")]
     pub fn set_origin_auth(
         this: &RequestInitCfPropertiesImage,
@@ -16430,6 +18069,12 @@ extern "C" {
     pub fn compression(
         this: &RequestInitCfPropertiesImage,
     ) -> Option<RequestInitCfPropertiesImageCompression>;
+    #[doc = " Slightly reduces latency on a cache miss by selecting a"]
+    #[doc = " quickest-to-compress file format, at a cost of increased file size and"]
+    #[doc = " lower image quality. It will usually override the format option and choose"]
+    #[doc = " JPEG over WebP or AVIF. We do not recommend using this option, except in"]
+    #[doc = " unusual circumstances like resizing uncacheable dynamically-generated"]
+    #[doc = " images."]
     #[wasm_bindgen(method, setter)]
     pub fn set_compression(
         this: &RequestInitCfPropertiesImage,
@@ -16442,29 +18087,52 @@ extern "C" {
     );
 }
 impl RequestInitCfPropertiesImage {
+    #[doc = " Quality setting from 1-100 (useful values are in 60-90 range). Lower values"]
+    #[doc = " make images look worse, but load faster. The default is 85. It applies only"]
+    #[doc = " to JPEG and WebP images. It doesn’t have any effect on PNG."]
     pub fn set_quality_low(&self) {
         self.__set_quality_low("low")
     }
+    #[doc = " Quality setting from 1-100 (useful values are in 60-90 range). Lower values"]
+    #[doc = " make images look worse, but load faster. The default is 85. It applies only"]
+    #[doc = " to JPEG and WebP images. It doesn’t have any effect on PNG."]
     pub fn set_quality_medium_low(&self) {
         self.__set_quality_medium_low("medium-low")
     }
+    #[doc = " Quality setting from 1-100 (useful values are in 60-90 range). Lower values"]
+    #[doc = " make images look worse, but load faster. The default is 85. It applies only"]
+    #[doc = " to JPEG and WebP images. It doesn’t have any effect on PNG."]
     pub fn set_quality_medium_high(&self) {
         self.__set_quality_medium_high("medium-high")
     }
+    #[doc = " Quality setting from 1-100 (useful values are in 60-90 range). Lower values"]
+    #[doc = " make images look worse, but load faster. The default is 85. It applies only"]
+    #[doc = " to JPEG and WebP images. It doesn’t have any effect on PNG."]
     pub fn set_quality_high(&self) {
         self.__set_quality_high("high")
     }
+    #[doc = " Fetching image from authenticated origin. Setting this property will"]
+    #[doc = " pass authentication headers (Authorization, Cookie, etc.) through to"]
+    #[doc = " the origin."]
     pub fn set_origin_auth_share_publicly(&self) {
         self.__set_origin_auth_share_publicly("share-publicly")
     }
+    #[doc = " Slightly reduces latency on a cache miss by selecting a"]
+    #[doc = " quickest-to-compress file format, at a cost of increased file size and"]
+    #[doc = " lower image quality. It will usually override the format option and choose"]
+    #[doc = " JPEG over WebP or AVIF. We do not recommend using this option, except in"]
+    #[doc = " unusual circumstances like resizing uncacheable dynamically-generated"]
+    #[doc = " images."]
     pub fn set_compression_fast(&self) {
         self.__set_compression_fast("fast")
     }
 }
 impl RequestInitCfPropertiesImage {
+    #[doc = " Construct a new [`RequestInitCfPropertiesImage`]."]
     pub fn new() -> RequestInitCfPropertiesImage {
         Self::builder().build()
     }
+    #[doc = " Start building a new [`RequestInitCfPropertiesImage`]."]
     pub fn builder() -> RequestInitCfPropertiesImageBuilder {
         RequestInitCfPropertiesImageBuilder {
             inner: JsCast::unchecked_into(js_sys::Object::new()),
@@ -16476,22 +18144,45 @@ impl Default for RequestInitCfPropertiesImage {
         Self::new()
     }
 }
+#[doc = " Builds a new [`RequestInitCfPropertiesImage`]: set its optional fields, then [`build`](Self::build) it."]
 pub struct RequestInitCfPropertiesImageBuilder {
     inner: RequestInitCfPropertiesImage,
 }
 impl RequestInitCfPropertiesImageBuilder {
+    #[doc = " Maximum width in image pixels. The value must be an integer."]
     pub fn width(self, val: u32) -> Self {
         self.inner.set_width(val);
         self
     }
+    #[doc = " Maximum height in image pixels. The value must be an integer."]
     pub fn height(self, val: u32) -> Self {
         self.inner.set_height(val);
         self
     }
+    #[doc = " When cropping with fit: \"cover\", this defines the side or point that should"]
+    #[doc = " be left uncropped. The value is either a string"]
+    #[doc = " \"left\", \"right\", \"top\", \"bottom\", \"auto\", or \"center\" (the default),"]
+    #[doc = " or an object {x, y} containing focal point coordinates in the original"]
+    #[doc = " image expressed as fractions ranging from 0.0 (top or left) to 1.0"]
+    #[doc = " (bottom or right), 0.5 being the center. {fit: \"cover\", gravity: \"top\"} will"]
+    #[doc = " crop bottom or left and right sides as necessary, but won’t crop anything"]
+    #[doc = " from the top. {fit: \"cover\", gravity: {x:0.5, y:0.2}} will crop each side to"]
+    #[doc = " preserve as much as possible around a point at 20% of the height of the"]
+    #[doc = " source image."]
     pub fn gravity(self, val: &BasicImageTransformationsGravity) -> Self {
         self.inner.set_gravity(val);
         self
     }
+    #[doc = " When cropping with fit: \"cover\", this defines the side or point that should"]
+    #[doc = " be left uncropped. The value is either a string"]
+    #[doc = " \"left\", \"right\", \"top\", \"bottom\", \"auto\", or \"center\" (the default),"]
+    #[doc = " or an object {x, y} containing focal point coordinates in the original"]
+    #[doc = " image expressed as fractions ranging from 0.0 (top or left) to 1.0"]
+    #[doc = " (bottom or right), 0.5 being the center. {fit: \"cover\", gravity: \"top\"} will"]
+    #[doc = " crop bottom or left and right sides as necessary, but won’t crop anything"]
+    #[doc = " from the top. {fit: \"cover\", gravity: {x:0.5, y:0.2}} will crop each side to"]
+    #[doc = " preserve as much as possible around a point at 20% of the height of the"]
+    #[doc = " source image."]
     pub fn gravity_with_basic_image_transformations_gravity_coordinates(
         self,
         val: &BasicImageTransformationsGravityCoordinates,
@@ -16500,50 +18191,187 @@ impl RequestInitCfPropertiesImageBuilder {
             .set_gravity_with_basic_image_transformations_gravity_coordinates(val);
         self
     }
+    #[doc = " When cropping with fit: \"cover\", this defines the side or point that should"]
+    #[doc = " be left uncropped. The value is either a string"]
+    #[doc = " \"left\", \"right\", \"top\", \"bottom\", \"auto\", or \"center\" (the default),"]
+    #[doc = " or an object {x, y} containing focal point coordinates in the original"]
+    #[doc = " image expressed as fractions ranging from 0.0 (top or left) to 1.0"]
+    #[doc = " (bottom or right), 0.5 being the center. {fit: \"cover\", gravity: \"top\"} will"]
+    #[doc = " crop bottom or left and right sides as necessary, but won’t crop anything"]
+    #[doc = " from the top. {fit: \"cover\", gravity: {x:0.5, y:0.2}} will crop each side to"]
+    #[doc = " preserve as much as possible around a point at 20% of the height of the"]
+    #[doc = " source image."]
     pub fn gravity_face(self) -> Self {
         self.inner.set_gravity_face();
         self
     }
+    #[doc = " When cropping with fit: \"cover\", this defines the side or point that should"]
+    #[doc = " be left uncropped. The value is either a string"]
+    #[doc = " \"left\", \"right\", \"top\", \"bottom\", \"auto\", or \"center\" (the default),"]
+    #[doc = " or an object {x, y} containing focal point coordinates in the original"]
+    #[doc = " image expressed as fractions ranging from 0.0 (top or left) to 1.0"]
+    #[doc = " (bottom or right), 0.5 being the center. {fit: \"cover\", gravity: \"top\"} will"]
+    #[doc = " crop bottom or left and right sides as necessary, but won’t crop anything"]
+    #[doc = " from the top. {fit: \"cover\", gravity: {x:0.5, y:0.2}} will crop each side to"]
+    #[doc = " preserve as much as possible around a point at 20% of the height of the"]
+    #[doc = " source image."]
     pub fn gravity_left(self) -> Self {
         self.inner.set_gravity_left();
         self
     }
+    #[doc = " When cropping with fit: \"cover\", this defines the side or point that should"]
+    #[doc = " be left uncropped. The value is either a string"]
+    #[doc = " \"left\", \"right\", \"top\", \"bottom\", \"auto\", or \"center\" (the default),"]
+    #[doc = " or an object {x, y} containing focal point coordinates in the original"]
+    #[doc = " image expressed as fractions ranging from 0.0 (top or left) to 1.0"]
+    #[doc = " (bottom or right), 0.5 being the center. {fit: \"cover\", gravity: \"top\"} will"]
+    #[doc = " crop bottom or left and right sides as necessary, but won’t crop anything"]
+    #[doc = " from the top. {fit: \"cover\", gravity: {x:0.5, y:0.2}} will crop each side to"]
+    #[doc = " preserve as much as possible around a point at 20% of the height of the"]
+    #[doc = " source image."]
     pub fn gravity_right(self) -> Self {
         self.inner.set_gravity_right();
         self
     }
+    #[doc = " When cropping with fit: \"cover\", this defines the side or point that should"]
+    #[doc = " be left uncropped. The value is either a string"]
+    #[doc = " \"left\", \"right\", \"top\", \"bottom\", \"auto\", or \"center\" (the default),"]
+    #[doc = " or an object {x, y} containing focal point coordinates in the original"]
+    #[doc = " image expressed as fractions ranging from 0.0 (top or left) to 1.0"]
+    #[doc = " (bottom or right), 0.5 being the center. {fit: \"cover\", gravity: \"top\"} will"]
+    #[doc = " crop bottom or left and right sides as necessary, but won’t crop anything"]
+    #[doc = " from the top. {fit: \"cover\", gravity: {x:0.5, y:0.2}} will crop each side to"]
+    #[doc = " preserve as much as possible around a point at 20% of the height of the"]
+    #[doc = " source image."]
     pub fn gravity_top(self) -> Self {
         self.inner.set_gravity_top();
         self
     }
+    #[doc = " When cropping with fit: \"cover\", this defines the side or point that should"]
+    #[doc = " be left uncropped. The value is either a string"]
+    #[doc = " \"left\", \"right\", \"top\", \"bottom\", \"auto\", or \"center\" (the default),"]
+    #[doc = " or an object {x, y} containing focal point coordinates in the original"]
+    #[doc = " image expressed as fractions ranging from 0.0 (top or left) to 1.0"]
+    #[doc = " (bottom or right), 0.5 being the center. {fit: \"cover\", gravity: \"top\"} will"]
+    #[doc = " crop bottom or left and right sides as necessary, but won’t crop anything"]
+    #[doc = " from the top. {fit: \"cover\", gravity: {x:0.5, y:0.2}} will crop each side to"]
+    #[doc = " preserve as much as possible around a point at 20% of the height of the"]
+    #[doc = " source image."]
     pub fn gravity_bottom(self) -> Self {
         self.inner.set_gravity_bottom();
         self
     }
+    #[doc = " When cropping with fit: \"cover\", this defines the side or point that should"]
+    #[doc = " be left uncropped. The value is either a string"]
+    #[doc = " \"left\", \"right\", \"top\", \"bottom\", \"auto\", or \"center\" (the default),"]
+    #[doc = " or an object {x, y} containing focal point coordinates in the original"]
+    #[doc = " image expressed as fractions ranging from 0.0 (top or left) to 1.0"]
+    #[doc = " (bottom or right), 0.5 being the center. {fit: \"cover\", gravity: \"top\"} will"]
+    #[doc = " crop bottom or left and right sides as necessary, but won’t crop anything"]
+    #[doc = " from the top. {fit: \"cover\", gravity: {x:0.5, y:0.2}} will crop each side to"]
+    #[doc = " preserve as much as possible around a point at 20% of the height of the"]
+    #[doc = " source image."]
     pub fn gravity_center(self) -> Self {
         self.inner.set_gravity_center();
         self
     }
+    #[doc = " When cropping with fit: \"cover\", this defines the side or point that should"]
+    #[doc = " be left uncropped. The value is either a string"]
+    #[doc = " \"left\", \"right\", \"top\", \"bottom\", \"auto\", or \"center\" (the default),"]
+    #[doc = " or an object {x, y} containing focal point coordinates in the original"]
+    #[doc = " image expressed as fractions ranging from 0.0 (top or left) to 1.0"]
+    #[doc = " (bottom or right), 0.5 being the center. {fit: \"cover\", gravity: \"top\"} will"]
+    #[doc = " crop bottom or left and right sides as necessary, but won’t crop anything"]
+    #[doc = " from the top. {fit: \"cover\", gravity: {x:0.5, y:0.2}} will crop each side to"]
+    #[doc = " preserve as much as possible around a point at 20% of the height of the"]
+    #[doc = " source image."]
     pub fn gravity_auto(self) -> Self {
         self.inner.set_gravity_auto();
         self
     }
+    #[doc = " When cropping with fit: \"cover\", this defines the side or point that should"]
+    #[doc = " be left uncropped. The value is either a string"]
+    #[doc = " \"left\", \"right\", \"top\", \"bottom\", \"auto\", or \"center\" (the default),"]
+    #[doc = " or an object {x, y} containing focal point coordinates in the original"]
+    #[doc = " image expressed as fractions ranging from 0.0 (top or left) to 1.0"]
+    #[doc = " (bottom or right), 0.5 being the center. {fit: \"cover\", gravity: \"top\"} will"]
+    #[doc = " crop bottom or left and right sides as necessary, but won’t crop anything"]
+    #[doc = " from the top. {fit: \"cover\", gravity: {x:0.5, y:0.2}} will crop each side to"]
+    #[doc = " preserve as much as possible around a point at 20% of the height of the"]
+    #[doc = " source image."]
     pub fn gravity_entropy(self) -> Self {
         self.inner.set_gravity_entropy();
         self
     }
+    #[doc = " Specifies how closely the image is cropped toward detected faces when combined"]
+    #[doc = " with the gravity=face option. Accepts a valid range between 0.0 (includes as much"]
+    #[doc = " of the background as possible) and 1.0 (crops the image as closely to the face as"]
+    #[doc = " possible). The default is 0."]
     pub fn zoom(self, val: f64) -> Self {
         self.inner.set_zoom(val);
         self
     }
+    #[doc = " Resizing mode as a string. It affects interpretation of width and height"]
+    #[doc = " options:"]
+    #[doc = "  - scale-down: Similar to contain, but the image is never enlarged. If"]
+    #[doc = "    the image is larger than given width or height, it will be resized."]
+    #[doc = "    Otherwise its original size will be kept."]
+    #[doc = "  - scale-up: Similar to contain, but the image is never shrunk. If the"]
+    #[doc = "    image is smaller than the given width or height, it will be resized."]
+    #[doc = "    Otherwise its original size will be kept."]
+    #[doc = "  - contain: Resizes to maximum size that fits within the given width and"]
+    #[doc = "    height. If only a single dimension is given (e.g. only width), the"]
+    #[doc = "    image will be shrunk or enlarged to exactly match that dimension."]
+    #[doc = "    Aspect ratio is always preserved."]
+    #[doc = "  - cover: Resizes (shrinks or enlarges) to fill the entire area of width"]
+    #[doc = "    and height. If the image has an aspect ratio different from the ratio"]
+    #[doc = "    of width and height, it will be cropped to fit."]
+    #[doc = "  - crop: The image will be shrunk and cropped to fit within the area"]
+    #[doc = "    specified by width and height. The image will not be enlarged. For images"]
+    #[doc = "    smaller than the given dimensions it's the same as scale-down. For"]
+    #[doc = "    images larger than the given dimensions, it's the same as cover."]
+    #[doc = "    See also trim."]
+    #[doc = "  - pad: Resizes to the maximum size that fits within the given width and"]
+    #[doc = "    height, and then fills the remaining area with a background color"]
+    #[doc = "    (white by default). Use of this mode is not recommended, as the same"]
+    #[doc = "    effect can be more efficiently achieved with the contain mode and the"]
+    #[doc = "    CSS object-fit: contain property."]
+    #[doc = "  - squeeze: Stretches and deforms to the width and height given, even if it"]
+    #[doc = "    breaks aspect ratio"]
     pub fn fit(self, val: BasicImageTransformationsFit) -> Self {
         self.inner.set_fit(val);
         self
     }
+    #[doc = " Allows you to trim your image. Takes dpr into account and is performed before"]
+    #[doc = " resizing or rotation."]
+    #[doc = ""]
+    #[doc = " It can be used as:"]
+    #[doc = " - left, top, right, bottom - it will specify the number of pixels to cut"]
+    #[doc = "   off each side"]
+    #[doc = " - width, height - the width/height you'd like to end up with - can be used"]
+    #[doc = "   in combination with the properties above"]
+    #[doc = " - border - this will automatically trim the surroundings of an image based on"]
+    #[doc = "   it's color. It consists of three properties:"]
+    #[doc = "    - color: rgb or hex representation of the color you wish to trim (todo: verify the rgba bit)"]
+    #[doc = "    - tolerance: difference from color to treat as color"]
+    #[doc = "    - keep: the number of pixels of border to keep"]
     pub fn trim(self, val: &BasicImageTransformationsTrimKind) -> Self {
         self.inner.set_trim(val);
         self
     }
+    #[doc = " Allows you to trim your image. Takes dpr into account and is performed before"]
+    #[doc = " resizing or rotation."]
+    #[doc = ""]
+    #[doc = " It can be used as:"]
+    #[doc = " - left, top, right, bottom - it will specify the number of pixels to cut"]
+    #[doc = "   off each side"]
+    #[doc = " - width, height - the width/height you'd like to end up with - can be used"]
+    #[doc = "   in combination with the properties above"]
+    #[doc = " - border - this will automatically trim the surroundings of an image based on"]
+    #[doc = "   it's color. It consists of three properties:"]
+    #[doc = "    - color: rgb or hex representation of the color you wish to trim (todo: verify the rgba bit)"]
+    #[doc = "    - tolerance: difference from color to treat as color"]
+    #[doc = "    - keep: the number of pixels of border to keep"]
     pub fn trim_with_basic_image_transformations_trim(
         self,
         val: &BasicImageTransformationsTrim,
@@ -16552,54 +18380,99 @@ impl RequestInitCfPropertiesImageBuilder {
             .set_trim_with_basic_image_transformations_trim(val);
         self
     }
+    #[doc = " Allows you to trim your image. Takes dpr into account and is performed before"]
+    #[doc = " resizing or rotation."]
+    #[doc = ""]
+    #[doc = " It can be used as:"]
+    #[doc = " - left, top, right, bottom - it will specify the number of pixels to cut"]
+    #[doc = "   off each side"]
+    #[doc = " - width, height - the width/height you'd like to end up with - can be used"]
+    #[doc = "   in combination with the properties above"]
+    #[doc = " - border - this will automatically trim the surroundings of an image based on"]
+    #[doc = "   it's color. It consists of three properties:"]
+    #[doc = "    - color: rgb or hex representation of the color you wish to trim (todo: verify the rgba bit)"]
+    #[doc = "    - tolerance: difference from color to treat as color"]
+    #[doc = "    - keep: the number of pixels of border to keep"]
     pub fn trim_border(self) -> Self {
         self.inner.set_trim_border();
         self
     }
+    #[doc = " Background color to add underneath the image. Applies only to images with"]
+    #[doc = " transparency (such as PNG). Accepts any CSS color (#RRGGBB, rgba(…),"]
+    #[doc = " hsl(…), etc.)"]
     pub fn background(self, val: impl ::wasm_bindgen::JsStringLike) -> Self {
         self.inner.set_background(val);
         self
     }
+    #[doc = " Flips the images horizontally, vertically, or both. Flipping is applied before"]
+    #[doc = " rotation, so if you apply flip=h,rotate=90 then the image will be flipped"]
+    #[doc = " horizontally, then rotated by 90 degrees."]
     pub fn flip(self, val: BasicImageTransformationsFlip) -> Self {
         self.inner.set_flip(val);
         self
     }
+    #[doc = " Number of degrees (90, 180, 270) to rotate the image by. width and height"]
+    #[doc = " options refer to axes after rotation."]
     pub fn rotate(self, val: BasicImageTransformationsRotate) -> Self {
         self.inner.set_rotate(val);
         self
     }
+    #[doc = " Strength of sharpening filter to apply to the image. Floating-point"]
+    #[doc = " number between 0 (no sharpening, default) and 10 (maximum). 1.0 is a"]
+    #[doc = " recommended value for downscaled images."]
     pub fn sharpen(self, val: f64) -> Self {
         self.inner.set_sharpen(val);
         self
     }
+    #[doc = " Radius of a blur filter (approximate gaussian). Maximum supported radius"]
+    #[doc = " is 250."]
     pub fn blur(self, val: u8) -> Self {
         self.inner.set_blur(val);
         self
     }
+    #[doc = " Increase contrast by a factor. A value of 1.0 equals no change, a value of"]
+    #[doc = " 0.5 equals low contrast, and a value of 2.0 equals high contrast. 0 is"]
+    #[doc = " ignored."]
     pub fn contrast(self, val: f64) -> Self {
         self.inner.set_contrast(val);
         self
     }
+    #[doc = " Increase brightness by a factor. A value of 1.0 equals no change, a value"]
+    #[doc = " of 0.5 equals half brightness, and a value of 2.0 equals twice as bright."]
+    #[doc = " 0 is ignored."]
     pub fn brightness(self, val: f64) -> Self {
         self.inner.set_brightness(val);
         self
     }
+    #[doc = " Increase exposure by a factor. A value of 1.0 equals no change, a value of"]
+    #[doc = " 0.5 darkens the image, and a value of 2.0 lightens the image. 0 is ignored."]
     pub fn gamma(self, val: f64) -> Self {
         self.inner.set_gamma(val);
         self
     }
+    #[doc = " Increase contrast by a factor. A value of 1.0 equals no change, a value of"]
+    #[doc = " 0.5 equals low contrast, and a value of 2.0 equals high contrast. 0 is"]
+    #[doc = " ignored."]
     pub fn saturation(self, val: f64) -> Self {
         self.inner.set_saturation(val);
         self
     }
+    #[doc = " Device Pixel Ratio. Default 1. Multiplier for width/height that makes it"]
+    #[doc = " easier to specify higher-DPI sizes in <img srcset>."]
     pub fn dpr(self, val: f64) -> Self {
         self.inner.set_dpr(val);
         self
     }
+    #[doc = " Adds a border around the image. The border is added after resizing. Border"]
+    #[doc = " width takes dpr into account, and can be specified either using a single"]
+    #[doc = " width property, or individually for each side."]
     pub fn border(self, val: &Object) -> Self {
         self.inner.set_border(val);
         self
     }
+    #[doc = " Adds a border around the image. The border is added after resizing. Border"]
+    #[doc = " width takes dpr into account, and can be specified either using a single"]
+    #[doc = " width property, or individually for each side."]
     pub fn border_with_basic_image_transformations_border_width(
         self,
         val: &BasicImageTransformationsBorderWidth,
@@ -16608,6 +18481,9 @@ impl RequestInitCfPropertiesImageBuilder {
             .set_border_with_basic_image_transformations_border_width(val);
         self
     }
+    #[doc = " Adds a border around the image. The border is added after resizing. Border"]
+    #[doc = " width takes dpr into account, and can be specified either using a single"]
+    #[doc = " width property, or individually for each side."]
     pub fn border_with_basic_image_transformations_border_top(
         self,
         val: &BasicImageTransformationsBorderTop,
@@ -16616,74 +18492,153 @@ impl RequestInitCfPropertiesImageBuilder {
             .set_border_with_basic_image_transformations_border_top(val);
         self
     }
+    #[doc = " Image segmentation using artificial intelligence models. Sets pixels not"]
+    #[doc = " within selected segment area to transparent e.g \"foreground\" sets every"]
+    #[doc = " background pixel as transparent."]
     pub fn segment(self, val: BasicImageTransformationsSegment) -> Self {
         self.inner.set_segment(val);
         self
     }
+    #[doc = " Image segmentation using artificial intelligence models. Sets pixels not"]
+    #[doc = " within selected segment area to transparent e.g \"foreground\" sets every"]
+    #[doc = " background pixel as transparent."]
     pub fn segment_foreground(self) -> Self {
         self.inner.set_segment_foreground();
         self
     }
+    #[doc = " Controls the algorithm used when an image needs to be enlarged. This"]
+    #[doc = " parameter works with any fit mode that upscales, such as `contain`,"]
+    #[doc = " `cover`, and `scale-up`. It has no effect when `fit=scale-down` or when"]
+    #[doc = " the target dimensions are smaller than the source."]
+    #[doc = " - interpolate: Uses bicubic interpolation, which may reduce image quality."]
+    #[doc = "   This is the default behavior when `upscale` is not specified."]
+    #[doc = " - generate: Uses AI upscaling to produce sharper, more detailed results"]
+    #[doc = "   when enlarging images."]
     pub fn upscale(self, val: BasicImageTransformationsUpscale) -> Self {
         self.inner.set_upscale(val);
         self
     }
+    #[doc = " Quality setting from 1-100 (useful values are in 60-90 range). Lower values"]
+    #[doc = " make images look worse, but load faster. The default is 85. It applies only"]
+    #[doc = " to JPEG and WebP images. It doesn’t have any effect on PNG."]
     pub fn quality(self, val: &RequestInitCfPropertiesImageQuality) -> Self {
         self.inner.set_quality(val);
         self
     }
+    #[doc = " Quality setting from 1-100 (useful values are in 60-90 range). Lower values"]
+    #[doc = " make images look worse, but load faster. The default is 85. It applies only"]
+    #[doc = " to JPEG and WebP images. It doesn’t have any effect on PNG."]
     pub fn quality_with_f64(self, val: f64) -> Self {
         self.inner.set_quality_with_f64(val);
         self
     }
+    #[doc = " Quality setting from 1-100 (useful values are in 60-90 range). Lower values"]
+    #[doc = " make images look worse, but load faster. The default is 85. It applies only"]
+    #[doc = " to JPEG and WebP images. It doesn’t have any effect on PNG."]
     pub fn quality_low(self) -> Self {
         self.inner.set_quality_low();
         self
     }
+    #[doc = " Quality setting from 1-100 (useful values are in 60-90 range). Lower values"]
+    #[doc = " make images look worse, but load faster. The default is 85. It applies only"]
+    #[doc = " to JPEG and WebP images. It doesn’t have any effect on PNG."]
     pub fn quality_medium_low(self) -> Self {
         self.inner.set_quality_medium_low();
         self
     }
+    #[doc = " Quality setting from 1-100 (useful values are in 60-90 range). Lower values"]
+    #[doc = " make images look worse, but load faster. The default is 85. It applies only"]
+    #[doc = " to JPEG and WebP images. It doesn’t have any effect on PNG."]
     pub fn quality_medium_high(self) -> Self {
         self.inner.set_quality_medium_high();
         self
     }
+    #[doc = " Quality setting from 1-100 (useful values are in 60-90 range). Lower values"]
+    #[doc = " make images look worse, but load faster. The default is 85. It applies only"]
+    #[doc = " to JPEG and WebP images. It doesn’t have any effect on PNG."]
     pub fn quality_high(self) -> Self {
         self.inner.set_quality_high();
         self
     }
+    #[doc = " Output format to generate. It can be:"]
+    #[doc = "  - avif: generate images in AVIF format."]
+    #[doc = "  - webp: generate images in Google WebP format. Set quality to 100 to get"]
+    #[doc = "    the WebP-lossless format."]
+    #[doc = "  - json: instead of generating an image, outputs information about the"]
+    #[doc = "    image, in JSON format. The JSON object will contain image size"]
+    #[doc = "    (before and after resizing), source image’s MIME type, file size, etc."]
+    #[doc = " - jpeg: generate images in JPEG format."]
+    #[doc = " - png: generate images in PNG format."]
     pub fn format(self, val: RequestInitCfPropertiesImageFormat) -> Self {
         self.inner.set_format(val);
         self
     }
+    #[doc = " Whether to preserve animation frames from input files. Default is true."]
+    #[doc = " Setting it to false reduces animations to still images. This setting is"]
+    #[doc = " recommended when enlarging images or processing arbitrary user content,"]
+    #[doc = " because large GIF animations can weigh tens or even hundreds of megabytes."]
+    #[doc = " It is also useful to set anim:false when using format:\"json\" to get the"]
+    #[doc = " response quicker without the number of frames."]
     pub fn anim(self, val: bool) -> Self {
         self.inner.set_anim(val);
         self
     }
+    #[doc = " What EXIF data should be preserved in the output image. Note that EXIF"]
+    #[doc = " rotation and embedded color profiles are always applied (\"baked in\" into"]
+    #[doc = " the image), and aren't affected by this option. Note that if the Polish"]
+    #[doc = " feature is enabled, all metadata may have been removed already and this"]
+    #[doc = " option may have no effect."]
+    #[doc = "  - keep: Preserve most of EXIF metadata, including GPS location if there's"]
+    #[doc = "    any."]
+    #[doc = "  - copyright: Only keep the copyright tag, and discard everything else."]
+    #[doc = "    This is the default behavior for JPEG files."]
+    #[doc = "  - none: Discard all invisible EXIF metadata. Currently WebP and PNG"]
+    #[doc = "    output formats always discard metadata."]
     pub fn metadata(self, val: RequestInitCfPropertiesImageMetadata) -> Self {
         self.inner.set_metadata(val);
         self
     }
+    #[doc = " Overlays are drawn in the order they appear in the array (last array"]
+    #[doc = " entry is the topmost layer)."]
     pub fn draw(self, val: &[RequestInitCfPropertiesImageDraw]) -> Self {
         self.inner.set_draw(val);
         self
     }
+    #[doc = " Fetching image from authenticated origin. Setting this property will"]
+    #[doc = " pass authentication headers (Authorization, Cookie, etc.) through to"]
+    #[doc = " the origin."]
     pub fn origin_auth(self, val: RequestInitCfPropertiesImageOriginAuth) -> Self {
         self.inner.set_origin_auth(val);
         self
     }
+    #[doc = " Fetching image from authenticated origin. Setting this property will"]
+    #[doc = " pass authentication headers (Authorization, Cookie, etc.) through to"]
+    #[doc = " the origin."]
     pub fn origin_auth_share_publicly(self) -> Self {
         self.inner.set_origin_auth_share_publicly();
         self
     }
+    #[doc = " Slightly reduces latency on a cache miss by selecting a"]
+    #[doc = " quickest-to-compress file format, at a cost of increased file size and"]
+    #[doc = " lower image quality. It will usually override the format option and choose"]
+    #[doc = " JPEG over WebP or AVIF. We do not recommend using this option, except in"]
+    #[doc = " unusual circumstances like resizing uncacheable dynamically-generated"]
+    #[doc = " images."]
     pub fn compression(self, val: RequestInitCfPropertiesImageCompression) -> Self {
         self.inner.set_compression(val);
         self
     }
+    #[doc = " Slightly reduces latency on a cache miss by selecting a"]
+    #[doc = " quickest-to-compress file format, at a cost of increased file size and"]
+    #[doc = " lower image quality. It will usually override the format option and choose"]
+    #[doc = " JPEG over WebP or AVIF. We do not recommend using this option, except in"]
+    #[doc = " unusual circumstances like resizing uncacheable dynamically-generated"]
+    #[doc = " images."]
     pub fn compression_fast(self) -> Self {
         self.inner.set_compression_fast();
         self
     }
+    #[doc = " The [`RequestInitCfPropertiesImage`] built."]
     pub fn build(self) -> RequestInitCfPropertiesImage {
         self.inner
     }
@@ -16712,9 +18667,11 @@ extern "C" {
     pub fn set_html(this: &RequestInitCfPropertiesImageMinify, val: bool);
 }
 impl RequestInitCfPropertiesImageMinify {
+    #[doc = " Construct a new [`RequestInitCfPropertiesImageMinify`]."]
     pub fn new() -> RequestInitCfPropertiesImageMinify {
         Self::builder().build()
     }
+    #[doc = " Start building a new [`RequestInitCfPropertiesImageMinify`]."]
     pub fn builder() -> RequestInitCfPropertiesImageMinifyBuilder {
         RequestInitCfPropertiesImageMinifyBuilder {
             inner: JsCast::unchecked_into(js_sys::Object::new()),
@@ -16726,6 +18683,7 @@ impl Default for RequestInitCfPropertiesImageMinify {
         Self::new()
     }
 }
+#[doc = " Builds a new [`RequestInitCfPropertiesImageMinify`]: set its optional fields, then [`build`](Self::build) it."]
 pub struct RequestInitCfPropertiesImageMinifyBuilder {
     inner: RequestInitCfPropertiesImageMinify,
 }
@@ -16742,6 +18700,7 @@ impl RequestInitCfPropertiesImageMinifyBuilder {
         self.inner.set_html(val);
         self
     }
+    #[doc = " The [`RequestInitCfPropertiesImageMinify`] built."]
     pub fn build(self) -> RequestInitCfPropertiesImageMinify {
         self.inner
     }
@@ -16759,13 +18718,16 @@ extern "C" {
     #[doc = " Colo id of bucket that an object is stored in"]
     #[wasm_bindgen(method, getter, js_name = "bucketColoId")]
     pub fn bucket_colo_id(this: &RequestInitCfPropertiesR2) -> Option<f64>;
+    #[doc = " Colo id of bucket that an object is stored in"]
     #[wasm_bindgen(method, setter, js_name = "bucketColoId")]
     pub fn set_bucket_colo_id(this: &RequestInitCfPropertiesR2, val: f64);
 }
 impl RequestInitCfPropertiesR2 {
+    #[doc = " Construct a new [`RequestInitCfPropertiesR2`]."]
     pub fn new() -> RequestInitCfPropertiesR2 {
         Self::builder().build()
     }
+    #[doc = " Start building a new [`RequestInitCfPropertiesR2`]."]
     pub fn builder() -> RequestInitCfPropertiesR2Builder {
         RequestInitCfPropertiesR2Builder {
             inner: JsCast::unchecked_into(js_sys::Object::new()),
@@ -16777,14 +18739,17 @@ impl Default for RequestInitCfPropertiesR2 {
         Self::new()
     }
 }
+#[doc = " Builds a new [`RequestInitCfPropertiesR2`]: set its optional fields, then [`build`](Self::build) it."]
 pub struct RequestInitCfPropertiesR2Builder {
     inner: RequestInitCfPropertiesR2,
 }
 impl RequestInitCfPropertiesR2Builder {
+    #[doc = " Colo id of bucket that an object is stored in"]
     pub fn bucket_colo_id(self, val: f64) -> Self {
         self.inner.set_bucket_colo_id(val);
         self
     }
+    #[doc = " The [`RequestInitCfPropertiesR2`] built."]
     pub fn build(self) -> RequestInitCfPropertiesR2 {
         self.inner
     }
@@ -16796,16 +18761,20 @@ impl From<RequestInitCfPropertiesR2> for RequestInitCfPropertiesR2Builder {
 }
 #[wasm_bindgen(experimental_generic_mono)]
 extern "C" {
-    # [wasm_bindgen (extends = IncomingRequestCfPropertiesBase , extends = IncomingRequestCfPropertiesBotManagementEnterprise , extends = IncomingRequestCfPropertiesCloudflareForSaaSEnterprise , extends = IncomingRequestCfPropertiesGeographicInformation , extends = IncomingRequestCfPropertiesCloudflareAccessOrApiShield , extends = Object , is_type_of = JsValue :: is_object)]
+    #[doc = " Request metadata provided by Cloudflare's edge."]
+    # [wasm_bindgen (extends = IncomingRequestCfPropertiesBase , extends = IncomingRequestCfPropertiesBotManagementEnterprise , extends = IncomingRequestCfPropertiesCloudflareForSaaSEnterprise < HostMetadata > , extends = IncomingRequestCfPropertiesGeographicInformation , extends = IncomingRequestCfPropertiesCloudflareAccessOrApiShield , extends = Object , extends = IncomingRequestCfPropertiesBotManagement , is_type_of = JsValue :: is_object)]
     #[derive(Debug, Clone, PartialEq, Eq)]
     pub type IncomingRequestCfProperties<HostMetadata = JsValue>;
     #[doc = " Duplicate of `botManagement.score`."]
-    #[doc = ""]
-    #[doc = " @deprecated"]
+    #[allow(deprecated)]
+    #[deprecated]
     #[wasm_bindgen(method, getter, js_name = "clientTrustScore")]
     pub fn client_trust_score<HostMetadata>(
         this: &IncomingRequestCfProperties<HostMetadata>,
     ) -> f64;
+    #[doc = " Duplicate of `botManagement.score`."]
+    #[allow(deprecated)]
+    #[deprecated]
     #[wasm_bindgen(method, setter, js_name = "clientTrustScore")]
     pub fn set_client_trust_score<HostMetadata>(
         this: &IncomingRequestCfProperties<HostMetadata>,
@@ -16816,6 +18785,7 @@ extern "C" {
     pub fn bot_management<HostMetadata>(
         this: &IncomingRequestCfProperties<HostMetadata>,
     ) -> IncomingRequestCfPropertiesBotManagementBase;
+    #[doc = " Results of Cloudflare's Bot Management analysis"]
     #[wasm_bindgen(method, setter, js_name = "botManagement")]
     pub fn set_bot_management<HostMetadata>(
         this: &IncomingRequestCfProperties<HostMetadata>,
@@ -16831,6 +18801,10 @@ extern "C" {
     ) -> Option<HostMetadata>
     where
         Option<HostMetadata>: ::wasm_bindgen::convert::FromWasmAbi;
+    #[doc = " Custom metadata set per-host in [Cloudflare for SaaS](https://developers.cloudflare.com/cloudflare-for-platforms/cloudflare-for-saas/)."]
+    #[doc = ""]
+    #[doc = " This field is only present if you have Cloudflare for SaaS enabled on your account"]
+    #[doc = " and you have followed the [required steps to enable it]((https://developers.cloudflare.com/cloudflare-for-platforms/cloudflare-for-saas/domain-support/custom-metadata/))."]
     #[wasm_bindgen(method, setter, js_name = "hostMetadata")]
     pub fn set_host_metadata<HostMetadata>(
         this: &IncomingRequestCfProperties<HostMetadata>,
@@ -16845,11 +18819,24 @@ extern "C" {
     #[doc = ""]
     #[doc = " The country code `\"T1\"` is used for requests originating on TOR."]
     #[doc = ""]
-    #[doc = " @example \"GB\""]
+    #[doc = " ## Example"]
+    #[doc = ""]
+    #[doc = " `\"GB\"`"]
     #[wasm_bindgen(method, getter)]
     pub fn country<HostMetadata>(
         this: &IncomingRequestCfProperties<HostMetadata>,
     ) -> Option<IncomingRequestCfPropertiesGeographicInformationCountry>;
+    #[doc = " The [ISO 3166-1 Alpha 2](https://www.iso.org/iso-3166-country-codes.html) country code the request originated from."]
+    #[doc = ""]
+    #[doc = " If your worker is [configured to accept TOR connections](https://support.cloudflare.com/hc/en-us/articles/203306930-Understanding-Cloudflare-Tor-support-and-Onion-Routing), this may also be `\"T1\"`, indicating a request that originated over TOR."]
+    #[doc = ""]
+    #[doc = " If Cloudflare is unable to determine where the request originated this property is omitted."]
+    #[doc = ""]
+    #[doc = " The country code `\"T1\"` is used for requests originating on TOR."]
+    #[doc = ""]
+    #[doc = " ## Example"]
+    #[doc = ""]
+    #[doc = " `\"GB\"`"]
     #[wasm_bindgen(method, setter)]
     pub fn set_country<HostMetadata>(
         this: &IncomingRequestCfProperties<HostMetadata>,
@@ -16857,15 +18844,22 @@ extern "C" {
     );
     #[doc = " If present, this property indicates that the request originated in the EU"]
     #[doc = ""]
-    #[doc = " @example \"1\""]
+    #[doc = " ## Example"]
+    #[doc = ""]
+    #[doc = " `\"1\"`"]
     #[wasm_bindgen(method, getter, js_name = "isEUCountry")]
     pub fn is_eu_country<HostMetadata>(
         this: &IncomingRequestCfProperties<HostMetadata>,
-    ) -> Option<IncomingRequestCfPropertiesGeographicInformationIsEUCountry>;
+    ) -> Option<IncomingRequestCfPropertiesGeographicInformationIsEuCountry>;
+    #[doc = " If present, this property indicates that the request originated in the EU"]
+    #[doc = ""]
+    #[doc = " ## Example"]
+    #[doc = ""]
+    #[doc = " `\"1\"`"]
     #[wasm_bindgen(method, setter, js_name = "isEUCountry")]
     pub fn set_is_eu_country<HostMetadata>(
         this: &IncomingRequestCfProperties<HostMetadata>,
-        val: IncomingRequestCfPropertiesGeographicInformationIsEUCountry,
+        val: IncomingRequestCfPropertiesGeographicInformationIsEuCountry,
     );
     #[wasm_bindgen(method, setter, js_name = "isEUCountry")]
     fn __set_is_eu_country_1<HostMetadata>(
@@ -16874,11 +18868,18 @@ extern "C" {
     );
     #[doc = " A two-letter code indicating the continent the request originated from."]
     #[doc = ""]
-    #[doc = " @example \"AN\""]
+    #[doc = " ## Example"]
+    #[doc = ""]
+    #[doc = " `\"AN\"`"]
     #[wasm_bindgen(method, getter)]
     pub fn continent<HostMetadata>(
         this: &IncomingRequestCfProperties<HostMetadata>,
     ) -> Option<ContinentCode>;
+    #[doc = " A two-letter code indicating the continent the request originated from."]
+    #[doc = ""]
+    #[doc = " ## Example"]
+    #[doc = ""]
+    #[doc = " `\"AN\"`"]
     #[wasm_bindgen(method, setter)]
     pub fn set_continent<HostMetadata>(
         this: &IncomingRequestCfProperties<HostMetadata>,
@@ -16886,16 +18887,25 @@ extern "C" {
     );
     #[doc = " The city the request originated from"]
     #[doc = ""]
-    #[doc = " @example \"Austin\""]
+    #[doc = " ## Example"]
+    #[doc = ""]
+    #[doc = " `\"Austin\"`"]
     #[wasm_bindgen(method, getter)]
     pub fn city<HostMetadata>(this: &IncomingRequestCfProperties<HostMetadata>) -> Option<String>;
     #[doc = " The city the request originated from"]
     #[doc = ""]
-    #[doc = " @example \"Austin\""]
+    #[doc = " ## Example"]
+    #[doc = ""]
+    #[doc = " `\"Austin\"`"]
     #[wasm_bindgen(method, getter, js_name = "city")]
     pub fn city_js_string<HostMetadata>(
         this: &IncomingRequestCfProperties<HostMetadata>,
     ) -> Option<JsString>;
+    #[doc = " The city the request originated from"]
+    #[doc = ""]
+    #[doc = " ## Example"]
+    #[doc = ""]
+    #[doc = " `\"Austin\"`"]
     #[wasm_bindgen(method, setter)]
     pub fn set_city<HostMetadata>(
         this: &IncomingRequestCfProperties<HostMetadata>,
@@ -16903,18 +18913,27 @@ extern "C" {
     );
     #[doc = " Postal code of the incoming request"]
     #[doc = ""]
-    #[doc = " @example \"78701\""]
+    #[doc = " ## Example"]
+    #[doc = ""]
+    #[doc = " `\"78701\"`"]
     #[wasm_bindgen(method, getter, js_name = "postalCode")]
     pub fn postal_code<HostMetadata>(
         this: &IncomingRequestCfProperties<HostMetadata>,
     ) -> Option<String>;
     #[doc = " Postal code of the incoming request"]
     #[doc = ""]
-    #[doc = " @example \"78701\""]
+    #[doc = " ## Example"]
+    #[doc = ""]
+    #[doc = " `\"78701\"`"]
     #[wasm_bindgen(method, getter, js_name = "postalCode")]
     pub fn postal_code_js_string<HostMetadata>(
         this: &IncomingRequestCfProperties<HostMetadata>,
     ) -> Option<JsString>;
+    #[doc = " Postal code of the incoming request"]
+    #[doc = ""]
+    #[doc = " ## Example"]
+    #[doc = ""]
+    #[doc = " `\"78701\"`"]
     #[wasm_bindgen(method, setter, js_name = "postalCode")]
     pub fn set_postal_code<HostMetadata>(
         this: &IncomingRequestCfProperties<HostMetadata>,
@@ -16922,18 +18941,27 @@ extern "C" {
     );
     #[doc = " Latitude of the incoming request"]
     #[doc = ""]
-    #[doc = " @example \"30.27130\""]
+    #[doc = " ## Example"]
+    #[doc = ""]
+    #[doc = " `\"30.27130\"`"]
     #[wasm_bindgen(method, getter)]
     pub fn latitude<HostMetadata>(
         this: &IncomingRequestCfProperties<HostMetadata>,
     ) -> Option<String>;
     #[doc = " Latitude of the incoming request"]
     #[doc = ""]
-    #[doc = " @example \"30.27130\""]
+    #[doc = " ## Example"]
+    #[doc = ""]
+    #[doc = " `\"30.27130\"`"]
     #[wasm_bindgen(method, getter, js_name = "latitude")]
     pub fn latitude_js_string<HostMetadata>(
         this: &IncomingRequestCfProperties<HostMetadata>,
     ) -> Option<JsString>;
+    #[doc = " Latitude of the incoming request"]
+    #[doc = ""]
+    #[doc = " ## Example"]
+    #[doc = ""]
+    #[doc = " `\"30.27130\"`"]
     #[wasm_bindgen(method, setter)]
     pub fn set_latitude<HostMetadata>(
         this: &IncomingRequestCfProperties<HostMetadata>,
@@ -16941,18 +18969,27 @@ extern "C" {
     );
     #[doc = " Longitude of the incoming request"]
     #[doc = ""]
-    #[doc = " @example \"-97.74260\""]
+    #[doc = " ## Example"]
+    #[doc = ""]
+    #[doc = " `\"-97.74260\"`"]
     #[wasm_bindgen(method, getter)]
     pub fn longitude<HostMetadata>(
         this: &IncomingRequestCfProperties<HostMetadata>,
     ) -> Option<String>;
     #[doc = " Longitude of the incoming request"]
     #[doc = ""]
-    #[doc = " @example \"-97.74260\""]
+    #[doc = " ## Example"]
+    #[doc = ""]
+    #[doc = " `\"-97.74260\"`"]
     #[wasm_bindgen(method, getter, js_name = "longitude")]
     pub fn longitude_js_string<HostMetadata>(
         this: &IncomingRequestCfProperties<HostMetadata>,
     ) -> Option<JsString>;
+    #[doc = " Longitude of the incoming request"]
+    #[doc = ""]
+    #[doc = " ## Example"]
+    #[doc = ""]
+    #[doc = " `\"-97.74260\"`"]
     #[wasm_bindgen(method, setter)]
     pub fn set_longitude<HostMetadata>(
         this: &IncomingRequestCfProperties<HostMetadata>,
@@ -16960,18 +18997,27 @@ extern "C" {
     );
     #[doc = " Timezone of the incoming request"]
     #[doc = ""]
-    #[doc = " @example \"America/Chicago\""]
+    #[doc = " ## Example"]
+    #[doc = ""]
+    #[doc = " `\"America/Chicago\"`"]
     #[wasm_bindgen(method, getter)]
     pub fn timezone<HostMetadata>(
         this: &IncomingRequestCfProperties<HostMetadata>,
     ) -> Option<String>;
     #[doc = " Timezone of the incoming request"]
     #[doc = ""]
-    #[doc = " @example \"America/Chicago\""]
+    #[doc = " ## Example"]
+    #[doc = ""]
+    #[doc = " `\"America/Chicago\"`"]
     #[wasm_bindgen(method, getter, js_name = "timezone")]
     pub fn timezone_js_string<HostMetadata>(
         this: &IncomingRequestCfProperties<HostMetadata>,
     ) -> Option<JsString>;
+    #[doc = " Timezone of the incoming request"]
+    #[doc = ""]
+    #[doc = " ## Example"]
+    #[doc = ""]
+    #[doc = " `\"America/Chicago\"`"]
     #[wasm_bindgen(method, setter)]
     pub fn set_timezone<HostMetadata>(
         this: &IncomingRequestCfProperties<HostMetadata>,
@@ -16980,18 +19026,28 @@ extern "C" {
     #[doc = " If known, the ISO 3166-2 name for the first level region associated with"]
     #[doc = " the IP address of the incoming request"]
     #[doc = ""]
-    #[doc = " @example \"Texas\""]
+    #[doc = " ## Example"]
+    #[doc = ""]
+    #[doc = " `\"Texas\"`"]
     #[wasm_bindgen(method, getter)]
     pub fn region<HostMetadata>(this: &IncomingRequestCfProperties<HostMetadata>)
         -> Option<String>;
     #[doc = " If known, the ISO 3166-2 name for the first level region associated with"]
     #[doc = " the IP address of the incoming request"]
     #[doc = ""]
-    #[doc = " @example \"Texas\""]
+    #[doc = " ## Example"]
+    #[doc = ""]
+    #[doc = " `\"Texas\"`"]
     #[wasm_bindgen(method, getter, js_name = "region")]
     pub fn region_js_string<HostMetadata>(
         this: &IncomingRequestCfProperties<HostMetadata>,
     ) -> Option<JsString>;
+    #[doc = " If known, the ISO 3166-2 name for the first level region associated with"]
+    #[doc = " the IP address of the incoming request"]
+    #[doc = ""]
+    #[doc = " ## Example"]
+    #[doc = ""]
+    #[doc = " `\"Texas\"`"]
     #[wasm_bindgen(method, setter)]
     pub fn set_region<HostMetadata>(
         this: &IncomingRequestCfProperties<HostMetadata>,
@@ -17000,7 +19056,9 @@ extern "C" {
     #[doc = " If known, the ISO 3166-2 code for the first-level region associated with"]
     #[doc = " the IP address of the incoming request"]
     #[doc = ""]
-    #[doc = " @example \"TX\""]
+    #[doc = " ## Example"]
+    #[doc = ""]
+    #[doc = " `\"TX\"`"]
     #[wasm_bindgen(method, getter, js_name = "regionCode")]
     pub fn region_code<HostMetadata>(
         this: &IncomingRequestCfProperties<HostMetadata>,
@@ -17008,11 +19066,19 @@ extern "C" {
     #[doc = " If known, the ISO 3166-2 code for the first-level region associated with"]
     #[doc = " the IP address of the incoming request"]
     #[doc = ""]
-    #[doc = " @example \"TX\""]
+    #[doc = " ## Example"]
+    #[doc = ""]
+    #[doc = " `\"TX\"`"]
     #[wasm_bindgen(method, getter, js_name = "regionCode")]
     pub fn region_code_js_string<HostMetadata>(
         this: &IncomingRequestCfProperties<HostMetadata>,
     ) -> Option<JsString>;
+    #[doc = " If known, the ISO 3166-2 code for the first-level region associated with"]
+    #[doc = " the IP address of the incoming request"]
+    #[doc = ""]
+    #[doc = " ## Example"]
+    #[doc = ""]
+    #[doc = " `\"TX\"`"]
     #[wasm_bindgen(method, setter, js_name = "regionCode")]
     pub fn set_region_code<HostMetadata>(
         this: &IncomingRequestCfProperties<HostMetadata>,
@@ -17020,18 +19086,27 @@ extern "C" {
     );
     #[doc = " Metro code (DMA) of the incoming request"]
     #[doc = ""]
-    #[doc = " @example \"635\""]
+    #[doc = " ## Example"]
+    #[doc = ""]
+    #[doc = " `\"635\"`"]
     #[wasm_bindgen(method, getter, js_name = "metroCode")]
     pub fn metro_code<HostMetadata>(
         this: &IncomingRequestCfProperties<HostMetadata>,
     ) -> Option<String>;
     #[doc = " Metro code (DMA) of the incoming request"]
     #[doc = ""]
-    #[doc = " @example \"635\""]
+    #[doc = " ## Example"]
+    #[doc = ""]
+    #[doc = " `\"635\"`"]
     #[wasm_bindgen(method, getter, js_name = "metroCode")]
     pub fn metro_code_js_string<HostMetadata>(
         this: &IncomingRequestCfProperties<HostMetadata>,
     ) -> Option<JsString>;
+    #[doc = " Metro code (DMA) of the incoming request"]
+    #[doc = ""]
+    #[doc = " ## Example"]
+    #[doc = ""]
+    #[doc = " `\"635\"`"]
     #[wasm_bindgen(method, setter, js_name = "metroCode")]
     pub fn set_metro_code<HostMetadata>(
         this: &IncomingRequestCfProperties<HostMetadata>,
@@ -17053,63 +19128,7 @@ extern "C" {
     pub fn tls_client_auth<HostMetadata>(
         this: &IncomingRequestCfProperties<HostMetadata>,
     ) -> IncomingRequestCfPropertiesCloudflareAccessOrApiShieldTlsClientAuth;
-    #[wasm_bindgen(method, setter, js_name = "tlsClientAuth")]
-    pub fn set_tls_client_auth<HostMetadata>(
-        this: &IncomingRequestCfProperties<HostMetadata>,
-        val: &IncomingRequestCfPropertiesCloudflareAccessOrApiShieldTlsClientAuth,
-    );
-    #[wasm_bindgen(method, setter, js_name = "tlsClientAuth")]
-    pub fn set_tls_client_auth_with_incoming_request_cf_properties_tls_client_auth<HostMetadata>(
-        this: &IncomingRequestCfProperties<HostMetadata>,
-        val: &IncomingRequestCfPropertiesTLSClientAuth,
-    );
-    #[wasm_bindgen(method, setter, js_name = "tlsClientAuth")]
-    pub fn set_tls_client_auth_with_incoming_request_cf_properties_tls_client_auth_placeholder<
-        HostMetadata,
-    >(
-        this: &IncomingRequestCfProperties<HostMetadata>,
-        val: &IncomingRequestCfPropertiesTLSClientAuthPlaceholder,
-    );
-}
-impl<HostMetadata> IncomingRequestCfProperties<HostMetadata> {
-    pub fn set_is_eu_country_1(&self) {
-        self.__set_is_eu_country_1("1")
-    }
-}
-impl<HostMetadata: ::wasm_bindgen::convert::IntoWasmAbi> IncomingRequestCfProperties<HostMetadata> {
-    #[doc = " * `colo` - The three-letter [IATA](https://en.wikipedia.org/wiki/IATA_airport_code)"]
-    #[doc = " airport code of the data center that the request hit."]
-    #[doc = ""]
-    #[doc = " @example \"DFW\""]
-    #[doc = " * `edge_request_keep_alive_status` - Represents the upstream's response to a"]
-    #[doc = " [TCP `keepalive` message](https://tldp.org/HOWTO/TCP-Keepalive-HOWTO/overview.html)"]
-    #[doc = " from cloudflare."]
-    #[doc = ""]
-    #[doc = " For workers with no upstream, this will always be `1`."]
-    #[doc = ""]
-    #[doc = " @example 3"]
-    #[doc = " * `http_protocol` - The HTTP Protocol the request used."]
-    #[doc = ""]
-    #[doc = " @example \"HTTP/2\""]
-    #[doc = " * `request_priority` - The browser-requested prioritization information in the request object."]
-    #[doc = ""]
-    #[doc = " If no information was set, defaults to the empty string `\"\"`"]
-    #[doc = ""]
-    #[doc = " @example \"weight=192;exclusive=0;group=3;group-weight=127\""]
-    #[doc = " @default \"\""]
-    #[doc = " * `tls_version` - The TLS version of the connection to Cloudflare."]
-    #[doc = " In requests served over plaintext (without TLS), this property is the empty string `\"\"`."]
-    #[doc = ""]
-    #[doc = " @example \"TLSv1.3\""]
-    #[doc = " * `tls_cipher` - The cipher for the connection to Cloudflare."]
-    #[doc = " In requests served over plaintext (without TLS), this property is the empty string `\"\"`."]
-    #[doc = ""]
-    #[doc = " @example \"AEAD-AES128-GCM-SHA256\""]
-    #[doc = " * `client_trust_score` - Duplicate of `botManagement.score`."]
-    #[doc = ""]
-    #[doc = " @deprecated"]
-    #[doc = " * `bot_management` - Results of Cloudflare's Bot Management analysis"]
-    #[doc = " * `tls_client_auth` - Information about the client certificate presented to Cloudflare."]
+    #[doc = " Information about the client certificate presented to Cloudflare."]
     #[doc = ""]
     #[doc = " This is populated when the incoming request is served over TLS using"]
     #[doc = " either Cloudflare Access or API Shield (mTLS)"]
@@ -17121,6 +19140,77 @@ impl<HostMetadata: ::wasm_bindgen::convert::IntoWasmAbi> IncomingRequestCfProper
     #[doc = ""]
     #[doc = " The property `certPresented` will be set to `\"1\"` when"]
     #[doc = " the object is populated (i.e. the above conditions were met)."]
+    #[wasm_bindgen(method, setter, js_name = "tlsClientAuth")]
+    pub fn set_tls_client_auth<HostMetadata>(
+        this: &IncomingRequestCfProperties<HostMetadata>,
+        val: &IncomingRequestCfPropertiesCloudflareAccessOrApiShieldTlsClientAuth,
+    );
+    #[doc = " Information about the client certificate presented to Cloudflare."]
+    #[doc = ""]
+    #[doc = " This is populated when the incoming request is served over TLS using"]
+    #[doc = " either Cloudflare Access or API Shield (mTLS)"]
+    #[doc = " and the presented SSL certificate has a valid"]
+    #[doc = " [Certificate Serial Number](https://ldapwiki.com/wiki/Certificate%20Serial%20Number)"]
+    #[doc = " (i.e., not `null` or `\"\"`)."]
+    #[doc = ""]
+    #[doc = " Otherwise, a set of placeholder values are used."]
+    #[doc = ""]
+    #[doc = " The property `certPresented` will be set to `\"1\"` when"]
+    #[doc = " the object is populated (i.e. the above conditions were met)."]
+    #[wasm_bindgen(method, setter, js_name = "tlsClientAuth")]
+    pub fn set_tls_client_auth_with_incoming_request_cf_properties_tls_client_auth<HostMetadata>(
+        this: &IncomingRequestCfProperties<HostMetadata>,
+        val: &IncomingRequestCfPropertiesTlsClientAuth,
+    );
+    #[doc = " Information about the client certificate presented to Cloudflare."]
+    #[doc = ""]
+    #[doc = " This is populated when the incoming request is served over TLS using"]
+    #[doc = " either Cloudflare Access or API Shield (mTLS)"]
+    #[doc = " and the presented SSL certificate has a valid"]
+    #[doc = " [Certificate Serial Number](https://ldapwiki.com/wiki/Certificate%20Serial%20Number)"]
+    #[doc = " (i.e., not `null` or `\"\"`)."]
+    #[doc = ""]
+    #[doc = " Otherwise, a set of placeholder values are used."]
+    #[doc = ""]
+    #[doc = " The property `certPresented` will be set to `\"1\"` when"]
+    #[doc = " the object is populated (i.e. the above conditions were met)."]
+    #[wasm_bindgen(method, setter, js_name = "tlsClientAuth")]
+    pub fn set_tls_client_auth_with_incoming_request_cf_properties_tls_client_auth_placeholder<
+        HostMetadata,
+    >(
+        this: &IncomingRequestCfProperties<HostMetadata>,
+        val: &IncomingRequestCfPropertiesTlsClientAuthPlaceholder,
+    );
+}
+impl<HostMetadata> IncomingRequestCfProperties<HostMetadata> {
+    #[doc = " If present, this property indicates that the request originated in the EU"]
+    #[doc = ""]
+    #[doc = " ## Example"]
+    #[doc = ""]
+    #[doc = " `\"1\"`"]
+    pub fn set_is_eu_country_1(&self) {
+        self.__set_is_eu_country_1("1")
+    }
+}
+impl<HostMetadata: ::wasm_bindgen::convert::IntoWasmAbi> IncomingRequestCfProperties<HostMetadata> {
+    #[doc = " Construct a new [`IncomingRequestCfProperties`]."]
+    #[doc = ""]
+    #[doc = " ## Arguments"]
+    #[doc = ""]
+    #[doc = " * `colo` - The three-letter [IATA](https://en.wikipedia.org/wiki/IATA_airport_code)"]
+    #[doc = "   airport code of the data center that the request hit."]
+    #[doc = " * `edge_request_keep_alive_status` - Represents the upstream's response to a"]
+    #[doc = "   [TCP `keepalive` message](https://tldp.org/HOWTO/TCP-Keepalive-HOWTO/overview.html)"]
+    #[doc = "   from cloudflare."]
+    #[doc = " * `http_protocol` - The HTTP Protocol the request used."]
+    #[doc = " * `request_priority` - The browser-requested prioritization information in the request object."]
+    #[doc = " * `tls_version` - The TLS version of the connection to Cloudflare."]
+    #[doc = "   In requests served over plaintext (without TLS), this property is the empty string `\"\"`."]
+    #[doc = " * `tls_cipher` - The cipher for the connection to Cloudflare."]
+    #[doc = "   In requests served over plaintext (without TLS), this property is the empty string `\"\"`."]
+    #[doc = " * `client_trust_score` - Duplicate of `botManagement.score`."]
+    #[doc = " * `bot_management` - Results of Cloudflare's Bot Management analysis"]
+    #[doc = " * `tls_client_auth` - Information about the client certificate presented to Cloudflare."]
     pub fn new_typed(
         colo: impl ::wasm_bindgen::JsStringLike,
         edge_request_keep_alive_status: IncomingRequestCfPropertiesEdgeRequestKeepAliveStatus,
@@ -17130,7 +19220,7 @@ impl<HostMetadata: ::wasm_bindgen::convert::IntoWasmAbi> IncomingRequestCfProper
         tls_cipher: impl ::wasm_bindgen::JsStringLike,
         client_trust_score: f64,
         bot_management: &IncomingRequestCfPropertiesBotManagementBase,
-        tls_client_auth: &IncomingRequestCfPropertiesTLSClientAuth,
+        tls_client_auth: &IncomingRequestCfPropertiesTlsClientAuth,
     ) -> IncomingRequestCfProperties<HostMetadata> {
         Self::builder_typed(
             colo,
@@ -17145,50 +19235,24 @@ impl<HostMetadata: ::wasm_bindgen::convert::IntoWasmAbi> IncomingRequestCfProper
         )
         .build()
     }
+    #[doc = " Construct a new [`IncomingRequestCfProperties`]."]
+    #[doc = ""]
+    #[doc = " ## Arguments"]
+    #[doc = ""]
     #[doc = " * `colo` - The three-letter [IATA](https://en.wikipedia.org/wiki/IATA_airport_code)"]
-    #[doc = " airport code of the data center that the request hit."]
-    #[doc = ""]
-    #[doc = " @example \"DFW\""]
+    #[doc = "   airport code of the data center that the request hit."]
     #[doc = " * `edge_request_keep_alive_status` - Represents the upstream's response to a"]
-    #[doc = " [TCP `keepalive` message](https://tldp.org/HOWTO/TCP-Keepalive-HOWTO/overview.html)"]
-    #[doc = " from cloudflare."]
-    #[doc = ""]
-    #[doc = " For workers with no upstream, this will always be `1`."]
-    #[doc = ""]
-    #[doc = " @example 3"]
+    #[doc = "   [TCP `keepalive` message](https://tldp.org/HOWTO/TCP-Keepalive-HOWTO/overview.html)"]
+    #[doc = "   from cloudflare."]
     #[doc = " * `http_protocol` - The HTTP Protocol the request used."]
-    #[doc = ""]
-    #[doc = " @example \"HTTP/2\""]
     #[doc = " * `request_priority` - The browser-requested prioritization information in the request object."]
-    #[doc = ""]
-    #[doc = " If no information was set, defaults to the empty string `\"\"`"]
-    #[doc = ""]
-    #[doc = " @example \"weight=192;exclusive=0;group=3;group-weight=127\""]
-    #[doc = " @default \"\""]
     #[doc = " * `tls_version` - The TLS version of the connection to Cloudflare."]
-    #[doc = " In requests served over plaintext (without TLS), this property is the empty string `\"\"`."]
-    #[doc = ""]
-    #[doc = " @example \"TLSv1.3\""]
+    #[doc = "   In requests served over plaintext (without TLS), this property is the empty string `\"\"`."]
     #[doc = " * `tls_cipher` - The cipher for the connection to Cloudflare."]
-    #[doc = " In requests served over plaintext (without TLS), this property is the empty string `\"\"`."]
-    #[doc = ""]
-    #[doc = " @example \"AEAD-AES128-GCM-SHA256\""]
+    #[doc = "   In requests served over plaintext (without TLS), this property is the empty string `\"\"`."]
     #[doc = " * `client_trust_score` - Duplicate of `botManagement.score`."]
-    #[doc = ""]
-    #[doc = " @deprecated"]
     #[doc = " * `bot_management` - Results of Cloudflare's Bot Management analysis"]
     #[doc = " * `tls_client_auth` - Information about the client certificate presented to Cloudflare."]
-    #[doc = ""]
-    #[doc = " This is populated when the incoming request is served over TLS using"]
-    #[doc = " either Cloudflare Access or API Shield (mTLS)"]
-    #[doc = " and the presented SSL certificate has a valid"]
-    #[doc = " [Certificate Serial Number](https://ldapwiki.com/wiki/Certificate%20Serial%20Number)"]
-    #[doc = " (i.e., not `null` or `\"\"`)."]
-    #[doc = ""]
-    #[doc = " Otherwise, a set of placeholder values are used."]
-    #[doc = ""]
-    #[doc = " The property `certPresented` will be set to `\"1\"` when"]
-    #[doc = " the object is populated (i.e. the above conditions were met)."]
     pub fn new_with_incoming_request_cf_properties_tls_client_auth_placeholder_typed(
         colo: impl ::wasm_bindgen::JsStringLike,
         edge_request_keep_alive_status: IncomingRequestCfPropertiesEdgeRequestKeepAliveStatus,
@@ -17198,7 +19262,7 @@ impl<HostMetadata: ::wasm_bindgen::convert::IntoWasmAbi> IncomingRequestCfProper
         tls_cipher: impl ::wasm_bindgen::JsStringLike,
         client_trust_score: f64,
         bot_management: &IncomingRequestCfPropertiesBotManagementBase,
-        tls_client_auth: &IncomingRequestCfPropertiesTLSClientAuthPlaceholder,
+        tls_client_auth: &IncomingRequestCfPropertiesTlsClientAuthPlaceholder,
     ) -> IncomingRequestCfProperties<HostMetadata> {
         Self::builder_with_incoming_request_cf_properties_tls_client_auth_placeholder_typed(
             colo,
@@ -17213,50 +19277,25 @@ impl<HostMetadata: ::wasm_bindgen::convert::IntoWasmAbi> IncomingRequestCfProper
         )
         .build()
     }
+    #[doc = " Start building a new [`IncomingRequestCfProperties`]."]
+    #[doc = ""]
+    #[doc = " ## Arguments"]
+    #[doc = ""]
     #[doc = " * `colo` - The three-letter [IATA](https://en.wikipedia.org/wiki/IATA_airport_code)"]
-    #[doc = " airport code of the data center that the request hit."]
-    #[doc = ""]
-    #[doc = " @example \"DFW\""]
+    #[doc = "   airport code of the data center that the request hit."]
     #[doc = " * `edge_request_keep_alive_status` - Represents the upstream's response to a"]
-    #[doc = " [TCP `keepalive` message](https://tldp.org/HOWTO/TCP-Keepalive-HOWTO/overview.html)"]
-    #[doc = " from cloudflare."]
-    #[doc = ""]
-    #[doc = " For workers with no upstream, this will always be `1`."]
-    #[doc = ""]
-    #[doc = " @example 3"]
+    #[doc = "   [TCP `keepalive` message](https://tldp.org/HOWTO/TCP-Keepalive-HOWTO/overview.html)"]
+    #[doc = "   from cloudflare."]
     #[doc = " * `http_protocol` - The HTTP Protocol the request used."]
-    #[doc = ""]
-    #[doc = " @example \"HTTP/2\""]
     #[doc = " * `request_priority` - The browser-requested prioritization information in the request object."]
-    #[doc = ""]
-    #[doc = " If no information was set, defaults to the empty string `\"\"`"]
-    #[doc = ""]
-    #[doc = " @example \"weight=192;exclusive=0;group=3;group-weight=127\""]
-    #[doc = " @default \"\""]
     #[doc = " * `tls_version` - The TLS version of the connection to Cloudflare."]
-    #[doc = " In requests served over plaintext (without TLS), this property is the empty string `\"\"`."]
-    #[doc = ""]
-    #[doc = " @example \"TLSv1.3\""]
+    #[doc = "   In requests served over plaintext (without TLS), this property is the empty string `\"\"`."]
     #[doc = " * `tls_cipher` - The cipher for the connection to Cloudflare."]
-    #[doc = " In requests served over plaintext (without TLS), this property is the empty string `\"\"`."]
-    #[doc = ""]
-    #[doc = " @example \"AEAD-AES128-GCM-SHA256\""]
+    #[doc = "   In requests served over plaintext (without TLS), this property is the empty string `\"\"`."]
     #[doc = " * `client_trust_score` - Duplicate of `botManagement.score`."]
-    #[doc = ""]
-    #[doc = " @deprecated"]
     #[doc = " * `bot_management` - Results of Cloudflare's Bot Management analysis"]
     #[doc = " * `tls_client_auth` - Information about the client certificate presented to Cloudflare."]
-    #[doc = ""]
-    #[doc = " This is populated when the incoming request is served over TLS using"]
-    #[doc = " either Cloudflare Access or API Shield (mTLS)"]
-    #[doc = " and the presented SSL certificate has a valid"]
-    #[doc = " [Certificate Serial Number](https://ldapwiki.com/wiki/Certificate%20Serial%20Number)"]
-    #[doc = " (i.e., not `null` or `\"\"`)."]
-    #[doc = ""]
-    #[doc = " Otherwise, a set of placeholder values are used."]
-    #[doc = ""]
-    #[doc = " The property `certPresented` will be set to `\"1\"` when"]
-    #[doc = " the object is populated (i.e. the above conditions were met)."]
+    #[allow(deprecated)]
     pub fn builder_typed(
         colo: impl ::wasm_bindgen::JsStringLike,
         edge_request_keep_alive_status: IncomingRequestCfPropertiesEdgeRequestKeepAliveStatus,
@@ -17266,7 +19305,7 @@ impl<HostMetadata: ::wasm_bindgen::convert::IntoWasmAbi> IncomingRequestCfProper
         tls_cipher: impl ::wasm_bindgen::JsStringLike,
         client_trust_score: f64,
         bot_management: &IncomingRequestCfPropertiesBotManagementBase,
-        tls_client_auth: &IncomingRequestCfPropertiesTLSClientAuth,
+        tls_client_auth: &IncomingRequestCfPropertiesTlsClientAuth,
     ) -> IncomingRequestCfPropertiesBuilder<HostMetadata> {
         let inner: IncomingRequestCfProperties<HostMetadata> =
             JsCast::unchecked_into(js_sys::Object::new());
@@ -17283,50 +19322,25 @@ impl<HostMetadata: ::wasm_bindgen::convert::IntoWasmAbi> IncomingRequestCfProper
         );
         IncomingRequestCfPropertiesBuilder { inner }
     }
+    #[doc = " Start building a new [`IncomingRequestCfProperties`]."]
+    #[doc = ""]
+    #[doc = " ## Arguments"]
+    #[doc = ""]
     #[doc = " * `colo` - The three-letter [IATA](https://en.wikipedia.org/wiki/IATA_airport_code)"]
-    #[doc = " airport code of the data center that the request hit."]
-    #[doc = ""]
-    #[doc = " @example \"DFW\""]
+    #[doc = "   airport code of the data center that the request hit."]
     #[doc = " * `edge_request_keep_alive_status` - Represents the upstream's response to a"]
-    #[doc = " [TCP `keepalive` message](https://tldp.org/HOWTO/TCP-Keepalive-HOWTO/overview.html)"]
-    #[doc = " from cloudflare."]
-    #[doc = ""]
-    #[doc = " For workers with no upstream, this will always be `1`."]
-    #[doc = ""]
-    #[doc = " @example 3"]
+    #[doc = "   [TCP `keepalive` message](https://tldp.org/HOWTO/TCP-Keepalive-HOWTO/overview.html)"]
+    #[doc = "   from cloudflare."]
     #[doc = " * `http_protocol` - The HTTP Protocol the request used."]
-    #[doc = ""]
-    #[doc = " @example \"HTTP/2\""]
     #[doc = " * `request_priority` - The browser-requested prioritization information in the request object."]
-    #[doc = ""]
-    #[doc = " If no information was set, defaults to the empty string `\"\"`"]
-    #[doc = ""]
-    #[doc = " @example \"weight=192;exclusive=0;group=3;group-weight=127\""]
-    #[doc = " @default \"\""]
     #[doc = " * `tls_version` - The TLS version of the connection to Cloudflare."]
-    #[doc = " In requests served over plaintext (without TLS), this property is the empty string `\"\"`."]
-    #[doc = ""]
-    #[doc = " @example \"TLSv1.3\""]
+    #[doc = "   In requests served over plaintext (without TLS), this property is the empty string `\"\"`."]
     #[doc = " * `tls_cipher` - The cipher for the connection to Cloudflare."]
-    #[doc = " In requests served over plaintext (without TLS), this property is the empty string `\"\"`."]
-    #[doc = ""]
-    #[doc = " @example \"AEAD-AES128-GCM-SHA256\""]
+    #[doc = "   In requests served over plaintext (without TLS), this property is the empty string `\"\"`."]
     #[doc = " * `client_trust_score` - Duplicate of `botManagement.score`."]
-    #[doc = ""]
-    #[doc = " @deprecated"]
     #[doc = " * `bot_management` - Results of Cloudflare's Bot Management analysis"]
     #[doc = " * `tls_client_auth` - Information about the client certificate presented to Cloudflare."]
-    #[doc = ""]
-    #[doc = " This is populated when the incoming request is served over TLS using"]
-    #[doc = " either Cloudflare Access or API Shield (mTLS)"]
-    #[doc = " and the presented SSL certificate has a valid"]
-    #[doc = " [Certificate Serial Number](https://ldapwiki.com/wiki/Certificate%20Serial%20Number)"]
-    #[doc = " (i.e., not `null` or `\"\"`)."]
-    #[doc = ""]
-    #[doc = " Otherwise, a set of placeholder values are used."]
-    #[doc = ""]
-    #[doc = " The property `certPresented` will be set to `\"1\"` when"]
-    #[doc = " the object is populated (i.e. the above conditions were met)."]
+    #[allow(deprecated)]
     pub fn builder_with_incoming_request_cf_properties_tls_client_auth_placeholder_typed(
         colo: impl ::wasm_bindgen::JsStringLike,
         edge_request_keep_alive_status: IncomingRequestCfPropertiesEdgeRequestKeepAliveStatus,
@@ -17336,7 +19350,7 @@ impl<HostMetadata: ::wasm_bindgen::convert::IntoWasmAbi> IncomingRequestCfProper
         tls_cipher: impl ::wasm_bindgen::JsStringLike,
         client_trust_score: f64,
         bot_management: &IncomingRequestCfPropertiesBotManagementBase,
-        tls_client_auth: &IncomingRequestCfPropertiesTLSClientAuthPlaceholder,
+        tls_client_auth: &IncomingRequestCfPropertiesTlsClientAuthPlaceholder,
     ) -> IncomingRequestCfPropertiesBuilder<HostMetadata> {
         let inner: IncomingRequestCfProperties<HostMetadata> =
             JsCast::unchecked_into(js_sys::Object::new());
@@ -17355,50 +19369,24 @@ impl<HostMetadata: ::wasm_bindgen::convert::IntoWasmAbi> IncomingRequestCfProper
     }
 }
 impl IncomingRequestCfProperties<JsValue> {
+    #[doc = " Construct a new [`IncomingRequestCfProperties`]."]
+    #[doc = ""]
+    #[doc = " ## Arguments"]
+    #[doc = ""]
     #[doc = " * `colo` - The three-letter [IATA](https://en.wikipedia.org/wiki/IATA_airport_code)"]
-    #[doc = " airport code of the data center that the request hit."]
-    #[doc = ""]
-    #[doc = " @example \"DFW\""]
+    #[doc = "   airport code of the data center that the request hit."]
     #[doc = " * `edge_request_keep_alive_status` - Represents the upstream's response to a"]
-    #[doc = " [TCP `keepalive` message](https://tldp.org/HOWTO/TCP-Keepalive-HOWTO/overview.html)"]
-    #[doc = " from cloudflare."]
-    #[doc = ""]
-    #[doc = " For workers with no upstream, this will always be `1`."]
-    #[doc = ""]
-    #[doc = " @example 3"]
+    #[doc = "   [TCP `keepalive` message](https://tldp.org/HOWTO/TCP-Keepalive-HOWTO/overview.html)"]
+    #[doc = "   from cloudflare."]
     #[doc = " * `http_protocol` - The HTTP Protocol the request used."]
-    #[doc = ""]
-    #[doc = " @example \"HTTP/2\""]
     #[doc = " * `request_priority` - The browser-requested prioritization information in the request object."]
-    #[doc = ""]
-    #[doc = " If no information was set, defaults to the empty string `\"\"`"]
-    #[doc = ""]
-    #[doc = " @example \"weight=192;exclusive=0;group=3;group-weight=127\""]
-    #[doc = " @default \"\""]
     #[doc = " * `tls_version` - The TLS version of the connection to Cloudflare."]
-    #[doc = " In requests served over plaintext (without TLS), this property is the empty string `\"\"`."]
-    #[doc = ""]
-    #[doc = " @example \"TLSv1.3\""]
+    #[doc = "   In requests served over plaintext (without TLS), this property is the empty string `\"\"`."]
     #[doc = " * `tls_cipher` - The cipher for the connection to Cloudflare."]
-    #[doc = " In requests served over plaintext (without TLS), this property is the empty string `\"\"`."]
-    #[doc = ""]
-    #[doc = " @example \"AEAD-AES128-GCM-SHA256\""]
+    #[doc = "   In requests served over plaintext (without TLS), this property is the empty string `\"\"`."]
     #[doc = " * `client_trust_score` - Duplicate of `botManagement.score`."]
-    #[doc = ""]
-    #[doc = " @deprecated"]
     #[doc = " * `bot_management` - Results of Cloudflare's Bot Management analysis"]
     #[doc = " * `tls_client_auth` - Information about the client certificate presented to Cloudflare."]
-    #[doc = ""]
-    #[doc = " This is populated when the incoming request is served over TLS using"]
-    #[doc = " either Cloudflare Access or API Shield (mTLS)"]
-    #[doc = " and the presented SSL certificate has a valid"]
-    #[doc = " [Certificate Serial Number](https://ldapwiki.com/wiki/Certificate%20Serial%20Number)"]
-    #[doc = " (i.e., not `null` or `\"\"`)."]
-    #[doc = ""]
-    #[doc = " Otherwise, a set of placeholder values are used."]
-    #[doc = ""]
-    #[doc = " The property `certPresented` will be set to `\"1\"` when"]
-    #[doc = " the object is populated (i.e. the above conditions were met)."]
     pub fn new(
         colo: impl ::wasm_bindgen::JsStringLike,
         edge_request_keep_alive_status: IncomingRequestCfPropertiesEdgeRequestKeepAliveStatus,
@@ -17408,7 +19396,7 @@ impl IncomingRequestCfProperties<JsValue> {
         tls_cipher: impl ::wasm_bindgen::JsStringLike,
         client_trust_score: f64,
         bot_management: &IncomingRequestCfPropertiesBotManagementBase,
-        tls_client_auth: &IncomingRequestCfPropertiesTLSClientAuth,
+        tls_client_auth: &IncomingRequestCfPropertiesTlsClientAuth,
     ) -> Self {
         Self::new_typed(
             colo,
@@ -17422,50 +19410,24 @@ impl IncomingRequestCfProperties<JsValue> {
             tls_client_auth,
         )
     }
+    #[doc = " Start building a new [`IncomingRequestCfProperties`]."]
+    #[doc = ""]
+    #[doc = " ## Arguments"]
+    #[doc = ""]
     #[doc = " * `colo` - The three-letter [IATA](https://en.wikipedia.org/wiki/IATA_airport_code)"]
-    #[doc = " airport code of the data center that the request hit."]
-    #[doc = ""]
-    #[doc = " @example \"DFW\""]
+    #[doc = "   airport code of the data center that the request hit."]
     #[doc = " * `edge_request_keep_alive_status` - Represents the upstream's response to a"]
-    #[doc = " [TCP `keepalive` message](https://tldp.org/HOWTO/TCP-Keepalive-HOWTO/overview.html)"]
-    #[doc = " from cloudflare."]
-    #[doc = ""]
-    #[doc = " For workers with no upstream, this will always be `1`."]
-    #[doc = ""]
-    #[doc = " @example 3"]
+    #[doc = "   [TCP `keepalive` message](https://tldp.org/HOWTO/TCP-Keepalive-HOWTO/overview.html)"]
+    #[doc = "   from cloudflare."]
     #[doc = " * `http_protocol` - The HTTP Protocol the request used."]
-    #[doc = ""]
-    #[doc = " @example \"HTTP/2\""]
     #[doc = " * `request_priority` - The browser-requested prioritization information in the request object."]
-    #[doc = ""]
-    #[doc = " If no information was set, defaults to the empty string `\"\"`"]
-    #[doc = ""]
-    #[doc = " @example \"weight=192;exclusive=0;group=3;group-weight=127\""]
-    #[doc = " @default \"\""]
     #[doc = " * `tls_version` - The TLS version of the connection to Cloudflare."]
-    #[doc = " In requests served over plaintext (without TLS), this property is the empty string `\"\"`."]
-    #[doc = ""]
-    #[doc = " @example \"TLSv1.3\""]
+    #[doc = "   In requests served over plaintext (without TLS), this property is the empty string `\"\"`."]
     #[doc = " * `tls_cipher` - The cipher for the connection to Cloudflare."]
-    #[doc = " In requests served over plaintext (without TLS), this property is the empty string `\"\"`."]
-    #[doc = ""]
-    #[doc = " @example \"AEAD-AES128-GCM-SHA256\""]
+    #[doc = "   In requests served over plaintext (without TLS), this property is the empty string `\"\"`."]
     #[doc = " * `client_trust_score` - Duplicate of `botManagement.score`."]
-    #[doc = ""]
-    #[doc = " @deprecated"]
     #[doc = " * `bot_management` - Results of Cloudflare's Bot Management analysis"]
     #[doc = " * `tls_client_auth` - Information about the client certificate presented to Cloudflare."]
-    #[doc = ""]
-    #[doc = " This is populated when the incoming request is served over TLS using"]
-    #[doc = " either Cloudflare Access or API Shield (mTLS)"]
-    #[doc = " and the presented SSL certificate has a valid"]
-    #[doc = " [Certificate Serial Number](https://ldapwiki.com/wiki/Certificate%20Serial%20Number)"]
-    #[doc = " (i.e., not `null` or `\"\"`)."]
-    #[doc = ""]
-    #[doc = " Otherwise, a set of placeholder values are used."]
-    #[doc = ""]
-    #[doc = " The property `certPresented` will be set to `\"1\"` when"]
-    #[doc = " the object is populated (i.e. the above conditions were met)."]
     pub fn builder(
         colo: impl ::wasm_bindgen::JsStringLike,
         edge_request_keep_alive_status: IncomingRequestCfPropertiesEdgeRequestKeepAliveStatus,
@@ -17475,7 +19437,7 @@ impl IncomingRequestCfProperties<JsValue> {
         tls_cipher: impl ::wasm_bindgen::JsStringLike,
         client_trust_score: f64,
         bot_management: &IncomingRequestCfPropertiesBotManagementBase,
-        tls_client_auth: &IncomingRequestCfPropertiesTLSClientAuth,
+        tls_client_auth: &IncomingRequestCfPropertiesTlsClientAuth,
     ) -> IncomingRequestCfPropertiesBuilder<JsValue> {
         Self::builder_typed(
             colo,
@@ -17489,50 +19451,24 @@ impl IncomingRequestCfProperties<JsValue> {
             tls_client_auth,
         )
     }
+    #[doc = " Construct a new [`IncomingRequestCfProperties`]."]
+    #[doc = ""]
+    #[doc = " ## Arguments"]
+    #[doc = ""]
     #[doc = " * `colo` - The three-letter [IATA](https://en.wikipedia.org/wiki/IATA_airport_code)"]
-    #[doc = " airport code of the data center that the request hit."]
-    #[doc = ""]
-    #[doc = " @example \"DFW\""]
+    #[doc = "   airport code of the data center that the request hit."]
     #[doc = " * `edge_request_keep_alive_status` - Represents the upstream's response to a"]
-    #[doc = " [TCP `keepalive` message](https://tldp.org/HOWTO/TCP-Keepalive-HOWTO/overview.html)"]
-    #[doc = " from cloudflare."]
-    #[doc = ""]
-    #[doc = " For workers with no upstream, this will always be `1`."]
-    #[doc = ""]
-    #[doc = " @example 3"]
+    #[doc = "   [TCP `keepalive` message](https://tldp.org/HOWTO/TCP-Keepalive-HOWTO/overview.html)"]
+    #[doc = "   from cloudflare."]
     #[doc = " * `http_protocol` - The HTTP Protocol the request used."]
-    #[doc = ""]
-    #[doc = " @example \"HTTP/2\""]
     #[doc = " * `request_priority` - The browser-requested prioritization information in the request object."]
-    #[doc = ""]
-    #[doc = " If no information was set, defaults to the empty string `\"\"`"]
-    #[doc = ""]
-    #[doc = " @example \"weight=192;exclusive=0;group=3;group-weight=127\""]
-    #[doc = " @default \"\""]
     #[doc = " * `tls_version` - The TLS version of the connection to Cloudflare."]
-    #[doc = " In requests served over plaintext (without TLS), this property is the empty string `\"\"`."]
-    #[doc = ""]
-    #[doc = " @example \"TLSv1.3\""]
+    #[doc = "   In requests served over plaintext (without TLS), this property is the empty string `\"\"`."]
     #[doc = " * `tls_cipher` - The cipher for the connection to Cloudflare."]
-    #[doc = " In requests served over plaintext (without TLS), this property is the empty string `\"\"`."]
-    #[doc = ""]
-    #[doc = " @example \"AEAD-AES128-GCM-SHA256\""]
+    #[doc = "   In requests served over plaintext (without TLS), this property is the empty string `\"\"`."]
     #[doc = " * `client_trust_score` - Duplicate of `botManagement.score`."]
-    #[doc = ""]
-    #[doc = " @deprecated"]
     #[doc = " * `bot_management` - Results of Cloudflare's Bot Management analysis"]
     #[doc = " * `tls_client_auth` - Information about the client certificate presented to Cloudflare."]
-    #[doc = ""]
-    #[doc = " This is populated when the incoming request is served over TLS using"]
-    #[doc = " either Cloudflare Access or API Shield (mTLS)"]
-    #[doc = " and the presented SSL certificate has a valid"]
-    #[doc = " [Certificate Serial Number](https://ldapwiki.com/wiki/Certificate%20Serial%20Number)"]
-    #[doc = " (i.e., not `null` or `\"\"`)."]
-    #[doc = ""]
-    #[doc = " Otherwise, a set of placeholder values are used."]
-    #[doc = ""]
-    #[doc = " The property `certPresented` will be set to `\"1\"` when"]
-    #[doc = " the object is populated (i.e. the above conditions were met)."]
     pub fn new_with_incoming_request_cf_properties_tls_client_auth_placeholder(
         colo: impl ::wasm_bindgen::JsStringLike,
         edge_request_keep_alive_status: IncomingRequestCfPropertiesEdgeRequestKeepAliveStatus,
@@ -17542,7 +19478,7 @@ impl IncomingRequestCfProperties<JsValue> {
         tls_cipher: impl ::wasm_bindgen::JsStringLike,
         client_trust_score: f64,
         bot_management: &IncomingRequestCfPropertiesBotManagementBase,
-        tls_client_auth: &IncomingRequestCfPropertiesTLSClientAuthPlaceholder,
+        tls_client_auth: &IncomingRequestCfPropertiesTlsClientAuthPlaceholder,
     ) -> Self {
         Self::new_with_incoming_request_cf_properties_tls_client_auth_placeholder_typed(
             colo,
@@ -17556,50 +19492,24 @@ impl IncomingRequestCfProperties<JsValue> {
             tls_client_auth,
         )
     }
+    #[doc = " Start building a new [`IncomingRequestCfProperties`]."]
+    #[doc = ""]
+    #[doc = " ## Arguments"]
+    #[doc = ""]
     #[doc = " * `colo` - The three-letter [IATA](https://en.wikipedia.org/wiki/IATA_airport_code)"]
-    #[doc = " airport code of the data center that the request hit."]
-    #[doc = ""]
-    #[doc = " @example \"DFW\""]
+    #[doc = "   airport code of the data center that the request hit."]
     #[doc = " * `edge_request_keep_alive_status` - Represents the upstream's response to a"]
-    #[doc = " [TCP `keepalive` message](https://tldp.org/HOWTO/TCP-Keepalive-HOWTO/overview.html)"]
-    #[doc = " from cloudflare."]
-    #[doc = ""]
-    #[doc = " For workers with no upstream, this will always be `1`."]
-    #[doc = ""]
-    #[doc = " @example 3"]
+    #[doc = "   [TCP `keepalive` message](https://tldp.org/HOWTO/TCP-Keepalive-HOWTO/overview.html)"]
+    #[doc = "   from cloudflare."]
     #[doc = " * `http_protocol` - The HTTP Protocol the request used."]
-    #[doc = ""]
-    #[doc = " @example \"HTTP/2\""]
     #[doc = " * `request_priority` - The browser-requested prioritization information in the request object."]
-    #[doc = ""]
-    #[doc = " If no information was set, defaults to the empty string `\"\"`"]
-    #[doc = ""]
-    #[doc = " @example \"weight=192;exclusive=0;group=3;group-weight=127\""]
-    #[doc = " @default \"\""]
     #[doc = " * `tls_version` - The TLS version of the connection to Cloudflare."]
-    #[doc = " In requests served over plaintext (without TLS), this property is the empty string `\"\"`."]
-    #[doc = ""]
-    #[doc = " @example \"TLSv1.3\""]
+    #[doc = "   In requests served over plaintext (without TLS), this property is the empty string `\"\"`."]
     #[doc = " * `tls_cipher` - The cipher for the connection to Cloudflare."]
-    #[doc = " In requests served over plaintext (without TLS), this property is the empty string `\"\"`."]
-    #[doc = ""]
-    #[doc = " @example \"AEAD-AES128-GCM-SHA256\""]
+    #[doc = "   In requests served over plaintext (without TLS), this property is the empty string `\"\"`."]
     #[doc = " * `client_trust_score` - Duplicate of `botManagement.score`."]
-    #[doc = ""]
-    #[doc = " @deprecated"]
     #[doc = " * `bot_management` - Results of Cloudflare's Bot Management analysis"]
     #[doc = " * `tls_client_auth` - Information about the client certificate presented to Cloudflare."]
-    #[doc = ""]
-    #[doc = " This is populated when the incoming request is served over TLS using"]
-    #[doc = " either Cloudflare Access or API Shield (mTLS)"]
-    #[doc = " and the presented SSL certificate has a valid"]
-    #[doc = " [Certificate Serial Number](https://ldapwiki.com/wiki/Certificate%20Serial%20Number)"]
-    #[doc = " (i.e., not `null` or `\"\"`)."]
-    #[doc = ""]
-    #[doc = " Otherwise, a set of placeholder values are used."]
-    #[doc = ""]
-    #[doc = " The property `certPresented` will be set to `\"1\"` when"]
-    #[doc = " the object is populated (i.e. the above conditions were met)."]
     pub fn builder_with_incoming_request_cf_properties_tls_client_auth_placeholder(
         colo: impl ::wasm_bindgen::JsStringLike,
         edge_request_keep_alive_status: IncomingRequestCfPropertiesEdgeRequestKeepAliveStatus,
@@ -17609,7 +19519,7 @@ impl IncomingRequestCfProperties<JsValue> {
         tls_cipher: impl ::wasm_bindgen::JsStringLike,
         client_trust_score: f64,
         bot_management: &IncomingRequestCfPropertiesBotManagementBase,
-        tls_client_auth: &IncomingRequestCfPropertiesTLSClientAuthPlaceholder,
+        tls_client_auth: &IncomingRequestCfPropertiesTlsClientAuthPlaceholder,
     ) -> IncomingRequestCfPropertiesBuilder<JsValue> {
         Self::builder_with_incoming_request_cf_properties_tls_client_auth_placeholder_typed(
             colo,
@@ -17624,28 +19534,52 @@ impl IncomingRequestCfProperties<JsValue> {
         )
     }
 }
+#[doc = " Builds a new [`IncomingRequestCfProperties`]: set its optional fields, then [`build`](Self::build) it."]
 pub struct IncomingRequestCfPropertiesBuilder<HostMetadata> {
     inner: IncomingRequestCfProperties<HostMetadata>,
 }
 impl<HostMetadata: ::wasm_bindgen::convert::IntoWasmAbi>
     IncomingRequestCfPropertiesBuilder<HostMetadata>
 {
+    #[doc = " [ASN](https://www.iana.org/assignments/as-numbers/as-numbers.xhtml) of the incoming request."]
+    #[doc = ""]
+    #[doc = " ## Example"]
+    #[doc = ""]
+    #[doc = " `395747`"]
     pub fn asn(self, val: u32) -> Self {
         self.inner.set_asn(val);
         self
     }
+    #[doc = " The organization which owns the ASN of the incoming request."]
+    #[doc = ""]
+    #[doc = " ## Example"]
+    #[doc = ""]
+    #[doc = " `\"Google Cloud\"`"]
     pub fn as_organization(self, val: impl ::wasm_bindgen::JsStringLike) -> Self {
         self.inner.set_as_organization(val);
         self
     }
+    #[doc = " The original value of the `Accept-Encoding` header if Cloudflare modified it."]
+    #[doc = ""]
+    #[doc = " ## Example"]
+    #[doc = ""]
+    #[doc = " `\"gzip, deflate, br\"`"]
     pub fn client_accept_encoding(self, val: impl ::wasm_bindgen::JsStringLike) -> Self {
         self.inner.set_client_accept_encoding(val);
         self
     }
+    #[doc = " The number of milliseconds it took for the request to reach your worker."]
+    #[doc = ""]
+    #[doc = " ## Example"]
+    #[doc = ""]
+    #[doc = " `22`"]
     pub fn client_tcp_rtt(self, val: f64) -> Self {
         self.inner.set_client_tcp_rtt(val);
         self
     }
+    #[doc = " Metadata containing the [`HELLO`](https://www.rfc-editor.org/rfc/rfc5246#section-7.4.1.2) and [`FINISHED`](https://www.rfc-editor.org/rfc/rfc5246#section-7.4.9) messages from this request's TLS handshake."]
+    #[doc = ""]
+    #[doc = " If the incoming request was served over plaintext (without TLS) this field is undefined."]
     pub fn tls_exported_authenticator(
         self,
         val: &IncomingRequestCfPropertiesExportedAuthenticatorMetadata,
@@ -17653,61 +19587,134 @@ impl<HostMetadata: ::wasm_bindgen::convert::IntoWasmAbi>
         self.inner.set_tls_exported_authenticator(val);
         self
     }
+    #[doc = " Custom metadata set per-host in [Cloudflare for SaaS](https://developers.cloudflare.com/cloudflare-for-platforms/cloudflare-for-saas/)."]
+    #[doc = ""]
+    #[doc = " This field is only present if you have Cloudflare for SaaS enabled on your account"]
+    #[doc = " and you have followed the [required steps to enable it]((https://developers.cloudflare.com/cloudflare-for-platforms/cloudflare-for-saas/domain-support/custom-metadata/))."]
     pub fn host_metadata(self, val: HostMetadata) -> Self {
         self.inner.set_host_metadata(val);
         self
     }
+    #[doc = " The [ISO 3166-1 Alpha 2](https://www.iso.org/iso-3166-country-codes.html) country code the request originated from."]
+    #[doc = ""]
+    #[doc = " If your worker is [configured to accept TOR connections](https://support.cloudflare.com/hc/en-us/articles/203306930-Understanding-Cloudflare-Tor-support-and-Onion-Routing), this may also be `\"T1\"`, indicating a request that originated over TOR."]
+    #[doc = ""]
+    #[doc = " If Cloudflare is unable to determine where the request originated this property is omitted."]
+    #[doc = ""]
+    #[doc = " The country code `\"T1\"` is used for requests originating on TOR."]
+    #[doc = ""]
+    #[doc = " ## Example"]
+    #[doc = ""]
+    #[doc = " `\"GB\"`"]
     pub fn country(self, val: IncomingRequestCfPropertiesGeographicInformationCountry) -> Self {
         self.inner.set_country(val);
         self
     }
+    #[doc = " If present, this property indicates that the request originated in the EU"]
+    #[doc = ""]
+    #[doc = " ## Example"]
+    #[doc = ""]
+    #[doc = " `\"1\"`"]
     pub fn is_eu_country(
         self,
-        val: IncomingRequestCfPropertiesGeographicInformationIsEUCountry,
+        val: IncomingRequestCfPropertiesGeographicInformationIsEuCountry,
     ) -> Self {
         self.inner.set_is_eu_country(val);
         self
     }
+    #[doc = " If present, this property indicates that the request originated in the EU"]
+    #[doc = ""]
+    #[doc = " ## Example"]
+    #[doc = ""]
+    #[doc = " `\"1\"`"]
     pub fn is_eu_country_1(self) -> Self {
         self.inner.set_is_eu_country_1();
         self
     }
+    #[doc = " A two-letter code indicating the continent the request originated from."]
+    #[doc = ""]
+    #[doc = " ## Example"]
+    #[doc = ""]
+    #[doc = " `\"AN\"`"]
     pub fn continent(self, val: ContinentCode) -> Self {
         self.inner.set_continent(val);
         self
     }
+    #[doc = " The city the request originated from"]
+    #[doc = ""]
+    #[doc = " ## Example"]
+    #[doc = ""]
+    #[doc = " `\"Austin\"`"]
     pub fn city(self, val: impl ::wasm_bindgen::JsStringLike) -> Self {
         self.inner.set_city(val);
         self
     }
+    #[doc = " Postal code of the incoming request"]
+    #[doc = ""]
+    #[doc = " ## Example"]
+    #[doc = ""]
+    #[doc = " `\"78701\"`"]
     pub fn postal_code(self, val: impl ::wasm_bindgen::JsStringLike) -> Self {
         self.inner.set_postal_code(val);
         self
     }
+    #[doc = " Latitude of the incoming request"]
+    #[doc = ""]
+    #[doc = " ## Example"]
+    #[doc = ""]
+    #[doc = " `\"30.27130\"`"]
     pub fn latitude(self, val: impl ::wasm_bindgen::JsStringLike) -> Self {
         self.inner.set_latitude(val);
         self
     }
+    #[doc = " Longitude of the incoming request"]
+    #[doc = ""]
+    #[doc = " ## Example"]
+    #[doc = ""]
+    #[doc = " `\"-97.74260\"`"]
     pub fn longitude(self, val: impl ::wasm_bindgen::JsStringLike) -> Self {
         self.inner.set_longitude(val);
         self
     }
+    #[doc = " Timezone of the incoming request"]
+    #[doc = ""]
+    #[doc = " ## Example"]
+    #[doc = ""]
+    #[doc = " `\"America/Chicago\"`"]
     pub fn timezone(self, val: impl ::wasm_bindgen::JsStringLike) -> Self {
         self.inner.set_timezone(val);
         self
     }
+    #[doc = " If known, the ISO 3166-2 name for the first level region associated with"]
+    #[doc = " the IP address of the incoming request"]
+    #[doc = ""]
+    #[doc = " ## Example"]
+    #[doc = ""]
+    #[doc = " `\"Texas\"`"]
     pub fn region(self, val: impl ::wasm_bindgen::JsStringLike) -> Self {
         self.inner.set_region(val);
         self
     }
+    #[doc = " If known, the ISO 3166-2 code for the first-level region associated with"]
+    #[doc = " the IP address of the incoming request"]
+    #[doc = ""]
+    #[doc = " ## Example"]
+    #[doc = ""]
+    #[doc = " `\"TX\"`"]
     pub fn region_code(self, val: impl ::wasm_bindgen::JsStringLike) -> Self {
         self.inner.set_region_code(val);
         self
     }
+    #[doc = " Metro code (DMA) of the incoming request"]
+    #[doc = ""]
+    #[doc = " ## Example"]
+    #[doc = ""]
+    #[doc = " `\"635\"`"]
     pub fn metro_code(self, val: impl ::wasm_bindgen::JsStringLike) -> Self {
         self.inner.set_metro_code(val);
         self
     }
+    #[doc = " The [`IncomingRequestCfProperties`] built."]
     pub fn build(self) -> IncomingRequestCfProperties<HostMetadata> {
         self.inner
     }
@@ -17727,21 +19734,37 @@ extern "C" {
     pub type IncomingRequestCfPropertiesBase;
     #[doc = " [ASN](https://www.iana.org/assignments/as-numbers/as-numbers.xhtml) of the incoming request."]
     #[doc = ""]
-    #[doc = " @example 395747"]
+    #[doc = " ## Example"]
+    #[doc = ""]
+    #[doc = " `395747`"]
     #[wasm_bindgen(method, getter)]
     pub fn asn(this: &IncomingRequestCfPropertiesBase) -> Option<u32>;
+    #[doc = " [ASN](https://www.iana.org/assignments/as-numbers/as-numbers.xhtml) of the incoming request."]
+    #[doc = ""]
+    #[doc = " ## Example"]
+    #[doc = ""]
+    #[doc = " `395747`"]
     #[wasm_bindgen(method, setter)]
     pub fn set_asn(this: &IncomingRequestCfPropertiesBase, val: u32);
     #[doc = " The organization which owns the ASN of the incoming request."]
     #[doc = ""]
-    #[doc = " @example \"Google Cloud\""]
+    #[doc = " ## Example"]
+    #[doc = ""]
+    #[doc = " `\"Google Cloud\"`"]
     #[wasm_bindgen(method, getter, js_name = "asOrganization")]
     pub fn as_organization(this: &IncomingRequestCfPropertiesBase) -> Option<String>;
     #[doc = " The organization which owns the ASN of the incoming request."]
     #[doc = ""]
-    #[doc = " @example \"Google Cloud\""]
+    #[doc = " ## Example"]
+    #[doc = ""]
+    #[doc = " `\"Google Cloud\"`"]
     #[wasm_bindgen(method, getter, js_name = "asOrganization")]
     pub fn as_organization_js_string(this: &IncomingRequestCfPropertiesBase) -> Option<JsString>;
+    #[doc = " The organization which owns the ASN of the incoming request."]
+    #[doc = ""]
+    #[doc = " ## Example"]
+    #[doc = ""]
+    #[doc = " `\"Google Cloud\"`"]
     #[wasm_bindgen(method, setter, js_name = "asOrganization")]
     pub fn set_as_organization(
         this: &IncomingRequestCfPropertiesBase,
@@ -17749,16 +19772,25 @@ extern "C" {
     );
     #[doc = " The original value of the `Accept-Encoding` header if Cloudflare modified it."]
     #[doc = ""]
-    #[doc = " @example \"gzip, deflate, br\""]
+    #[doc = " ## Example"]
+    #[doc = ""]
+    #[doc = " `\"gzip, deflate, br\"`"]
     #[wasm_bindgen(method, getter, js_name = "clientAcceptEncoding")]
     pub fn client_accept_encoding(this: &IncomingRequestCfPropertiesBase) -> Option<String>;
     #[doc = " The original value of the `Accept-Encoding` header if Cloudflare modified it."]
     #[doc = ""]
-    #[doc = " @example \"gzip, deflate, br\""]
+    #[doc = " ## Example"]
+    #[doc = ""]
+    #[doc = " `\"gzip, deflate, br\"`"]
     #[wasm_bindgen(method, getter, js_name = "clientAcceptEncoding")]
     pub fn client_accept_encoding_js_string(
         this: &IncomingRequestCfPropertiesBase,
     ) -> Option<JsString>;
+    #[doc = " The original value of the `Accept-Encoding` header if Cloudflare modified it."]
+    #[doc = ""]
+    #[doc = " ## Example"]
+    #[doc = ""]
+    #[doc = " `\"gzip, deflate, br\"`"]
     #[wasm_bindgen(method, setter, js_name = "clientAcceptEncoding")]
     pub fn set_client_accept_encoding(
         this: &IncomingRequestCfPropertiesBase,
@@ -17766,23 +19798,40 @@ extern "C" {
     );
     #[doc = " The number of milliseconds it took for the request to reach your worker."]
     #[doc = ""]
-    #[doc = " @example 22"]
+    #[doc = " ## Example"]
+    #[doc = ""]
+    #[doc = " `22`"]
     #[wasm_bindgen(method, getter, js_name = "clientTcpRtt")]
     pub fn client_tcp_rtt(this: &IncomingRequestCfPropertiesBase) -> Option<f64>;
+    #[doc = " The number of milliseconds it took for the request to reach your worker."]
+    #[doc = ""]
+    #[doc = " ## Example"]
+    #[doc = ""]
+    #[doc = " `22`"]
     #[wasm_bindgen(method, setter, js_name = "clientTcpRtt")]
     pub fn set_client_tcp_rtt(this: &IncomingRequestCfPropertiesBase, val: f64);
     #[doc = " The three-letter [IATA](https://en.wikipedia.org/wiki/IATA_airport_code)"]
     #[doc = " airport code of the data center that the request hit."]
     #[doc = ""]
-    #[doc = " @example \"DFW\""]
+    #[doc = " ## Example"]
+    #[doc = ""]
+    #[doc = " `\"DFW\"`"]
     #[wasm_bindgen(method, getter)]
     pub fn colo(this: &IncomingRequestCfPropertiesBase) -> String;
     #[doc = " The three-letter [IATA](https://en.wikipedia.org/wiki/IATA_airport_code)"]
     #[doc = " airport code of the data center that the request hit."]
     #[doc = ""]
-    #[doc = " @example \"DFW\""]
+    #[doc = " ## Example"]
+    #[doc = ""]
+    #[doc = " `\"DFW\"`"]
     #[wasm_bindgen(method, getter, js_name = "colo")]
     pub fn colo_js_string(this: &IncomingRequestCfPropertiesBase) -> JsString;
+    #[doc = " The three-letter [IATA](https://en.wikipedia.org/wiki/IATA_airport_code)"]
+    #[doc = " airport code of the data center that the request hit."]
+    #[doc = ""]
+    #[doc = " ## Example"]
+    #[doc = ""]
+    #[doc = " `\"DFW\"`"]
     #[wasm_bindgen(method, setter)]
     pub fn set_colo(this: &IncomingRequestCfPropertiesBase, val: impl ::wasm_bindgen::JsStringLike);
     #[doc = " Represents the upstream's response to a"]
@@ -17791,11 +19840,22 @@ extern "C" {
     #[doc = ""]
     #[doc = " For workers with no upstream, this will always be `1`."]
     #[doc = ""]
-    #[doc = " @example 3"]
+    #[doc = " ## Example"]
+    #[doc = ""]
+    #[doc = " `3`"]
     #[wasm_bindgen(method, getter, js_name = "edgeRequestKeepAliveStatus")]
     pub fn edge_request_keep_alive_status(
         this: &IncomingRequestCfPropertiesBase,
     ) -> IncomingRequestCfPropertiesEdgeRequestKeepAliveStatus;
+    #[doc = " Represents the upstream's response to a"]
+    #[doc = " [TCP `keepalive` message](https://tldp.org/HOWTO/TCP-Keepalive-HOWTO/overview.html)"]
+    #[doc = " from cloudflare."]
+    #[doc = ""]
+    #[doc = " For workers with no upstream, this will always be `1`."]
+    #[doc = ""]
+    #[doc = " ## Example"]
+    #[doc = ""]
+    #[doc = " `3`"]
     #[wasm_bindgen(method, setter, js_name = "edgeRequestKeepAliveStatus")]
     pub fn set_edge_request_keep_alive_status(
         this: &IncomingRequestCfPropertiesBase,
@@ -17803,14 +19863,23 @@ extern "C" {
     );
     #[doc = " The HTTP Protocol the request used."]
     #[doc = ""]
-    #[doc = " @example \"HTTP/2\""]
+    #[doc = " ## Example"]
+    #[doc = ""]
+    #[doc = " `\"HTTP/2\"`"]
     #[wasm_bindgen(method, getter, js_name = "httpProtocol")]
     pub fn http_protocol(this: &IncomingRequestCfPropertiesBase) -> String;
     #[doc = " The HTTP Protocol the request used."]
     #[doc = ""]
-    #[doc = " @example \"HTTP/2\""]
+    #[doc = " ## Example"]
+    #[doc = ""]
+    #[doc = " `\"HTTP/2\"`"]
     #[wasm_bindgen(method, getter, js_name = "httpProtocol")]
     pub fn http_protocol_js_string(this: &IncomingRequestCfPropertiesBase) -> JsString;
+    #[doc = " The HTTP Protocol the request used."]
+    #[doc = ""]
+    #[doc = " ## Example"]
+    #[doc = ""]
+    #[doc = " `\"HTTP/2\"`"]
     #[wasm_bindgen(method, setter, js_name = "httpProtocol")]
     pub fn set_http_protocol(
         this: &IncomingRequestCfPropertiesBase,
@@ -17820,18 +19889,33 @@ extern "C" {
     #[doc = ""]
     #[doc = " If no information was set, defaults to the empty string `\"\"`"]
     #[doc = ""]
-    #[doc = " @example \"weight=192;exclusive=0;group=3;group-weight=127\""]
-    #[doc = " @default \"\""]
+    #[doc = " Defaults to `\"\"`."]
+    #[doc = ""]
+    #[doc = " ## Example"]
+    #[doc = ""]
+    #[doc = " `\"weight=192;exclusive=0;group=3;group-weight=127\"`"]
     #[wasm_bindgen(method, getter, js_name = "requestPriority")]
     pub fn request_priority(this: &IncomingRequestCfPropertiesBase) -> String;
     #[doc = " The browser-requested prioritization information in the request object."]
     #[doc = ""]
     #[doc = " If no information was set, defaults to the empty string `\"\"`"]
     #[doc = ""]
-    #[doc = " @example \"weight=192;exclusive=0;group=3;group-weight=127\""]
-    #[doc = " @default \"\""]
+    #[doc = " Defaults to `\"\"`."]
+    #[doc = ""]
+    #[doc = " ## Example"]
+    #[doc = ""]
+    #[doc = " `\"weight=192;exclusive=0;group=3;group-weight=127\"`"]
     #[wasm_bindgen(method, getter, js_name = "requestPriority")]
     pub fn request_priority_js_string(this: &IncomingRequestCfPropertiesBase) -> JsString;
+    #[doc = " The browser-requested prioritization information in the request object."]
+    #[doc = ""]
+    #[doc = " If no information was set, defaults to the empty string `\"\"`"]
+    #[doc = ""]
+    #[doc = " Defaults to `\"\"`."]
+    #[doc = ""]
+    #[doc = " ## Example"]
+    #[doc = ""]
+    #[doc = " `\"weight=192;exclusive=0;group=3;group-weight=127\"`"]
     #[wasm_bindgen(method, setter, js_name = "requestPriority")]
     pub fn set_request_priority(
         this: &IncomingRequestCfPropertiesBase,
@@ -17840,15 +19924,25 @@ extern "C" {
     #[doc = " The TLS version of the connection to Cloudflare."]
     #[doc = " In requests served over plaintext (without TLS), this property is the empty string `\"\"`."]
     #[doc = ""]
-    #[doc = " @example \"TLSv1.3\""]
+    #[doc = " ## Example"]
+    #[doc = ""]
+    #[doc = " `\"TLSv1.3\"`"]
     #[wasm_bindgen(method, getter, js_name = "tlsVersion")]
     pub fn tls_version(this: &IncomingRequestCfPropertiesBase) -> String;
     #[doc = " The TLS version of the connection to Cloudflare."]
     #[doc = " In requests served over plaintext (without TLS), this property is the empty string `\"\"`."]
     #[doc = ""]
-    #[doc = " @example \"TLSv1.3\""]
+    #[doc = " ## Example"]
+    #[doc = ""]
+    #[doc = " `\"TLSv1.3\"`"]
     #[wasm_bindgen(method, getter, js_name = "tlsVersion")]
     pub fn tls_version_js_string(this: &IncomingRequestCfPropertiesBase) -> JsString;
+    #[doc = " The TLS version of the connection to Cloudflare."]
+    #[doc = " In requests served over plaintext (without TLS), this property is the empty string `\"\"`."]
+    #[doc = ""]
+    #[doc = " ## Example"]
+    #[doc = ""]
+    #[doc = " `\"TLSv1.3\"`"]
     #[wasm_bindgen(method, setter, js_name = "tlsVersion")]
     pub fn set_tls_version(
         this: &IncomingRequestCfPropertiesBase,
@@ -17857,15 +19951,25 @@ extern "C" {
     #[doc = " The cipher for the connection to Cloudflare."]
     #[doc = " In requests served over plaintext (without TLS), this property is the empty string `\"\"`."]
     #[doc = ""]
-    #[doc = " @example \"AEAD-AES128-GCM-SHA256\""]
+    #[doc = " ## Example"]
+    #[doc = ""]
+    #[doc = " `\"AEAD-AES128-GCM-SHA256\"`"]
     #[wasm_bindgen(method, getter, js_name = "tlsCipher")]
     pub fn tls_cipher(this: &IncomingRequestCfPropertiesBase) -> String;
     #[doc = " The cipher for the connection to Cloudflare."]
     #[doc = " In requests served over plaintext (without TLS), this property is the empty string `\"\"`."]
     #[doc = ""]
-    #[doc = " @example \"AEAD-AES128-GCM-SHA256\""]
+    #[doc = " ## Example"]
+    #[doc = ""]
+    #[doc = " `\"AEAD-AES128-GCM-SHA256\"`"]
     #[wasm_bindgen(method, getter, js_name = "tlsCipher")]
     pub fn tls_cipher_js_string(this: &IncomingRequestCfPropertiesBase) -> JsString;
+    #[doc = " The cipher for the connection to Cloudflare."]
+    #[doc = " In requests served over plaintext (without TLS), this property is the empty string `\"\"`."]
+    #[doc = ""]
+    #[doc = " ## Example"]
+    #[doc = ""]
+    #[doc = " `\"AEAD-AES128-GCM-SHA256\"`"]
     #[wasm_bindgen(method, setter, js_name = "tlsCipher")]
     pub fn set_tls_cipher(
         this: &IncomingRequestCfPropertiesBase,
@@ -17878,6 +19982,9 @@ extern "C" {
     pub fn tls_exported_authenticator(
         this: &IncomingRequestCfPropertiesBase,
     ) -> Option<IncomingRequestCfPropertiesExportedAuthenticatorMetadata>;
+    #[doc = " Metadata containing the [`HELLO`](https://www.rfc-editor.org/rfc/rfc5246#section-7.4.1.2) and [`FINISHED`](https://www.rfc-editor.org/rfc/rfc5246#section-7.4.9) messages from this request's TLS handshake."]
+    #[doc = ""]
+    #[doc = " If the incoming request was served over plaintext (without TLS) this field is undefined."]
     #[wasm_bindgen(method, setter, js_name = "tlsExportedAuthenticator")]
     pub fn set_tls_exported_authenticator(
         this: &IncomingRequestCfPropertiesBase,
@@ -17885,34 +19992,21 @@ extern "C" {
     );
 }
 impl IncomingRequestCfPropertiesBase {
+    #[doc = " Construct a new [`IncomingRequestCfPropertiesBase`]."]
+    #[doc = ""]
+    #[doc = " ## Arguments"]
+    #[doc = ""]
     #[doc = " * `colo` - The three-letter [IATA](https://en.wikipedia.org/wiki/IATA_airport_code)"]
-    #[doc = " airport code of the data center that the request hit."]
-    #[doc = ""]
-    #[doc = " @example \"DFW\""]
+    #[doc = "   airport code of the data center that the request hit."]
     #[doc = " * `edge_request_keep_alive_status` - Represents the upstream's response to a"]
-    #[doc = " [TCP `keepalive` message](https://tldp.org/HOWTO/TCP-Keepalive-HOWTO/overview.html)"]
-    #[doc = " from cloudflare."]
-    #[doc = ""]
-    #[doc = " For workers with no upstream, this will always be `1`."]
-    #[doc = ""]
-    #[doc = " @example 3"]
+    #[doc = "   [TCP `keepalive` message](https://tldp.org/HOWTO/TCP-Keepalive-HOWTO/overview.html)"]
+    #[doc = "   from cloudflare."]
     #[doc = " * `http_protocol` - The HTTP Protocol the request used."]
-    #[doc = ""]
-    #[doc = " @example \"HTTP/2\""]
     #[doc = " * `request_priority` - The browser-requested prioritization information in the request object."]
-    #[doc = ""]
-    #[doc = " If no information was set, defaults to the empty string `\"\"`"]
-    #[doc = ""]
-    #[doc = " @example \"weight=192;exclusive=0;group=3;group-weight=127\""]
-    #[doc = " @default \"\""]
     #[doc = " * `tls_version` - The TLS version of the connection to Cloudflare."]
-    #[doc = " In requests served over plaintext (without TLS), this property is the empty string `\"\"`."]
-    #[doc = ""]
-    #[doc = " @example \"TLSv1.3\""]
+    #[doc = "   In requests served over plaintext (without TLS), this property is the empty string `\"\"`."]
     #[doc = " * `tls_cipher` - The cipher for the connection to Cloudflare."]
-    #[doc = " In requests served over plaintext (without TLS), this property is the empty string `\"\"`."]
-    #[doc = ""]
-    #[doc = " @example \"AEAD-AES128-GCM-SHA256\""]
+    #[doc = "   In requests served over plaintext (without TLS), this property is the empty string `\"\"`."]
     pub fn new(
         colo: impl ::wasm_bindgen::JsStringLike,
         edge_request_keep_alive_status: IncomingRequestCfPropertiesEdgeRequestKeepAliveStatus,
@@ -17931,34 +20025,21 @@ impl IncomingRequestCfPropertiesBase {
         )
         .build()
     }
+    #[doc = " Start building a new [`IncomingRequestCfPropertiesBase`]."]
+    #[doc = ""]
+    #[doc = " ## Arguments"]
+    #[doc = ""]
     #[doc = " * `colo` - The three-letter [IATA](https://en.wikipedia.org/wiki/IATA_airport_code)"]
-    #[doc = " airport code of the data center that the request hit."]
-    #[doc = ""]
-    #[doc = " @example \"DFW\""]
+    #[doc = "   airport code of the data center that the request hit."]
     #[doc = " * `edge_request_keep_alive_status` - Represents the upstream's response to a"]
-    #[doc = " [TCP `keepalive` message](https://tldp.org/HOWTO/TCP-Keepalive-HOWTO/overview.html)"]
-    #[doc = " from cloudflare."]
-    #[doc = ""]
-    #[doc = " For workers with no upstream, this will always be `1`."]
-    #[doc = ""]
-    #[doc = " @example 3"]
+    #[doc = "   [TCP `keepalive` message](https://tldp.org/HOWTO/TCP-Keepalive-HOWTO/overview.html)"]
+    #[doc = "   from cloudflare."]
     #[doc = " * `http_protocol` - The HTTP Protocol the request used."]
-    #[doc = ""]
-    #[doc = " @example \"HTTP/2\""]
     #[doc = " * `request_priority` - The browser-requested prioritization information in the request object."]
-    #[doc = ""]
-    #[doc = " If no information was set, defaults to the empty string `\"\"`"]
-    #[doc = ""]
-    #[doc = " @example \"weight=192;exclusive=0;group=3;group-weight=127\""]
-    #[doc = " @default \"\""]
     #[doc = " * `tls_version` - The TLS version of the connection to Cloudflare."]
-    #[doc = " In requests served over plaintext (without TLS), this property is the empty string `\"\"`."]
-    #[doc = ""]
-    #[doc = " @example \"TLSv1.3\""]
+    #[doc = "   In requests served over plaintext (without TLS), this property is the empty string `\"\"`."]
     #[doc = " * `tls_cipher` - The cipher for the connection to Cloudflare."]
-    #[doc = " In requests served over plaintext (without TLS), this property is the empty string `\"\"`."]
-    #[doc = ""]
-    #[doc = " @example \"AEAD-AES128-GCM-SHA256\""]
+    #[doc = "   In requests served over plaintext (without TLS), this property is the empty string `\"\"`."]
     pub fn builder(
         colo: impl ::wasm_bindgen::JsStringLike,
         edge_request_keep_alive_status: IncomingRequestCfPropertiesEdgeRequestKeepAliveStatus,
@@ -17977,26 +20058,50 @@ impl IncomingRequestCfPropertiesBase {
         IncomingRequestCfPropertiesBaseBuilder { inner }
     }
 }
+#[doc = " Builds a new [`IncomingRequestCfPropertiesBase`]: set its optional fields, then [`build`](Self::build) it."]
 pub struct IncomingRequestCfPropertiesBaseBuilder {
     inner: IncomingRequestCfPropertiesBase,
 }
 impl IncomingRequestCfPropertiesBaseBuilder {
+    #[doc = " [ASN](https://www.iana.org/assignments/as-numbers/as-numbers.xhtml) of the incoming request."]
+    #[doc = ""]
+    #[doc = " ## Example"]
+    #[doc = ""]
+    #[doc = " `395747`"]
     pub fn asn(self, val: u32) -> Self {
         self.inner.set_asn(val);
         self
     }
+    #[doc = " The organization which owns the ASN of the incoming request."]
+    #[doc = ""]
+    #[doc = " ## Example"]
+    #[doc = ""]
+    #[doc = " `\"Google Cloud\"`"]
     pub fn as_organization(self, val: impl ::wasm_bindgen::JsStringLike) -> Self {
         self.inner.set_as_organization(val);
         self
     }
+    #[doc = " The original value of the `Accept-Encoding` header if Cloudflare modified it."]
+    #[doc = ""]
+    #[doc = " ## Example"]
+    #[doc = ""]
+    #[doc = " `\"gzip, deflate, br\"`"]
     pub fn client_accept_encoding(self, val: impl ::wasm_bindgen::JsStringLike) -> Self {
         self.inner.set_client_accept_encoding(val);
         self
     }
+    #[doc = " The number of milliseconds it took for the request to reach your worker."]
+    #[doc = ""]
+    #[doc = " ## Example"]
+    #[doc = ""]
+    #[doc = " `22`"]
     pub fn client_tcp_rtt(self, val: f64) -> Self {
         self.inner.set_client_tcp_rtt(val);
         self
     }
+    #[doc = " Metadata containing the [`HELLO`](https://www.rfc-editor.org/rfc/rfc5246#section-7.4.1.2) and [`FINISHED`](https://www.rfc-editor.org/rfc/rfc5246#section-7.4.9) messages from this request's TLS handshake."]
+    #[doc = ""]
+    #[doc = " If the incoming request was served over plaintext (without TLS) this field is undefined."]
     pub fn tls_exported_authenticator(
         self,
         val: &IncomingRequestCfPropertiesExportedAuthenticatorMetadata,
@@ -18004,6 +20109,7 @@ impl IncomingRequestCfPropertiesBaseBuilder {
         self.inner.set_tls_exported_authenticator(val);
         self
     }
+    #[doc = " The [`IncomingRequestCfPropertiesBase`] built."]
     pub fn build(self) -> IncomingRequestCfPropertiesBase {
         self.inner
     }
@@ -18021,31 +20127,45 @@ extern "C" {
     #[doc = " Cloudflare’s [level of certainty](https://developers.cloudflare.com/bots/concepts/bot-score/) that a request comes from a bot,"]
     #[doc = " represented as an integer percentage between `1` (almost certainly a bot) and `99` (almost certainly human)."]
     #[doc = ""]
-    #[doc = " @example 54"]
+    #[doc = " ## Example"]
+    #[doc = ""]
+    #[doc = " `54`"]
     #[wasm_bindgen(method, getter)]
     pub fn score(this: &IncomingRequestCfPropertiesBotManagementBase) -> u32;
+    #[doc = " Cloudflare’s [level of certainty](https://developers.cloudflare.com/bots/concepts/bot-score/) that a request comes from a bot,"]
+    #[doc = " represented as an integer percentage between `1` (almost certainly a bot) and `99` (almost certainly human)."]
+    #[doc = ""]
+    #[doc = " ## Example"]
+    #[doc = ""]
+    #[doc = " `54`"]
     #[wasm_bindgen(method, setter)]
     pub fn set_score(this: &IncomingRequestCfPropertiesBotManagementBase, val: u32);
     #[doc = " A boolean value that is true if the request comes from a good bot, like Google or Bing."]
     #[doc = " Most customers choose to allow this traffic. For more details, see [Traffic from known bots](https://developers.cloudflare.com/firewall/known-issues-and-faq/#how-does-firewall-rules-handle-traffic-from-known-bots)."]
     #[wasm_bindgen(method, getter, js_name = "verifiedBot")]
     pub fn verified_bot(this: &IncomingRequestCfPropertiesBotManagementBase) -> bool;
+    #[doc = " A boolean value that is true if the request comes from a good bot, like Google or Bing."]
+    #[doc = " Most customers choose to allow this traffic. For more details, see [Traffic from known bots](https://developers.cloudflare.com/firewall/known-issues-and-faq/#how-does-firewall-rules-handle-traffic-from-known-bots)."]
     #[wasm_bindgen(method, setter, js_name = "verifiedBot")]
     pub fn set_verified_bot(this: &IncomingRequestCfPropertiesBotManagementBase, val: bool);
     #[doc = " A boolean value that is true if the request originates from a"]
     #[doc = " Cloudflare-verified proxy service."]
     #[wasm_bindgen(method, getter, js_name = "corporateProxy")]
     pub fn corporate_proxy(this: &IncomingRequestCfPropertiesBotManagementBase) -> bool;
+    #[doc = " A boolean value that is true if the request originates from a"]
+    #[doc = " Cloudflare-verified proxy service."]
     #[wasm_bindgen(method, setter, js_name = "corporateProxy")]
     pub fn set_corporate_proxy(this: &IncomingRequestCfPropertiesBotManagementBase, val: bool);
     #[doc = " A boolean value that's true if the request matches [file extensions](https://developers.cloudflare.com/bots/reference/static-resources/) for many types of static resources."]
     #[wasm_bindgen(method, getter, js_name = "staticResource")]
     pub fn static_resource(this: &IncomingRequestCfPropertiesBotManagementBase) -> bool;
+    #[doc = " A boolean value that's true if the request matches [file extensions](https://developers.cloudflare.com/bots/reference/static-resources/) for many types of static resources."]
     #[wasm_bindgen(method, setter, js_name = "staticResource")]
     pub fn set_static_resource(this: &IncomingRequestCfPropertiesBotManagementBase, val: bool);
     #[doc = " List of IDs that correlate to the Bot Management heuristic detections made on a request (you can have multiple heuristic detections on the same request)."]
     #[wasm_bindgen(method, getter, js_name = "detectionIds")]
     pub fn detection_ids(this: &IncomingRequestCfPropertiesBotManagementBase) -> Vec<u32>;
+    #[doc = " List of IDs that correlate to the Bot Management heuristic detections made on a request (you can have multiple heuristic detections on the same request)."]
     #[wasm_bindgen(method, setter, js_name = "detectionIds")]
     pub fn set_detection_ids(
         this: &IncomingRequestCfPropertiesBotManagementBase,
@@ -18053,14 +20173,16 @@ extern "C" {
     );
 }
 impl IncomingRequestCfPropertiesBotManagementBase {
-    #[doc = " * `score` - Cloudflare’s [level of certainty](https://developers.cloudflare.com/bots/concepts/bot-score/) that a request comes from a bot,"]
-    #[doc = " represented as an integer percentage between `1` (almost certainly a bot) and `99` (almost certainly human)."]
+    #[doc = " Construct a new [`IncomingRequestCfPropertiesBotManagementBase`]."]
     #[doc = ""]
-    #[doc = " @example 54"]
+    #[doc = " ## Arguments"]
+    #[doc = ""]
+    #[doc = " * `score` - Cloudflare’s [level of certainty](https://developers.cloudflare.com/bots/concepts/bot-score/) that a request comes from a bot,"]
+    #[doc = "   represented as an integer percentage between `1` (almost certainly a bot) and `99` (almost certainly human)."]
     #[doc = " * `verified_bot` - A boolean value that is true if the request comes from a good bot, like Google or Bing."]
-    #[doc = " Most customers choose to allow this traffic. For more details, see [Traffic from known bots](https://developers.cloudflare.com/firewall/known-issues-and-faq/#how-does-firewall-rules-handle-traffic-from-known-bots)."]
+    #[doc = "   Most customers choose to allow this traffic. For more details, see [Traffic from known bots](https://developers.cloudflare.com/firewall/known-issues-and-faq/#how-does-firewall-rules-handle-traffic-from-known-bots)."]
     #[doc = " * `corporate_proxy` - A boolean value that is true if the request originates from a"]
-    #[doc = " Cloudflare-verified proxy service."]
+    #[doc = "   Cloudflare-verified proxy service."]
     #[doc = " * `static_resource` - A boolean value that's true if the request matches [file extensions](https://developers.cloudflare.com/bots/reference/static-resources/) for many types of static resources."]
     #[doc = " * `detection_ids` - List of IDs that correlate to the Bot Management heuristic detections made on a request (you can have multiple heuristic detections on the same request)."]
     pub fn new(
@@ -18090,24 +20212,31 @@ extern "C" {
     pub fn bot_management(
         this: &IncomingRequestCfPropertiesBotManagement,
     ) -> IncomingRequestCfPropertiesBotManagementBase;
+    #[doc = " Results of Cloudflare's Bot Management analysis"]
     #[wasm_bindgen(method, setter, js_name = "botManagement")]
     pub fn set_bot_management(
         this: &IncomingRequestCfPropertiesBotManagement,
         val: &IncomingRequestCfPropertiesBotManagementBase,
     );
     #[doc = " Duplicate of `botManagement.score`."]
-    #[doc = ""]
-    #[doc = " @deprecated"]
+    #[allow(deprecated)]
+    #[deprecated]
     #[wasm_bindgen(method, getter, js_name = "clientTrustScore")]
     pub fn client_trust_score(this: &IncomingRequestCfPropertiesBotManagement) -> f64;
+    #[doc = " Duplicate of `botManagement.score`."]
+    #[allow(deprecated)]
+    #[deprecated]
     #[wasm_bindgen(method, setter, js_name = "clientTrustScore")]
     pub fn set_client_trust_score(this: &IncomingRequestCfPropertiesBotManagement, val: f64);
 }
 impl IncomingRequestCfPropertiesBotManagement {
+    #[doc = " Construct a new [`IncomingRequestCfPropertiesBotManagement`]."]
+    #[doc = ""]
+    #[doc = " ## Arguments"]
+    #[doc = ""]
     #[doc = " * `bot_management` - Results of Cloudflare's Bot Management analysis"]
     #[doc = " * `client_trust_score` - Duplicate of `botManagement.score`."]
-    #[doc = ""]
-    #[doc = " @deprecated"]
+    #[allow(deprecated)]
     pub fn new(
         bot_management: &IncomingRequestCfPropertiesBotManagementBase,
         client_trust_score: f64,
@@ -18129,6 +20258,7 @@ extern "C" {
     pub fn bot_management(
         this: &IncomingRequestCfPropertiesBotManagementEnterprise,
     ) -> IncomingRequestCfPropertiesBotManagementBase;
+    #[doc = " Results of Cloudflare's Bot Management analysis"]
     #[wasm_bindgen(method, setter, js_name = "botManagement")]
     pub fn set_bot_management(
         this: &IncomingRequestCfPropertiesBotManagementEnterprise,
@@ -18136,10 +20266,13 @@ extern "C" {
     );
 }
 impl IncomingRequestCfPropertiesBotManagementEnterprise {
-    #[doc = " * `client_trust_score` - Duplicate of `botManagement.score`."]
+    #[doc = " Construct a new [`IncomingRequestCfPropertiesBotManagementEnterprise`]."]
     #[doc = ""]
-    #[doc = " @deprecated"]
+    #[doc = " ## Arguments"]
+    #[doc = ""]
+    #[doc = " * `client_trust_score` - Duplicate of `botManagement.score`."]
     #[doc = " * `bot_management` - Results of Cloudflare's Bot Management analysis"]
+    #[allow(deprecated)]
     pub fn new(
         client_trust_score: f64,
         bot_management: &IncomingRequestCfPropertiesBotManagementBase,
@@ -18166,6 +20299,10 @@ extern "C" {
     ) -> Option<HostMetadata>
     where
         Option<HostMetadata>: ::wasm_bindgen::convert::FromWasmAbi;
+    #[doc = " Custom metadata set per-host in [Cloudflare for SaaS](https://developers.cloudflare.com/cloudflare-for-platforms/cloudflare-for-saas/)."]
+    #[doc = ""]
+    #[doc = " This field is only present if you have Cloudflare for SaaS enabled on your account"]
+    #[doc = " and you have followed the [required steps to enable it]((https://developers.cloudflare.com/cloudflare-for-platforms/cloudflare-for-saas/domain-support/custom-metadata/))."]
     #[wasm_bindgen(method, setter, js_name = "hostMetadata")]
     pub fn set_host_metadata<HostMetadata>(
         this: &IncomingRequestCfPropertiesCloudflareForSaaSEnterprise<HostMetadata>,
@@ -18176,9 +20313,11 @@ extern "C" {
 impl<HostMetadata: ::wasm_bindgen::convert::IntoWasmAbi>
     IncomingRequestCfPropertiesCloudflareForSaaSEnterprise<HostMetadata>
 {
+    #[doc = " Construct a new [`IncomingRequestCfPropertiesCloudflareForSaaSEnterprise`]."]
     pub fn new_typed() -> IncomingRequestCfPropertiesCloudflareForSaaSEnterprise<HostMetadata> {
         Self::builder_typed().build()
     }
+    #[doc = " Start building a new [`IncomingRequestCfPropertiesCloudflareForSaaSEnterprise`]."]
     pub fn builder_typed(
     ) -> IncomingRequestCfPropertiesCloudflareForSaaSEnterpriseBuilder<HostMetadata> {
         IncomingRequestCfPropertiesCloudflareForSaaSEnterpriseBuilder {
@@ -18187,9 +20326,11 @@ impl<HostMetadata: ::wasm_bindgen::convert::IntoWasmAbi>
     }
 }
 impl IncomingRequestCfPropertiesCloudflareForSaaSEnterprise<JsValue> {
+    #[doc = " Construct a new [`IncomingRequestCfPropertiesCloudflareForSaaSEnterprise`]."]
     pub fn new() -> Self {
         Self::new_typed()
     }
+    #[doc = " Start building a new [`IncomingRequestCfPropertiesCloudflareForSaaSEnterprise`]."]
     pub fn builder() -> IncomingRequestCfPropertiesCloudflareForSaaSEnterpriseBuilder<JsValue> {
         Self::builder_typed()
     }
@@ -18201,16 +20342,22 @@ impl<HostMetadata: ::wasm_bindgen::convert::IntoWasmAbi> Default
         Self::new_typed()
     }
 }
+#[doc = " Builds a new [`IncomingRequestCfPropertiesCloudflareForSaaSEnterprise`]: set its optional fields, then [`build`](Self::build) it."]
 pub struct IncomingRequestCfPropertiesCloudflareForSaaSEnterpriseBuilder<HostMetadata> {
     inner: IncomingRequestCfPropertiesCloudflareForSaaSEnterprise<HostMetadata>,
 }
 impl<HostMetadata: ::wasm_bindgen::convert::IntoWasmAbi>
     IncomingRequestCfPropertiesCloudflareForSaaSEnterpriseBuilder<HostMetadata>
 {
+    #[doc = " Custom metadata set per-host in [Cloudflare for SaaS](https://developers.cloudflare.com/cloudflare-for-platforms/cloudflare-for-saas/)."]
+    #[doc = ""]
+    #[doc = " This field is only present if you have Cloudflare for SaaS enabled on your account"]
+    #[doc = " and you have followed the [required steps to enable it]((https://developers.cloudflare.com/cloudflare-for-platforms/cloudflare-for-saas/domain-support/custom-metadata/))."]
     pub fn host_metadata(self, val: HostMetadata) -> Self {
         self.inner.set_host_metadata(val);
         self
     }
+    #[doc = " The [`IncomingRequestCfPropertiesCloudflareForSaaSEnterprise`] built."]
     pub fn build(self) -> IncomingRequestCfPropertiesCloudflareForSaaSEnterprise<HostMetadata> {
         self.inner
     }
@@ -18244,24 +20391,7 @@ extern "C" {
     pub fn tls_client_auth(
         this: &IncomingRequestCfPropertiesCloudflareAccessOrApiShield,
     ) -> IncomingRequestCfPropertiesCloudflareAccessOrApiShieldTlsClientAuth;
-    #[wasm_bindgen(method, setter, js_name = "tlsClientAuth")]
-    pub fn set_tls_client_auth(
-        this: &IncomingRequestCfPropertiesCloudflareAccessOrApiShield,
-        val: &IncomingRequestCfPropertiesCloudflareAccessOrApiShieldTlsClientAuth,
-    );
-    #[wasm_bindgen(method, setter, js_name = "tlsClientAuth")]
-    pub fn set_tls_client_auth_with_incoming_request_cf_properties_tls_client_auth(
-        this: &IncomingRequestCfPropertiesCloudflareAccessOrApiShield,
-        val: &IncomingRequestCfPropertiesTLSClientAuth,
-    );
-    #[wasm_bindgen(method, setter, js_name = "tlsClientAuth")]
-    pub fn set_tls_client_auth_with_incoming_request_cf_properties_tls_client_auth_placeholder(
-        this: &IncomingRequestCfPropertiesCloudflareAccessOrApiShield,
-        val: &IncomingRequestCfPropertiesTLSClientAuthPlaceholder,
-    );
-}
-impl IncomingRequestCfPropertiesCloudflareAccessOrApiShield {
-    #[doc = " * `tls_client_auth` - Information about the client certificate presented to Cloudflare."]
+    #[doc = " Information about the client certificate presented to Cloudflare."]
     #[doc = ""]
     #[doc = " This is populated when the incoming request is served over TLS using"]
     #[doc = " either Cloudflare Access or API Shield (mTLS)"]
@@ -18273,6 +20403,52 @@ impl IncomingRequestCfPropertiesCloudflareAccessOrApiShield {
     #[doc = ""]
     #[doc = " The property `certPresented` will be set to `\"1\"` when"]
     #[doc = " the object is populated (i.e. the above conditions were met)."]
+    #[wasm_bindgen(method, setter, js_name = "tlsClientAuth")]
+    pub fn set_tls_client_auth(
+        this: &IncomingRequestCfPropertiesCloudflareAccessOrApiShield,
+        val: &IncomingRequestCfPropertiesCloudflareAccessOrApiShieldTlsClientAuth,
+    );
+    #[doc = " Information about the client certificate presented to Cloudflare."]
+    #[doc = ""]
+    #[doc = " This is populated when the incoming request is served over TLS using"]
+    #[doc = " either Cloudflare Access or API Shield (mTLS)"]
+    #[doc = " and the presented SSL certificate has a valid"]
+    #[doc = " [Certificate Serial Number](https://ldapwiki.com/wiki/Certificate%20Serial%20Number)"]
+    #[doc = " (i.e., not `null` or `\"\"`)."]
+    #[doc = ""]
+    #[doc = " Otherwise, a set of placeholder values are used."]
+    #[doc = ""]
+    #[doc = " The property `certPresented` will be set to `\"1\"` when"]
+    #[doc = " the object is populated (i.e. the above conditions were met)."]
+    #[wasm_bindgen(method, setter, js_name = "tlsClientAuth")]
+    pub fn set_tls_client_auth_with_incoming_request_cf_properties_tls_client_auth(
+        this: &IncomingRequestCfPropertiesCloudflareAccessOrApiShield,
+        val: &IncomingRequestCfPropertiesTlsClientAuth,
+    );
+    #[doc = " Information about the client certificate presented to Cloudflare."]
+    #[doc = ""]
+    #[doc = " This is populated when the incoming request is served over TLS using"]
+    #[doc = " either Cloudflare Access or API Shield (mTLS)"]
+    #[doc = " and the presented SSL certificate has a valid"]
+    #[doc = " [Certificate Serial Number](https://ldapwiki.com/wiki/Certificate%20Serial%20Number)"]
+    #[doc = " (i.e., not `null` or `\"\"`)."]
+    #[doc = ""]
+    #[doc = " Otherwise, a set of placeholder values are used."]
+    #[doc = ""]
+    #[doc = " The property `certPresented` will be set to `\"1\"` when"]
+    #[doc = " the object is populated (i.e. the above conditions were met)."]
+    #[wasm_bindgen(method, setter, js_name = "tlsClientAuth")]
+    pub fn set_tls_client_auth_with_incoming_request_cf_properties_tls_client_auth_placeholder(
+        this: &IncomingRequestCfPropertiesCloudflareAccessOrApiShield,
+        val: &IncomingRequestCfPropertiesTlsClientAuthPlaceholder,
+    );
+}
+impl IncomingRequestCfPropertiesCloudflareAccessOrApiShield {
+    #[doc = " Construct a new [`IncomingRequestCfPropertiesCloudflareAccessOrApiShield`]."]
+    #[doc = ""]
+    #[doc = " ## Arguments"]
+    #[doc = ""]
+    #[doc = " * `tls_client_auth` - Information about the client certificate presented to Cloudflare."]
     pub fn new(
         tls_client_auth: &IncomingRequestCfPropertiesCloudflareAccessOrApiShieldTlsClientAuth,
     ) -> IncomingRequestCfPropertiesCloudflareAccessOrApiShield {
@@ -18281,20 +20457,13 @@ impl IncomingRequestCfPropertiesCloudflareAccessOrApiShield {
         inner.set_tls_client_auth(tls_client_auth);
         inner
     }
+    #[doc = " Construct a new [`IncomingRequestCfPropertiesCloudflareAccessOrApiShield`]."]
+    #[doc = ""]
+    #[doc = " ## Arguments"]
+    #[doc = ""]
     #[doc = " * `tls_client_auth` - Information about the client certificate presented to Cloudflare."]
-    #[doc = ""]
-    #[doc = " This is populated when the incoming request is served over TLS using"]
-    #[doc = " either Cloudflare Access or API Shield (mTLS)"]
-    #[doc = " and the presented SSL certificate has a valid"]
-    #[doc = " [Certificate Serial Number](https://ldapwiki.com/wiki/Certificate%20Serial%20Number)"]
-    #[doc = " (i.e., not `null` or `\"\"`)."]
-    #[doc = ""]
-    #[doc = " Otherwise, a set of placeholder values are used."]
-    #[doc = ""]
-    #[doc = " The property `certPresented` will be set to `\"1\"` when"]
-    #[doc = " the object is populated (i.e. the above conditions were met)."]
     pub fn new_with_incoming_request_cf_properties_tls_client_auth(
-        tls_client_auth: &IncomingRequestCfPropertiesTLSClientAuth,
+        tls_client_auth: &IncomingRequestCfPropertiesTlsClientAuth,
     ) -> IncomingRequestCfPropertiesCloudflareAccessOrApiShield {
         let inner: IncomingRequestCfPropertiesCloudflareAccessOrApiShield =
             JsCast::unchecked_into(js_sys::Object::new());
@@ -18303,20 +20472,13 @@ impl IncomingRequestCfPropertiesCloudflareAccessOrApiShield {
         );
         inner
     }
+    #[doc = " Construct a new [`IncomingRequestCfPropertiesCloudflareAccessOrApiShield`]."]
+    #[doc = ""]
+    #[doc = " ## Arguments"]
+    #[doc = ""]
     #[doc = " * `tls_client_auth` - Information about the client certificate presented to Cloudflare."]
-    #[doc = ""]
-    #[doc = " This is populated when the incoming request is served over TLS using"]
-    #[doc = " either Cloudflare Access or API Shield (mTLS)"]
-    #[doc = " and the presented SSL certificate has a valid"]
-    #[doc = " [Certificate Serial Number](https://ldapwiki.com/wiki/Certificate%20Serial%20Number)"]
-    #[doc = " (i.e., not `null` or `\"\"`)."]
-    #[doc = ""]
-    #[doc = " Otherwise, a set of placeholder values are used."]
-    #[doc = ""]
-    #[doc = " The property `certPresented` will be set to `\"1\"` when"]
-    #[doc = " the object is populated (i.e. the above conditions were met)."]
     pub fn new_with_incoming_request_cf_properties_tls_client_auth_placeholder(
-        tls_client_auth: &IncomingRequestCfPropertiesTLSClientAuthPlaceholder,
+        tls_client_auth: &IncomingRequestCfPropertiesTlsClientAuthPlaceholder,
     ) -> IncomingRequestCfPropertiesCloudflareAccessOrApiShield {
         let inner: IncomingRequestCfPropertiesCloudflareAccessOrApiShield =
             JsCast::unchecked_into(js_sys::Object::new());
@@ -18328,23 +20490,33 @@ impl IncomingRequestCfPropertiesCloudflareAccessOrApiShield {
 }
 #[wasm_bindgen(experimental_generic_mono)]
 extern "C" {
+    #[doc = " Metadata about the request's TLS handshake"]
     # [wasm_bindgen (extends = Object , is_type_of = JsValue :: is_object)]
     #[derive(Debug, Clone, PartialEq, Eq)]
     pub type IncomingRequestCfPropertiesExportedAuthenticatorMetadata;
     #[doc = " The client's [`HELLO` message](https://www.rfc-editor.org/rfc/rfc5246#section-7.4.1.2), encoded in hexadecimal"]
     #[doc = ""]
-    #[doc = " @example \"44372ba35fa1270921d318f34c12f155dc87b682cf36a790cfaa3ba8737a1b5d\""]
+    #[doc = " ## Example"]
+    #[doc = ""]
+    #[doc = " `\"44372ba35fa1270921d318f34c12f155dc87b682cf36a790cfaa3ba8737a1b5d\"`"]
     #[wasm_bindgen(method, getter, js_name = "clientHandshake")]
     pub fn client_handshake(
         this: &IncomingRequestCfPropertiesExportedAuthenticatorMetadata,
     ) -> String;
     #[doc = " The client's [`HELLO` message](https://www.rfc-editor.org/rfc/rfc5246#section-7.4.1.2), encoded in hexadecimal"]
     #[doc = ""]
-    #[doc = " @example \"44372ba35fa1270921d318f34c12f155dc87b682cf36a790cfaa3ba8737a1b5d\""]
+    #[doc = " ## Example"]
+    #[doc = ""]
+    #[doc = " `\"44372ba35fa1270921d318f34c12f155dc87b682cf36a790cfaa3ba8737a1b5d\"`"]
     #[wasm_bindgen(method, getter, js_name = "clientHandshake")]
     pub fn client_handshake_js_string(
         this: &IncomingRequestCfPropertiesExportedAuthenticatorMetadata,
     ) -> JsString;
+    #[doc = " The client's [`HELLO` message](https://www.rfc-editor.org/rfc/rfc5246#section-7.4.1.2), encoded in hexadecimal"]
+    #[doc = ""]
+    #[doc = " ## Example"]
+    #[doc = ""]
+    #[doc = " `\"44372ba35fa1270921d318f34c12f155dc87b682cf36a790cfaa3ba8737a1b5d\"`"]
     #[wasm_bindgen(method, setter, js_name = "clientHandshake")]
     pub fn set_client_handshake(
         this: &IncomingRequestCfPropertiesExportedAuthenticatorMetadata,
@@ -18352,18 +20524,27 @@ extern "C" {
     );
     #[doc = " The server's [`HELLO` message](https://www.rfc-editor.org/rfc/rfc5246#section-7.4.1.2), encoded in hexadecimal"]
     #[doc = ""]
-    #[doc = " @example \"44372ba35fa1270921d318f34c12f155dc87b682cf36a790cfaa3ba8737a1b5d\""]
+    #[doc = " ## Example"]
+    #[doc = ""]
+    #[doc = " `\"44372ba35fa1270921d318f34c12f155dc87b682cf36a790cfaa3ba8737a1b5d\"`"]
     #[wasm_bindgen(method, getter, js_name = "serverHandshake")]
     pub fn server_handshake(
         this: &IncomingRequestCfPropertiesExportedAuthenticatorMetadata,
     ) -> String;
     #[doc = " The server's [`HELLO` message](https://www.rfc-editor.org/rfc/rfc5246#section-7.4.1.2), encoded in hexadecimal"]
     #[doc = ""]
-    #[doc = " @example \"44372ba35fa1270921d318f34c12f155dc87b682cf36a790cfaa3ba8737a1b5d\""]
+    #[doc = " ## Example"]
+    #[doc = ""]
+    #[doc = " `\"44372ba35fa1270921d318f34c12f155dc87b682cf36a790cfaa3ba8737a1b5d\"`"]
     #[wasm_bindgen(method, getter, js_name = "serverHandshake")]
     pub fn server_handshake_js_string(
         this: &IncomingRequestCfPropertiesExportedAuthenticatorMetadata,
     ) -> JsString;
+    #[doc = " The server's [`HELLO` message](https://www.rfc-editor.org/rfc/rfc5246#section-7.4.1.2), encoded in hexadecimal"]
+    #[doc = ""]
+    #[doc = " ## Example"]
+    #[doc = ""]
+    #[doc = " `\"44372ba35fa1270921d318f34c12f155dc87b682cf36a790cfaa3ba8737a1b5d\"`"]
     #[wasm_bindgen(method, setter, js_name = "serverHandshake")]
     pub fn set_server_handshake(
         this: &IncomingRequestCfPropertiesExportedAuthenticatorMetadata,
@@ -18371,18 +20552,27 @@ extern "C" {
     );
     #[doc = " The client's [`FINISHED` message](https://www.rfc-editor.org/rfc/rfc5246#section-7.4.9), encoded in hexadecimal"]
     #[doc = ""]
-    #[doc = " @example \"084ee802fe1348f688220e2a6040a05b2199a761f33cf753abb1b006792d3f8b\""]
+    #[doc = " ## Example"]
+    #[doc = ""]
+    #[doc = " `\"084ee802fe1348f688220e2a6040a05b2199a761f33cf753abb1b006792d3f8b\"`"]
     #[wasm_bindgen(method, getter, js_name = "clientFinished")]
     pub fn client_finished(
         this: &IncomingRequestCfPropertiesExportedAuthenticatorMetadata,
     ) -> String;
     #[doc = " The client's [`FINISHED` message](https://www.rfc-editor.org/rfc/rfc5246#section-7.4.9), encoded in hexadecimal"]
     #[doc = ""]
-    #[doc = " @example \"084ee802fe1348f688220e2a6040a05b2199a761f33cf753abb1b006792d3f8b\""]
+    #[doc = " ## Example"]
+    #[doc = ""]
+    #[doc = " `\"084ee802fe1348f688220e2a6040a05b2199a761f33cf753abb1b006792d3f8b\"`"]
     #[wasm_bindgen(method, getter, js_name = "clientFinished")]
     pub fn client_finished_js_string(
         this: &IncomingRequestCfPropertiesExportedAuthenticatorMetadata,
     ) -> JsString;
+    #[doc = " The client's [`FINISHED` message](https://www.rfc-editor.org/rfc/rfc5246#section-7.4.9), encoded in hexadecimal"]
+    #[doc = ""]
+    #[doc = " ## Example"]
+    #[doc = ""]
+    #[doc = " `\"084ee802fe1348f688220e2a6040a05b2199a761f33cf753abb1b006792d3f8b\"`"]
     #[wasm_bindgen(method, setter, js_name = "clientFinished")]
     pub fn set_client_finished(
         this: &IncomingRequestCfPropertiesExportedAuthenticatorMetadata,
@@ -18390,18 +20580,27 @@ extern "C" {
     );
     #[doc = " The server's [`FINISHED` message](https://www.rfc-editor.org/rfc/rfc5246#section-7.4.9), encoded in hexadecimal"]
     #[doc = ""]
-    #[doc = " @example \"084ee802fe1348f688220e2a6040a05b2199a761f33cf753abb1b006792d3f8b\""]
+    #[doc = " ## Example"]
+    #[doc = ""]
+    #[doc = " `\"084ee802fe1348f688220e2a6040a05b2199a761f33cf753abb1b006792d3f8b\"`"]
     #[wasm_bindgen(method, getter, js_name = "serverFinished")]
     pub fn server_finished(
         this: &IncomingRequestCfPropertiesExportedAuthenticatorMetadata,
     ) -> String;
     #[doc = " The server's [`FINISHED` message](https://www.rfc-editor.org/rfc/rfc5246#section-7.4.9), encoded in hexadecimal"]
     #[doc = ""]
-    #[doc = " @example \"084ee802fe1348f688220e2a6040a05b2199a761f33cf753abb1b006792d3f8b\""]
+    #[doc = " ## Example"]
+    #[doc = ""]
+    #[doc = " `\"084ee802fe1348f688220e2a6040a05b2199a761f33cf753abb1b006792d3f8b\"`"]
     #[wasm_bindgen(method, getter, js_name = "serverFinished")]
     pub fn server_finished_js_string(
         this: &IncomingRequestCfPropertiesExportedAuthenticatorMetadata,
     ) -> JsString;
+    #[doc = " The server's [`FINISHED` message](https://www.rfc-editor.org/rfc/rfc5246#section-7.4.9), encoded in hexadecimal"]
+    #[doc = ""]
+    #[doc = " ## Example"]
+    #[doc = ""]
+    #[doc = " `\"084ee802fe1348f688220e2a6040a05b2199a761f33cf753abb1b006792d3f8b\"`"]
     #[wasm_bindgen(method, setter, js_name = "serverFinished")]
     pub fn set_server_finished(
         this: &IncomingRequestCfPropertiesExportedAuthenticatorMetadata,
@@ -18409,18 +20608,14 @@ extern "C" {
     );
 }
 impl IncomingRequestCfPropertiesExportedAuthenticatorMetadata {
+    #[doc = " Construct a new [`IncomingRequestCfPropertiesExportedAuthenticatorMetadata`]."]
+    #[doc = ""]
+    #[doc = " ## Arguments"]
+    #[doc = ""]
     #[doc = " * `client_handshake` - The client's [`HELLO` message](https://www.rfc-editor.org/rfc/rfc5246#section-7.4.1.2), encoded in hexadecimal"]
-    #[doc = ""]
-    #[doc = " @example \"44372ba35fa1270921d318f34c12f155dc87b682cf36a790cfaa3ba8737a1b5d\""]
     #[doc = " * `server_handshake` - The server's [`HELLO` message](https://www.rfc-editor.org/rfc/rfc5246#section-7.4.1.2), encoded in hexadecimal"]
-    #[doc = ""]
-    #[doc = " @example \"44372ba35fa1270921d318f34c12f155dc87b682cf36a790cfaa3ba8737a1b5d\""]
     #[doc = " * `client_finished` - The client's [`FINISHED` message](https://www.rfc-editor.org/rfc/rfc5246#section-7.4.9), encoded in hexadecimal"]
-    #[doc = ""]
-    #[doc = " @example \"084ee802fe1348f688220e2a6040a05b2199a761f33cf753abb1b006792d3f8b\""]
     #[doc = " * `server_finished` - The server's [`FINISHED` message](https://www.rfc-editor.org/rfc/rfc5246#section-7.4.9), encoded in hexadecimal"]
-    #[doc = ""]
-    #[doc = " @example \"084ee802fe1348f688220e2a6040a05b2199a761f33cf753abb1b006792d3f8b\""]
     pub fn new(
         client_handshake: impl ::wasm_bindgen::JsStringLike,
         server_handshake: impl ::wasm_bindgen::JsStringLike,
@@ -18438,6 +20633,7 @@ impl IncomingRequestCfPropertiesExportedAuthenticatorMetadata {
 }
 #[wasm_bindgen(experimental_generic_mono)]
 extern "C" {
+    #[doc = " Geographic data about the request's origin."]
     # [wasm_bindgen (extends = Object , is_type_of = JsValue :: is_object)]
     #[derive(Debug, Clone, PartialEq, Eq)]
     pub type IncomingRequestCfPropertiesGeographicInformation;
@@ -18449,11 +20645,24 @@ extern "C" {
     #[doc = ""]
     #[doc = " The country code `\"T1\"` is used for requests originating on TOR."]
     #[doc = ""]
-    #[doc = " @example \"GB\""]
+    #[doc = " ## Example"]
+    #[doc = ""]
+    #[doc = " `\"GB\"`"]
     #[wasm_bindgen(method, getter)]
     pub fn country(
         this: &IncomingRequestCfPropertiesGeographicInformation,
     ) -> Option<IncomingRequestCfPropertiesGeographicInformationCountry>;
+    #[doc = " The [ISO 3166-1 Alpha 2](https://www.iso.org/iso-3166-country-codes.html) country code the request originated from."]
+    #[doc = ""]
+    #[doc = " If your worker is [configured to accept TOR connections](https://support.cloudflare.com/hc/en-us/articles/203306930-Understanding-Cloudflare-Tor-support-and-Onion-Routing), this may also be `\"T1\"`, indicating a request that originated over TOR."]
+    #[doc = ""]
+    #[doc = " If Cloudflare is unable to determine where the request originated this property is omitted."]
+    #[doc = ""]
+    #[doc = " The country code `\"T1\"` is used for requests originating on TOR."]
+    #[doc = ""]
+    #[doc = " ## Example"]
+    #[doc = ""]
+    #[doc = " `\"GB\"`"]
     #[wasm_bindgen(method, setter)]
     pub fn set_country(
         this: &IncomingRequestCfPropertiesGeographicInformation,
@@ -18461,15 +20670,22 @@ extern "C" {
     );
     #[doc = " If present, this property indicates that the request originated in the EU"]
     #[doc = ""]
-    #[doc = " @example \"1\""]
+    #[doc = " ## Example"]
+    #[doc = ""]
+    #[doc = " `\"1\"`"]
     #[wasm_bindgen(method, getter, js_name = "isEUCountry")]
     pub fn is_eu_country(
         this: &IncomingRequestCfPropertiesGeographicInformation,
-    ) -> Option<IncomingRequestCfPropertiesGeographicInformationIsEUCountry>;
+    ) -> Option<IncomingRequestCfPropertiesGeographicInformationIsEuCountry>;
+    #[doc = " If present, this property indicates that the request originated in the EU"]
+    #[doc = ""]
+    #[doc = " ## Example"]
+    #[doc = ""]
+    #[doc = " `\"1\"`"]
     #[wasm_bindgen(method, setter, js_name = "isEUCountry")]
     pub fn set_is_eu_country(
         this: &IncomingRequestCfPropertiesGeographicInformation,
-        val: IncomingRequestCfPropertiesGeographicInformationIsEUCountry,
+        val: IncomingRequestCfPropertiesGeographicInformationIsEuCountry,
     );
     #[wasm_bindgen(method, setter, js_name = "isEUCountry")]
     fn __set_is_eu_country_1(
@@ -18478,11 +20694,18 @@ extern "C" {
     );
     #[doc = " A two-letter code indicating the continent the request originated from."]
     #[doc = ""]
-    #[doc = " @example \"AN\""]
+    #[doc = " ## Example"]
+    #[doc = ""]
+    #[doc = " `\"AN\"`"]
     #[wasm_bindgen(method, getter)]
     pub fn continent(
         this: &IncomingRequestCfPropertiesGeographicInformation,
     ) -> Option<ContinentCode>;
+    #[doc = " A two-letter code indicating the continent the request originated from."]
+    #[doc = ""]
+    #[doc = " ## Example"]
+    #[doc = ""]
+    #[doc = " `\"AN\"`"]
     #[wasm_bindgen(method, setter)]
     pub fn set_continent(
         this: &IncomingRequestCfPropertiesGeographicInformation,
@@ -18490,16 +20713,25 @@ extern "C" {
     );
     #[doc = " The city the request originated from"]
     #[doc = ""]
-    #[doc = " @example \"Austin\""]
+    #[doc = " ## Example"]
+    #[doc = ""]
+    #[doc = " `\"Austin\"`"]
     #[wasm_bindgen(method, getter)]
     pub fn city(this: &IncomingRequestCfPropertiesGeographicInformation) -> Option<String>;
     #[doc = " The city the request originated from"]
     #[doc = ""]
-    #[doc = " @example \"Austin\""]
+    #[doc = " ## Example"]
+    #[doc = ""]
+    #[doc = " `\"Austin\"`"]
     #[wasm_bindgen(method, getter, js_name = "city")]
     pub fn city_js_string(
         this: &IncomingRequestCfPropertiesGeographicInformation,
     ) -> Option<JsString>;
+    #[doc = " The city the request originated from"]
+    #[doc = ""]
+    #[doc = " ## Example"]
+    #[doc = ""]
+    #[doc = " `\"Austin\"`"]
     #[wasm_bindgen(method, setter)]
     pub fn set_city(
         this: &IncomingRequestCfPropertiesGeographicInformation,
@@ -18507,16 +20739,25 @@ extern "C" {
     );
     #[doc = " Postal code of the incoming request"]
     #[doc = ""]
-    #[doc = " @example \"78701\""]
+    #[doc = " ## Example"]
+    #[doc = ""]
+    #[doc = " `\"78701\"`"]
     #[wasm_bindgen(method, getter, js_name = "postalCode")]
     pub fn postal_code(this: &IncomingRequestCfPropertiesGeographicInformation) -> Option<String>;
     #[doc = " Postal code of the incoming request"]
     #[doc = ""]
-    #[doc = " @example \"78701\""]
+    #[doc = " ## Example"]
+    #[doc = ""]
+    #[doc = " `\"78701\"`"]
     #[wasm_bindgen(method, getter, js_name = "postalCode")]
     pub fn postal_code_js_string(
         this: &IncomingRequestCfPropertiesGeographicInformation,
     ) -> Option<JsString>;
+    #[doc = " Postal code of the incoming request"]
+    #[doc = ""]
+    #[doc = " ## Example"]
+    #[doc = ""]
+    #[doc = " `\"78701\"`"]
     #[wasm_bindgen(method, setter, js_name = "postalCode")]
     pub fn set_postal_code(
         this: &IncomingRequestCfPropertiesGeographicInformation,
@@ -18524,16 +20765,25 @@ extern "C" {
     );
     #[doc = " Latitude of the incoming request"]
     #[doc = ""]
-    #[doc = " @example \"30.27130\""]
+    #[doc = " ## Example"]
+    #[doc = ""]
+    #[doc = " `\"30.27130\"`"]
     #[wasm_bindgen(method, getter)]
     pub fn latitude(this: &IncomingRequestCfPropertiesGeographicInformation) -> Option<String>;
     #[doc = " Latitude of the incoming request"]
     #[doc = ""]
-    #[doc = " @example \"30.27130\""]
+    #[doc = " ## Example"]
+    #[doc = ""]
+    #[doc = " `\"30.27130\"`"]
     #[wasm_bindgen(method, getter, js_name = "latitude")]
     pub fn latitude_js_string(
         this: &IncomingRequestCfPropertiesGeographicInformation,
     ) -> Option<JsString>;
+    #[doc = " Latitude of the incoming request"]
+    #[doc = ""]
+    #[doc = " ## Example"]
+    #[doc = ""]
+    #[doc = " `\"30.27130\"`"]
     #[wasm_bindgen(method, setter)]
     pub fn set_latitude(
         this: &IncomingRequestCfPropertiesGeographicInformation,
@@ -18541,16 +20791,25 @@ extern "C" {
     );
     #[doc = " Longitude of the incoming request"]
     #[doc = ""]
-    #[doc = " @example \"-97.74260\""]
+    #[doc = " ## Example"]
+    #[doc = ""]
+    #[doc = " `\"-97.74260\"`"]
     #[wasm_bindgen(method, getter)]
     pub fn longitude(this: &IncomingRequestCfPropertiesGeographicInformation) -> Option<String>;
     #[doc = " Longitude of the incoming request"]
     #[doc = ""]
-    #[doc = " @example \"-97.74260\""]
+    #[doc = " ## Example"]
+    #[doc = ""]
+    #[doc = " `\"-97.74260\"`"]
     #[wasm_bindgen(method, getter, js_name = "longitude")]
     pub fn longitude_js_string(
         this: &IncomingRequestCfPropertiesGeographicInformation,
     ) -> Option<JsString>;
+    #[doc = " Longitude of the incoming request"]
+    #[doc = ""]
+    #[doc = " ## Example"]
+    #[doc = ""]
+    #[doc = " `\"-97.74260\"`"]
     #[wasm_bindgen(method, setter)]
     pub fn set_longitude(
         this: &IncomingRequestCfPropertiesGeographicInformation,
@@ -18558,16 +20817,25 @@ extern "C" {
     );
     #[doc = " Timezone of the incoming request"]
     #[doc = ""]
-    #[doc = " @example \"America/Chicago\""]
+    #[doc = " ## Example"]
+    #[doc = ""]
+    #[doc = " `\"America/Chicago\"`"]
     #[wasm_bindgen(method, getter)]
     pub fn timezone(this: &IncomingRequestCfPropertiesGeographicInformation) -> Option<String>;
     #[doc = " Timezone of the incoming request"]
     #[doc = ""]
-    #[doc = " @example \"America/Chicago\""]
+    #[doc = " ## Example"]
+    #[doc = ""]
+    #[doc = " `\"America/Chicago\"`"]
     #[wasm_bindgen(method, getter, js_name = "timezone")]
     pub fn timezone_js_string(
         this: &IncomingRequestCfPropertiesGeographicInformation,
     ) -> Option<JsString>;
+    #[doc = " Timezone of the incoming request"]
+    #[doc = ""]
+    #[doc = " ## Example"]
+    #[doc = ""]
+    #[doc = " `\"America/Chicago\"`"]
     #[wasm_bindgen(method, setter)]
     pub fn set_timezone(
         this: &IncomingRequestCfPropertiesGeographicInformation,
@@ -18576,17 +20844,27 @@ extern "C" {
     #[doc = " If known, the ISO 3166-2 name for the first level region associated with"]
     #[doc = " the IP address of the incoming request"]
     #[doc = ""]
-    #[doc = " @example \"Texas\""]
+    #[doc = " ## Example"]
+    #[doc = ""]
+    #[doc = " `\"Texas\"`"]
     #[wasm_bindgen(method, getter)]
     pub fn region(this: &IncomingRequestCfPropertiesGeographicInformation) -> Option<String>;
     #[doc = " If known, the ISO 3166-2 name for the first level region associated with"]
     #[doc = " the IP address of the incoming request"]
     #[doc = ""]
-    #[doc = " @example \"Texas\""]
+    #[doc = " ## Example"]
+    #[doc = ""]
+    #[doc = " `\"Texas\"`"]
     #[wasm_bindgen(method, getter, js_name = "region")]
     pub fn region_js_string(
         this: &IncomingRequestCfPropertiesGeographicInformation,
     ) -> Option<JsString>;
+    #[doc = " If known, the ISO 3166-2 name for the first level region associated with"]
+    #[doc = " the IP address of the incoming request"]
+    #[doc = ""]
+    #[doc = " ## Example"]
+    #[doc = ""]
+    #[doc = " `\"Texas\"`"]
     #[wasm_bindgen(method, setter)]
     pub fn set_region(
         this: &IncomingRequestCfPropertiesGeographicInformation,
@@ -18595,17 +20873,27 @@ extern "C" {
     #[doc = " If known, the ISO 3166-2 code for the first-level region associated with"]
     #[doc = " the IP address of the incoming request"]
     #[doc = ""]
-    #[doc = " @example \"TX\""]
+    #[doc = " ## Example"]
+    #[doc = ""]
+    #[doc = " `\"TX\"`"]
     #[wasm_bindgen(method, getter, js_name = "regionCode")]
     pub fn region_code(this: &IncomingRequestCfPropertiesGeographicInformation) -> Option<String>;
     #[doc = " If known, the ISO 3166-2 code for the first-level region associated with"]
     #[doc = " the IP address of the incoming request"]
     #[doc = ""]
-    #[doc = " @example \"TX\""]
+    #[doc = " ## Example"]
+    #[doc = ""]
+    #[doc = " `\"TX\"`"]
     #[wasm_bindgen(method, getter, js_name = "regionCode")]
     pub fn region_code_js_string(
         this: &IncomingRequestCfPropertiesGeographicInformation,
     ) -> Option<JsString>;
+    #[doc = " If known, the ISO 3166-2 code for the first-level region associated with"]
+    #[doc = " the IP address of the incoming request"]
+    #[doc = ""]
+    #[doc = " ## Example"]
+    #[doc = ""]
+    #[doc = " `\"TX\"`"]
     #[wasm_bindgen(method, setter, js_name = "regionCode")]
     pub fn set_region_code(
         this: &IncomingRequestCfPropertiesGeographicInformation,
@@ -18613,16 +20901,25 @@ extern "C" {
     );
     #[doc = " Metro code (DMA) of the incoming request"]
     #[doc = ""]
-    #[doc = " @example \"635\""]
+    #[doc = " ## Example"]
+    #[doc = ""]
+    #[doc = " `\"635\"`"]
     #[wasm_bindgen(method, getter, js_name = "metroCode")]
     pub fn metro_code(this: &IncomingRequestCfPropertiesGeographicInformation) -> Option<String>;
     #[doc = " Metro code (DMA) of the incoming request"]
     #[doc = ""]
-    #[doc = " @example \"635\""]
+    #[doc = " ## Example"]
+    #[doc = ""]
+    #[doc = " `\"635\"`"]
     #[wasm_bindgen(method, getter, js_name = "metroCode")]
     pub fn metro_code_js_string(
         this: &IncomingRequestCfPropertiesGeographicInformation,
     ) -> Option<JsString>;
+    #[doc = " Metro code (DMA) of the incoming request"]
+    #[doc = ""]
+    #[doc = " ## Example"]
+    #[doc = ""]
+    #[doc = " `\"635\"`"]
     #[wasm_bindgen(method, setter, js_name = "metroCode")]
     pub fn set_metro_code(
         this: &IncomingRequestCfPropertiesGeographicInformation,
@@ -18630,14 +20927,21 @@ extern "C" {
     );
 }
 impl IncomingRequestCfPropertiesGeographicInformation {
+    #[doc = " If present, this property indicates that the request originated in the EU"]
+    #[doc = ""]
+    #[doc = " ## Example"]
+    #[doc = ""]
+    #[doc = " `\"1\"`"]
     pub fn set_is_eu_country_1(&self) {
         self.__set_is_eu_country_1("1")
     }
 }
 impl IncomingRequestCfPropertiesGeographicInformation {
+    #[doc = " Construct a new [`IncomingRequestCfPropertiesGeographicInformation`]."]
     pub fn new() -> IncomingRequestCfPropertiesGeographicInformation {
         Self::builder().build()
     }
+    #[doc = " Start building a new [`IncomingRequestCfPropertiesGeographicInformation`]."]
     pub fn builder() -> IncomingRequestCfPropertiesGeographicInformationBuilder {
         IncomingRequestCfPropertiesGeographicInformationBuilder {
             inner: JsCast::unchecked_into(js_sys::Object::new()),
@@ -18649,61 +20953,131 @@ impl Default for IncomingRequestCfPropertiesGeographicInformation {
         Self::new()
     }
 }
+#[doc = " Builds a new [`IncomingRequestCfPropertiesGeographicInformation`]: set its optional fields, then [`build`](Self::build) it."]
 pub struct IncomingRequestCfPropertiesGeographicInformationBuilder {
     inner: IncomingRequestCfPropertiesGeographicInformation,
 }
 impl IncomingRequestCfPropertiesGeographicInformationBuilder {
+    #[doc = " The [ISO 3166-1 Alpha 2](https://www.iso.org/iso-3166-country-codes.html) country code the request originated from."]
+    #[doc = ""]
+    #[doc = " If your worker is [configured to accept TOR connections](https://support.cloudflare.com/hc/en-us/articles/203306930-Understanding-Cloudflare-Tor-support-and-Onion-Routing), this may also be `\"T1\"`, indicating a request that originated over TOR."]
+    #[doc = ""]
+    #[doc = " If Cloudflare is unable to determine where the request originated this property is omitted."]
+    #[doc = ""]
+    #[doc = " The country code `\"T1\"` is used for requests originating on TOR."]
+    #[doc = ""]
+    #[doc = " ## Example"]
+    #[doc = ""]
+    #[doc = " `\"GB\"`"]
     pub fn country(self, val: IncomingRequestCfPropertiesGeographicInformationCountry) -> Self {
         self.inner.set_country(val);
         self
     }
+    #[doc = " If present, this property indicates that the request originated in the EU"]
+    #[doc = ""]
+    #[doc = " ## Example"]
+    #[doc = ""]
+    #[doc = " `\"1\"`"]
     pub fn is_eu_country(
         self,
-        val: IncomingRequestCfPropertiesGeographicInformationIsEUCountry,
+        val: IncomingRequestCfPropertiesGeographicInformationIsEuCountry,
     ) -> Self {
         self.inner.set_is_eu_country(val);
         self
     }
+    #[doc = " If present, this property indicates that the request originated in the EU"]
+    #[doc = ""]
+    #[doc = " ## Example"]
+    #[doc = ""]
+    #[doc = " `\"1\"`"]
     pub fn is_eu_country_1(self) -> Self {
         self.inner.set_is_eu_country_1();
         self
     }
+    #[doc = " A two-letter code indicating the continent the request originated from."]
+    #[doc = ""]
+    #[doc = " ## Example"]
+    #[doc = ""]
+    #[doc = " `\"AN\"`"]
     pub fn continent(self, val: ContinentCode) -> Self {
         self.inner.set_continent(val);
         self
     }
+    #[doc = " The city the request originated from"]
+    #[doc = ""]
+    #[doc = " ## Example"]
+    #[doc = ""]
+    #[doc = " `\"Austin\"`"]
     pub fn city(self, val: impl ::wasm_bindgen::JsStringLike) -> Self {
         self.inner.set_city(val);
         self
     }
+    #[doc = " Postal code of the incoming request"]
+    #[doc = ""]
+    #[doc = " ## Example"]
+    #[doc = ""]
+    #[doc = " `\"78701\"`"]
     pub fn postal_code(self, val: impl ::wasm_bindgen::JsStringLike) -> Self {
         self.inner.set_postal_code(val);
         self
     }
+    #[doc = " Latitude of the incoming request"]
+    #[doc = ""]
+    #[doc = " ## Example"]
+    #[doc = ""]
+    #[doc = " `\"30.27130\"`"]
     pub fn latitude(self, val: impl ::wasm_bindgen::JsStringLike) -> Self {
         self.inner.set_latitude(val);
         self
     }
+    #[doc = " Longitude of the incoming request"]
+    #[doc = ""]
+    #[doc = " ## Example"]
+    #[doc = ""]
+    #[doc = " `\"-97.74260\"`"]
     pub fn longitude(self, val: impl ::wasm_bindgen::JsStringLike) -> Self {
         self.inner.set_longitude(val);
         self
     }
+    #[doc = " Timezone of the incoming request"]
+    #[doc = ""]
+    #[doc = " ## Example"]
+    #[doc = ""]
+    #[doc = " `\"America/Chicago\"`"]
     pub fn timezone(self, val: impl ::wasm_bindgen::JsStringLike) -> Self {
         self.inner.set_timezone(val);
         self
     }
+    #[doc = " If known, the ISO 3166-2 name for the first level region associated with"]
+    #[doc = " the IP address of the incoming request"]
+    #[doc = ""]
+    #[doc = " ## Example"]
+    #[doc = ""]
+    #[doc = " `\"Texas\"`"]
     pub fn region(self, val: impl ::wasm_bindgen::JsStringLike) -> Self {
         self.inner.set_region(val);
         self
     }
+    #[doc = " If known, the ISO 3166-2 code for the first-level region associated with"]
+    #[doc = " the IP address of the incoming request"]
+    #[doc = ""]
+    #[doc = " ## Example"]
+    #[doc = ""]
+    #[doc = " `\"TX\"`"]
     pub fn region_code(self, val: impl ::wasm_bindgen::JsStringLike) -> Self {
         self.inner.set_region_code(val);
         self
     }
+    #[doc = " Metro code (DMA) of the incoming request"]
+    #[doc = ""]
+    #[doc = " ## Example"]
+    #[doc = ""]
+    #[doc = " `\"635\"`"]
     pub fn metro_code(self, val: impl ::wasm_bindgen::JsStringLike) -> Self {
         self.inner.set_metro_code(val);
         self
     }
+    #[doc = " The [`IncomingRequestCfPropertiesGeographicInformation`] built."]
     pub fn build(self) -> IncomingRequestCfPropertiesGeographicInformation {
         self.inner
     }
@@ -18717,35 +21091,44 @@ impl From<IncomingRequestCfPropertiesGeographicInformation>
 }
 #[wasm_bindgen(experimental_generic_mono)]
 extern "C" {
+    #[doc = " Data about the incoming request's TLS certificate"]
     # [wasm_bindgen (extends = Object , is_type_of = { certPresented : "1" , certRevoked : "1" | "0" })]
     #[derive(Debug, Clone, PartialEq, Eq)]
-    pub type IncomingRequestCfPropertiesTLSClientAuth;
+    pub type IncomingRequestCfPropertiesTlsClientAuth;
     #[doc = " Always `\"1\"`, indicating that the certificate was presented"]
     #[wasm_bindgen(method, getter, js_name = "certPresented")]
     pub fn cert_presented(
-        this: &IncomingRequestCfPropertiesTLSClientAuth,
-    ) -> IncomingRequestCfPropertiesTLSClientAuthCertPresented;
+        this: &IncomingRequestCfPropertiesTlsClientAuth,
+    ) -> IncomingRequestCfPropertiesTlsClientAuthCertPresented;
+    #[doc = " Always `\"1\"`, indicating that the certificate was presented"]
     #[wasm_bindgen(method, setter, js_name = "certPresented")]
     pub fn set_cert_presented(
-        this: &IncomingRequestCfPropertiesTLSClientAuth,
-        val: IncomingRequestCfPropertiesTLSClientAuthCertPresented,
+        this: &IncomingRequestCfPropertiesTlsClientAuth,
+        val: IncomingRequestCfPropertiesTlsClientAuthCertPresented,
     );
     #[wasm_bindgen(method, setter, js_name = "certPresented")]
     fn __set_cert_presented_1(
-        this: &IncomingRequestCfPropertiesTLSClientAuth,
+        this: &IncomingRequestCfPropertiesTlsClientAuth,
         val: impl ::wasm_bindgen::JsStringLike,
     );
     #[doc = " Result of certificate verification."]
     #[doc = ""]
-    #[doc = " @example \"FAILED:self signed certificate\""]
+    #[doc = " ## Example"]
+    #[doc = ""]
+    #[doc = " `\"FAILED:self signed certificate\"`"]
     #[wasm_bindgen(method, getter, js_name = "certVerified")]
     pub fn cert_verified(
-        this: &IncomingRequestCfPropertiesTLSClientAuth,
-    ) -> IncomingRequestCfPropertiesTLSClientAuthCertVerified;
+        this: &IncomingRequestCfPropertiesTlsClientAuth,
+    ) -> IncomingRequestCfPropertiesTlsClientAuthCertVerified;
+    #[doc = " Result of certificate verification."]
+    #[doc = ""]
+    #[doc = " ## Example"]
+    #[doc = ""]
+    #[doc = " `\"FAILED:self signed certificate\"`"]
     #[wasm_bindgen(method, setter, js_name = "certVerified")]
     pub fn set_cert_verified(
-        this: &IncomingRequestCfPropertiesTLSClientAuth,
-        val: IncomingRequestCfPropertiesTLSClientAuthCertVerified,
+        this: &IncomingRequestCfPropertiesTlsClientAuth,
+        val: IncomingRequestCfPropertiesTlsClientAuthCertVerified,
     );
     #[doc = " The presented certificate's revokation status."]
     #[doc = ""]
@@ -18753,291 +21136,420 @@ extern "C" {
     #[doc = " - A value of `\"0\"` indicates the certificate has not been revoked"]
     #[wasm_bindgen(method, getter, js_name = "certRevoked")]
     pub fn cert_revoked(
-        this: &IncomingRequestCfPropertiesTLSClientAuth,
-    ) -> IncomingRequestCfPropertiesTLSClientAuthCertRevoked;
+        this: &IncomingRequestCfPropertiesTlsClientAuth,
+    ) -> IncomingRequestCfPropertiesTlsClientAuthCertRevoked;
+    #[doc = " The presented certificate's revokation status."]
+    #[doc = ""]
+    #[doc = " - A value of `\"1\"` indicates the certificate has been revoked"]
+    #[doc = " - A value of `\"0\"` indicates the certificate has not been revoked"]
     #[wasm_bindgen(method, setter, js_name = "certRevoked")]
     pub fn set_cert_revoked(
-        this: &IncomingRequestCfPropertiesTLSClientAuth,
-        val: IncomingRequestCfPropertiesTLSClientAuthCertRevoked,
+        this: &IncomingRequestCfPropertiesTlsClientAuth,
+        val: IncomingRequestCfPropertiesTlsClientAuthCertRevoked,
     );
     #[doc = " The certificate issuer's [distinguished name](https://knowledge.digicert.com/generalinformation/INFO1745.html)"]
     #[doc = ""]
-    #[doc = " @example \"CN=cloudflareaccess.com, C=US, ST=Texas, L=Austin, O=Cloudflare\""]
+    #[doc = " ## Example"]
+    #[doc = ""]
+    #[doc = " `\"CN=cloudflareaccess.com, C=US, ST=Texas, L=Austin, O=Cloudflare\"`"]
     #[wasm_bindgen(method, getter, js_name = "certIssuerDN")]
-    pub fn cert_issuer_dn(this: &IncomingRequestCfPropertiesTLSClientAuth) -> String;
+    pub fn cert_issuer_dn(this: &IncomingRequestCfPropertiesTlsClientAuth) -> String;
     #[doc = " The certificate issuer's [distinguished name](https://knowledge.digicert.com/generalinformation/INFO1745.html)"]
     #[doc = ""]
-    #[doc = " @example \"CN=cloudflareaccess.com, C=US, ST=Texas, L=Austin, O=Cloudflare\""]
+    #[doc = " ## Example"]
+    #[doc = ""]
+    #[doc = " `\"CN=cloudflareaccess.com, C=US, ST=Texas, L=Austin, O=Cloudflare\"`"]
     #[wasm_bindgen(method, getter, js_name = "certIssuerDN")]
-    pub fn cert_issuer_dn_js_string(this: &IncomingRequestCfPropertiesTLSClientAuth) -> JsString;
+    pub fn cert_issuer_dn_js_string(this: &IncomingRequestCfPropertiesTlsClientAuth) -> JsString;
+    #[doc = " The certificate issuer's [distinguished name](https://knowledge.digicert.com/generalinformation/INFO1745.html)"]
+    #[doc = ""]
+    #[doc = " ## Example"]
+    #[doc = ""]
+    #[doc = " `\"CN=cloudflareaccess.com, C=US, ST=Texas, L=Austin, O=Cloudflare\"`"]
     #[wasm_bindgen(method, setter, js_name = "certIssuerDN")]
     pub fn set_cert_issuer_dn(
-        this: &IncomingRequestCfPropertiesTLSClientAuth,
+        this: &IncomingRequestCfPropertiesTlsClientAuth,
         val: impl ::wasm_bindgen::JsStringLike,
     );
     #[doc = " The certificate subject's [distinguished name](https://knowledge.digicert.com/generalinformation/INFO1745.html)"]
     #[doc = ""]
-    #[doc = " @example \"CN=*.cloudflareaccess.com, C=US, ST=Texas, L=Austin, O=Cloudflare\""]
+    #[doc = " ## Example"]
+    #[doc = ""]
+    #[doc = " `\"CN=*.cloudflareaccess.com, C=US, ST=Texas, L=Austin, O=Cloudflare\"`"]
     #[wasm_bindgen(method, getter, js_name = "certSubjectDN")]
-    pub fn cert_subject_dn(this: &IncomingRequestCfPropertiesTLSClientAuth) -> String;
+    pub fn cert_subject_dn(this: &IncomingRequestCfPropertiesTlsClientAuth) -> String;
     #[doc = " The certificate subject's [distinguished name](https://knowledge.digicert.com/generalinformation/INFO1745.html)"]
     #[doc = ""]
-    #[doc = " @example \"CN=*.cloudflareaccess.com, C=US, ST=Texas, L=Austin, O=Cloudflare\""]
+    #[doc = " ## Example"]
+    #[doc = ""]
+    #[doc = " `\"CN=*.cloudflareaccess.com, C=US, ST=Texas, L=Austin, O=Cloudflare\"`"]
     #[wasm_bindgen(method, getter, js_name = "certSubjectDN")]
-    pub fn cert_subject_dn_js_string(this: &IncomingRequestCfPropertiesTLSClientAuth) -> JsString;
+    pub fn cert_subject_dn_js_string(this: &IncomingRequestCfPropertiesTlsClientAuth) -> JsString;
+    #[doc = " The certificate subject's [distinguished name](https://knowledge.digicert.com/generalinformation/INFO1745.html)"]
+    #[doc = ""]
+    #[doc = " ## Example"]
+    #[doc = ""]
+    #[doc = " `\"CN=*.cloudflareaccess.com, C=US, ST=Texas, L=Austin, O=Cloudflare\"`"]
     #[wasm_bindgen(method, setter, js_name = "certSubjectDN")]
     pub fn set_cert_subject_dn(
-        this: &IncomingRequestCfPropertiesTLSClientAuth,
+        this: &IncomingRequestCfPropertiesTlsClientAuth,
         val: impl ::wasm_bindgen::JsStringLike,
     );
     #[doc = " The certificate issuer's [distinguished name](https://knowledge.digicert.com/generalinformation/INFO1745.html) ([RFC 2253](https://www.rfc-editor.org/rfc/rfc2253.html) formatted)"]
     #[doc = ""]
-    #[doc = " @example \"CN=cloudflareaccess.com, C=US, ST=Texas, L=Austin, O=Cloudflare\""]
+    #[doc = " ## Example"]
+    #[doc = ""]
+    #[doc = " `\"CN=cloudflareaccess.com, C=US, ST=Texas, L=Austin, O=Cloudflare\"`"]
     #[wasm_bindgen(method, getter, js_name = "certIssuerDNRFC2253")]
-    pub fn cert_issuer_dnrfc2253(this: &IncomingRequestCfPropertiesTLSClientAuth) -> String;
+    pub fn cert_issuer_dnrfc2253(this: &IncomingRequestCfPropertiesTlsClientAuth) -> String;
     #[doc = " The certificate issuer's [distinguished name](https://knowledge.digicert.com/generalinformation/INFO1745.html) ([RFC 2253](https://www.rfc-editor.org/rfc/rfc2253.html) formatted)"]
     #[doc = ""]
-    #[doc = " @example \"CN=cloudflareaccess.com, C=US, ST=Texas, L=Austin, O=Cloudflare\""]
+    #[doc = " ## Example"]
+    #[doc = ""]
+    #[doc = " `\"CN=cloudflareaccess.com, C=US, ST=Texas, L=Austin, O=Cloudflare\"`"]
     #[wasm_bindgen(method, getter, js_name = "certIssuerDNRFC2253")]
     pub fn cert_issuer_dnrfc2253_js_string(
-        this: &IncomingRequestCfPropertiesTLSClientAuth,
+        this: &IncomingRequestCfPropertiesTlsClientAuth,
     ) -> JsString;
+    #[doc = " The certificate issuer's [distinguished name](https://knowledge.digicert.com/generalinformation/INFO1745.html) ([RFC 2253](https://www.rfc-editor.org/rfc/rfc2253.html) formatted)"]
+    #[doc = ""]
+    #[doc = " ## Example"]
+    #[doc = ""]
+    #[doc = " `\"CN=cloudflareaccess.com, C=US, ST=Texas, L=Austin, O=Cloudflare\"`"]
     #[wasm_bindgen(method, setter, js_name = "certIssuerDNRFC2253")]
     pub fn set_cert_issuer_dnrfc2253(
-        this: &IncomingRequestCfPropertiesTLSClientAuth,
+        this: &IncomingRequestCfPropertiesTlsClientAuth,
         val: impl ::wasm_bindgen::JsStringLike,
     );
     #[doc = " The certificate subject's [distinguished name](https://knowledge.digicert.com/generalinformation/INFO1745.html) ([RFC 2253](https://www.rfc-editor.org/rfc/rfc2253.html) formatted)"]
     #[doc = ""]
-    #[doc = " @example \"CN=*.cloudflareaccess.com, C=US, ST=Texas, L=Austin, O=Cloudflare\""]
+    #[doc = " ## Example"]
+    #[doc = ""]
+    #[doc = " `\"CN=*.cloudflareaccess.com, C=US, ST=Texas, L=Austin, O=Cloudflare\"`"]
     #[wasm_bindgen(method, getter, js_name = "certSubjectDNRFC2253")]
-    pub fn cert_subject_dnrfc2253(this: &IncomingRequestCfPropertiesTLSClientAuth) -> String;
+    pub fn cert_subject_dnrfc2253(this: &IncomingRequestCfPropertiesTlsClientAuth) -> String;
     #[doc = " The certificate subject's [distinguished name](https://knowledge.digicert.com/generalinformation/INFO1745.html) ([RFC 2253](https://www.rfc-editor.org/rfc/rfc2253.html) formatted)"]
     #[doc = ""]
-    #[doc = " @example \"CN=*.cloudflareaccess.com, C=US, ST=Texas, L=Austin, O=Cloudflare\""]
+    #[doc = " ## Example"]
+    #[doc = ""]
+    #[doc = " `\"CN=*.cloudflareaccess.com, C=US, ST=Texas, L=Austin, O=Cloudflare\"`"]
     #[wasm_bindgen(method, getter, js_name = "certSubjectDNRFC2253")]
     pub fn cert_subject_dnrfc2253_js_string(
-        this: &IncomingRequestCfPropertiesTLSClientAuth,
+        this: &IncomingRequestCfPropertiesTlsClientAuth,
     ) -> JsString;
+    #[doc = " The certificate subject's [distinguished name](https://knowledge.digicert.com/generalinformation/INFO1745.html) ([RFC 2253](https://www.rfc-editor.org/rfc/rfc2253.html) formatted)"]
+    #[doc = ""]
+    #[doc = " ## Example"]
+    #[doc = ""]
+    #[doc = " `\"CN=*.cloudflareaccess.com, C=US, ST=Texas, L=Austin, O=Cloudflare\"`"]
     #[wasm_bindgen(method, setter, js_name = "certSubjectDNRFC2253")]
     pub fn set_cert_subject_dnrfc2253(
-        this: &IncomingRequestCfPropertiesTLSClientAuth,
+        this: &IncomingRequestCfPropertiesTlsClientAuth,
         val: impl ::wasm_bindgen::JsStringLike,
     );
     #[doc = " The certificate issuer's distinguished name (legacy policies)"]
     #[wasm_bindgen(method, getter, js_name = "certIssuerDNLegacy")]
-    pub fn cert_issuer_dn_legacy(this: &IncomingRequestCfPropertiesTLSClientAuth) -> String;
+    pub fn cert_issuer_dn_legacy(this: &IncomingRequestCfPropertiesTlsClientAuth) -> String;
     #[doc = " The certificate issuer's distinguished name (legacy policies)"]
     #[wasm_bindgen(method, getter, js_name = "certIssuerDNLegacy")]
     pub fn cert_issuer_dn_legacy_js_string(
-        this: &IncomingRequestCfPropertiesTLSClientAuth,
+        this: &IncomingRequestCfPropertiesTlsClientAuth,
     ) -> JsString;
+    #[doc = " The certificate issuer's distinguished name (legacy policies)"]
     #[wasm_bindgen(method, setter, js_name = "certIssuerDNLegacy")]
     pub fn set_cert_issuer_dn_legacy(
-        this: &IncomingRequestCfPropertiesTLSClientAuth,
+        this: &IncomingRequestCfPropertiesTlsClientAuth,
         val: impl ::wasm_bindgen::JsStringLike,
     );
     #[doc = " The certificate subject's distinguished name (legacy policies)"]
     #[wasm_bindgen(method, getter, js_name = "certSubjectDNLegacy")]
-    pub fn cert_subject_dn_legacy(this: &IncomingRequestCfPropertiesTLSClientAuth) -> String;
+    pub fn cert_subject_dn_legacy(this: &IncomingRequestCfPropertiesTlsClientAuth) -> String;
     #[doc = " The certificate subject's distinguished name (legacy policies)"]
     #[wasm_bindgen(method, getter, js_name = "certSubjectDNLegacy")]
     pub fn cert_subject_dn_legacy_js_string(
-        this: &IncomingRequestCfPropertiesTLSClientAuth,
+        this: &IncomingRequestCfPropertiesTlsClientAuth,
     ) -> JsString;
+    #[doc = " The certificate subject's distinguished name (legacy policies)"]
     #[wasm_bindgen(method, setter, js_name = "certSubjectDNLegacy")]
     pub fn set_cert_subject_dn_legacy(
-        this: &IncomingRequestCfPropertiesTLSClientAuth,
+        this: &IncomingRequestCfPropertiesTlsClientAuth,
         val: impl ::wasm_bindgen::JsStringLike,
     );
     #[doc = " The certificate's serial number"]
     #[doc = ""]
-    #[doc = " @example \"00936EACBE07F201DF\""]
+    #[doc = " ## Example"]
+    #[doc = ""]
+    #[doc = " `\"00936EACBE07F201DF\"`"]
     #[wasm_bindgen(method, getter, js_name = "certSerial")]
-    pub fn cert_serial(this: &IncomingRequestCfPropertiesTLSClientAuth) -> String;
+    pub fn cert_serial(this: &IncomingRequestCfPropertiesTlsClientAuth) -> String;
     #[doc = " The certificate's serial number"]
     #[doc = ""]
-    #[doc = " @example \"00936EACBE07F201DF\""]
+    #[doc = " ## Example"]
+    #[doc = ""]
+    #[doc = " `\"00936EACBE07F201DF\"`"]
     #[wasm_bindgen(method, getter, js_name = "certSerial")]
-    pub fn cert_serial_js_string(this: &IncomingRequestCfPropertiesTLSClientAuth) -> JsString;
+    pub fn cert_serial_js_string(this: &IncomingRequestCfPropertiesTlsClientAuth) -> JsString;
+    #[doc = " The certificate's serial number"]
+    #[doc = ""]
+    #[doc = " ## Example"]
+    #[doc = ""]
+    #[doc = " `\"00936EACBE07F201DF\"`"]
     #[wasm_bindgen(method, setter, js_name = "certSerial")]
     pub fn set_cert_serial(
-        this: &IncomingRequestCfPropertiesTLSClientAuth,
+        this: &IncomingRequestCfPropertiesTlsClientAuth,
         val: impl ::wasm_bindgen::JsStringLike,
     );
     #[doc = " The certificate issuer's serial number"]
     #[doc = ""]
-    #[doc = " @example \"2489002934BDFEA34\""]
+    #[doc = " ## Example"]
+    #[doc = ""]
+    #[doc = " `\"2489002934BDFEA34\"`"]
     #[wasm_bindgen(method, getter, js_name = "certIssuerSerial")]
-    pub fn cert_issuer_serial(this: &IncomingRequestCfPropertiesTLSClientAuth) -> String;
+    pub fn cert_issuer_serial(this: &IncomingRequestCfPropertiesTlsClientAuth) -> String;
     #[doc = " The certificate issuer's serial number"]
     #[doc = ""]
-    #[doc = " @example \"2489002934BDFEA34\""]
+    #[doc = " ## Example"]
+    #[doc = ""]
+    #[doc = " `\"2489002934BDFEA34\"`"]
     #[wasm_bindgen(method, getter, js_name = "certIssuerSerial")]
     pub fn cert_issuer_serial_js_string(
-        this: &IncomingRequestCfPropertiesTLSClientAuth,
+        this: &IncomingRequestCfPropertiesTlsClientAuth,
     ) -> JsString;
+    #[doc = " The certificate issuer's serial number"]
+    #[doc = ""]
+    #[doc = " ## Example"]
+    #[doc = ""]
+    #[doc = " `\"2489002934BDFEA34\"`"]
     #[wasm_bindgen(method, setter, js_name = "certIssuerSerial")]
     pub fn set_cert_issuer_serial(
-        this: &IncomingRequestCfPropertiesTLSClientAuth,
+        this: &IncomingRequestCfPropertiesTlsClientAuth,
         val: impl ::wasm_bindgen::JsStringLike,
     );
     #[doc = " The certificate's Subject Key Identifier"]
     #[doc = ""]
-    #[doc = " @example \"BB:AF:7E:02:3D:FA:A6:F1:3C:84:8E:AD:EE:38:98:EC:D9:32:32:D4\""]
+    #[doc = " ## Example"]
+    #[doc = ""]
+    #[doc = " `\"BB:AF:7E:02:3D:FA:A6:F1:3C:84:8E:AD:EE:38:98:EC:D9:32:32:D4\"`"]
     #[wasm_bindgen(method, getter, js_name = "certSKI")]
-    pub fn cert_ski(this: &IncomingRequestCfPropertiesTLSClientAuth) -> String;
+    pub fn cert_ski(this: &IncomingRequestCfPropertiesTlsClientAuth) -> String;
     #[doc = " The certificate's Subject Key Identifier"]
     #[doc = ""]
-    #[doc = " @example \"BB:AF:7E:02:3D:FA:A6:F1:3C:84:8E:AD:EE:38:98:EC:D9:32:32:D4\""]
+    #[doc = " ## Example"]
+    #[doc = ""]
+    #[doc = " `\"BB:AF:7E:02:3D:FA:A6:F1:3C:84:8E:AD:EE:38:98:EC:D9:32:32:D4\"`"]
     #[wasm_bindgen(method, getter, js_name = "certSKI")]
-    pub fn cert_ski_js_string(this: &IncomingRequestCfPropertiesTLSClientAuth) -> JsString;
+    pub fn cert_ski_js_string(this: &IncomingRequestCfPropertiesTlsClientAuth) -> JsString;
+    #[doc = " The certificate's Subject Key Identifier"]
+    #[doc = ""]
+    #[doc = " ## Example"]
+    #[doc = ""]
+    #[doc = " `\"BB:AF:7E:02:3D:FA:A6:F1:3C:84:8E:AD:EE:38:98:EC:D9:32:32:D4\"`"]
     #[wasm_bindgen(method, setter, js_name = "certSKI")]
     pub fn set_cert_ski(
-        this: &IncomingRequestCfPropertiesTLSClientAuth,
+        this: &IncomingRequestCfPropertiesTlsClientAuth,
         val: impl ::wasm_bindgen::JsStringLike,
     );
     #[doc = " The certificate issuer's Subject Key Identifier"]
     #[doc = ""]
-    #[doc = " @example \"BB:AF:7E:02:3D:FA:A6:F1:3C:84:8E:AD:EE:38:98:EC:D9:32:32:D4\""]
+    #[doc = " ## Example"]
+    #[doc = ""]
+    #[doc = " `\"BB:AF:7E:02:3D:FA:A6:F1:3C:84:8E:AD:EE:38:98:EC:D9:32:32:D4\"`"]
     #[wasm_bindgen(method, getter, js_name = "certIssuerSKI")]
-    pub fn cert_issuer_ski(this: &IncomingRequestCfPropertiesTLSClientAuth) -> String;
+    pub fn cert_issuer_ski(this: &IncomingRequestCfPropertiesTlsClientAuth) -> String;
     #[doc = " The certificate issuer's Subject Key Identifier"]
     #[doc = ""]
-    #[doc = " @example \"BB:AF:7E:02:3D:FA:A6:F1:3C:84:8E:AD:EE:38:98:EC:D9:32:32:D4\""]
+    #[doc = " ## Example"]
+    #[doc = ""]
+    #[doc = " `\"BB:AF:7E:02:3D:FA:A6:F1:3C:84:8E:AD:EE:38:98:EC:D9:32:32:D4\"`"]
     #[wasm_bindgen(method, getter, js_name = "certIssuerSKI")]
-    pub fn cert_issuer_ski_js_string(this: &IncomingRequestCfPropertiesTLSClientAuth) -> JsString;
+    pub fn cert_issuer_ski_js_string(this: &IncomingRequestCfPropertiesTlsClientAuth) -> JsString;
+    #[doc = " The certificate issuer's Subject Key Identifier"]
+    #[doc = ""]
+    #[doc = " ## Example"]
+    #[doc = ""]
+    #[doc = " `\"BB:AF:7E:02:3D:FA:A6:F1:3C:84:8E:AD:EE:38:98:EC:D9:32:32:D4\"`"]
     #[wasm_bindgen(method, setter, js_name = "certIssuerSKI")]
     pub fn set_cert_issuer_ski(
-        this: &IncomingRequestCfPropertiesTLSClientAuth,
+        this: &IncomingRequestCfPropertiesTlsClientAuth,
         val: impl ::wasm_bindgen::JsStringLike,
     );
     #[doc = " The certificate's SHA-1 fingerprint"]
     #[doc = ""]
-    #[doc = " @example \"6b9109f323999e52259cda7373ff0b4d26bd232e\""]
+    #[doc = " ## Example"]
+    #[doc = ""]
+    #[doc = " `\"6b9109f323999e52259cda7373ff0b4d26bd232e\"`"]
     #[wasm_bindgen(method, getter, js_name = "certFingerprintSHA1")]
-    pub fn cert_fingerprint_sha1(this: &IncomingRequestCfPropertiesTLSClientAuth) -> String;
+    pub fn cert_fingerprint_sha1(this: &IncomingRequestCfPropertiesTlsClientAuth) -> String;
     #[doc = " The certificate's SHA-1 fingerprint"]
     #[doc = ""]
-    #[doc = " @example \"6b9109f323999e52259cda7373ff0b4d26bd232e\""]
+    #[doc = " ## Example"]
+    #[doc = ""]
+    #[doc = " `\"6b9109f323999e52259cda7373ff0b4d26bd232e\"`"]
     #[wasm_bindgen(method, getter, js_name = "certFingerprintSHA1")]
     pub fn cert_fingerprint_sha1_js_string(
-        this: &IncomingRequestCfPropertiesTLSClientAuth,
+        this: &IncomingRequestCfPropertiesTlsClientAuth,
     ) -> JsString;
+    #[doc = " The certificate's SHA-1 fingerprint"]
+    #[doc = ""]
+    #[doc = " ## Example"]
+    #[doc = ""]
+    #[doc = " `\"6b9109f323999e52259cda7373ff0b4d26bd232e\"`"]
     #[wasm_bindgen(method, setter, js_name = "certFingerprintSHA1")]
     pub fn set_cert_fingerprint_sha1(
-        this: &IncomingRequestCfPropertiesTLSClientAuth,
+        this: &IncomingRequestCfPropertiesTlsClientAuth,
         val: impl ::wasm_bindgen::JsStringLike,
     );
     #[doc = " The certificate's SHA-256 fingerprint"]
     #[doc = ""]
-    #[doc = " @example \"acf77cf37b4156a2708e34c4eb755f9b5dbbe5ebb55adfec8f11493438d19e6ad3f157f81fa3b98278453d5652b0c1fd1d71e5695ae4d709803a4d3f39de9dea\""]
+    #[doc = " ## Example"]
+    #[doc = ""]
+    #[doc = " `\"acf77cf37b4156a2708e34c4eb755f9b5dbbe5ebb55adfec8f11493438d19e6ad3f157f81fa3b98278453d5652b0c1fd1d71e5695ae4d709803a4d3f39de9dea\"`"]
     #[wasm_bindgen(method, getter, js_name = "certFingerprintSHA256")]
-    pub fn cert_fingerprint_sha256(this: &IncomingRequestCfPropertiesTLSClientAuth) -> String;
+    pub fn cert_fingerprint_sha256(this: &IncomingRequestCfPropertiesTlsClientAuth) -> String;
     #[doc = " The certificate's SHA-256 fingerprint"]
     #[doc = ""]
-    #[doc = " @example \"acf77cf37b4156a2708e34c4eb755f9b5dbbe5ebb55adfec8f11493438d19e6ad3f157f81fa3b98278453d5652b0c1fd1d71e5695ae4d709803a4d3f39de9dea\""]
+    #[doc = " ## Example"]
+    #[doc = ""]
+    #[doc = " `\"acf77cf37b4156a2708e34c4eb755f9b5dbbe5ebb55adfec8f11493438d19e6ad3f157f81fa3b98278453d5652b0c1fd1d71e5695ae4d709803a4d3f39de9dea\"`"]
     #[wasm_bindgen(method, getter, js_name = "certFingerprintSHA256")]
     pub fn cert_fingerprint_sha256_js_string(
-        this: &IncomingRequestCfPropertiesTLSClientAuth,
+        this: &IncomingRequestCfPropertiesTlsClientAuth,
     ) -> JsString;
+    #[doc = " The certificate's SHA-256 fingerprint"]
+    #[doc = ""]
+    #[doc = " ## Example"]
+    #[doc = ""]
+    #[doc = " `\"acf77cf37b4156a2708e34c4eb755f9b5dbbe5ebb55adfec8f11493438d19e6ad3f157f81fa3b98278453d5652b0c1fd1d71e5695ae4d709803a4d3f39de9dea\"`"]
     #[wasm_bindgen(method, setter, js_name = "certFingerprintSHA256")]
     pub fn set_cert_fingerprint_sha256(
-        this: &IncomingRequestCfPropertiesTLSClientAuth,
+        this: &IncomingRequestCfPropertiesTlsClientAuth,
         val: impl ::wasm_bindgen::JsStringLike,
     );
     #[doc = " The effective starting date of the certificate"]
     #[doc = ""]
-    #[doc = " @example \"Dec 22 19:39:00 2018 GMT\""]
+    #[doc = " ## Example"]
+    #[doc = ""]
+    #[doc = " `\"Dec 22 19:39:00 2018 GMT\"`"]
     #[wasm_bindgen(method, getter, js_name = "certNotBefore")]
-    pub fn cert_not_before(this: &IncomingRequestCfPropertiesTLSClientAuth) -> String;
+    pub fn cert_not_before(this: &IncomingRequestCfPropertiesTlsClientAuth) -> String;
     #[doc = " The effective starting date of the certificate"]
     #[doc = ""]
-    #[doc = " @example \"Dec 22 19:39:00 2018 GMT\""]
+    #[doc = " ## Example"]
+    #[doc = ""]
+    #[doc = " `\"Dec 22 19:39:00 2018 GMT\"`"]
     #[wasm_bindgen(method, getter, js_name = "certNotBefore")]
-    pub fn cert_not_before_js_string(this: &IncomingRequestCfPropertiesTLSClientAuth) -> JsString;
+    pub fn cert_not_before_js_string(this: &IncomingRequestCfPropertiesTlsClientAuth) -> JsString;
+    #[doc = " The effective starting date of the certificate"]
+    #[doc = ""]
+    #[doc = " ## Example"]
+    #[doc = ""]
+    #[doc = " `\"Dec 22 19:39:00 2018 GMT\"`"]
     #[wasm_bindgen(method, setter, js_name = "certNotBefore")]
     pub fn set_cert_not_before(
-        this: &IncomingRequestCfPropertiesTLSClientAuth,
+        this: &IncomingRequestCfPropertiesTlsClientAuth,
         val: impl ::wasm_bindgen::JsStringLike,
     );
     #[doc = " The effective expiration date of the certificate"]
     #[doc = ""]
-    #[doc = " @example \"Dec 22 19:39:00 2018 GMT\""]
+    #[doc = " ## Example"]
+    #[doc = ""]
+    #[doc = " `\"Dec 22 19:39:00 2018 GMT\"`"]
     #[wasm_bindgen(method, getter, js_name = "certNotAfter")]
-    pub fn cert_not_after(this: &IncomingRequestCfPropertiesTLSClientAuth) -> String;
+    pub fn cert_not_after(this: &IncomingRequestCfPropertiesTlsClientAuth) -> String;
     #[doc = " The effective expiration date of the certificate"]
     #[doc = ""]
-    #[doc = " @example \"Dec 22 19:39:00 2018 GMT\""]
+    #[doc = " ## Example"]
+    #[doc = ""]
+    #[doc = " `\"Dec 22 19:39:00 2018 GMT\"`"]
     #[wasm_bindgen(method, getter, js_name = "certNotAfter")]
-    pub fn cert_not_after_js_string(this: &IncomingRequestCfPropertiesTLSClientAuth) -> JsString;
+    pub fn cert_not_after_js_string(this: &IncomingRequestCfPropertiesTlsClientAuth) -> JsString;
+    #[doc = " The effective expiration date of the certificate"]
+    #[doc = ""]
+    #[doc = " ## Example"]
+    #[doc = ""]
+    #[doc = " `\"Dec 22 19:39:00 2018 GMT\"`"]
     #[wasm_bindgen(method, setter, js_name = "certNotAfter")]
     pub fn set_cert_not_after(
-        this: &IncomingRequestCfPropertiesTLSClientAuth,
+        this: &IncomingRequestCfPropertiesTlsClientAuth,
         val: impl ::wasm_bindgen::JsStringLike,
     );
     #[doc = " The client leaf certificate in [RFC 9440](https://www.rfc-editor.org/rfc/rfc9440)"]
     #[doc = " format (`:base64-DER:`). Empty if no client certificate was presented or if"]
-    #[doc = " the leaf certificate exceeded 10 KB (see {@link certRFC9440TooLarge})."]
+    #[doc = " the leaf certificate exceeded 10 KB (see `certRFC9440TooLarge`)."]
     #[doc = ""]
     #[doc = " Suitable for forwarding to an origin via the `Client-Cert` HTTP header."]
     #[wasm_bindgen(method, getter, js_name = "certRFC9440")]
-    pub fn cert_rfc9440(this: &IncomingRequestCfPropertiesTLSClientAuth) -> String;
+    pub fn cert_rfc9440(this: &IncomingRequestCfPropertiesTlsClientAuth) -> String;
     #[doc = " The client leaf certificate in [RFC 9440](https://www.rfc-editor.org/rfc/rfc9440)"]
     #[doc = " format (`:base64-DER:`). Empty if no client certificate was presented or if"]
-    #[doc = " the leaf certificate exceeded 10 KB (see {@link certRFC9440TooLarge})."]
+    #[doc = " the leaf certificate exceeded 10 KB (see `certRFC9440TooLarge`)."]
     #[doc = ""]
     #[doc = " Suitable for forwarding to an origin via the `Client-Cert` HTTP header."]
     #[wasm_bindgen(method, getter, js_name = "certRFC9440")]
-    pub fn cert_rfc9440_js_string(this: &IncomingRequestCfPropertiesTLSClientAuth) -> JsString;
+    pub fn cert_rfc9440_js_string(this: &IncomingRequestCfPropertiesTlsClientAuth) -> JsString;
+    #[doc = " The client leaf certificate in [RFC 9440](https://www.rfc-editor.org/rfc/rfc9440)"]
+    #[doc = " format (`:base64-DER:`). Empty if no client certificate was presented or if"]
+    #[doc = " the leaf certificate exceeded 10 KB (see `certRFC9440TooLarge`)."]
+    #[doc = ""]
+    #[doc = " Suitable for forwarding to an origin via the `Client-Cert` HTTP header."]
     #[wasm_bindgen(method, setter, js_name = "certRFC9440")]
     pub fn set_cert_rfc9440(
-        this: &IncomingRequestCfPropertiesTLSClientAuth,
+        this: &IncomingRequestCfPropertiesTlsClientAuth,
         val: impl ::wasm_bindgen::JsStringLike,
     );
     #[doc = " `true` if the leaf certificate exceeded 10 KB and was omitted from"]
-    #[doc = " {@link certRFC9440}."]
+    #[doc = " `certRFC9440`."]
     #[wasm_bindgen(method, getter, js_name = "certRFC9440TooLarge")]
-    pub fn cert_rfc9440_too_large(this: &IncomingRequestCfPropertiesTLSClientAuth) -> bool;
+    pub fn cert_rfc9440_too_large(this: &IncomingRequestCfPropertiesTlsClientAuth) -> bool;
+    #[doc = " `true` if the leaf certificate exceeded 10 KB and was omitted from"]
+    #[doc = " `certRFC9440`."]
     #[wasm_bindgen(method, setter, js_name = "certRFC9440TooLarge")]
-    pub fn set_cert_rfc9440_too_large(this: &IncomingRequestCfPropertiesTLSClientAuth, val: bool);
+    pub fn set_cert_rfc9440_too_large(this: &IncomingRequestCfPropertiesTlsClientAuth, val: bool);
     #[doc = " The intermediate certificate chain in [RFC 9440](https://www.rfc-editor.org/rfc/rfc9440)"]
     #[doc = " format as a comma-separated list. Empty if no intermediates were sent or"]
-    #[doc = " if the chain exceeded 16 KB (see {@link certChainRFC9440TooLarge})."]
+    #[doc = " if the chain exceeded 16 KB (see `certChainRFC9440TooLarge`)."]
     #[doc = ""]
     #[doc = " Suitable for forwarding to an origin via the `Client-Cert-Chain` HTTP header."]
     #[wasm_bindgen(method, getter, js_name = "certChainRFC9440")]
-    pub fn cert_chain_rfc9440(this: &IncomingRequestCfPropertiesTLSClientAuth) -> String;
+    pub fn cert_chain_rfc9440(this: &IncomingRequestCfPropertiesTlsClientAuth) -> String;
     #[doc = " The intermediate certificate chain in [RFC 9440](https://www.rfc-editor.org/rfc/rfc9440)"]
     #[doc = " format as a comma-separated list. Empty if no intermediates were sent or"]
-    #[doc = " if the chain exceeded 16 KB (see {@link certChainRFC9440TooLarge})."]
+    #[doc = " if the chain exceeded 16 KB (see `certChainRFC9440TooLarge`)."]
     #[doc = ""]
     #[doc = " Suitable for forwarding to an origin via the `Client-Cert-Chain` HTTP header."]
     #[wasm_bindgen(method, getter, js_name = "certChainRFC9440")]
     pub fn cert_chain_rfc9440_js_string(
-        this: &IncomingRequestCfPropertiesTLSClientAuth,
+        this: &IncomingRequestCfPropertiesTlsClientAuth,
     ) -> JsString;
+    #[doc = " The intermediate certificate chain in [RFC 9440](https://www.rfc-editor.org/rfc/rfc9440)"]
+    #[doc = " format as a comma-separated list. Empty if no intermediates were sent or"]
+    #[doc = " if the chain exceeded 16 KB (see `certChainRFC9440TooLarge`)."]
+    #[doc = ""]
+    #[doc = " Suitable for forwarding to an origin via the `Client-Cert-Chain` HTTP header."]
     #[wasm_bindgen(method, setter, js_name = "certChainRFC9440")]
     pub fn set_cert_chain_rfc9440(
-        this: &IncomingRequestCfPropertiesTLSClientAuth,
+        this: &IncomingRequestCfPropertiesTlsClientAuth,
         val: impl ::wasm_bindgen::JsStringLike,
     );
     #[doc = " `true` if the intermediate chain exceeded 16 KB and was omitted from"]
-    #[doc = " {@link certChainRFC9440}."]
+    #[doc = " `certChainRFC9440`."]
     #[wasm_bindgen(method, getter, js_name = "certChainRFC9440TooLarge")]
-    pub fn cert_chain_rfc9440_too_large(this: &IncomingRequestCfPropertiesTLSClientAuth) -> bool;
+    pub fn cert_chain_rfc9440_too_large(this: &IncomingRequestCfPropertiesTlsClientAuth) -> bool;
+    #[doc = " `true` if the intermediate chain exceeded 16 KB and was omitted from"]
+    #[doc = " `certChainRFC9440`."]
     #[wasm_bindgen(method, setter, js_name = "certChainRFC9440TooLarge")]
     pub fn set_cert_chain_rfc9440_too_large(
-        this: &IncomingRequestCfPropertiesTLSClientAuth,
+        this: &IncomingRequestCfPropertiesTlsClientAuth,
         val: bool,
     );
 }
-impl IncomingRequestCfPropertiesTLSClientAuth {
+impl IncomingRequestCfPropertiesTlsClientAuth {
+    #[doc = " Always `\"1\"`, indicating that the certificate was presented"]
     pub fn set_cert_presented_1(&self) {
         self.__set_cert_presented_1("1")
     }
 }
-impl IncomingRequestCfPropertiesTLSClientAuth {
+impl IncomingRequestCfPropertiesTlsClientAuth {
     #[doc = " Construct with `certPresented: \"1\"`."]
     #[doc = ""]
     #[doc = " ## Inlined fields"]
@@ -19047,67 +21559,34 @@ impl IncomingRequestCfPropertiesTLSClientAuth {
     #[doc = " ## Arguments"]
     #[doc = ""]
     #[doc = " * `cert_verified` - Result of certificate verification."]
-    #[doc = ""]
-    #[doc = " @example \"FAILED:self signed certificate\""]
     #[doc = " * `cert_revoked` - The presented certificate's revokation status."]
-    #[doc = ""]
-    #[doc = " - A value of `\"1\"` indicates the certificate has been revoked"]
-    #[doc = " - A value of `\"0\"` indicates the certificate has not been revoked"]
     #[doc = " * `cert_issuer_dn` - The certificate issuer's [distinguished name](https://knowledge.digicert.com/generalinformation/INFO1745.html)"]
-    #[doc = ""]
-    #[doc = " @example \"CN=cloudflareaccess.com, C=US, ST=Texas, L=Austin, O=Cloudflare\""]
     #[doc = " * `cert_subject_dn` - The certificate subject's [distinguished name](https://knowledge.digicert.com/generalinformation/INFO1745.html)"]
-    #[doc = ""]
-    #[doc = " @example \"CN=*.cloudflareaccess.com, C=US, ST=Texas, L=Austin, O=Cloudflare\""]
     #[doc = " * `cert_issuer_dnrfc2253` - The certificate issuer's [distinguished name](https://knowledge.digicert.com/generalinformation/INFO1745.html) ([RFC 2253](https://www.rfc-editor.org/rfc/rfc2253.html) formatted)"]
-    #[doc = ""]
-    #[doc = " @example \"CN=cloudflareaccess.com, C=US, ST=Texas, L=Austin, O=Cloudflare\""]
     #[doc = " * `cert_subject_dnrfc2253` - The certificate subject's [distinguished name](https://knowledge.digicert.com/generalinformation/INFO1745.html) ([RFC 2253](https://www.rfc-editor.org/rfc/rfc2253.html) formatted)"]
-    #[doc = ""]
-    #[doc = " @example \"CN=*.cloudflareaccess.com, C=US, ST=Texas, L=Austin, O=Cloudflare\""]
     #[doc = " * `cert_issuer_dn_legacy` - The certificate issuer's distinguished name (legacy policies)"]
     #[doc = " * `cert_subject_dn_legacy` - The certificate subject's distinguished name (legacy policies)"]
     #[doc = " * `cert_serial` - The certificate's serial number"]
-    #[doc = ""]
-    #[doc = " @example \"00936EACBE07F201DF\""]
     #[doc = " * `cert_issuer_serial` - The certificate issuer's serial number"]
-    #[doc = ""]
-    #[doc = " @example \"2489002934BDFEA34\""]
     #[doc = " * `cert_ski` - The certificate's Subject Key Identifier"]
-    #[doc = ""]
-    #[doc = " @example \"BB:AF:7E:02:3D:FA:A6:F1:3C:84:8E:AD:EE:38:98:EC:D9:32:32:D4\""]
     #[doc = " * `cert_issuer_ski` - The certificate issuer's Subject Key Identifier"]
-    #[doc = ""]
-    #[doc = " @example \"BB:AF:7E:02:3D:FA:A6:F1:3C:84:8E:AD:EE:38:98:EC:D9:32:32:D4\""]
     #[doc = " * `cert_fingerprint_sha1` - The certificate's SHA-1 fingerprint"]
-    #[doc = ""]
-    #[doc = " @example \"6b9109f323999e52259cda7373ff0b4d26bd232e\""]
     #[doc = " * `cert_fingerprint_sha256` - The certificate's SHA-256 fingerprint"]
-    #[doc = ""]
-    #[doc = " @example \"acf77cf37b4156a2708e34c4eb755f9b5dbbe5ebb55adfec8f11493438d19e6ad3f157f81fa3b98278453d5652b0c1fd1d71e5695ae4d709803a4d3f39de9dea\""]
     #[doc = " * `cert_not_before` - The effective starting date of the certificate"]
-    #[doc = ""]
-    #[doc = " @example \"Dec 22 19:39:00 2018 GMT\""]
     #[doc = " * `cert_not_after` - The effective expiration date of the certificate"]
-    #[doc = ""]
-    #[doc = " @example \"Dec 22 19:39:00 2018 GMT\""]
     #[doc = " * `cert_rfc9440` - The client leaf certificate in [RFC 9440](https://www.rfc-editor.org/rfc/rfc9440)"]
-    #[doc = " format (`:base64-DER:`). Empty if no client certificate was presented or if"]
-    #[doc = " the leaf certificate exceeded 10 KB (see {@link certRFC9440TooLarge})."]
-    #[doc = ""]
-    #[doc = " Suitable for forwarding to an origin via the `Client-Cert` HTTP header."]
+    #[doc = "   format (`:base64-DER:`). Empty if no client certificate was presented or if"]
+    #[doc = "   the leaf certificate exceeded 10 KB (see `certRFC9440TooLarge`)."]
     #[doc = " * `cert_rfc9440_too_large` - `true` if the leaf certificate exceeded 10 KB and was omitted from"]
-    #[doc = " {@link certRFC9440}."]
+    #[doc = "   `certRFC9440`."]
     #[doc = " * `cert_chain_rfc9440` - The intermediate certificate chain in [RFC 9440](https://www.rfc-editor.org/rfc/rfc9440)"]
-    #[doc = " format as a comma-separated list. Empty if no intermediates were sent or"]
-    #[doc = " if the chain exceeded 16 KB (see {@link certChainRFC9440TooLarge})."]
-    #[doc = ""]
-    #[doc = " Suitable for forwarding to an origin via the `Client-Cert-Chain` HTTP header."]
+    #[doc = "   format as a comma-separated list. Empty if no intermediates were sent or"]
+    #[doc = "   if the chain exceeded 16 KB (see `certChainRFC9440TooLarge`)."]
     #[doc = " * `cert_chain_rfc9440_too_large` - `true` if the intermediate chain exceeded 16 KB and was omitted from"]
-    #[doc = " {@link certChainRFC9440}."]
+    #[doc = "   `certChainRFC9440`."]
     pub fn new(
-        cert_verified: IncomingRequestCfPropertiesTLSClientAuthCertVerified,
-        cert_revoked: IncomingRequestCfPropertiesTLSClientAuthCertRevoked,
+        cert_verified: IncomingRequestCfPropertiesTlsClientAuthCertVerified,
+        cert_revoked: IncomingRequestCfPropertiesTlsClientAuthCertRevoked,
         cert_issuer_dn: impl ::wasm_bindgen::JsStringLike,
         cert_subject_dn: impl ::wasm_bindgen::JsStringLike,
         cert_issuer_dnrfc2253: impl ::wasm_bindgen::JsStringLike,
@@ -19126,8 +21605,8 @@ impl IncomingRequestCfPropertiesTLSClientAuth {
         cert_rfc9440_too_large: bool,
         cert_chain_rfc9440: impl ::wasm_bindgen::JsStringLike,
         cert_chain_rfc9440_too_large: bool,
-    ) -> IncomingRequestCfPropertiesTLSClientAuth {
-        let inner: IncomingRequestCfPropertiesTLSClientAuth =
+    ) -> IncomingRequestCfPropertiesTlsClientAuth {
+        let inner: IncomingRequestCfPropertiesTlsClientAuth =
             JsCast::unchecked_into(js_sys::Object::new());
         inner.set_cert_presented_1();
         inner.set_cert_verified(cert_verified);
@@ -19155,305 +21634,306 @@ impl IncomingRequestCfPropertiesTLSClientAuth {
 }
 #[wasm_bindgen(experimental_generic_mono)]
 extern "C" {
+    #[doc = " Placeholder values for TLS Client Authorization"]
     # [wasm_bindgen (extends = Object , is_type_of = { certPresented : "0" , certVerified : "NONE" , certRevoked : "0" , certIssuerDN : "" })]
     #[derive(Debug, Clone, PartialEq, Eq)]
-    pub type IncomingRequestCfPropertiesTLSClientAuthPlaceholder;
+    pub type IncomingRequestCfPropertiesTlsClientAuthPlaceholder;
     #[wasm_bindgen(method, getter, js_name = "certPresented")]
     pub fn cert_presented(
-        this: &IncomingRequestCfPropertiesTLSClientAuthPlaceholder,
-    ) -> IncomingRequestCfPropertiesTLSClientAuthPlaceholderCertPresented;
+        this: &IncomingRequestCfPropertiesTlsClientAuthPlaceholder,
+    ) -> IncomingRequestCfPropertiesTlsClientAuthPlaceholderCertPresented;
     #[wasm_bindgen(method, setter, js_name = "certPresented")]
     pub fn set_cert_presented(
-        this: &IncomingRequestCfPropertiesTLSClientAuthPlaceholder,
-        val: IncomingRequestCfPropertiesTLSClientAuthPlaceholderCertPresented,
+        this: &IncomingRequestCfPropertiesTlsClientAuthPlaceholder,
+        val: IncomingRequestCfPropertiesTlsClientAuthPlaceholderCertPresented,
     );
     #[wasm_bindgen(method, setter, js_name = "certPresented")]
     fn __set_cert_presented_0(
-        this: &IncomingRequestCfPropertiesTLSClientAuthPlaceholder,
+        this: &IncomingRequestCfPropertiesTlsClientAuthPlaceholder,
         val: impl ::wasm_bindgen::JsStringLike,
     );
     #[wasm_bindgen(method, getter, js_name = "certVerified")]
     pub fn cert_verified(
-        this: &IncomingRequestCfPropertiesTLSClientAuthPlaceholder,
-    ) -> IncomingRequestCfPropertiesTLSClientAuthPlaceholderCertVerified;
+        this: &IncomingRequestCfPropertiesTlsClientAuthPlaceholder,
+    ) -> IncomingRequestCfPropertiesTlsClientAuthPlaceholderCertVerified;
     #[wasm_bindgen(method, setter, js_name = "certVerified")]
     pub fn set_cert_verified(
-        this: &IncomingRequestCfPropertiesTLSClientAuthPlaceholder,
-        val: IncomingRequestCfPropertiesTLSClientAuthPlaceholderCertVerified,
+        this: &IncomingRequestCfPropertiesTlsClientAuthPlaceholder,
+        val: IncomingRequestCfPropertiesTlsClientAuthPlaceholderCertVerified,
     );
     #[wasm_bindgen(method, setter, js_name = "certVerified")]
     fn __set_cert_verified_none(
-        this: &IncomingRequestCfPropertiesTLSClientAuthPlaceholder,
+        this: &IncomingRequestCfPropertiesTlsClientAuthPlaceholder,
         val: impl ::wasm_bindgen::JsStringLike,
     );
     #[wasm_bindgen(method, getter, js_name = "certRevoked")]
     pub fn cert_revoked(
-        this: &IncomingRequestCfPropertiesTLSClientAuthPlaceholder,
-    ) -> IncomingRequestCfPropertiesTLSClientAuthPlaceholderCertRevoked;
+        this: &IncomingRequestCfPropertiesTlsClientAuthPlaceholder,
+    ) -> IncomingRequestCfPropertiesTlsClientAuthPlaceholderCertRevoked;
     #[wasm_bindgen(method, setter, js_name = "certRevoked")]
     pub fn set_cert_revoked(
-        this: &IncomingRequestCfPropertiesTLSClientAuthPlaceholder,
-        val: IncomingRequestCfPropertiesTLSClientAuthPlaceholderCertRevoked,
+        this: &IncomingRequestCfPropertiesTlsClientAuthPlaceholder,
+        val: IncomingRequestCfPropertiesTlsClientAuthPlaceholderCertRevoked,
     );
     #[wasm_bindgen(method, setter, js_name = "certRevoked")]
     fn __set_cert_revoked_0(
-        this: &IncomingRequestCfPropertiesTLSClientAuthPlaceholder,
+        this: &IncomingRequestCfPropertiesTlsClientAuthPlaceholder,
         val: impl ::wasm_bindgen::JsStringLike,
     );
     #[wasm_bindgen(method, getter, js_name = "certIssuerDN")]
     pub fn cert_issuer_dn(
-        this: &IncomingRequestCfPropertiesTLSClientAuthPlaceholder,
-    ) -> IncomingRequestCfPropertiesTLSClientAuthPlaceholderCertIssuerDN;
+        this: &IncomingRequestCfPropertiesTlsClientAuthPlaceholder,
+    ) -> IncomingRequestCfPropertiesTlsClientAuthPlaceholderCertIssuerDn;
     #[wasm_bindgen(method, setter, js_name = "certIssuerDN")]
     pub fn set_cert_issuer_dn(
-        this: &IncomingRequestCfPropertiesTLSClientAuthPlaceholder,
-        val: IncomingRequestCfPropertiesTLSClientAuthPlaceholderCertIssuerDN,
+        this: &IncomingRequestCfPropertiesTlsClientAuthPlaceholder,
+        val: IncomingRequestCfPropertiesTlsClientAuthPlaceholderCertIssuerDn,
     );
     #[wasm_bindgen(method, setter, js_name = "certIssuerDN")]
     fn __set_cert_issuer_dn_empty(
-        this: &IncomingRequestCfPropertiesTLSClientAuthPlaceholder,
+        this: &IncomingRequestCfPropertiesTlsClientAuthPlaceholder,
         val: impl ::wasm_bindgen::JsStringLike,
     );
     #[wasm_bindgen(method, getter, js_name = "certSubjectDN")]
     pub fn cert_subject_dn(
-        this: &IncomingRequestCfPropertiesTLSClientAuthPlaceholder,
-    ) -> IncomingRequestCfPropertiesTLSClientAuthPlaceholderCertSubjectDN;
+        this: &IncomingRequestCfPropertiesTlsClientAuthPlaceholder,
+    ) -> IncomingRequestCfPropertiesTlsClientAuthPlaceholderCertSubjectDn;
     #[wasm_bindgen(method, setter, js_name = "certSubjectDN")]
     pub fn set_cert_subject_dn(
-        this: &IncomingRequestCfPropertiesTLSClientAuthPlaceholder,
-        val: IncomingRequestCfPropertiesTLSClientAuthPlaceholderCertSubjectDN,
+        this: &IncomingRequestCfPropertiesTlsClientAuthPlaceholder,
+        val: IncomingRequestCfPropertiesTlsClientAuthPlaceholderCertSubjectDn,
     );
     #[wasm_bindgen(method, setter, js_name = "certSubjectDN")]
     fn __set_cert_subject_dn_empty(
-        this: &IncomingRequestCfPropertiesTLSClientAuthPlaceholder,
+        this: &IncomingRequestCfPropertiesTlsClientAuthPlaceholder,
         val: impl ::wasm_bindgen::JsStringLike,
     );
     #[wasm_bindgen(method, getter, js_name = "certIssuerDNRFC2253")]
     pub fn cert_issuer_dnrfc2253(
-        this: &IncomingRequestCfPropertiesTLSClientAuthPlaceholder,
-    ) -> IncomingRequestCfPropertiesTLSClientAuthPlaceholderCertIssuerDNRFC2253;
+        this: &IncomingRequestCfPropertiesTlsClientAuthPlaceholder,
+    ) -> IncomingRequestCfPropertiesTlsClientAuthPlaceholderCertIssuerDnrfc2253;
     #[wasm_bindgen(method, setter, js_name = "certIssuerDNRFC2253")]
     pub fn set_cert_issuer_dnrfc2253(
-        this: &IncomingRequestCfPropertiesTLSClientAuthPlaceholder,
-        val: IncomingRequestCfPropertiesTLSClientAuthPlaceholderCertIssuerDNRFC2253,
+        this: &IncomingRequestCfPropertiesTlsClientAuthPlaceholder,
+        val: IncomingRequestCfPropertiesTlsClientAuthPlaceholderCertIssuerDnrfc2253,
     );
     #[wasm_bindgen(method, setter, js_name = "certIssuerDNRFC2253")]
     fn __set_cert_issuer_dnrfc2253_empty(
-        this: &IncomingRequestCfPropertiesTLSClientAuthPlaceholder,
+        this: &IncomingRequestCfPropertiesTlsClientAuthPlaceholder,
         val: impl ::wasm_bindgen::JsStringLike,
     );
     #[wasm_bindgen(method, getter, js_name = "certSubjectDNRFC2253")]
     pub fn cert_subject_dnrfc2253(
-        this: &IncomingRequestCfPropertiesTLSClientAuthPlaceholder,
-    ) -> IncomingRequestCfPropertiesTLSClientAuthPlaceholderCertSubjectDNRFC2253;
+        this: &IncomingRequestCfPropertiesTlsClientAuthPlaceholder,
+    ) -> IncomingRequestCfPropertiesTlsClientAuthPlaceholderCertSubjectDnrfc2253;
     #[wasm_bindgen(method, setter, js_name = "certSubjectDNRFC2253")]
     pub fn set_cert_subject_dnrfc2253(
-        this: &IncomingRequestCfPropertiesTLSClientAuthPlaceholder,
-        val: IncomingRequestCfPropertiesTLSClientAuthPlaceholderCertSubjectDNRFC2253,
+        this: &IncomingRequestCfPropertiesTlsClientAuthPlaceholder,
+        val: IncomingRequestCfPropertiesTlsClientAuthPlaceholderCertSubjectDnrfc2253,
     );
     #[wasm_bindgen(method, setter, js_name = "certSubjectDNRFC2253")]
     fn __set_cert_subject_dnrfc2253_empty(
-        this: &IncomingRequestCfPropertiesTLSClientAuthPlaceholder,
+        this: &IncomingRequestCfPropertiesTlsClientAuthPlaceholder,
         val: impl ::wasm_bindgen::JsStringLike,
     );
     #[wasm_bindgen(method, getter, js_name = "certIssuerDNLegacy")]
     pub fn cert_issuer_dn_legacy(
-        this: &IncomingRequestCfPropertiesTLSClientAuthPlaceholder,
-    ) -> IncomingRequestCfPropertiesTLSClientAuthPlaceholderCertIssuerDNLegacy;
+        this: &IncomingRequestCfPropertiesTlsClientAuthPlaceholder,
+    ) -> IncomingRequestCfPropertiesTlsClientAuthPlaceholderCertIssuerDnLegacy;
     #[wasm_bindgen(method, setter, js_name = "certIssuerDNLegacy")]
     pub fn set_cert_issuer_dn_legacy(
-        this: &IncomingRequestCfPropertiesTLSClientAuthPlaceholder,
-        val: IncomingRequestCfPropertiesTLSClientAuthPlaceholderCertIssuerDNLegacy,
+        this: &IncomingRequestCfPropertiesTlsClientAuthPlaceholder,
+        val: IncomingRequestCfPropertiesTlsClientAuthPlaceholderCertIssuerDnLegacy,
     );
     #[wasm_bindgen(method, setter, js_name = "certIssuerDNLegacy")]
     fn __set_cert_issuer_dn_legacy_empty(
-        this: &IncomingRequestCfPropertiesTLSClientAuthPlaceholder,
+        this: &IncomingRequestCfPropertiesTlsClientAuthPlaceholder,
         val: impl ::wasm_bindgen::JsStringLike,
     );
     #[wasm_bindgen(method, getter, js_name = "certSubjectDNLegacy")]
     pub fn cert_subject_dn_legacy(
-        this: &IncomingRequestCfPropertiesTLSClientAuthPlaceholder,
-    ) -> IncomingRequestCfPropertiesTLSClientAuthPlaceholderCertSubjectDNLegacy;
+        this: &IncomingRequestCfPropertiesTlsClientAuthPlaceholder,
+    ) -> IncomingRequestCfPropertiesTlsClientAuthPlaceholderCertSubjectDnLegacy;
     #[wasm_bindgen(method, setter, js_name = "certSubjectDNLegacy")]
     pub fn set_cert_subject_dn_legacy(
-        this: &IncomingRequestCfPropertiesTLSClientAuthPlaceholder,
-        val: IncomingRequestCfPropertiesTLSClientAuthPlaceholderCertSubjectDNLegacy,
+        this: &IncomingRequestCfPropertiesTlsClientAuthPlaceholder,
+        val: IncomingRequestCfPropertiesTlsClientAuthPlaceholderCertSubjectDnLegacy,
     );
     #[wasm_bindgen(method, setter, js_name = "certSubjectDNLegacy")]
     fn __set_cert_subject_dn_legacy_empty(
-        this: &IncomingRequestCfPropertiesTLSClientAuthPlaceholder,
+        this: &IncomingRequestCfPropertiesTlsClientAuthPlaceholder,
         val: impl ::wasm_bindgen::JsStringLike,
     );
     #[wasm_bindgen(method, getter, js_name = "certSerial")]
     pub fn cert_serial(
-        this: &IncomingRequestCfPropertiesTLSClientAuthPlaceholder,
-    ) -> IncomingRequestCfPropertiesTLSClientAuthPlaceholderCertSerial;
+        this: &IncomingRequestCfPropertiesTlsClientAuthPlaceholder,
+    ) -> IncomingRequestCfPropertiesTlsClientAuthPlaceholderCertSerial;
     #[wasm_bindgen(method, setter, js_name = "certSerial")]
     pub fn set_cert_serial(
-        this: &IncomingRequestCfPropertiesTLSClientAuthPlaceholder,
-        val: IncomingRequestCfPropertiesTLSClientAuthPlaceholderCertSerial,
+        this: &IncomingRequestCfPropertiesTlsClientAuthPlaceholder,
+        val: IncomingRequestCfPropertiesTlsClientAuthPlaceholderCertSerial,
     );
     #[wasm_bindgen(method, setter, js_name = "certSerial")]
     fn __set_cert_serial_empty(
-        this: &IncomingRequestCfPropertiesTLSClientAuthPlaceholder,
+        this: &IncomingRequestCfPropertiesTlsClientAuthPlaceholder,
         val: impl ::wasm_bindgen::JsStringLike,
     );
     #[wasm_bindgen(method, getter, js_name = "certIssuerSerial")]
     pub fn cert_issuer_serial(
-        this: &IncomingRequestCfPropertiesTLSClientAuthPlaceholder,
-    ) -> IncomingRequestCfPropertiesTLSClientAuthPlaceholderCertIssuerSerial;
+        this: &IncomingRequestCfPropertiesTlsClientAuthPlaceholder,
+    ) -> IncomingRequestCfPropertiesTlsClientAuthPlaceholderCertIssuerSerial;
     #[wasm_bindgen(method, setter, js_name = "certIssuerSerial")]
     pub fn set_cert_issuer_serial(
-        this: &IncomingRequestCfPropertiesTLSClientAuthPlaceholder,
-        val: IncomingRequestCfPropertiesTLSClientAuthPlaceholderCertIssuerSerial,
+        this: &IncomingRequestCfPropertiesTlsClientAuthPlaceholder,
+        val: IncomingRequestCfPropertiesTlsClientAuthPlaceholderCertIssuerSerial,
     );
     #[wasm_bindgen(method, setter, js_name = "certIssuerSerial")]
     fn __set_cert_issuer_serial_empty(
-        this: &IncomingRequestCfPropertiesTLSClientAuthPlaceholder,
+        this: &IncomingRequestCfPropertiesTlsClientAuthPlaceholder,
         val: impl ::wasm_bindgen::JsStringLike,
     );
     #[wasm_bindgen(method, getter, js_name = "certSKI")]
     pub fn cert_ski(
-        this: &IncomingRequestCfPropertiesTLSClientAuthPlaceholder,
-    ) -> IncomingRequestCfPropertiesTLSClientAuthPlaceholderCertSKI;
+        this: &IncomingRequestCfPropertiesTlsClientAuthPlaceholder,
+    ) -> IncomingRequestCfPropertiesTlsClientAuthPlaceholderCertSki;
     #[wasm_bindgen(method, setter, js_name = "certSKI")]
     pub fn set_cert_ski(
-        this: &IncomingRequestCfPropertiesTLSClientAuthPlaceholder,
-        val: IncomingRequestCfPropertiesTLSClientAuthPlaceholderCertSKI,
+        this: &IncomingRequestCfPropertiesTlsClientAuthPlaceholder,
+        val: IncomingRequestCfPropertiesTlsClientAuthPlaceholderCertSki,
     );
     #[wasm_bindgen(method, setter, js_name = "certSKI")]
     fn __set_cert_ski_empty(
-        this: &IncomingRequestCfPropertiesTLSClientAuthPlaceholder,
+        this: &IncomingRequestCfPropertiesTlsClientAuthPlaceholder,
         val: impl ::wasm_bindgen::JsStringLike,
     );
     #[wasm_bindgen(method, getter, js_name = "certIssuerSKI")]
     pub fn cert_issuer_ski(
-        this: &IncomingRequestCfPropertiesTLSClientAuthPlaceholder,
-    ) -> IncomingRequestCfPropertiesTLSClientAuthPlaceholderCertIssuerSKI;
+        this: &IncomingRequestCfPropertiesTlsClientAuthPlaceholder,
+    ) -> IncomingRequestCfPropertiesTlsClientAuthPlaceholderCertIssuerSki;
     #[wasm_bindgen(method, setter, js_name = "certIssuerSKI")]
     pub fn set_cert_issuer_ski(
-        this: &IncomingRequestCfPropertiesTLSClientAuthPlaceholder,
-        val: IncomingRequestCfPropertiesTLSClientAuthPlaceholderCertIssuerSKI,
+        this: &IncomingRequestCfPropertiesTlsClientAuthPlaceholder,
+        val: IncomingRequestCfPropertiesTlsClientAuthPlaceholderCertIssuerSki,
     );
     #[wasm_bindgen(method, setter, js_name = "certIssuerSKI")]
     fn __set_cert_issuer_ski_empty(
-        this: &IncomingRequestCfPropertiesTLSClientAuthPlaceholder,
+        this: &IncomingRequestCfPropertiesTlsClientAuthPlaceholder,
         val: impl ::wasm_bindgen::JsStringLike,
     );
     #[wasm_bindgen(method, getter, js_name = "certFingerprintSHA1")]
     pub fn cert_fingerprint_sha1(
-        this: &IncomingRequestCfPropertiesTLSClientAuthPlaceholder,
-    ) -> IncomingRequestCfPropertiesTLSClientAuthPlaceholderCertFingerprintSHA1;
+        this: &IncomingRequestCfPropertiesTlsClientAuthPlaceholder,
+    ) -> IncomingRequestCfPropertiesTlsClientAuthPlaceholderCertFingerprintSha1;
     #[wasm_bindgen(method, setter, js_name = "certFingerprintSHA1")]
     pub fn set_cert_fingerprint_sha1(
-        this: &IncomingRequestCfPropertiesTLSClientAuthPlaceholder,
-        val: IncomingRequestCfPropertiesTLSClientAuthPlaceholderCertFingerprintSHA1,
+        this: &IncomingRequestCfPropertiesTlsClientAuthPlaceholder,
+        val: IncomingRequestCfPropertiesTlsClientAuthPlaceholderCertFingerprintSha1,
     );
     #[wasm_bindgen(method, setter, js_name = "certFingerprintSHA1")]
     fn __set_cert_fingerprint_sha1_empty(
-        this: &IncomingRequestCfPropertiesTLSClientAuthPlaceholder,
+        this: &IncomingRequestCfPropertiesTlsClientAuthPlaceholder,
         val: impl ::wasm_bindgen::JsStringLike,
     );
     #[wasm_bindgen(method, getter, js_name = "certFingerprintSHA256")]
     pub fn cert_fingerprint_sha256(
-        this: &IncomingRequestCfPropertiesTLSClientAuthPlaceholder,
-    ) -> IncomingRequestCfPropertiesTLSClientAuthPlaceholderCertFingerprintSHA256;
+        this: &IncomingRequestCfPropertiesTlsClientAuthPlaceholder,
+    ) -> IncomingRequestCfPropertiesTlsClientAuthPlaceholderCertFingerprintSha256;
     #[wasm_bindgen(method, setter, js_name = "certFingerprintSHA256")]
     pub fn set_cert_fingerprint_sha256(
-        this: &IncomingRequestCfPropertiesTLSClientAuthPlaceholder,
-        val: IncomingRequestCfPropertiesTLSClientAuthPlaceholderCertFingerprintSHA256,
+        this: &IncomingRequestCfPropertiesTlsClientAuthPlaceholder,
+        val: IncomingRequestCfPropertiesTlsClientAuthPlaceholderCertFingerprintSha256,
     );
     #[wasm_bindgen(method, setter, js_name = "certFingerprintSHA256")]
     fn __set_cert_fingerprint_sha256_empty(
-        this: &IncomingRequestCfPropertiesTLSClientAuthPlaceholder,
+        this: &IncomingRequestCfPropertiesTlsClientAuthPlaceholder,
         val: impl ::wasm_bindgen::JsStringLike,
     );
     #[wasm_bindgen(method, getter, js_name = "certNotBefore")]
     pub fn cert_not_before(
-        this: &IncomingRequestCfPropertiesTLSClientAuthPlaceholder,
-    ) -> IncomingRequestCfPropertiesTLSClientAuthPlaceholderCertNotBefore;
+        this: &IncomingRequestCfPropertiesTlsClientAuthPlaceholder,
+    ) -> IncomingRequestCfPropertiesTlsClientAuthPlaceholderCertNotBefore;
     #[wasm_bindgen(method, setter, js_name = "certNotBefore")]
     pub fn set_cert_not_before(
-        this: &IncomingRequestCfPropertiesTLSClientAuthPlaceholder,
-        val: IncomingRequestCfPropertiesTLSClientAuthPlaceholderCertNotBefore,
+        this: &IncomingRequestCfPropertiesTlsClientAuthPlaceholder,
+        val: IncomingRequestCfPropertiesTlsClientAuthPlaceholderCertNotBefore,
     );
     #[wasm_bindgen(method, setter, js_name = "certNotBefore")]
     fn __set_cert_not_before_empty(
-        this: &IncomingRequestCfPropertiesTLSClientAuthPlaceholder,
+        this: &IncomingRequestCfPropertiesTlsClientAuthPlaceholder,
         val: impl ::wasm_bindgen::JsStringLike,
     );
     #[wasm_bindgen(method, getter, js_name = "certNotAfter")]
     pub fn cert_not_after(
-        this: &IncomingRequestCfPropertiesTLSClientAuthPlaceholder,
-    ) -> IncomingRequestCfPropertiesTLSClientAuthPlaceholderCertNotAfter;
+        this: &IncomingRequestCfPropertiesTlsClientAuthPlaceholder,
+    ) -> IncomingRequestCfPropertiesTlsClientAuthPlaceholderCertNotAfter;
     #[wasm_bindgen(method, setter, js_name = "certNotAfter")]
     pub fn set_cert_not_after(
-        this: &IncomingRequestCfPropertiesTLSClientAuthPlaceholder,
-        val: IncomingRequestCfPropertiesTLSClientAuthPlaceholderCertNotAfter,
+        this: &IncomingRequestCfPropertiesTlsClientAuthPlaceholder,
+        val: IncomingRequestCfPropertiesTlsClientAuthPlaceholderCertNotAfter,
     );
     #[wasm_bindgen(method, setter, js_name = "certNotAfter")]
     fn __set_cert_not_after_empty(
-        this: &IncomingRequestCfPropertiesTLSClientAuthPlaceholder,
+        this: &IncomingRequestCfPropertiesTlsClientAuthPlaceholder,
         val: impl ::wasm_bindgen::JsStringLike,
     );
     #[wasm_bindgen(method, getter, js_name = "certRFC9440")]
     pub fn cert_rfc9440(
-        this: &IncomingRequestCfPropertiesTLSClientAuthPlaceholder,
-    ) -> IncomingRequestCfPropertiesTLSClientAuthPlaceholderCertRFC9440;
+        this: &IncomingRequestCfPropertiesTlsClientAuthPlaceholder,
+    ) -> IncomingRequestCfPropertiesTlsClientAuthPlaceholderCertRfc9440;
     #[wasm_bindgen(method, setter, js_name = "certRFC9440")]
     pub fn set_cert_rfc9440(
-        this: &IncomingRequestCfPropertiesTLSClientAuthPlaceholder,
-        val: IncomingRequestCfPropertiesTLSClientAuthPlaceholderCertRFC9440,
+        this: &IncomingRequestCfPropertiesTlsClientAuthPlaceholder,
+        val: IncomingRequestCfPropertiesTlsClientAuthPlaceholderCertRfc9440,
     );
     #[wasm_bindgen(method, setter, js_name = "certRFC9440")]
     fn __set_cert_rfc9440_empty(
-        this: &IncomingRequestCfPropertiesTLSClientAuthPlaceholder,
+        this: &IncomingRequestCfPropertiesTlsClientAuthPlaceholder,
         val: impl ::wasm_bindgen::JsStringLike,
     );
     #[wasm_bindgen(method, getter, js_name = "certRFC9440TooLarge")]
     pub fn cert_rfc9440_too_large(
-        this: &IncomingRequestCfPropertiesTLSClientAuthPlaceholder,
+        this: &IncomingRequestCfPropertiesTlsClientAuthPlaceholder,
     ) -> bool;
     #[wasm_bindgen(method, setter, js_name = "certRFC9440TooLarge")]
     pub fn set_cert_rfc9440_too_large(
-        this: &IncomingRequestCfPropertiesTLSClientAuthPlaceholder,
+        this: &IncomingRequestCfPropertiesTlsClientAuthPlaceholder,
         val: bool,
     );
     #[wasm_bindgen(method, setter, js_name = "certRFC9440TooLarge")]
     fn __set_cert_rfc9440_too_large_false(
-        this: &IncomingRequestCfPropertiesTLSClientAuthPlaceholder,
+        this: &IncomingRequestCfPropertiesTlsClientAuthPlaceholder,
         val: bool,
     );
     #[wasm_bindgen(method, getter, js_name = "certChainRFC9440")]
     pub fn cert_chain_rfc9440(
-        this: &IncomingRequestCfPropertiesTLSClientAuthPlaceholder,
-    ) -> IncomingRequestCfPropertiesTLSClientAuthPlaceholderCertChainRFC9440;
+        this: &IncomingRequestCfPropertiesTlsClientAuthPlaceholder,
+    ) -> IncomingRequestCfPropertiesTlsClientAuthPlaceholderCertChainRfc9440;
     #[wasm_bindgen(method, setter, js_name = "certChainRFC9440")]
     pub fn set_cert_chain_rfc9440(
-        this: &IncomingRequestCfPropertiesTLSClientAuthPlaceholder,
-        val: IncomingRequestCfPropertiesTLSClientAuthPlaceholderCertChainRFC9440,
+        this: &IncomingRequestCfPropertiesTlsClientAuthPlaceholder,
+        val: IncomingRequestCfPropertiesTlsClientAuthPlaceholderCertChainRfc9440,
     );
     #[wasm_bindgen(method, setter, js_name = "certChainRFC9440")]
     fn __set_cert_chain_rfc9440_empty(
-        this: &IncomingRequestCfPropertiesTLSClientAuthPlaceholder,
+        this: &IncomingRequestCfPropertiesTlsClientAuthPlaceholder,
         val: impl ::wasm_bindgen::JsStringLike,
     );
     #[wasm_bindgen(method, getter, js_name = "certChainRFC9440TooLarge")]
     pub fn cert_chain_rfc9440_too_large(
-        this: &IncomingRequestCfPropertiesTLSClientAuthPlaceholder,
+        this: &IncomingRequestCfPropertiesTlsClientAuthPlaceholder,
     ) -> bool;
     #[wasm_bindgen(method, setter, js_name = "certChainRFC9440TooLarge")]
     pub fn set_cert_chain_rfc9440_too_large(
-        this: &IncomingRequestCfPropertiesTLSClientAuthPlaceholder,
+        this: &IncomingRequestCfPropertiesTlsClientAuthPlaceholder,
         val: bool,
     );
     #[wasm_bindgen(method, setter, js_name = "certChainRFC9440TooLarge")]
     fn __set_cert_chain_rfc9440_too_large_false(
-        this: &IncomingRequestCfPropertiesTLSClientAuthPlaceholder,
+        this: &IncomingRequestCfPropertiesTlsClientAuthPlaceholder,
         val: bool,
     );
 }
-impl IncomingRequestCfPropertiesTLSClientAuthPlaceholder {
+impl IncomingRequestCfPropertiesTlsClientAuthPlaceholder {
     pub fn set_cert_presented_0(&self) {
         self.__set_cert_presented_0("0")
     }
@@ -19518,10 +21998,10 @@ impl IncomingRequestCfPropertiesTLSClientAuthPlaceholder {
         self.__set_cert_chain_rfc9440_too_large_false(false)
     }
 }
-impl IncomingRequestCfPropertiesTLSClientAuthPlaceholder {
+impl IncomingRequestCfPropertiesTlsClientAuthPlaceholder {
     #[doc = " Construct with `certPresented: \"0\"`, `certVerified: \"NONE\"`, `certRevoked: \"0\"`, `certIssuerDN: \"\"`, `certSubjectDN: \"\"`, `certIssuerDNRFC2253: \"\"`, `certSubjectDNRFC2253: \"\"`, `certIssuerDNLegacy: \"\"`, `certSubjectDNLegacy: \"\"`, `certSerial: \"\"`, `certIssuerSerial: \"\"`, `certSKI: \"\"`, `certIssuerSKI: \"\"`, `certFingerprintSHA1: \"\"`, `certFingerprintSHA256: \"\"`, `certNotBefore: \"\"`, `certNotAfter: \"\"`, `certRFC9440: \"\"`, `certRFC9440TooLarge: false`, `certChainRFC9440: \"\"` and `certChainRFC9440TooLarge: false`."]
-    pub fn new() -> IncomingRequestCfPropertiesTLSClientAuthPlaceholder {
-        let inner: IncomingRequestCfPropertiesTLSClientAuthPlaceholder =
+    pub fn new() -> IncomingRequestCfPropertiesTlsClientAuthPlaceholder {
+        let inner: IncomingRequestCfPropertiesTlsClientAuthPlaceholder =
             JsCast::unchecked_into(js_sys::Object::new());
         inner.set_cert_presented_0();
         inner.set_cert_verified_none();
@@ -19547,21 +22027,22 @@ impl IncomingRequestCfPropertiesTLSClientAuthPlaceholder {
         inner
     }
 }
-impl Default for IncomingRequestCfPropertiesTLSClientAuthPlaceholder {
+impl Default for IncomingRequestCfPropertiesTlsClientAuthPlaceholder {
     fn default() -> Self {
         Self::new()
     }
 }
+#[doc = " The 2-letter continent codes Cloudflare uses"]
 #[wasm_bindgen(private)]
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum ContinentCode {
-    AF = "AF",
-    AN = "AN",
-    AS = "AS",
-    EU = "EU",
-    NA = "NA",
-    OC = "OC",
-    SA = "SA",
+    Af = "AF",
+    An = "AN",
+    As = "AS",
+    Eu = "EU",
+    Na = "NA",
+    Oc = "OC",
+    Sa = "SA",
 }
 #[wasm_bindgen(experimental_generic_mono)]
 extern "C" {
@@ -19602,6 +22083,7 @@ extern "C" {
     #[doc = " The region of the database instance that executed the query."]
     #[wasm_bindgen(method, getter, js_name = "served_by_region")]
     pub fn served_by_region_js_string(this: &D1Meta) -> Option<JsString>;
+    #[doc = " The region of the database instance that executed the query."]
     #[wasm_bindgen(method, setter)]
     pub fn set_served_by_region(this: &D1Meta, val: impl ::wasm_bindgen::JsStringLike);
     #[doc = " The three letters airport code of the colo that executed the query."]
@@ -19610,11 +22092,13 @@ extern "C" {
     #[doc = " The three letters airport code of the colo that executed the query."]
     #[wasm_bindgen(method, getter, js_name = "served_by_colo")]
     pub fn served_by_colo_js_string(this: &D1Meta) -> Option<JsString>;
+    #[doc = " The three letters airport code of the colo that executed the query."]
     #[wasm_bindgen(method, setter)]
     pub fn set_served_by_colo(this: &D1Meta, val: impl ::wasm_bindgen::JsStringLike);
     #[doc = " True if-and-only-if the database instance that executed the query was the primary."]
     #[wasm_bindgen(method, getter)]
     pub fn served_by_primary(this: &D1Meta) -> Option<bool>;
+    #[doc = " True if-and-only-if the database instance that executed the query was the primary."]
     #[wasm_bindgen(method, setter)]
     pub fn set_served_by_primary(this: &D1Meta, val: bool);
     #[wasm_bindgen(method, getter)]
@@ -19625,10 +22109,13 @@ extern "C" {
     #[doc = " Note: All other fields in the response like `timings` only apply to the last attempt."]
     #[wasm_bindgen(method, getter)]
     pub fn total_attempts(this: &D1Meta) -> Option<f64>;
+    #[doc = " Number of total attempts to execute the query, due to automatic retries."]
+    #[doc = " Note: All other fields in the response like `timings` only apply to the last attempt."]
     #[wasm_bindgen(method, setter)]
     pub fn set_total_attempts(this: &D1Meta, val: f64);
 }
 impl D1Meta {
+    #[doc = " Construct a new [`D1Meta`]."]
     pub fn new(
         duration: f64,
         size_after: f64,
@@ -19649,6 +22136,7 @@ impl D1Meta {
         )
         .build()
     }
+    #[doc = " Start building a new [`D1Meta`]."]
     pub fn builder(
         duration: f64,
         size_after: f64,
@@ -19669,18 +22157,22 @@ impl D1Meta {
         D1MetaBuilder { inner }
     }
 }
+#[doc = " Builds a new [`D1Meta`]: set its optional fields, then [`build`](Self::build) it."]
 pub struct D1MetaBuilder {
     inner: D1Meta,
 }
 impl D1MetaBuilder {
+    #[doc = " The region of the database instance that executed the query."]
     pub fn served_by_region(self, val: impl ::wasm_bindgen::JsStringLike) -> Self {
         self.inner.set_served_by_region(val);
         self
     }
+    #[doc = " The three letters airport code of the colo that executed the query."]
     pub fn served_by_colo(self, val: impl ::wasm_bindgen::JsStringLike) -> Self {
         self.inner.set_served_by_colo(val);
         self
     }
+    #[doc = " True if-and-only-if the database instance that executed the query was the primary."]
     pub fn served_by_primary(self, val: bool) -> Self {
         self.inner.set_served_by_primary(val);
         self
@@ -19689,10 +22181,13 @@ impl D1MetaBuilder {
         self.inner.set_timings(val);
         self
     }
+    #[doc = " Number of total attempts to execute the query, due to automatic retries."]
+    #[doc = " Note: All other fields in the response like `timings` only apply to the last attempt."]
     pub fn total_attempts(self, val: f64) -> Self {
         self.inner.set_total_attempts(val);
         self
     }
+    #[doc = " The [`D1Meta`] built."]
     pub fn build(self) -> D1Meta {
         self.inner
     }
@@ -19773,6 +22268,7 @@ extern "C" {
     pub fn set_duration(this: &D1ExecResult, val: f64);
 }
 impl D1ExecResult {
+    #[doc = " Construct a new [`D1ExecResult`]."]
     pub fn new(count: u32, duration: f64) -> D1ExecResult {
         let inner: D1ExecResult = JsCast::unchecked_into(js_sys::Object::new());
         inner.set_count(count);
@@ -19840,7 +22336,10 @@ extern "C" {
         this: &D1Database,
         constraint_or_bookmark: impl ::wasm_bindgen::JsStringLike,
     ) -> D1DatabaseSession;
-    #[doc = " @deprecated dump() will be removed soon, only applies to deprecated alpha v1 databases."]
+    #[allow(deprecated)]
+    #[deprecated(
+        note = "dump() will be removed soon, only applies to deprecated alpha v1 databases."
+    )]
     #[wasm_bindgen(method, catch)]
     pub fn dump(this: &D1Database) -> Promise<ArrayBuffer, crate::Error>;
 }
@@ -19952,6 +22451,7 @@ extern "C" {
 }
 #[wasm_bindgen(experimental_generic_mono)]
 extern "C" {
+    #[doc = " The type of the `options` argument of `D1PreparedStatement.raw`."]
     # [wasm_bindgen (extends = Object , is_type_of = { columnNames : true })]
     #[derive(Debug, Clone, PartialEq, Eq)]
     pub type D1PreparedStatementOptions;
@@ -19982,6 +22482,7 @@ impl Default for D1PreparedStatementOptions {
 }
 #[wasm_bindgen(experimental_generic_mono)]
 extern "C" {
+    #[doc = " The type of the `options` argument of `D1PreparedStatement.raw`."]
     # [wasm_bindgen (extends = Object , is_type_of = JsValue :: is_object)]
     #[derive(Debug, Clone, PartialEq, Eq)]
     pub type D1PreparedStatementRawOptions;
@@ -19998,9 +22499,11 @@ impl D1PreparedStatementRawOptions {
     }
 }
 impl D1PreparedStatementRawOptions {
+    #[doc = " Construct a new [`D1PreparedStatementRawOptions`]."]
     pub fn new() -> D1PreparedStatementRawOptions {
         Self::builder().build()
     }
+    #[doc = " Start building a new [`D1PreparedStatementRawOptions`]."]
     pub fn builder() -> D1PreparedStatementRawOptionsBuilder {
         D1PreparedStatementRawOptionsBuilder {
             inner: JsCast::unchecked_into(js_sys::Object::new()),
@@ -20012,6 +22515,7 @@ impl Default for D1PreparedStatementRawOptions {
         Self::new()
     }
 }
+#[doc = " Builds a new [`D1PreparedStatementRawOptions`]: set its optional fields, then [`build`](Self::build) it."]
 pub struct D1PreparedStatementRawOptionsBuilder {
     inner: D1PreparedStatementRawOptions,
 }
@@ -20024,6 +22528,7 @@ impl D1PreparedStatementRawOptionsBuilder {
         self.inner.set_column_names_false();
         self
     }
+    #[doc = " The [`D1PreparedStatementRawOptions`] built."]
     pub fn build(self) -> D1PreparedStatementRawOptions {
         self.inner
     }
@@ -20035,6 +22540,7 @@ impl From<D1PreparedStatementRawOptions> for D1PreparedStatementRawOptionsBuilde
 }
 #[wasm_bindgen(experimental_generic_mono)]
 extern "C" {
+    #[doc = " The returned data after sending an email"]
     # [wasm_bindgen (extends = Object , is_type_of = JsValue :: is_object)]
     #[derive(Debug, Clone, PartialEq, Eq)]
     pub type EmailSendResult;
@@ -20044,10 +22550,15 @@ extern "C" {
     #[doc = " The Email Message ID"]
     #[wasm_bindgen(method, getter, js_name = "messageId")]
     pub fn message_id_js_string(this: &EmailSendResult) -> JsString;
+    #[doc = " The Email Message ID"]
     #[wasm_bindgen(method, setter, js_name = "messageId")]
     pub fn set_message_id(this: &EmailSendResult, val: impl ::wasm_bindgen::JsStringLike);
 }
 impl EmailSendResult {
+    #[doc = " Construct a new [`EmailSendResult`]."]
+    #[doc = ""]
+    #[doc = " ## Arguments"]
+    #[doc = ""]
     #[doc = " * `message_id` - The Email Message ID"]
     pub fn new(message_id: impl ::wasm_bindgen::JsStringLike) -> EmailSendResult {
         let inner: EmailSendResult = JsCast::unchecked_into(js_sys::Object::new());
@@ -20057,6 +22568,7 @@ impl EmailSendResult {
 }
 #[wasm_bindgen(experimental_generic_mono)]
 extern "C" {
+    #[doc = " An email message that is sent to a consumer Worker and can be rejected/forwarded."]
     # [wasm_bindgen (extends = cloudflare :: email :: EmailMessage , extends = Object , is_type_of = { raw , headers , rawSize })]
     #[derive(Debug, Clone, PartialEq, Eq)]
     pub type ForwardableEmailMessage;
@@ -20126,6 +22638,7 @@ extern "C" {
 }
 #[wasm_bindgen(experimental_generic_mono)]
 extern "C" {
+    #[doc = " A file attachment for an email message"]
     # [wasm_bindgen (extends = Object , is_type_of = { disposition : "inline" | "attachment" })]
     #[derive(Debug, Clone, PartialEq, Eq)]
     pub type EmailAttachment;
@@ -20305,6 +22818,7 @@ extern "C" {
     #[wasm_bindgen(method, setter, js_name = "disposition")]
     fn __set_disposition_str(this: &EmailAttachment, val: &str);
 }
+#[doc = " Builds a new [`EmailAttachment`]: set its optional fields, then [`build`](Self::build) it."]
 pub struct EmailAttachmentBuilder {
     inner: EmailAttachment,
 }
@@ -20313,6 +22827,7 @@ impl EmailAttachmentBuilder {
         self.inner.set_content_id(val);
         self
     }
+    #[doc = " The [`EmailAttachment`] built."]
     pub fn build(self) -> EmailAttachment {
         self.inner
     }
@@ -20324,6 +22839,7 @@ impl From<EmailAttachment> for EmailAttachmentBuilder {
 }
 #[wasm_bindgen(experimental_generic_mono)]
 extern "C" {
+    #[doc = " An Email Address"]
     # [wasm_bindgen (extends = Object , is_type_of = JsValue :: is_object)]
     #[derive(Debug, Clone, PartialEq, Eq)]
     pub type EmailAddress;
@@ -20341,6 +22857,7 @@ extern "C" {
     pub fn set_email(this: &EmailAddress, val: impl ::wasm_bindgen::JsStringLike);
 }
 impl EmailAddress {
+    #[doc = " Construct a new [`EmailAddress`]."]
     pub fn new(
         name: impl ::wasm_bindgen::JsStringLike,
         email: impl ::wasm_bindgen::JsStringLike,
@@ -20353,6 +22870,8 @@ impl EmailAddress {
 }
 #[wasm_bindgen(experimental_generic_mono)]
 extern "C" {
+    #[doc = " Recipient fields for `SendEmail.send()`. At least one of `to`, `cc`, or"]
+    #[doc = " `bcc` must be provided."]
     # [wasm_bindgen (extends = Object , is_type_of = JsValue :: is_object)]
     #[derive(Debug, Clone, PartialEq, Eq)]
     pub type EmailDestinations;
@@ -20388,9 +22907,11 @@ extern "C" {
     pub fn set_bcc_with_email_address(this: &EmailDestinations, val: &EmailAddress);
 }
 impl EmailDestinations {
+    #[doc = " Construct a new [`EmailDestinations`]."]
     pub fn new() -> EmailDestinations {
         Self::builder().build()
     }
+    #[doc = " Start building a new [`EmailDestinations`]."]
     pub fn builder() -> EmailDestinationsBuilder {
         EmailDestinationsBuilder {
             inner: JsCast::unchecked_into(js_sys::Object::new()),
@@ -20402,6 +22923,7 @@ impl Default for EmailDestinations {
         Self::new()
     }
 }
+#[doc = " Builds a new [`EmailDestinations`]: set its optional fields, then [`build`](Self::build) it."]
 pub struct EmailDestinationsBuilder {
     inner: EmailDestinations,
 }
@@ -20454,6 +22976,7 @@ impl EmailDestinationsBuilder {
         self.inner.set_bcc_with_email_address(val);
         self
     }
+    #[doc = " The [`EmailDestinations`] built."]
     pub fn build(self) -> EmailDestinations {
         self.inner
     }
@@ -20465,6 +22988,9 @@ impl From<EmailDestinations> for EmailDestinationsBuilder {
 }
 #[wasm_bindgen(experimental_generic_mono)]
 extern "C" {
+    #[doc = " Fields shared by all composed emails (no recipients). Used directly by"]
+    #[doc = " `ForwardableEmailMessage.reply()`, which always replies to the original"]
+    #[doc = " sender, and extended by `EmailMessageBuilder` for `SendEmail.send()`."]
     # [wasm_bindgen (extends = Object , is_type_of = JsValue :: is_object)]
     #[derive(Debug, Clone, PartialEq, Eq)]
     pub type EmailReplyMessageBuilder;
@@ -20518,24 +23044,28 @@ extern "C" {
     pub fn set_attachments(this: &EmailReplyMessageBuilder, val: &[EmailAttachment]);
 }
 impl EmailReplyMessageBuilder {
+    #[doc = " Construct a new [`EmailReplyMessageBuilder`]."]
     pub fn new(
         from: &EmailReplyMessageBuilderFrom,
         subject: impl ::wasm_bindgen::JsStringLike,
     ) -> EmailReplyMessageBuilder {
         Self::builder(from, subject).build()
     }
+    #[doc = " Construct a new [`EmailReplyMessageBuilder`]."]
     pub fn new_with_str(
         from: impl ::wasm_bindgen::JsStringLike,
         subject: impl ::wasm_bindgen::JsStringLike,
     ) -> EmailReplyMessageBuilder {
         Self::builder_with_str(from, subject).build()
     }
+    #[doc = " Construct a new [`EmailReplyMessageBuilder`]."]
     pub fn new_with_email_address(
         from: &EmailAddress,
         subject: impl ::wasm_bindgen::JsStringLike,
     ) -> EmailReplyMessageBuilder {
         Self::builder_with_email_address(from, subject).build()
     }
+    #[doc = " Start building a new [`EmailReplyMessageBuilder`]."]
     pub fn builder(
         from: &EmailReplyMessageBuilderFrom,
         subject: impl ::wasm_bindgen::JsStringLike,
@@ -20545,6 +23075,7 @@ impl EmailReplyMessageBuilder {
         inner.set_subject(subject);
         EmailReplyMessageBuilderBuilder { inner }
     }
+    #[doc = " Start building a new [`EmailReplyMessageBuilder`]."]
     pub fn builder_with_str(
         from: impl ::wasm_bindgen::JsStringLike,
         subject: impl ::wasm_bindgen::JsStringLike,
@@ -20554,6 +23085,7 @@ impl EmailReplyMessageBuilder {
         inner.set_subject(subject);
         EmailReplyMessageBuilderBuilder { inner }
     }
+    #[doc = " Start building a new [`EmailReplyMessageBuilder`]."]
     pub fn builder_with_email_address(
         from: &EmailAddress,
         subject: impl ::wasm_bindgen::JsStringLike,
@@ -20564,6 +23096,7 @@ impl EmailReplyMessageBuilder {
         EmailReplyMessageBuilderBuilder { inner }
     }
 }
+#[doc = " Builds a new [`EmailReplyMessageBuilder`]: set its optional fields, then [`build`](Self::build) it."]
 pub struct EmailReplyMessageBuilderBuilder {
     inner: EmailReplyMessageBuilder,
 }
@@ -20596,6 +23129,7 @@ impl EmailReplyMessageBuilderBuilder {
         self.inner.set_attachments(val);
         self
     }
+    #[doc = " The [`EmailReplyMessageBuilder`] built."]
     pub fn build(self) -> EmailReplyMessageBuilder {
         self.inner
     }
@@ -20607,6 +23141,8 @@ impl From<EmailReplyMessageBuilder> for EmailReplyMessageBuilderBuilder {
 }
 #[wasm_bindgen(experimental_generic_mono)]
 extern "C" {
+    #[doc = " Fields for composing an email without constructing raw MIME, for"]
+    #[doc = " `SendEmail.send()`. Requires at least one of `to`, `cc`, or `bcc`."]
     # [wasm_bindgen (extends = EmailReplyMessageBuilder , extends = EmailDestinations , extends = Object , is_type_of = JsValue :: is_object)]
     #[derive(Debug, Clone, PartialEq, Eq)]
     pub type EmailMessageBuilder;
@@ -20642,18 +23178,21 @@ extern "C" {
     pub fn set_bcc_with_email_address(this: &EmailMessageBuilder, val: &EmailAddress);
 }
 impl EmailMessageBuilder {
+    #[doc = " Construct a new [`EmailMessageBuilder`]."]
     pub fn new(
         from: impl ::wasm_bindgen::JsStringLike,
         subject: impl ::wasm_bindgen::JsStringLike,
     ) -> EmailMessageBuilder {
         Self::builder(from, subject).build()
     }
+    #[doc = " Construct a new [`EmailMessageBuilder`]."]
     pub fn new_with_email_address(
         from: &EmailAddress,
         subject: impl ::wasm_bindgen::JsStringLike,
     ) -> EmailMessageBuilder {
         Self::builder_with_email_address(from, subject).build()
     }
+    #[doc = " Start building a new [`EmailMessageBuilder`]."]
     pub fn builder(
         from: impl ::wasm_bindgen::JsStringLike,
         subject: impl ::wasm_bindgen::JsStringLike,
@@ -20663,6 +23202,7 @@ impl EmailMessageBuilder {
         inner.set_subject(subject);
         EmailMessageBuilderBuilder { inner }
     }
+    #[doc = " Start building a new [`EmailMessageBuilder`]."]
     pub fn builder_with_email_address(
         from: &EmailAddress,
         subject: impl ::wasm_bindgen::JsStringLike,
@@ -20673,6 +23213,7 @@ impl EmailMessageBuilder {
         EmailMessageBuilderBuilder { inner }
     }
 }
+#[doc = " Builds a new [`EmailMessageBuilder`]: set its optional fields, then [`build`](Self::build) it."]
 pub struct EmailMessageBuilderBuilder {
     inner: EmailMessageBuilder,
 }
@@ -20753,6 +23294,7 @@ impl EmailMessageBuilderBuilder {
         self.inner.set_bcc_with_email_address(val);
         self
     }
+    #[doc = " The [`EmailMessageBuilder`] built."]
     pub fn build(self) -> EmailMessageBuilder {
         self.inner
     }
@@ -20764,6 +23306,7 @@ impl From<EmailMessageBuilder> for EmailMessageBuilderBuilder {
 }
 #[wasm_bindgen(experimental_generic_mono)]
 extern "C" {
+    #[doc = " A binding that allows a Worker to send email messages."]
     # [wasm_bindgen (extends = Object , is_type_of = JsValue :: is_object)]
     #[derive(Debug, Clone, PartialEq, Eq)]
     pub type SendEmail;
@@ -20780,7 +23323,7 @@ extern "C" {
 }
 #[wasm_bindgen(experimental_generic_mono)]
 extern "C" {
-    # [wasm_bindgen (extends = ExtendableEvent , extends = Object)]
+    # [wasm_bindgen (extends = ExtendableEvent , extends = Event , extends = Object)]
     #[derive(Debug, Clone, PartialEq, Eq)]
     pub type EmailEvent;
     #[wasm_bindgen(method, getter)]
@@ -20858,6 +23401,7 @@ extern "C" {
     pub fn set_key(this: &RateLimitOptions, val: impl ::wasm_bindgen::JsStringLike);
 }
 impl RateLimitOptions {
+    #[doc = " Construct a new [`RateLimitOptions`]."]
     pub fn new(key: impl ::wasm_bindgen::JsStringLike) -> RateLimitOptions {
         let inner: RateLimitOptions = JsCast::unchecked_into(js_sys::Object::new());
         inner.set_key(key);
@@ -20875,6 +23419,7 @@ extern "C" {
     pub fn set_success(this: &RateLimitOutcome, val: bool);
 }
 impl RateLimitOutcome {
+    #[doc = " Construct a new [`RateLimitOutcome`]."]
     pub fn new(success: bool) -> RateLimitOutcome {
         let inner: RateLimitOutcome = JsCast::unchecked_into(js_sys::Object::new());
         inner.set_success(success);
@@ -20887,18 +23432,23 @@ extern "C" {
     #[derive(Debug, Clone, PartialEq, Eq)]
     pub type RateLimit;
     #[doc = " Rate limit a request based on the provided options."]
-    #[doc = " @see https://developers.cloudflare.com/workers/runtime-apis/bindings/rate-limit/"]
     #[doc = ""]
     #[doc = " Returns: A promise that resolves with the outcome of the rate limit."]
+    #[doc = ""]
+    #[doc = " ## See also"]
+    #[doc = ""]
+    #[doc = " * <https://developers.cloudflare.com/workers/runtime-apis/bindings/rate-limit/>"]
     #[wasm_bindgen(method, catch)]
     pub fn limit(
         this: &RateLimit,
         options: &RateLimitOptions,
     ) -> Promise<RateLimitOutcome, crate::Error>;
 }
+#[doc = " Bindings of the `cloudflare:` modules."]
 pub mod cloudflare {
     #[allow(unused_imports)]
     use super::*;
+    #[doc = " Bindings of the `cloudflare:email` module."]
     pub mod email {
         #[allow(unused_imports)]
         use super::*;
@@ -20932,6 +23482,7 @@ pub mod cloudflare {
             #[wasm_bindgen(method, getter, js_name = "to")]
             pub fn to_js_string(this: &EmailMessage) -> JsString;
         }
+        #[doc = " The `raw` argument of `new EmailMessage`."]
         #[wasm_bindgen(private)]
         #[derive(Clone, Debug)]
         pub enum EmailMessageRaw {
@@ -20974,6 +23525,7 @@ pub mod cloudflare {
             }
         }
     }
+    #[doc = " Bindings of the `cloudflare:sockets` module."]
     pub mod sockets {
         #[allow(unused_imports)]
         use super::*;
@@ -21007,6 +23559,7 @@ pub mod cloudflare {
                 options: &super::super::SocketOptions,
             ) -> Result<super::super::Socket, crate::Error>;
         }
+        #[doc = " The `address` argument of `_connect`."]
         #[wasm_bindgen(private, fallback)]
         #[derive(Clone, Debug)]
         pub enum ConnectAddress {
@@ -21066,6 +23619,8 @@ extern "C" {
 }
 #[wasm_bindgen(experimental_generic_mono)]
 extern "C" {
+    #[doc = " The interface for \"version_metadata\" binding"]
+    #[doc = " providing metadata about the Worker Version using this binding."]
     # [wasm_bindgen (extends = Object , is_type_of = JsValue :: is_object)]
     #[derive(Debug, Clone, PartialEq, Eq)]
     pub type WorkerVersionMetadata;
@@ -21075,6 +23630,7 @@ extern "C" {
     #[doc = " The ID of the Worker Version using this binding"]
     #[wasm_bindgen(method, getter, js_name = "id")]
     pub fn id_js_string(this: &WorkerVersionMetadata) -> JsString;
+    #[doc = " The ID of the Worker Version using this binding"]
     #[wasm_bindgen(method, setter)]
     pub fn set_id(this: &WorkerVersionMetadata, val: impl ::wasm_bindgen::JsStringLike);
     #[doc = " The tag of the Worker Version using this binding"]
@@ -21083,6 +23639,7 @@ extern "C" {
     #[doc = " The tag of the Worker Version using this binding"]
     #[wasm_bindgen(method, getter, js_name = "tag")]
     pub fn tag_js_string(this: &WorkerVersionMetadata) -> JsString;
+    #[doc = " The tag of the Worker Version using this binding"]
     #[wasm_bindgen(method, setter)]
     pub fn set_tag(this: &WorkerVersionMetadata, val: impl ::wasm_bindgen::JsStringLike);
     #[doc = " The timestamp of when the Worker Version was uploaded"]
@@ -21091,10 +23648,15 @@ extern "C" {
     #[doc = " The timestamp of when the Worker Version was uploaded"]
     #[wasm_bindgen(method, getter, js_name = "timestamp")]
     pub fn timestamp_js_string(this: &WorkerVersionMetadata) -> JsString;
+    #[doc = " The timestamp of when the Worker Version was uploaded"]
     #[wasm_bindgen(method, setter)]
     pub fn set_timestamp(this: &WorkerVersionMetadata, val: impl ::wasm_bindgen::JsStringLike);
 }
 impl WorkerVersionMetadata {
+    #[doc = " Construct a new [`WorkerVersionMetadata`]."]
+    #[doc = ""]
+    #[doc = " ## Arguments"]
+    #[doc = ""]
     #[doc = " * `id` - The ID of the Worker Version using this binding"]
     #[doc = " * `tag` - The tag of the Worker Version using this binding"]
     #[doc = " * `timestamp` - The timestamp of when the Worker Version was uploaded"]
@@ -21118,18 +23680,22 @@ extern "C" {
     #[doc = " Limit CPU time in milliseconds."]
     #[wasm_bindgen(method, getter, js_name = "cpuMs")]
     pub fn cpu_ms(this: &DynamicDispatchLimits) -> Option<f64>;
+    #[doc = " Limit CPU time in milliseconds."]
     #[wasm_bindgen(method, setter, js_name = "cpuMs")]
     pub fn set_cpu_ms(this: &DynamicDispatchLimits, val: f64);
     #[doc = " Limit number of subrequests."]
     #[wasm_bindgen(method, getter, js_name = "subRequests")]
     pub fn sub_requests(this: &DynamicDispatchLimits) -> Option<f64>;
+    #[doc = " Limit number of subrequests."]
     #[wasm_bindgen(method, setter, js_name = "subRequests")]
     pub fn set_sub_requests(this: &DynamicDispatchLimits, val: f64);
 }
 impl DynamicDispatchLimits {
+    #[doc = " Construct a new [`DynamicDispatchLimits`]."]
     pub fn new() -> DynamicDispatchLimits {
         Self::builder().build()
     }
+    #[doc = " Start building a new [`DynamicDispatchLimits`]."]
     pub fn builder() -> DynamicDispatchLimitsBuilder {
         DynamicDispatchLimitsBuilder {
             inner: JsCast::unchecked_into(js_sys::Object::new()),
@@ -21141,18 +23707,22 @@ impl Default for DynamicDispatchLimits {
         Self::new()
     }
 }
+#[doc = " Builds a new [`DynamicDispatchLimits`]: set its optional fields, then [`build`](Self::build) it."]
 pub struct DynamicDispatchLimitsBuilder {
     inner: DynamicDispatchLimits,
 }
 impl DynamicDispatchLimitsBuilder {
+    #[doc = " Limit CPU time in milliseconds."]
     pub fn cpu_ms(self, val: f64) -> Self {
         self.inner.set_cpu_ms(val);
         self
     }
+    #[doc = " Limit number of subrequests."]
     pub fn sub_requests(self, val: f64) -> Self {
         self.inner.set_sub_requests(val);
         self
     }
+    #[doc = " The [`DynamicDispatchLimits`] built."]
     pub fn build(self) -> DynamicDispatchLimits {
         self.inner
     }
@@ -21170,18 +23740,22 @@ extern "C" {
     #[doc = " Limit resources of invoked Worker script."]
     #[wasm_bindgen(method, getter)]
     pub fn limits(this: &DynamicDispatchOptions) -> Option<DynamicDispatchLimits>;
+    #[doc = " Limit resources of invoked Worker script."]
     #[wasm_bindgen(method, setter)]
     pub fn set_limits(this: &DynamicDispatchOptions, val: &DynamicDispatchLimits);
     #[doc = " Arguments for outbound Worker script, if configured."]
     #[wasm_bindgen(method, getter)]
     pub fn outbound(this: &DynamicDispatchOptions) -> Option<Object>;
+    #[doc = " Arguments for outbound Worker script, if configured."]
     #[wasm_bindgen(method, setter)]
     pub fn set_outbound(this: &DynamicDispatchOptions, val: &Object);
 }
 impl DynamicDispatchOptions {
+    #[doc = " Construct a new [`DynamicDispatchOptions`]."]
     pub fn new() -> DynamicDispatchOptions {
         Self::builder().build()
     }
+    #[doc = " Start building a new [`DynamicDispatchOptions`]."]
     pub fn builder() -> DynamicDispatchOptionsBuilder {
         DynamicDispatchOptionsBuilder {
             inner: JsCast::unchecked_into(js_sys::Object::new()),
@@ -21193,18 +23767,22 @@ impl Default for DynamicDispatchOptions {
         Self::new()
     }
 }
+#[doc = " Builds a new [`DynamicDispatchOptions`]: set its optional fields, then [`build`](Self::build) it."]
 pub struct DynamicDispatchOptionsBuilder {
     inner: DynamicDispatchOptions,
 }
 impl DynamicDispatchOptionsBuilder {
+    #[doc = " Limit resources of invoked Worker script."]
     pub fn limits(self, val: &DynamicDispatchLimits) -> Self {
         self.inner.set_limits(val);
         self
     }
+    #[doc = " Arguments for outbound Worker script, if configured."]
     pub fn outbound(self, val: &Object) -> Self {
         self.inner.set_outbound(val);
         self
     }
+    #[doc = " The [`DynamicDispatchOptions`] built."]
     pub fn build(self) -> DynamicDispatchOptions {
         self.inner
     }
@@ -21267,12 +23845,22 @@ extern "C" {
 }
 #[wasm_bindgen(experimental_generic_mono)]
 extern "C" {
+    #[doc = " The type of the `args` argument of `DispatchNamespace.get`."]
     # [wasm_bindgen (extends = Object , is_type_of = JsValue :: is_object)]
     #[derive(Debug, Clone, PartialEq, Eq)]
     pub type DispatchNamespaceArgs;
+    #[wasm_bindgen(method, indexing_getter)]
+    pub fn at(this: &DispatchNamespaceArgs, key: impl ::wasm_bindgen::JsStringLike) -> JsValue;
+    #[wasm_bindgen(method, indexing_setter)]
+    pub fn set_at(
+        this: &DispatchNamespaceArgs,
+        key: impl ::wasm_bindgen::JsStringLike,
+        value: &JsValue,
+    );
 }
 #[wasm_bindgen(experimental_generic_mono)]
 extern "C" {
+    #[doc = " The type of the `options` argument of `KVNamespace.get`."]
     # [wasm_bindgen (extends = Object , is_type_of = JsValue :: is_object)]
     #[derive(Debug, Clone, PartialEq, Eq)]
     pub type PartialKvNamespaceGetOptionsUndefined;
@@ -21282,9 +23870,11 @@ extern "C" {
     pub fn set_cache_ttl(this: &PartialKvNamespaceGetOptionsUndefined, val: f64);
 }
 impl PartialKvNamespaceGetOptionsUndefined {
+    #[doc = " Construct a new [`PartialKvNamespaceGetOptionsUndefined`]."]
     pub fn new() -> PartialKvNamespaceGetOptionsUndefined {
         Self::builder().build()
     }
+    #[doc = " Start building a new [`PartialKvNamespaceGetOptionsUndefined`]."]
     pub fn builder() -> PartialKvNamespaceGetOptionsUndefinedBuilder {
         PartialKvNamespaceGetOptionsUndefinedBuilder {
             inner: JsCast::unchecked_into(js_sys::Object::new()),
@@ -21296,6 +23886,7 @@ impl Default for PartialKvNamespaceGetOptionsUndefined {
         Self::new()
     }
 }
+#[doc = " Builds a new [`PartialKvNamespaceGetOptionsUndefined`]: set its optional fields, then [`build`](Self::build) it."]
 pub struct PartialKvNamespaceGetOptionsUndefinedBuilder {
     inner: PartialKvNamespaceGetOptionsUndefined,
 }
@@ -21304,6 +23895,7 @@ impl PartialKvNamespaceGetOptionsUndefinedBuilder {
         self.inner.set_cache_ttl(val);
         self
     }
+    #[doc = " The [`PartialKvNamespaceGetOptionsUndefined`] built."]
     pub fn build(self) -> PartialKvNamespaceGetOptionsUndefined {
         self.inner
     }
@@ -21315,6 +23907,7 @@ impl From<PartialKvNamespaceGetOptionsUndefined> for PartialKvNamespaceGetOption
 }
 #[wasm_bindgen(experimental_generic_mono)]
 extern "C" {
+    #[doc = " The type of `CloudflareAccessIdentity.idp`."]
     # [wasm_bindgen (extends = Object , is_type_of = JsValue :: is_object)]
     #[derive(Debug, Clone, PartialEq, Eq)]
     pub type CloudflareAccessIdentityIdp;
@@ -21332,6 +23925,7 @@ extern "C" {
     pub fn set_type(this: &CloudflareAccessIdentityIdp, val: impl ::wasm_bindgen::JsStringLike);
 }
 impl CloudflareAccessIdentityIdp {
+    #[doc = " Construct a new [`CloudflareAccessIdentityIdp`]."]
     pub fn new(
         id: impl ::wasm_bindgen::JsStringLike,
         r#type: impl ::wasm_bindgen::JsStringLike,
@@ -21344,6 +23938,7 @@ impl CloudflareAccessIdentityIdp {
 }
 #[wasm_bindgen(experimental_generic_mono)]
 extern "C" {
+    #[doc = " The type of `CloudflareAccessIdentity.geo`."]
     # [wasm_bindgen (extends = Object , is_type_of = JsValue :: is_object)]
     #[derive(Debug, Clone, PartialEq, Eq)]
     pub type CloudflareAccessIdentityGeo;
@@ -21355,6 +23950,7 @@ extern "C" {
     pub fn set_country(this: &CloudflareAccessIdentityGeo, val: impl ::wasm_bindgen::JsStringLike);
 }
 impl CloudflareAccessIdentityGeo {
+    #[doc = " Construct a new [`CloudflareAccessIdentityGeo`]."]
     pub fn new(country: impl ::wasm_bindgen::JsStringLike) -> CloudflareAccessIdentityGeo {
         let inner: CloudflareAccessIdentityGeo = JsCast::unchecked_into(js_sys::Object::new());
         inner.set_country(country);
@@ -21363,6 +23959,7 @@ impl CloudflareAccessIdentityGeo {
 }
 #[wasm_bindgen(experimental_generic_mono)]
 extern "C" {
+    #[doc = " The type of `CloudflareAccessIdentity.groups`."]
     # [wasm_bindgen (extends = Object , is_type_of = JsValue :: is_object)]
     #[derive(Debug, Clone, PartialEq, Eq)]
     pub type CloudflareAccessIdentityGroups;
@@ -21386,12 +23983,14 @@ extern "C" {
     pub fn set_email(this: &CloudflareAccessIdentityGroups, val: impl ::wasm_bindgen::JsStringLike);
 }
 impl CloudflareAccessIdentityGroups {
+    #[doc = " Construct a new [`CloudflareAccessIdentityGroups`]."]
     pub fn new(
         id: impl ::wasm_bindgen::JsStringLike,
         name: impl ::wasm_bindgen::JsStringLike,
     ) -> CloudflareAccessIdentityGroups {
         Self::builder(id, name).build()
     }
+    #[doc = " Start building a new [`CloudflareAccessIdentityGroups`]."]
     pub fn builder(
         id: impl ::wasm_bindgen::JsStringLike,
         name: impl ::wasm_bindgen::JsStringLike,
@@ -21402,6 +24001,7 @@ impl CloudflareAccessIdentityGroups {
         CloudflareAccessIdentityGroupsBuilder { inner }
     }
 }
+#[doc = " Builds a new [`CloudflareAccessIdentityGroups`]: set its optional fields, then [`build`](Self::build) it."]
 pub struct CloudflareAccessIdentityGroupsBuilder {
     inner: CloudflareAccessIdentityGroups,
 }
@@ -21410,6 +24010,7 @@ impl CloudflareAccessIdentityGroupsBuilder {
         self.inner.set_email(val);
         self
     }
+    #[doc = " The [`CloudflareAccessIdentityGroups`] built."]
     pub fn build(self) -> CloudflareAccessIdentityGroups {
         self.inner
     }
@@ -21421,6 +24022,7 @@ impl From<CloudflareAccessIdentityGroups> for CloudflareAccessIdentityGroupsBuil
 }
 #[wasm_bindgen(experimental_generic_mono)]
 extern "C" {
+    #[doc = " The type of `border` in `BasicImageTransformations.trim`."]
     # [wasm_bindgen (extends = Object , is_type_of = JsValue :: is_object)]
     #[derive(Debug, Clone, PartialEq, Eq)]
     pub type BasicImageTransformationsTrimBorder;
@@ -21443,9 +24045,11 @@ extern "C" {
     pub fn set_keep(this: &BasicImageTransformationsTrimBorder, val: f64);
 }
 impl BasicImageTransformationsTrimBorder {
+    #[doc = " Construct a new [`BasicImageTransformationsTrimBorder`]."]
     pub fn new() -> BasicImageTransformationsTrimBorder {
         Self::builder().build()
     }
+    #[doc = " Start building a new [`BasicImageTransformationsTrimBorder`]."]
     pub fn builder() -> BasicImageTransformationsTrimBorderBuilder {
         BasicImageTransformationsTrimBorderBuilder {
             inner: JsCast::unchecked_into(js_sys::Object::new()),
@@ -21457,6 +24061,7 @@ impl Default for BasicImageTransformationsTrimBorder {
         Self::new()
     }
 }
+#[doc = " Builds a new [`BasicImageTransformationsTrimBorder`]: set its optional fields, then [`build`](Self::build) it."]
 pub struct BasicImageTransformationsTrimBorderBuilder {
     inner: BasicImageTransformationsTrimBorder,
 }
@@ -21473,6 +24078,7 @@ impl BasicImageTransformationsTrimBorderBuilder {
         self.inner.set_keep(val);
         self
     }
+    #[doc = " The [`BasicImageTransformationsTrimBorder`] built."]
     pub fn build(self) -> BasicImageTransformationsTrimBorder {
         self.inner
     }
@@ -21484,6 +24090,7 @@ impl From<BasicImageTransformationsTrimBorder> for BasicImageTransformationsTrim
 }
 #[wasm_bindgen(experimental_generic_mono)]
 extern "C" {
+    #[doc = " The type of `BasicImageTransformations.trim`."]
     # [wasm_bindgen (extends = Object , is_type_of = JsValue :: is_object)]
     #[derive(Debug, Clone, PartialEq, Eq)]
     pub type BasicImageTransformationsTrim;
@@ -21529,9 +24136,11 @@ extern "C" {
     );
 }
 impl BasicImageTransformationsTrim {
+    #[doc = " Construct a new [`BasicImageTransformationsTrim`]."]
     pub fn new() -> BasicImageTransformationsTrim {
         Self::builder().build()
     }
+    #[doc = " Start building a new [`BasicImageTransformationsTrim`]."]
     pub fn builder() -> BasicImageTransformationsTrimBuilder {
         BasicImageTransformationsTrimBuilder {
             inner: JsCast::unchecked_into(js_sys::Object::new()),
@@ -21543,6 +24152,7 @@ impl Default for BasicImageTransformationsTrim {
         Self::new()
     }
 }
+#[doc = " Builds a new [`BasicImageTransformationsTrim`]: set its optional fields, then [`build`](Self::build) it."]
 pub struct BasicImageTransformationsTrimBuilder {
     inner: BasicImageTransformationsTrim,
 }
@@ -21587,6 +24197,7 @@ impl BasicImageTransformationsTrimBuilder {
             .set_border_with_basic_image_transformations_trim_border(val);
         self
     }
+    #[doc = " The [`BasicImageTransformationsTrim`] built."]
     pub fn build(self) -> BasicImageTransformationsTrim {
         self.inner
     }
@@ -21598,6 +24209,7 @@ impl From<BasicImageTransformationsTrim> for BasicImageTransformationsTrimBuilde
 }
 #[wasm_bindgen(experimental_generic_mono)]
 extern "C" {
+    #[doc = " The type of `BasicImageTransformations.border`."]
     # [wasm_bindgen (extends = Object , is_type_of = JsValue :: is_object)]
     #[derive(Debug, Clone, PartialEq, Eq)]
     pub type BasicImageTransformationsBorderWidth;
@@ -21616,6 +24228,7 @@ extern "C" {
     pub fn set_width(this: &BasicImageTransformationsBorderWidth, val: f64);
 }
 impl BasicImageTransformationsBorderWidth {
+    #[doc = " Construct a new [`BasicImageTransformationsBorderWidth`]."]
     pub fn new(
         color: impl ::wasm_bindgen::JsStringLike,
         width: f64,
@@ -21629,6 +24242,7 @@ impl BasicImageTransformationsBorderWidth {
 }
 #[wasm_bindgen(experimental_generic_mono)]
 extern "C" {
+    #[doc = " The type of `BasicImageTransformations.border`."]
     # [wasm_bindgen (extends = Object , is_type_of = JsValue :: is_object)]
     #[derive(Debug, Clone, PartialEq, Eq)]
     pub type BasicImageTransformationsBorderTop;
@@ -21659,6 +24273,7 @@ extern "C" {
     pub fn set_left(this: &BasicImageTransformationsBorderTop, val: f64);
 }
 impl BasicImageTransformationsBorderTop {
+    #[doc = " Construct a new [`BasicImageTransformationsBorderTop`]."]
     pub fn new(
         color: impl ::wasm_bindgen::JsStringLike,
         top: f64,
@@ -21678,15 +24293,23 @@ impl BasicImageTransformationsBorderTop {
 }
 #[wasm_bindgen(experimental_generic_mono)]
 extern "C" {
+    #[doc = " The type of `D1Meta.timings`."]
     # [wasm_bindgen (extends = Object , is_type_of = JsValue :: is_object)]
     #[derive(Debug, Clone, PartialEq, Eq)]
     pub type D1MetaTimings;
+    #[doc = " The duration of the SQL query execution by the database instance. It doesn't include any network time."]
     #[wasm_bindgen(method, getter)]
     pub fn sql_duration_ms(this: &D1MetaTimings) -> f64;
+    #[doc = " The duration of the SQL query execution by the database instance. It doesn't include any network time."]
     #[wasm_bindgen(method, setter)]
     pub fn set_sql_duration_ms(this: &D1MetaTimings, val: f64);
 }
 impl D1MetaTimings {
+    #[doc = " Construct a new [`D1MetaTimings`]."]
+    #[doc = ""]
+    #[doc = " ## Arguments"]
+    #[doc = ""]
+    #[doc = " * `sql_duration_ms` - The duration of the SQL query execution by the database instance. It doesn't include any network time."]
     pub fn new(sql_duration_ms: f64) -> D1MetaTimings {
         let inner: D1MetaTimings = JsCast::unchecked_into(js_sys::Object::new());
         inner.set_sql_duration_ms(sql_duration_ms);
@@ -21701,7 +24324,7 @@ pub enum BodyInit {
     ReadableStream(ReadableStream<Uint8Array>),
     String(String),
     Blob(Blob),
-    UrlSearchParams(URLSearchParams),
+    UrlSearchParams(UrlSearchParams),
     FormData(FormData),
     ArrayBuffer(ArrayBuffer),
     Uint8Array(Uint8Array),
@@ -21752,13 +24375,13 @@ impl ::core::convert::From<&Blob> for BodyInit {
         Self::Blob(::core::clone::Clone::clone(value))
     }
 }
-impl ::core::convert::From<URLSearchParams> for BodyInit {
-    fn from(value: URLSearchParams) -> Self {
+impl ::core::convert::From<UrlSearchParams> for BodyInit {
+    fn from(value: UrlSearchParams) -> Self {
         Self::UrlSearchParams(value)
     }
 }
-impl ::core::convert::From<&URLSearchParams> for BodyInit {
-    fn from(value: &URLSearchParams) -> Self {
+impl ::core::convert::From<&UrlSearchParams> for BodyInit {
+    fn from(value: &UrlSearchParams) -> Self {
         Self::UrlSearchParams(::core::clone::Clone::clone(value))
     }
 }
@@ -21886,6 +24509,7 @@ impl ::core::convert::From<f64> for SqlStorageValue {
         Self::F64(value)
     }
 }
+#[doc = " An upstream endpoint's response to a TCP `keepalive` message from Cloudflare."]
 #[wasm_bindgen(private)]
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 #[repr(u32)]
@@ -21897,7 +24521,9 @@ pub enum IncomingRequestCfPropertiesEdgeRequestKeepAliveStatus {
     _4 = 4u32,
     _5 = 5u32,
 }
+#[doc = " A union written in `CfProperties`."]
 pub type CfProperties = Object;
+#[doc = " A union written in `RequestInfo`."]
 #[wasm_bindgen(private)]
 #[derive(Clone, Debug)]
 pub enum RequestInfo {
@@ -21939,12 +24565,13 @@ impl ::core::convert::From<&::js_sys::JsString> for RequestInfo {
         Self::String(::std::string::String::from(value))
     }
 }
+#[doc = " The `input` argument of `fetch`."]
 #[wasm_bindgen(private)]
 #[derive(Clone, Debug)]
 pub enum FetchInput {
     Request(Request<JsValue, Object>),
     String(String),
-    Url(URL),
+    Url(Url),
 }
 impl ::core::convert::From<Request<JsValue, Object>> for FetchInput {
     fn from(value: Request<JsValue, Object>) -> Self {
@@ -21981,16 +24608,17 @@ impl ::core::convert::From<&::js_sys::JsString> for FetchInput {
         Self::String(::std::string::String::from(value))
     }
 }
-impl ::core::convert::From<URL> for FetchInput {
-    fn from(value: URL) -> Self {
+impl ::core::convert::From<Url> for FetchInput {
+    fn from(value: Url) -> Self {
         Self::Url(value)
     }
 }
-impl ::core::convert::From<&URL> for FetchInput {
-    fn from(value: &URL) -> Self {
+impl ::core::convert::From<&Url> for FetchInput {
+    fn from(value: &Url) -> Self {
         Self::Url(::core::clone::Clone::clone(value))
     }
 }
+#[doc = " The `scheduledTime` argument of `DurableObjectTransaction.setAlarm`."]
 #[wasm_bindgen(private)]
 #[derive(Clone, Debug)]
 pub enum DurableObjectTransactionScheduledTime {
@@ -22012,6 +24640,7 @@ impl ::core::convert::From<&Date> for DurableObjectTransactionScheduledTime {
         Self::Date(::core::clone::Clone::clone(value))
     }
 }
+#[doc = " The `scheduledTime` argument of `DurableObjectStorage.setAlarm`."]
 #[wasm_bindgen(private)]
 #[derive(Clone, Debug)]
 pub enum DurableObjectStorageScheduledTime {
@@ -22033,6 +24662,7 @@ impl ::core::convert::From<&Date> for DurableObjectStorageScheduledTime {
         Self::Date(::core::clone::Clone::clone(value))
     }
 }
+#[doc = " The `timestamp` argument of `DurableObjectStorage.getBookmarkForTime`."]
 #[wasm_bindgen(private)]
 #[derive(Clone, Debug)]
 pub enum DurableObjectStorageTimestamp {
@@ -22054,6 +24684,7 @@ impl ::core::convert::From<&Date> for DurableObjectStorageTimestamp {
         Self::Date(::core::clone::Clone::clone(value))
     }
 }
+#[doc = " The `getStartupOptions` argument of `DurableObjectFacets.get`."]
 #[wasm_bindgen(private, fallback)]
 #[derive(Clone, Debug)]
 pub enum DurableObjectFacetsGetStartupOptions {
@@ -22084,6 +24715,7 @@ impl ::core::convert::From<&FacetStartupOptions<JsValue>> for DurableObjectFacet
         Self::FacetStartupOptions(::core::clone::Clone::clone(value))
     }
 }
+#[doc = " A value of `FacetStartupOptions.id`."]
 #[wasm_bindgen(private, fallback)]
 #[derive(Clone, Debug)]
 pub enum FacetStartupOptionsId {
@@ -22125,6 +24757,7 @@ impl ::core::convert::From<&DurableObjectId> for FacetStartupOptionsId {
         Self::DurableObjectId(::core::clone::Clone::clone(value))
     }
 }
+#[doc = " A value of `AnalyticsEngineDataPoint.indexes`."]
 #[wasm_bindgen(private)]
 #[derive(Clone, Debug)]
 pub enum AnalyticsEngineDataPointIndexes {
@@ -22166,6 +24799,7 @@ impl ::core::convert::From<&::js_sys::JsString> for AnalyticsEngineDataPointInde
         Self::String(::std::string::String::from(value))
     }
 }
+#[doc = " A value of `AnalyticsEngineDataPoint.blobs`."]
 #[wasm_bindgen(private)]
 #[derive(Clone, Debug)]
 pub enum AnalyticsEngineDataPointBlobs {
@@ -22207,6 +24841,7 @@ impl ::core::convert::From<&::js_sys::JsString> for AnalyticsEngineDataPointBlob
         Self::String(::std::string::String::from(value))
     }
 }
+#[doc = " The `options` argument of `EventTarget.addEventListener`."]
 #[wasm_bindgen(private, fallback)]
 #[derive(Clone, Debug)]
 pub enum EventTargetOptionsKind {
@@ -22228,6 +24863,7 @@ impl ::core::convert::From<&EventTargetAddEventListenerOptions> for EventTargetO
         Self::EventTargetAddEventListenerOptions(::core::clone::Clone::clone(value))
     }
 }
+#[doc = " The `options` argument of `EventTarget.removeEventListener`."]
 #[wasm_bindgen(private, fallback)]
 #[derive(Clone, Debug)]
 pub enum EventTargetRemoveEventListenerOptions {
@@ -22253,6 +24889,7 @@ impl ::core::convert::From<&EventTargetEventListenerOptions>
         Self::EventTargetEventListenerOptions(::core::clone::Clone::clone(value))
     }
 }
+#[doc = " The `bits` argument of `new Blob`."]
 #[wasm_bindgen(private)]
 #[derive(Clone, Debug)]
 pub enum BlobBits {
@@ -22316,6 +24953,7 @@ impl ::core::convert::From<&::js_sys::JsString> for BlobBits {
         Self::String(::std::string::String::from(value))
     }
 }
+#[doc = " The `bits` argument of `new File`."]
 #[wasm_bindgen(private)]
 #[derive(Clone, Debug)]
 pub enum FileBits {
@@ -22379,12 +25017,13 @@ impl ::core::convert::From<&::js_sys::JsString> for FileBits {
         Self::String(::std::string::String::from(value))
     }
 }
+#[doc = " The `request` argument of `Cache.delete`."]
 #[wasm_bindgen(private)]
 #[derive(Clone, Debug)]
 pub enum CacheRequest {
     Request(Request<JsValue, Object>),
     String(String),
-    Url(URL),
+    Url(Url),
 }
 impl ::core::convert::From<Request<JsValue, Object>> for CacheRequest {
     fn from(value: Request<JsValue, Object>) -> Self {
@@ -22421,16 +25060,17 @@ impl ::core::convert::From<&::js_sys::JsString> for CacheRequest {
         Self::String(::std::string::String::from(value))
     }
 }
-impl ::core::convert::From<URL> for CacheRequest {
-    fn from(value: URL) -> Self {
+impl ::core::convert::From<Url> for CacheRequest {
+    fn from(value: Url) -> Self {
         Self::Url(value)
     }
 }
-impl ::core::convert::From<&URL> for CacheRequest {
-    fn from(value: &URL) -> Self {
+impl ::core::convert::From<&Url> for CacheRequest {
+    fn from(value: &Url) -> Self {
         Self::Url(::core::clone::Clone::clone(value))
     }
 }
+#[doc = " The `algorithm` argument of `SubtleCrypto.encrypt`."]
 #[wasm_bindgen(private, fallback)]
 #[derive(Clone, Debug)]
 pub enum SubtleCryptoEncryptAlgorithmKind {
@@ -22472,6 +25112,7 @@ impl ::core::convert::From<&SubtleCryptoEncryptAlgorithm> for SubtleCryptoEncryp
         Self::SubtleCryptoEncryptAlgorithm(::core::clone::Clone::clone(value))
     }
 }
+#[doc = " The `algorithm` argument of `SubtleCrypto.decrypt`."]
 #[wasm_bindgen(private, fallback)]
 #[derive(Clone, Debug)]
 pub enum SubtleCryptoDecryptAlgorithm {
@@ -22513,6 +25154,7 @@ impl ::core::convert::From<&SubtleCryptoEncryptAlgorithm> for SubtleCryptoDecryp
         Self::SubtleCryptoEncryptAlgorithm(::core::clone::Clone::clone(value))
     }
 }
+#[doc = " The `algorithm` argument of `SubtleCrypto.sign`."]
 #[wasm_bindgen(private, fallback)]
 #[derive(Clone, Debug)]
 pub enum SubtleCryptoSignAlgorithmKind {
@@ -22554,6 +25196,7 @@ impl ::core::convert::From<&SubtleCryptoSignAlgorithm> for SubtleCryptoSignAlgor
         Self::SubtleCryptoSignAlgorithm(::core::clone::Clone::clone(value))
     }
 }
+#[doc = " The `algorithm` argument of `SubtleCrypto.verify`."]
 #[wasm_bindgen(private, fallback)]
 #[derive(Clone, Debug)]
 pub enum SubtleCryptoVerifyAlgorithm {
@@ -22595,6 +25238,7 @@ impl ::core::convert::From<&SubtleCryptoSignAlgorithm> for SubtleCryptoVerifyAlg
         Self::SubtleCryptoSignAlgorithm(::core::clone::Clone::clone(value))
     }
 }
+#[doc = " The `algorithm` argument of `SubtleCrypto.digest`."]
 #[wasm_bindgen(private, fallback)]
 #[derive(Clone, Debug)]
 pub enum SubtleCryptoDigestAlgorithm {
@@ -22636,6 +25280,7 @@ impl ::core::convert::From<&SubtleCryptoHashAlgorithm> for SubtleCryptoDigestAlg
         Self::SubtleCryptoHashAlgorithm(::core::clone::Clone::clone(value))
     }
 }
+#[doc = " The `algorithm` argument of `SubtleCrypto.generateKey`."]
 #[wasm_bindgen(private, fallback)]
 #[derive(Clone, Debug)]
 pub enum SubtleCryptoGenerateKeyAlgorithmKind {
@@ -22681,6 +25326,7 @@ impl ::core::convert::From<&SubtleCryptoGenerateKeyAlgorithm>
         Self::SubtleCryptoGenerateKeyAlgorithm(::core::clone::Clone::clone(value))
     }
 }
+#[doc = " What `SubtleCrypto.generateKey` returns."]
 #[wasm_bindgen(private, fallback)]
 #[derive(Clone, Debug)]
 pub enum SubtleCryptoGenerateKeyResult {
@@ -22707,6 +25353,7 @@ impl ::core::convert::From<&CryptoKeyPair> for SubtleCryptoGenerateKeyResult {
         Self::CryptoKeyPair(::core::clone::Clone::clone(value))
     }
 }
+#[doc = " The `algorithm` argument of `SubtleCrypto.deriveKey`."]
 #[wasm_bindgen(private, fallback)]
 #[derive(Clone, Debug)]
 pub enum SubtleCryptoDeriveKeyAlgorithmKind {
@@ -22748,6 +25395,7 @@ impl ::core::convert::From<&SubtleCryptoDeriveKeyAlgorithm> for SubtleCryptoDeri
         Self::SubtleCryptoDeriveKeyAlgorithm(::core::clone::Clone::clone(value))
     }
 }
+#[doc = " The `derivedKeyAlgorithm` argument of `SubtleCrypto.deriveKey`."]
 #[wasm_bindgen(private, fallback)]
 #[derive(Clone, Debug)]
 pub enum SubtleCryptoDerivedKeyAlgorithm {
@@ -22789,6 +25437,7 @@ impl ::core::convert::From<&SubtleCryptoImportKeyAlgorithm> for SubtleCryptoDeri
         Self::SubtleCryptoImportKeyAlgorithm(::core::clone::Clone::clone(value))
     }
 }
+#[doc = " The `algorithm` argument of `SubtleCrypto.deriveBits`."]
 #[wasm_bindgen(private, fallback)]
 #[derive(Clone, Debug)]
 pub enum SubtleCryptoDeriveBitsAlgorithm {
@@ -22830,6 +25479,7 @@ impl ::core::convert::From<&SubtleCryptoDeriveKeyAlgorithm> for SubtleCryptoDeri
         Self::SubtleCryptoDeriveKeyAlgorithm(::core::clone::Clone::clone(value))
     }
 }
+#[doc = " The `keyData` argument of `SubtleCrypto.importKey`."]
 #[wasm_bindgen(private, fallback)]
 #[derive(Clone, Debug)]
 pub enum SubtleCryptoKeyData {
@@ -22867,6 +25517,7 @@ impl ::core::convert::From<&JsonWebKey> for SubtleCryptoKeyData {
         Self::JsonWebKey(::core::clone::Clone::clone(value))
     }
 }
+#[doc = " The `algorithm` argument of `SubtleCrypto.importKey`."]
 #[wasm_bindgen(private, fallback)]
 #[derive(Clone, Debug)]
 pub enum SubtleCryptoImportKeyAlgorithmKind {
@@ -22908,6 +25559,7 @@ impl ::core::convert::From<&SubtleCryptoImportKeyAlgorithm> for SubtleCryptoImpo
         Self::SubtleCryptoImportKeyAlgorithm(::core::clone::Clone::clone(value))
     }
 }
+#[doc = " What `SubtleCrypto.exportKey` returns."]
 #[wasm_bindgen(private, fallback)]
 #[derive(Clone, Debug)]
 pub enum SubtleCryptoExportKeyResult {
@@ -22934,6 +25586,7 @@ impl ::core::convert::From<&JsonWebKey> for SubtleCryptoExportKeyResult {
         Self::JsonWebKey(::core::clone::Clone::clone(value))
     }
 }
+#[doc = " The `wrapAlgorithm` argument of `SubtleCrypto.wrapKey`."]
 #[wasm_bindgen(private, fallback)]
 #[derive(Clone, Debug)]
 pub enum SubtleCryptoWrapAlgorithm {
@@ -22975,6 +25628,7 @@ impl ::core::convert::From<&SubtleCryptoEncryptAlgorithm> for SubtleCryptoWrapAl
         Self::SubtleCryptoEncryptAlgorithm(::core::clone::Clone::clone(value))
     }
 }
+#[doc = " The `unwrapAlgorithm` argument of `SubtleCrypto.unwrapKey`."]
 #[wasm_bindgen(private, fallback)]
 #[derive(Clone, Debug)]
 pub enum SubtleCryptoUnwrapAlgorithm {
@@ -23016,6 +25670,7 @@ impl ::core::convert::From<&SubtleCryptoEncryptAlgorithm> for SubtleCryptoUnwrap
         Self::SubtleCryptoEncryptAlgorithm(::core::clone::Clone::clone(value))
     }
 }
+#[doc = " The `unwrappedKeyAlgorithm` argument of `SubtleCrypto.unwrapKey`."]
 #[wasm_bindgen(private, fallback)]
 #[derive(Clone, Debug)]
 pub enum SubtleCryptoUnwrappedKeyAlgorithm {
@@ -23057,7 +25712,9 @@ impl ::core::convert::From<&SubtleCryptoImportKeyAlgorithm> for SubtleCryptoUnwr
         Self::SubtleCryptoImportKeyAlgorithm(::core::clone::Clone::clone(value))
     }
 }
+#[doc = " A value of `CryptoKey.algorithm`."]
 pub type CryptoKeyAlgorithm = Object;
+#[doc = " A value of `SubtleCryptoDeriveKeyAlgorithm.hash`."]
 #[wasm_bindgen(private, fallback)]
 #[derive(Clone, Debug)]
 pub enum SubtleCryptoDeriveKeyAlgorithmHash {
@@ -23099,6 +25756,7 @@ impl ::core::convert::From<&SubtleCryptoHashAlgorithm> for SubtleCryptoDeriveKey
         Self::SubtleCryptoHashAlgorithm(::core::clone::Clone::clone(value))
     }
 }
+#[doc = " A value of `SubtleCryptoGenerateKeyAlgorithm.hash`."]
 #[wasm_bindgen(private, fallback)]
 #[derive(Clone, Debug)]
 pub enum SubtleCryptoGenerateKeyAlgorithmHash {
@@ -23140,6 +25798,7 @@ impl ::core::convert::From<&SubtleCryptoHashAlgorithm> for SubtleCryptoGenerateK
         Self::SubtleCryptoHashAlgorithm(::core::clone::Clone::clone(value))
     }
 }
+#[doc = " A value of `SubtleCryptoImportKeyAlgorithm.hash`."]
 #[wasm_bindgen(private, fallback)]
 #[derive(Clone, Debug)]
 pub enum SubtleCryptoImportKeyAlgorithmHash {
@@ -23181,6 +25840,7 @@ impl ::core::convert::From<&SubtleCryptoHashAlgorithm> for SubtleCryptoImportKey
         Self::SubtleCryptoHashAlgorithm(::core::clone::Clone::clone(value))
     }
 }
+#[doc = " A value of `SubtleCryptoSignAlgorithm.hash`."]
 #[wasm_bindgen(private, fallback)]
 #[derive(Clone, Debug)]
 pub enum SubtleCryptoSignAlgorithmHash {
@@ -23222,6 +25882,7 @@ impl ::core::convert::From<&SubtleCryptoHashAlgorithm> for SubtleCryptoSignAlgor
         Self::SubtleCryptoHashAlgorithm(::core::clone::Clone::clone(value))
     }
 }
+#[doc = " A union written in `DigestStream`."]
 #[wasm_bindgen(private)]
 #[derive(Clone, Debug)]
 pub enum DigestStreamKind {
@@ -23248,6 +25909,7 @@ impl ::core::convert::From<&Uint8Array> for DigestStreamKind {
         Self::Uint8Array(::core::clone::Clone::clone(value))
     }
 }
+#[doc = " The `algorithm` argument of `new DigestStream`."]
 #[wasm_bindgen(private, fallback)]
 #[derive(Clone, Debug)]
 pub enum DigestStreamAlgorithm {
@@ -23289,6 +25951,7 @@ impl ::core::convert::From<&SubtleCryptoHashAlgorithm> for DigestStreamAlgorithm
         Self::SubtleCryptoHashAlgorithm(::core::clone::Clone::clone(value))
     }
 }
+#[doc = " A value of `DigestStream.bytesWritten`."]
 #[wasm_bindgen(private)]
 #[derive(Clone, Debug)]
 pub enum DigestStreamBytesWritten {
@@ -23310,6 +25973,7 @@ impl ::core::convert::From<&BigInt> for DigestStreamBytesWritten {
         Self::BigInt(::core::clone::Clone::clone(value))
     }
 }
+#[doc = " A value of `MessageEventInit.data`."]
 #[wasm_bindgen(private)]
 #[derive(Clone, Debug)]
 pub enum MessageEventInitData {
@@ -23351,6 +26015,7 @@ impl ::core::convert::From<&::js_sys::JsString> for MessageEventInitData {
         Self::String(::std::string::String::from(value))
     }
 }
+#[doc = " The `value` argument of `FormData.append`."]
 #[wasm_bindgen(private)]
 #[derive(Clone, Debug)]
 pub enum FormDataValue {
@@ -23392,6 +26057,7 @@ impl ::core::convert::From<&Blob> for FormDataValue {
         Self::Blob(::core::clone::Clone::clone(value))
     }
 }
+#[doc = " What `FormData.get` returns."]
 #[wasm_bindgen(private)]
 #[derive(Clone, Debug)]
 pub enum FormDataGetResult {
@@ -23433,6 +26099,7 @@ impl ::core::convert::From<&::js_sys::JsString> for FormDataGetResult {
         Self::String(::std::string::String::from(value))
     }
 }
+#[doc = " What `FormData.getAll` returns."]
 #[wasm_bindgen(private)]
 #[derive(Clone, Debug)]
 pub enum FormDataGetAllResult {
@@ -23474,6 +26141,7 @@ impl ::core::convert::From<&::js_sys::JsString> for FormDataGetAllResult {
         Self::String(::std::string::String::from(value))
     }
 }
+#[doc = " What `FormData.entries` returns."]
 #[wasm_bindgen(private)]
 #[derive(Clone, Debug)]
 pub enum FormDataEntriesResult {
@@ -23515,6 +26183,7 @@ impl ::core::convert::From<&::js_sys::JsString> for FormDataEntriesResult {
         Self::String(::std::string::String::from(value))
     }
 }
+#[doc = " What `FormData.values` returns."]
 #[wasm_bindgen(private)]
 #[derive(Clone, Debug)]
 pub enum FormDataValuesResult {
@@ -23556,6 +26225,7 @@ impl ::core::convert::From<&::js_sys::JsString> for FormDataValuesResult {
         Self::String(::std::string::String::from(value))
     }
 }
+#[doc = " The `callback` argument of `FormData.forEach`."]
 #[wasm_bindgen(private)]
 #[derive(Clone, Debug)]
 pub enum FormDataCallback {
@@ -23597,6 +26267,7 @@ impl ::core::convert::From<&::js_sys::JsString> for FormDataCallback {
         Self::String(::std::string::String::from(value))
     }
 }
+#[doc = " What `FormData.iterator` returns."]
 #[wasm_bindgen(private)]
 #[derive(Clone, Debug)]
 pub enum FormDataIteratorResult {
@@ -23638,6 +26309,7 @@ impl ::core::convert::From<&::js_sys::JsString> for FormDataIteratorResult {
         Self::String(::std::string::String::from(value))
     }
 }
+#[doc = " The `content` argument of `Element.before`."]
 #[wasm_bindgen(private)]
 #[derive(Clone, Debug)]
 pub enum ElementContent {
@@ -23690,6 +26362,7 @@ impl ::core::convert::From<&Response> for ElementContent {
         Self::Response(::core::clone::Clone::clone(value))
     }
 }
+#[doc = " The `content` argument of `EndTag.before`."]
 #[wasm_bindgen(private)]
 #[derive(Clone, Debug)]
 pub enum EndTagContent {
@@ -23742,6 +26415,7 @@ impl ::core::convert::From<&Response> for EndTagContent {
         Self::Response(::core::clone::Clone::clone(value))
     }
 }
+#[doc = " The `content` argument of `Text.before`."]
 #[wasm_bindgen(private)]
 #[derive(Clone, Debug)]
 pub enum TextContent {
@@ -23794,6 +26468,7 @@ impl ::core::convert::From<&Response> for TextContent {
         Self::Response(::core::clone::Clone::clone(value))
     }
 }
+#[doc = " The `maybeInit` argument of `Response.json`."]
 #[wasm_bindgen(private, fallback)]
 #[derive(Clone, Debug)]
 pub enum ResponseMaybeInit {
@@ -23820,19 +26495,23 @@ impl ::core::convert::From<&ResponseInit> for ResponseMaybeInit {
         Self::ResponseInit(::core::clone::Clone::clone(value))
     }
 }
+#[doc = " A value of `Response.type`."]
 #[wasm_bindgen(private)]
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum ResponseType {
     Default = "default",
     Error = "error",
 }
+#[doc = " A value of `ResponseInit.encodeBody`."]
 #[wasm_bindgen(private)]
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum ResponseInitEncodeBody {
     Automatic = "automatic",
     Manual = "manual",
 }
+#[doc = " Part of a union: the `input` argument of `new Request`."]
 pub type IncomingRequestCfPropertiesOrRequestInitCfProperties = Object;
+#[doc = " Part of a union: the `input` argument of `new Request`."]
 #[wasm_bindgen(private)]
 #[derive(Clone, Debug)]
 pub enum RequestOrStr {
@@ -23874,12 +26553,13 @@ impl ::core::convert::From<&::js_sys::JsString> for RequestOrStr {
         Self::String(::std::string::String::from(value))
     }
 }
+#[doc = " The `input` argument of `new Request`."]
 #[wasm_bindgen(private)]
 #[derive(Clone, Debug)]
 pub enum RequestInput {
     Request(Request<Object, Object>),
     String(String),
-    Url(URL),
+    Url(Url),
 }
 impl ::core::convert::From<Request<Object, Object>> for RequestInput {
     fn from(value: Request<Object, Object>) -> Self {
@@ -23916,40 +26596,44 @@ impl ::core::convert::From<&::js_sys::JsString> for RequestInput {
         Self::String(::std::string::String::from(value))
     }
 }
-impl ::core::convert::From<URL> for RequestInput {
-    fn from(value: URL) -> Self {
+impl ::core::convert::From<Url> for RequestInput {
+    fn from(value: Url) -> Self {
         Self::Url(value)
     }
 }
-impl ::core::convert::From<&URL> for RequestInput {
-    fn from(value: &URL) -> Self {
+impl ::core::convert::From<&Url> for RequestInput {
+    fn from(value: &Url) -> Self {
         Self::Url(::core::clone::Clone::clone(value))
     }
 }
+#[doc = " A value of `Request.cache`."]
 #[wasm_bindgen(private)]
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum RequestCache {
     NoStore = "no-store",
     NoCache = "no-cache",
 }
+#[doc = " A value of `RequestInit.cache`."]
 #[wasm_bindgen(private)]
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum RequestInitCache {
     NoStore = "no-store",
     NoCache = "no-cache",
 }
+#[doc = " A value of `RequestInit.encodeResponseBody`."]
 #[wasm_bindgen(private)]
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum RequestInitEncodeResponseBody {
     Automatic = "automatic",
     Manual = "manual",
 }
+#[doc = " The `input` argument of `Fetcher.fetch`."]
 #[wasm_bindgen(private)]
 #[derive(Clone, Debug)]
 pub enum FetcherInput {
     Request(Request<JsValue, Object>),
     String(String),
-    Url(URL),
+    Url(Url),
 }
 impl ::core::convert::From<Request<JsValue, Object>> for FetcherInput {
     fn from(value: Request<JsValue, Object>) -> Self {
@@ -23986,16 +26670,17 @@ impl ::core::convert::From<&::js_sys::JsString> for FetcherInput {
         Self::String(::std::string::String::from(value))
     }
 }
-impl ::core::convert::From<URL> for FetcherInput {
-    fn from(value: URL) -> Self {
+impl ::core::convert::From<Url> for FetcherInput {
+    fn from(value: Url) -> Self {
         Self::Url(value)
     }
 }
-impl ::core::convert::From<&URL> for FetcherInput {
-    fn from(value: &URL) -> Self {
+impl ::core::convert::From<&Url> for FetcherInput {
+    fn from(value: &Url) -> Self {
         Self::Url(::core::clone::Clone::clone(value))
     }
 }
+#[doc = " The `address` argument of `Fetcher.connect`."]
 #[wasm_bindgen(private, fallback)]
 #[derive(Clone, Debug)]
 pub enum FetcherAddress {
@@ -24037,32 +26722,38 @@ impl ::core::convert::From<&SocketAddress> for FetcherAddress {
         Self::SocketAddress(::core::clone::Clone::clone(value))
     }
 }
+#[doc = " The `type` argument of `KVNamespace.get`."]
 #[wasm_bindgen(private)]
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum TypeText {
     Text = "text",
 }
+#[doc = " The `type` argument of `KVNamespace.get`."]
 #[wasm_bindgen(private)]
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum TypeJson {
     Json = "json",
 }
+#[doc = " The `type` argument of `KVNamespace.get`."]
 #[wasm_bindgen(private)]
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum TypeArrayBuffer {
     ArrayBuffer = "arrayBuffer",
 }
+#[doc = " The `type` argument of `KVNamespace.get`."]
 #[wasm_bindgen(private)]
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum TypeStream {
     Stream = "stream",
 }
+#[doc = " A value of `R2ListOptions.include`."]
 #[wasm_bindgen(private)]
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum R2ListOptionsInclude {
     HttpMetadata = "httpMetadata",
     CustomMetadata = "customMetadata",
 }
+#[doc = " What `R2Bucket.get` returns."]
 #[wasm_bindgen(private)]
 #[derive(Clone, Debug)]
 pub enum R2BucketGetResult {
@@ -24089,6 +26780,7 @@ impl ::core::convert::From<&R2Object> for R2BucketGetResult {
         Self::R2Object(::core::clone::Clone::clone(value))
     }
 }
+#[doc = " The `keys` argument of `R2Bucket.delete`."]
 #[wasm_bindgen(private)]
 #[derive(Clone, Debug)]
 pub enum R2BucketKeys {
@@ -24130,6 +26822,7 @@ impl ::core::convert::From<&Vec<String>> for R2BucketKeys {
         Self::VecOfString(::core::clone::Clone::clone(value))
     }
 }
+#[doc = " A value of `R2BucketOptions.onlyIf`."]
 #[wasm_bindgen(private, fallback)]
 #[derive(Clone, Debug)]
 pub enum R2BucketOptionsOnlyIf {
@@ -24156,6 +26849,7 @@ impl ::core::convert::From<&R2Conditional> for R2BucketOptionsOnlyIf {
         Self::R2Conditional(::core::clone::Clone::clone(value))
     }
 }
+#[doc = " A value of `R2BucketPutOptions.onlyIf`."]
 #[wasm_bindgen(private, fallback)]
 #[derive(Clone, Debug)]
 pub enum R2BucketPutOptionsOnlyIf {
@@ -24182,6 +26876,7 @@ impl ::core::convert::From<&R2Conditional> for R2BucketPutOptionsOnlyIf {
         Self::R2Conditional(::core::clone::Clone::clone(value))
     }
 }
+#[doc = " A value of `R2GetOptions.onlyIf`."]
 #[wasm_bindgen(private, fallback)]
 #[derive(Clone, Debug)]
 pub enum R2GetOptionsOnlyIf {
@@ -24208,6 +26903,7 @@ impl ::core::convert::From<&R2Conditional> for R2GetOptionsOnlyIf {
         Self::R2Conditional(::core::clone::Clone::clone(value))
     }
 }
+#[doc = " A value of `R2GetOptions.range`."]
 #[wasm_bindgen(private, fallback)]
 #[derive(Clone, Debug)]
 pub enum R2GetOptionsRange {
@@ -24234,6 +26930,7 @@ impl ::core::convert::From<&R2Range> for R2GetOptionsRange {
         Self::R2Range(::core::clone::Clone::clone(value))
     }
 }
+#[doc = " A value of `R2GetOptions.ssecKey`."]
 #[wasm_bindgen(private)]
 #[derive(Clone, Debug)]
 pub enum R2GetOptionsSsecKey {
@@ -24275,6 +26972,7 @@ impl ::core::convert::From<&::js_sys::JsString> for R2GetOptionsSsecKey {
         Self::String(::std::string::String::from(value))
     }
 }
+#[doc = " A value of `R2PutOptions.onlyIf`."]
 #[wasm_bindgen(private, fallback)]
 #[derive(Clone, Debug)]
 pub enum R2PutOptionsOnlyIf {
@@ -24301,11 +26999,12 @@ impl ::core::convert::From<&R2Conditional> for R2PutOptionsOnlyIf {
         Self::R2Conditional(::core::clone::Clone::clone(value))
     }
 }
+#[doc = " A value of `R2PutOptions.httpMetadata`."]
 #[wasm_bindgen(private, fallback)]
 #[derive(Clone, Debug)]
 pub enum R2PutOptionsHttpMetadata {
     Headers(Headers),
-    R2HttpMetadata(R2HTTPMetadata),
+    R2httpMetadata(R2httpMetadata),
 }
 impl ::core::convert::From<Headers> for R2PutOptionsHttpMetadata {
     fn from(value: Headers) -> Self {
@@ -24317,16 +27016,17 @@ impl ::core::convert::From<&Headers> for R2PutOptionsHttpMetadata {
         Self::Headers(::core::clone::Clone::clone(value))
     }
 }
-impl ::core::convert::From<R2HTTPMetadata> for R2PutOptionsHttpMetadata {
-    fn from(value: R2HTTPMetadata) -> Self {
-        Self::R2HttpMetadata(value)
+impl ::core::convert::From<R2httpMetadata> for R2PutOptionsHttpMetadata {
+    fn from(value: R2httpMetadata) -> Self {
+        Self::R2httpMetadata(value)
     }
 }
-impl ::core::convert::From<&R2HTTPMetadata> for R2PutOptionsHttpMetadata {
-    fn from(value: &R2HTTPMetadata) -> Self {
-        Self::R2HttpMetadata(::core::clone::Clone::clone(value))
+impl ::core::convert::From<&R2httpMetadata> for R2PutOptionsHttpMetadata {
+    fn from(value: &R2httpMetadata) -> Self {
+        Self::R2httpMetadata(::core::clone::Clone::clone(value))
     }
 }
+#[doc = " A value of `R2PutOptions.md5`."]
 #[wasm_bindgen(private)]
 #[derive(Clone, Debug)]
 pub enum R2PutOptionsMd5 {
@@ -24379,6 +27079,7 @@ impl ::core::convert::From<&::js_sys::JsString> for R2PutOptionsMd5 {
         Self::String(::std::string::String::from(value))
     }
 }
+#[doc = " A value of `R2PutOptions.sha1`."]
 #[wasm_bindgen(private)]
 #[derive(Clone, Debug)]
 pub enum R2PutOptionsSha1 {
@@ -24431,6 +27132,7 @@ impl ::core::convert::From<&::js_sys::JsString> for R2PutOptionsSha1 {
         Self::String(::std::string::String::from(value))
     }
 }
+#[doc = " A value of `R2PutOptions.sha256`."]
 #[wasm_bindgen(private)]
 #[derive(Clone, Debug)]
 pub enum R2PutOptionsSha256 {
@@ -24483,6 +27185,7 @@ impl ::core::convert::From<&::js_sys::JsString> for R2PutOptionsSha256 {
         Self::String(::std::string::String::from(value))
     }
 }
+#[doc = " A value of `R2PutOptions.sha384`."]
 #[wasm_bindgen(private)]
 #[derive(Clone, Debug)]
 pub enum R2PutOptionsSha384 {
@@ -24535,6 +27238,7 @@ impl ::core::convert::From<&::js_sys::JsString> for R2PutOptionsSha384 {
         Self::String(::std::string::String::from(value))
     }
 }
+#[doc = " A value of `R2PutOptions.sha512`."]
 #[wasm_bindgen(private)]
 #[derive(Clone, Debug)]
 pub enum R2PutOptionsSha512 {
@@ -24587,6 +27291,7 @@ impl ::core::convert::From<&::js_sys::JsString> for R2PutOptionsSha512 {
         Self::String(::std::string::String::from(value))
     }
 }
+#[doc = " A value of `R2PutOptions.ssecKey`."]
 #[wasm_bindgen(private)]
 #[derive(Clone, Debug)]
 pub enum R2PutOptionsSsecKey {
@@ -24628,11 +27333,12 @@ impl ::core::convert::From<&::js_sys::JsString> for R2PutOptionsSsecKey {
         Self::String(::std::string::String::from(value))
     }
 }
+#[doc = " A value of `R2MultipartOptions.httpMetadata`."]
 #[wasm_bindgen(private, fallback)]
 #[derive(Clone, Debug)]
 pub enum R2MultipartOptionsHttpMetadata {
     Headers(Headers),
-    R2HttpMetadata(R2HTTPMetadata),
+    R2httpMetadata(R2httpMetadata),
 }
 impl ::core::convert::From<Headers> for R2MultipartOptionsHttpMetadata {
     fn from(value: Headers) -> Self {
@@ -24644,16 +27350,17 @@ impl ::core::convert::From<&Headers> for R2MultipartOptionsHttpMetadata {
         Self::Headers(::core::clone::Clone::clone(value))
     }
 }
-impl ::core::convert::From<R2HTTPMetadata> for R2MultipartOptionsHttpMetadata {
-    fn from(value: R2HTTPMetadata) -> Self {
-        Self::R2HttpMetadata(value)
+impl ::core::convert::From<R2httpMetadata> for R2MultipartOptionsHttpMetadata {
+    fn from(value: R2httpMetadata) -> Self {
+        Self::R2httpMetadata(value)
     }
 }
-impl ::core::convert::From<&R2HTTPMetadata> for R2MultipartOptionsHttpMetadata {
-    fn from(value: &R2HTTPMetadata) -> Self {
-        Self::R2HttpMetadata(::core::clone::Clone::clone(value))
+impl ::core::convert::From<&R2httpMetadata> for R2MultipartOptionsHttpMetadata {
+    fn from(value: &R2httpMetadata) -> Self {
+        Self::R2httpMetadata(::core::clone::Clone::clone(value))
     }
 }
+#[doc = " A value of `R2MultipartOptions.ssecKey`."]
 #[wasm_bindgen(private)]
 #[derive(Clone, Debug)]
 pub enum R2MultipartOptionsSsecKey {
@@ -24695,6 +27402,7 @@ impl ::core::convert::From<&::js_sys::JsString> for R2MultipartOptionsSsecKey {
         Self::String(::std::string::String::from(value))
     }
 }
+#[doc = " A value of `R2UploadPartOptions.ssecKey`."]
 #[wasm_bindgen(private)]
 #[derive(Clone, Debug)]
 pub enum R2UploadPartOptionsSsecKey {
@@ -24736,6 +27444,7 @@ impl ::core::convert::From<&::js_sys::JsString> for R2UploadPartOptionsSsecKey {
         Self::String(::std::string::String::from(value))
     }
 }
+#[doc = " A value of `QueuingStrategy.highWaterMark`."]
 #[wasm_bindgen(private)]
 #[derive(Clone, Debug)]
 pub enum QueuingStrategyHighWaterMark {
@@ -24757,6 +27466,7 @@ impl ::core::convert::From<&BigInt> for QueuingStrategyHighWaterMark {
         Self::BigInt(::core::clone::Clone::clone(value))
     }
 }
+#[doc = " A value of `QueuingStrategy.size`."]
 #[wasm_bindgen(private)]
 #[derive(Clone, Debug)]
 pub enum QueuingStrategySize {
@@ -24778,16 +27488,19 @@ impl ::core::convert::From<&BigInt> for QueuingStrategySize {
         Self::BigInt(::core::clone::Clone::clone(value))
     }
 }
+#[doc = " A value of `UnderlyingByteSource.type`."]
 #[wasm_bindgen(private)]
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum UnderlyingByteSourceType {
     Bytes = "bytes",
 }
+#[doc = " A value of `UnderlyingSource.type`."]
 #[wasm_bindgen(private)]
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum UnderlyingSourceType {
     Empty = "",
 }
+#[doc = " A value of `UnderlyingSource.expectedLength`."]
 #[wasm_bindgen(private)]
 #[derive(Clone, Debug)]
 pub enum UnderlyingSourceExpectedLength {
@@ -24809,11 +27522,13 @@ impl ::core::convert::From<&BigInt> for UnderlyingSourceExpectedLength {
         Self::BigInt(::core::clone::Clone::clone(value))
     }
 }
+#[doc = " A value of `ReadableStreamGetReaderOptions.mode`."]
 #[wasm_bindgen(private)]
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum ReadableStreamGetReaderOptionsMode {
     Byob = "byob",
 }
+#[doc = " The `expectedLength` argument of `new FixedLengthStream`."]
 #[wasm_bindgen(private)]
 #[derive(Clone, Debug)]
 pub enum FixedLengthStreamExpectedLength {
@@ -24835,6 +27550,7 @@ impl ::core::convert::From<&BigInt> for FixedLengthStreamExpectedLength {
         Self::BigInt(::core::clone::Clone::clone(value))
     }
 }
+#[doc = " A union written in `IdentityTransformStream`."]
 #[wasm_bindgen(private)]
 #[derive(Clone, Debug)]
 pub enum IdentityTransformStreamKind {
@@ -24861,6 +27577,7 @@ impl ::core::convert::From<&Uint8Array> for IdentityTransformStreamKind {
         Self::Uint8Array(::core::clone::Clone::clone(value))
     }
 }
+#[doc = " A value of `IdentityTransformStreamQueuingStrategy.highWaterMark`."]
 #[wasm_bindgen(private)]
 #[derive(Clone, Debug)]
 pub enum IdentityTransformStreamQueuingStrategyHighWaterMark {
@@ -24882,166 +27599,171 @@ impl ::core::convert::From<&BigInt> for IdentityTransformStreamQueuingStrategyHi
         Self::BigInt(::core::clone::Clone::clone(value))
     }
 }
+#[doc = " The `url` argument of `new URL`."]
 #[wasm_bindgen(private)]
 #[derive(Clone, Debug)]
-pub enum URLUrl {
+pub enum UrlUrl {
     String(String),
-    Url(URL),
+    Url(Url),
 }
-impl ::core::convert::From<&str> for URLUrl {
+impl ::core::convert::From<&str> for UrlUrl {
     fn from(value: &str) -> Self {
         Self::String(::std::string::String::from(value))
     }
 }
-impl ::core::convert::From<::std::string::String> for URLUrl {
+impl ::core::convert::From<::std::string::String> for UrlUrl {
     fn from(value: ::std::string::String) -> Self {
         Self::String(value)
     }
 }
-impl ::core::convert::From<&::std::string::String> for URLUrl {
+impl ::core::convert::From<&::std::string::String> for UrlUrl {
     fn from(value: &::std::string::String) -> Self {
         Self::String(value.clone())
     }
 }
-impl ::core::convert::From<::js_sys::JsString> for URLUrl {
+impl ::core::convert::From<::js_sys::JsString> for UrlUrl {
     fn from(value: ::js_sys::JsString) -> Self {
         Self::String(::std::string::String::from(value))
     }
 }
-impl ::core::convert::From<&::js_sys::JsString> for URLUrl {
+impl ::core::convert::From<&::js_sys::JsString> for UrlUrl {
     fn from(value: &::js_sys::JsString) -> Self {
         Self::String(::std::string::String::from(value))
     }
 }
-impl ::core::convert::From<URL> for URLUrl {
-    fn from(value: URL) -> Self {
+impl ::core::convert::From<Url> for UrlUrl {
+    fn from(value: Url) -> Self {
         Self::Url(value)
     }
 }
-impl ::core::convert::From<&URL> for URLUrl {
-    fn from(value: &URL) -> Self {
+impl ::core::convert::From<&Url> for UrlUrl {
+    fn from(value: &Url) -> Self {
         Self::Url(::core::clone::Clone::clone(value))
     }
 }
+#[doc = " The `base` argument of `new URL`."]
 #[wasm_bindgen(private)]
 #[derive(Clone, Debug)]
-pub enum URLBase {
+pub enum UrlBase {
     String(String),
-    Url(URL),
+    Url(Url),
 }
-impl ::core::convert::From<&str> for URLBase {
+impl ::core::convert::From<&str> for UrlBase {
     fn from(value: &str) -> Self {
         Self::String(::std::string::String::from(value))
     }
 }
-impl ::core::convert::From<::std::string::String> for URLBase {
+impl ::core::convert::From<::std::string::String> for UrlBase {
     fn from(value: ::std::string::String) -> Self {
         Self::String(value)
     }
 }
-impl ::core::convert::From<&::std::string::String> for URLBase {
+impl ::core::convert::From<&::std::string::String> for UrlBase {
     fn from(value: &::std::string::String) -> Self {
         Self::String(value.clone())
     }
 }
-impl ::core::convert::From<::js_sys::JsString> for URLBase {
+impl ::core::convert::From<::js_sys::JsString> for UrlBase {
     fn from(value: ::js_sys::JsString) -> Self {
         Self::String(::std::string::String::from(value))
     }
 }
-impl ::core::convert::From<&::js_sys::JsString> for URLBase {
+impl ::core::convert::From<&::js_sys::JsString> for UrlBase {
     fn from(value: &::js_sys::JsString) -> Self {
         Self::String(::std::string::String::from(value))
     }
 }
-impl ::core::convert::From<URL> for URLBase {
-    fn from(value: URL) -> Self {
+impl ::core::convert::From<Url> for UrlBase {
+    fn from(value: Url) -> Self {
         Self::Url(value)
     }
 }
-impl ::core::convert::From<&URL> for URLBase {
-    fn from(value: &URL) -> Self {
+impl ::core::convert::From<&Url> for UrlBase {
+    fn from(value: &Url) -> Self {
         Self::Url(::core::clone::Clone::clone(value))
     }
 }
+#[doc = " The `object` argument of `URL.createObjectURL`."]
 #[wasm_bindgen(private)]
 #[derive(Clone, Debug)]
-pub enum URLObject {
+pub enum UrlObject {
     File(File),
     Blob(Blob),
 }
-impl ::core::convert::From<File> for URLObject {
+impl ::core::convert::From<File> for UrlObject {
     fn from(value: File) -> Self {
         Self::File(value)
     }
 }
-impl ::core::convert::From<&File> for URLObject {
+impl ::core::convert::From<&File> for UrlObject {
     fn from(value: &File) -> Self {
         Self::File(::core::clone::Clone::clone(value))
     }
 }
-impl ::core::convert::From<Blob> for URLObject {
+impl ::core::convert::From<Blob> for UrlObject {
     fn from(value: Blob) -> Self {
         Self::Blob(value)
     }
 }
-impl ::core::convert::From<&Blob> for URLObject {
+impl ::core::convert::From<&Blob> for UrlObject {
     fn from(value: &Blob) -> Self {
         Self::Blob(::core::clone::Clone::clone(value))
     }
 }
+#[doc = " The `init` argument of `new URLSearchParams`."]
 #[wasm_bindgen(private)]
 #[derive(Clone, Debug)]
-pub enum URLSearchParamsInit {
+pub enum UrlSearchParamsInit {
     String(String),
     Record(Object<JsString>),
     JsValue(JsValue),
 }
-impl ::core::convert::From<&str> for URLSearchParamsInit {
+impl ::core::convert::From<&str> for UrlSearchParamsInit {
     fn from(value: &str) -> Self {
         Self::String(::std::string::String::from(value))
     }
 }
-impl ::core::convert::From<::std::string::String> for URLSearchParamsInit {
+impl ::core::convert::From<::std::string::String> for UrlSearchParamsInit {
     fn from(value: ::std::string::String) -> Self {
         Self::String(value)
     }
 }
-impl ::core::convert::From<&::std::string::String> for URLSearchParamsInit {
+impl ::core::convert::From<&::std::string::String> for UrlSearchParamsInit {
     fn from(value: &::std::string::String) -> Self {
         Self::String(value.clone())
     }
 }
-impl ::core::convert::From<::js_sys::JsString> for URLSearchParamsInit {
+impl ::core::convert::From<::js_sys::JsString> for UrlSearchParamsInit {
     fn from(value: ::js_sys::JsString) -> Self {
         Self::String(::std::string::String::from(value))
     }
 }
-impl ::core::convert::From<&::js_sys::JsString> for URLSearchParamsInit {
+impl ::core::convert::From<&::js_sys::JsString> for UrlSearchParamsInit {
     fn from(value: &::js_sys::JsString) -> Self {
         Self::String(::std::string::String::from(value))
     }
 }
-impl ::core::convert::From<Object<JsString>> for URLSearchParamsInit {
+impl ::core::convert::From<Object<JsString>> for UrlSearchParamsInit {
     fn from(value: Object<JsString>) -> Self {
         Self::Record(value)
     }
 }
-impl ::core::convert::From<&Object<JsString>> for URLSearchParamsInit {
+impl ::core::convert::From<&Object<JsString>> for UrlSearchParamsInit {
     fn from(value: &Object<JsString>) -> Self {
         Self::Record(::core::clone::Clone::clone(value))
     }
 }
-impl ::core::convert::From<JsValue> for URLSearchParamsInit {
+impl ::core::convert::From<JsValue> for UrlSearchParamsInit {
     fn from(value: JsValue) -> Self {
         Self::JsValue(value)
     }
 }
-impl ::core::convert::From<&JsValue> for URLSearchParamsInit {
+impl ::core::convert::From<&JsValue> for UrlSearchParamsInit {
     fn from(value: &JsValue) -> Self {
         Self::JsValue(::core::clone::Clone::clone(value))
     }
 }
+#[doc = " The `protocols` argument of `new WebSocket`."]
 #[wasm_bindgen(private)]
 #[derive(Clone, Debug)]
 pub enum WebSocketProtocols {
@@ -25083,6 +27805,7 @@ impl ::core::convert::From<&::js_sys::JsString> for WebSocketProtocols {
         Self::String(::std::string::String::from(value))
     }
 }
+#[doc = " The `message` argument of `WebSocket.send`."]
 #[wasm_bindgen(private)]
 #[derive(Clone, Debug)]
 pub enum WebSocketMessage {
@@ -25135,12 +27858,14 @@ impl ::core::convert::From<&::js_sys::JsString> for WebSocketMessage {
         Self::String(::std::string::String::from(value))
     }
 }
+#[doc = " A value of `WebSocket.binaryType`."]
 #[wasm_bindgen(private)]
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum WebSocketBinaryType {
     Blob = "blob",
     Arraybuffer = "arraybuffer",
 }
+#[doc = " A value of `Socket.secureTransport`."]
 #[wasm_bindgen(private)]
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum SocketSecureTransport {
@@ -25148,6 +27873,7 @@ pub enum SocketSecureTransport {
     Off = "off",
     Starttls = "starttls",
 }
+#[doc = " A value of `SocketOptions.highWaterMark`."]
 #[wasm_bindgen(private)]
 #[derive(Clone, Debug)]
 pub enum SocketOptionsHighWaterMark {
@@ -25169,6 +27895,7 @@ impl ::core::convert::From<&BigInt> for SocketOptionsHighWaterMark {
         Self::BigInt(::core::clone::Clone::clone(value))
     }
 }
+#[doc = " A value of `ContainerExecOptions.pty`."]
 #[wasm_bindgen(private, fallback)]
 #[derive(Clone, Debug)]
 pub enum ContainerExecOptionsPty {
@@ -25190,6 +27917,7 @@ impl ::core::convert::From<&ContainerExecPtyOptions> for ContainerExecOptionsPty
         Self::ContainerExecPtyOptions(::core::clone::Clone::clone(value))
     }
 }
+#[doc = " A value of `ContainerExecOptions.stdin`."]
 #[wasm_bindgen(private)]
 #[derive(Clone, Debug)]
 pub enum ContainerExecOptionsStdin {
@@ -25206,12 +27934,14 @@ impl ::core::convert::From<&ReadableStream> for ContainerExecOptionsStdin {
         Self::ReadableStream(::core::clone::Clone::clone(value))
     }
 }
+#[doc = " A value of `ContainerExecOptions.stdout`."]
 #[wasm_bindgen(private)]
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum ContainerExecOptionsStdout {
     Pipe = "pipe",
     Ignore = "ignore",
 }
+#[doc = " A value of `ContainerExecOptions.stderr`."]
 #[wasm_bindgen(private)]
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum ContainerExecOptionsStderr {
@@ -25219,6 +27949,7 @@ pub enum ContainerExecOptionsStderr {
     Ignore = "ignore",
     Combined = "combined",
 }
+#[doc = " The `durationMs` argument of `Container.setInactivityTimeout`."]
 #[wasm_bindgen(private)]
 #[derive(Clone, Debug)]
 pub enum ContainerDurationMs {
@@ -25240,6 +27971,7 @@ impl ::core::convert::From<&BigInt> for ContainerDurationMs {
         Self::BigInt(::core::clone::Clone::clone(value))
     }
 }
+#[doc = " The `options` argument of `MessagePort.postMessage`."]
 #[wasm_bindgen(private, fallback)]
 #[derive(Clone, Debug)]
 pub enum MessagePortOptions {
@@ -25266,6 +27998,7 @@ impl ::core::convert::From<&MessagePortPostMessageOptions> for MessagePortOption
         Self::MessagePortPostMessageOptions(::core::clone::Clone::clone(value))
     }
 }
+#[doc = " The `measureOptionsOrStartMark` argument of `Performance.measure`."]
 #[wasm_bindgen(private, fallback)]
 #[derive(Clone, Debug)]
 pub enum PerformanceMeasureOptionsOrStartMark {
@@ -25307,6 +28040,7 @@ impl ::core::convert::From<&PerformanceMeasureOptions> for PerformanceMeasureOpt
         Self::PerformanceMeasureOptions(::core::clone::Clone::clone(value))
     }
 }
+#[doc = " The `value` argument of `Span.setAttribute`."]
 #[wasm_bindgen(private)]
 #[derive(Clone, Debug)]
 pub enum SpanValue {
@@ -25349,6 +28083,7 @@ impl ::core::convert::From<&::js_sys::JsString> for SpanValue {
         Self::String(::std::string::String::from(value))
     }
 }
+#[doc = " The `attributes` argument of `Span.setAttributes`."]
 #[wasm_bindgen(private)]
 #[derive(Clone, Debug)]
 pub enum SpanAttributes {
@@ -25391,12 +28126,14 @@ impl ::core::convert::From<&::js_sys::JsString> for SpanAttributes {
         Self::String(::std::string::String::from(value))
     }
 }
+#[doc = " A value of `RequestInitCfProperties.grpcWeb`."]
 #[wasm_bindgen(private)]
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum RequestInitCfPropertiesGrpcWeb {
     Passthrough = "passthrough",
     Convert = "convert",
 }
+#[doc = " A value of `RequestInitCfProperties.polish`."]
 #[wasm_bindgen(private)]
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum RequestInitCfPropertiesPolish {
@@ -25404,8 +28141,11 @@ pub enum RequestInitCfPropertiesPolish {
     Lossless = "lossless",
     Off = "off",
 }
+#[doc = " What `RequestInitCfPropertiesVaryHeaders.at` returns."]
 pub type RequestInitCfPropertiesVaryHeadersAtResult = Object;
+#[doc = " The `value` argument of `RequestInitCfPropertiesVaryHeaders.setAt`."]
 pub type RequestInitCfPropertiesVaryHeadersValue = Object;
+#[doc = " A value of `BasicImageTransformations.gravity`."]
 #[wasm_bindgen(private, fallback)]
 #[derive(Clone, Debug)]
 pub enum BasicImageTransformationsGravity {
@@ -25433,6 +28173,7 @@ impl ::core::convert::From<&BasicImageTransformationsGravityCoordinates>
         Self::BasicImageTransformationsGravityCoordinates(::core::clone::Clone::clone(value))
     }
 }
+#[doc = " A value of `BasicImageTransformations.fit`."]
 #[wasm_bindgen(private)]
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum BasicImageTransformationsFit {
@@ -25444,6 +28185,7 @@ pub enum BasicImageTransformationsFit {
     Pad = "pad",
     Squeeze = "squeeze",
 }
+#[doc = " A value of `BasicImageTransformations.trim`."]
 #[wasm_bindgen(private, fallback)]
 #[derive(Clone, Debug)]
 pub enum BasicImageTransformationsTrimKind {
@@ -25460,6 +28202,7 @@ impl ::core::convert::From<&BasicImageTransformationsTrim> for BasicImageTransfo
         Self::BasicImageTransformationsTrim(::core::clone::Clone::clone(value))
     }
 }
+#[doc = " A value of `BasicImageTransformations.flip`."]
 #[wasm_bindgen(private)]
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum BasicImageTransformationsFlip {
@@ -25467,6 +28210,7 @@ pub enum BasicImageTransformationsFlip {
     V = "v",
     Hv = "hv",
 }
+#[doc = " A value of `BasicImageTransformations.rotate`."]
 #[wasm_bindgen(private)]
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 #[repr(u32)]
@@ -25477,24 +28221,29 @@ pub enum BasicImageTransformationsRotate {
     _270 = 270u32,
     _360 = 360u32,
 }
+#[doc = " A value of `BasicImageTransformations.border`."]
 pub type BasicImageTransformationsBorder = Object;
+#[doc = " A value of `BasicImageTransformations.segment`."]
 #[wasm_bindgen(private)]
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum BasicImageTransformationsSegment {
     Foreground = "foreground",
 }
+#[doc = " A value of `BasicImageTransformations.upscale`."]
 #[wasm_bindgen(private)]
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum BasicImageTransformationsUpscale {
     Interpolate = "interpolate",
     Generate = "generate",
 }
+#[doc = " A value of `BasicImageTransformationsGravityCoordinates.mode`."]
 #[wasm_bindgen(private)]
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum BasicImageTransformationsGravityCoordinatesMode {
     Remainder = "remainder",
     BoxCenter = "box-center",
 }
+#[doc = " A value of `RequestInitCfPropertiesImageDraw.repeat`."]
 #[wasm_bindgen(private)]
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum RequestInitCfPropertiesImageDrawRepeat {
@@ -25502,6 +28251,7 @@ pub enum RequestInitCfPropertiesImageDrawRepeat {
     X = "x",
     Y = "y",
 }
+#[doc = " A value of `RequestInitCfPropertiesImageDraw.composite`."]
 #[wasm_bindgen(private)]
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum RequestInitCfPropertiesImageDrawComposite {
@@ -25512,6 +28262,7 @@ pub enum RequestInitCfPropertiesImageDrawComposite {
     Xor = "xor",
     Lighter = "lighter",
 }
+#[doc = " A value of `RequestInitCfPropertiesImage.quality`."]
 #[wasm_bindgen(private)]
 #[derive(Clone, Debug)]
 pub enum RequestInitCfPropertiesImageQuality {
@@ -25526,6 +28277,7 @@ impl ::core::convert::From<f64> for RequestInitCfPropertiesImageQuality {
         Self::F64(value)
     }
 }
+#[doc = " A value of `RequestInitCfPropertiesImage.format`."]
 #[wasm_bindgen(private)]
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum RequestInitCfPropertiesImageFormat {
@@ -25538,6 +28290,7 @@ pub enum RequestInitCfPropertiesImageFormat {
     PngForce = "png-force",
     Svg = "svg",
 }
+#[doc = " A value of `RequestInitCfPropertiesImage.metadata`."]
 #[wasm_bindgen(private)]
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum RequestInitCfPropertiesImageMetadata {
@@ -25545,470 +28298,502 @@ pub enum RequestInitCfPropertiesImageMetadata {
     Copyright = "copyright",
     None = "none",
 }
+#[doc = " A value of `RequestInitCfPropertiesImage.origin-auth`."]
 #[wasm_bindgen(private)]
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum RequestInitCfPropertiesImageOriginAuth {
     SharePublicly = "share-publicly",
 }
+#[doc = " A value of `RequestInitCfPropertiesImage.compression`."]
 #[wasm_bindgen(private)]
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum RequestInitCfPropertiesImageCompression {
     Fast = "fast",
 }
+#[doc = " A value of `IncomingRequestCfProperties.tlsClientAuth`."]
 #[wasm_bindgen(private)]
 #[derive(Clone, Debug)]
-pub enum IncomingRequestCfPropertiesTlsClientAuth {
-    IncomingRequestCfPropertiesTlsClientAuth(IncomingRequestCfPropertiesTLSClientAuth),
+pub enum IncomingRequestCfPropertiesTlsClientAuthKind {
+    IncomingRequestCfPropertiesTlsClientAuth(IncomingRequestCfPropertiesTlsClientAuth),
     IncomingRequestCfPropertiesTlsClientAuthPlaceholder(
-        IncomingRequestCfPropertiesTLSClientAuthPlaceholder,
+        IncomingRequestCfPropertiesTlsClientAuthPlaceholder,
     ),
 }
-impl ::core::convert::From<IncomingRequestCfPropertiesTLSClientAuth>
-    for IncomingRequestCfPropertiesTlsClientAuth
+impl ::core::convert::From<IncomingRequestCfPropertiesTlsClientAuth>
+    for IncomingRequestCfPropertiesTlsClientAuthKind
 {
-    fn from(value: IncomingRequestCfPropertiesTLSClientAuth) -> Self {
+    fn from(value: IncomingRequestCfPropertiesTlsClientAuth) -> Self {
         Self::IncomingRequestCfPropertiesTlsClientAuth(value)
     }
 }
-impl ::core::convert::From<&IncomingRequestCfPropertiesTLSClientAuth>
-    for IncomingRequestCfPropertiesTlsClientAuth
+impl ::core::convert::From<&IncomingRequestCfPropertiesTlsClientAuth>
+    for IncomingRequestCfPropertiesTlsClientAuthKind
 {
-    fn from(value: &IncomingRequestCfPropertiesTLSClientAuth) -> Self {
+    fn from(value: &IncomingRequestCfPropertiesTlsClientAuth) -> Self {
         Self::IncomingRequestCfPropertiesTlsClientAuth(::core::clone::Clone::clone(value))
     }
 }
-impl ::core::convert::From<IncomingRequestCfPropertiesTLSClientAuthPlaceholder>
-    for IncomingRequestCfPropertiesTlsClientAuth
+impl ::core::convert::From<IncomingRequestCfPropertiesTlsClientAuthPlaceholder>
+    for IncomingRequestCfPropertiesTlsClientAuthKind
 {
-    fn from(value: IncomingRequestCfPropertiesTLSClientAuthPlaceholder) -> Self {
+    fn from(value: IncomingRequestCfPropertiesTlsClientAuthPlaceholder) -> Self {
         Self::IncomingRequestCfPropertiesTlsClientAuthPlaceholder(value)
     }
 }
-impl ::core::convert::From<&IncomingRequestCfPropertiesTLSClientAuthPlaceholder>
-    for IncomingRequestCfPropertiesTlsClientAuth
+impl ::core::convert::From<&IncomingRequestCfPropertiesTlsClientAuthPlaceholder>
+    for IncomingRequestCfPropertiesTlsClientAuthKind
 {
-    fn from(value: &IncomingRequestCfPropertiesTLSClientAuthPlaceholder) -> Self {
+    fn from(value: &IncomingRequestCfPropertiesTlsClientAuthPlaceholder) -> Self {
         Self::IncomingRequestCfPropertiesTlsClientAuthPlaceholder(::core::clone::Clone::clone(
             value,
         ))
     }
 }
+#[doc = " A value of `IncomingRequestCfPropertiesCloudflareAccessOrApiShield.tlsClientAuth`."]
 #[wasm_bindgen(private)]
 #[derive(Clone, Debug)]
 pub enum IncomingRequestCfPropertiesCloudflareAccessOrApiShieldTlsClientAuth {
-    IncomingRequestCfPropertiesTlsClientAuth(IncomingRequestCfPropertiesTLSClientAuth),
+    IncomingRequestCfPropertiesTlsClientAuth(IncomingRequestCfPropertiesTlsClientAuth),
     IncomingRequestCfPropertiesTlsClientAuthPlaceholder(
-        IncomingRequestCfPropertiesTLSClientAuthPlaceholder,
+        IncomingRequestCfPropertiesTlsClientAuthPlaceholder,
     ),
 }
-impl ::core::convert::From<IncomingRequestCfPropertiesTLSClientAuth>
+impl ::core::convert::From<IncomingRequestCfPropertiesTlsClientAuth>
     for IncomingRequestCfPropertiesCloudflareAccessOrApiShieldTlsClientAuth
 {
-    fn from(value: IncomingRequestCfPropertiesTLSClientAuth) -> Self {
+    fn from(value: IncomingRequestCfPropertiesTlsClientAuth) -> Self {
         Self::IncomingRequestCfPropertiesTlsClientAuth(value)
     }
 }
-impl ::core::convert::From<&IncomingRequestCfPropertiesTLSClientAuth>
+impl ::core::convert::From<&IncomingRequestCfPropertiesTlsClientAuth>
     for IncomingRequestCfPropertiesCloudflareAccessOrApiShieldTlsClientAuth
 {
-    fn from(value: &IncomingRequestCfPropertiesTLSClientAuth) -> Self {
+    fn from(value: &IncomingRequestCfPropertiesTlsClientAuth) -> Self {
         Self::IncomingRequestCfPropertiesTlsClientAuth(::core::clone::Clone::clone(value))
     }
 }
-impl ::core::convert::From<IncomingRequestCfPropertiesTLSClientAuthPlaceholder>
+impl ::core::convert::From<IncomingRequestCfPropertiesTlsClientAuthPlaceholder>
     for IncomingRequestCfPropertiesCloudflareAccessOrApiShieldTlsClientAuth
 {
-    fn from(value: IncomingRequestCfPropertiesTLSClientAuthPlaceholder) -> Self {
+    fn from(value: IncomingRequestCfPropertiesTlsClientAuthPlaceholder) -> Self {
         Self::IncomingRequestCfPropertiesTlsClientAuthPlaceholder(value)
     }
 }
-impl ::core::convert::From<&IncomingRequestCfPropertiesTLSClientAuthPlaceholder>
+impl ::core::convert::From<&IncomingRequestCfPropertiesTlsClientAuthPlaceholder>
     for IncomingRequestCfPropertiesCloudflareAccessOrApiShieldTlsClientAuth
 {
-    fn from(value: &IncomingRequestCfPropertiesTLSClientAuthPlaceholder) -> Self {
+    fn from(value: &IncomingRequestCfPropertiesTlsClientAuthPlaceholder) -> Self {
         Self::IncomingRequestCfPropertiesTlsClientAuthPlaceholder(::core::clone::Clone::clone(
             value,
         ))
     }
 }
+#[doc = " A value of `IncomingRequestCfPropertiesGeographicInformation.country`."]
 #[wasm_bindgen(private)]
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum IncomingRequestCfPropertiesGeographicInformationCountry {
-    AD = "AD",
-    AE = "AE",
-    AF = "AF",
-    AG = "AG",
-    AI = "AI",
-    AL = "AL",
-    AM = "AM",
-    AO = "AO",
-    AQ = "AQ",
-    AR = "AR",
-    AS = "AS",
-    AT = "AT",
-    AU = "AU",
-    AW = "AW",
-    AX = "AX",
-    AZ = "AZ",
-    BA = "BA",
-    BB = "BB",
-    BD = "BD",
-    BE = "BE",
-    BF = "BF",
-    BG = "BG",
-    BH = "BH",
-    BI = "BI",
-    BJ = "BJ",
-    BL = "BL",
-    BM = "BM",
-    BN = "BN",
-    BO = "BO",
-    BQ = "BQ",
-    BR = "BR",
-    BS = "BS",
-    BT = "BT",
-    BV = "BV",
-    BW = "BW",
-    BY = "BY",
-    BZ = "BZ",
-    CA = "CA",
-    CC = "CC",
-    CD = "CD",
-    CF = "CF",
-    CG = "CG",
-    CH = "CH",
-    CI = "CI",
-    CK = "CK",
-    CL = "CL",
-    CM = "CM",
-    CN = "CN",
-    CO = "CO",
-    CR = "CR",
-    CU = "CU",
-    CV = "CV",
-    CW = "CW",
-    CX = "CX",
-    CY = "CY",
-    CZ = "CZ",
-    DE = "DE",
-    DJ = "DJ",
-    DK = "DK",
-    DM = "DM",
-    DO = "DO",
-    DZ = "DZ",
-    EC = "EC",
-    EE = "EE",
-    EG = "EG",
-    EH = "EH",
-    ER = "ER",
-    ES = "ES",
-    ET = "ET",
-    FI = "FI",
-    FJ = "FJ",
-    FK = "FK",
-    FM = "FM",
-    FO = "FO",
-    FR = "FR",
-    GA = "GA",
-    GB = "GB",
-    GD = "GD",
-    GE = "GE",
-    GF = "GF",
-    GG = "GG",
-    GH = "GH",
-    GI = "GI",
-    GL = "GL",
-    GM = "GM",
-    GN = "GN",
-    GP = "GP",
-    GQ = "GQ",
-    GR = "GR",
-    GS = "GS",
-    GT = "GT",
-    GU = "GU",
-    GW = "GW",
-    GY = "GY",
-    HK = "HK",
-    HM = "HM",
-    HN = "HN",
-    HR = "HR",
-    HT = "HT",
-    HU = "HU",
-    ID = "ID",
-    IE = "IE",
-    IL = "IL",
-    IM = "IM",
-    IN = "IN",
-    IO = "IO",
-    IQ = "IQ",
-    IR = "IR",
-    IS = "IS",
-    IT = "IT",
-    JE = "JE",
-    JM = "JM",
-    JO = "JO",
-    JP = "JP",
-    KE = "KE",
-    KG = "KG",
-    KH = "KH",
-    KI = "KI",
-    KM = "KM",
-    KN = "KN",
-    KP = "KP",
-    KR = "KR",
-    KW = "KW",
-    KY = "KY",
-    KZ = "KZ",
-    LA = "LA",
-    LB = "LB",
-    LC = "LC",
-    LI = "LI",
-    LK = "LK",
-    LR = "LR",
-    LS = "LS",
-    LT = "LT",
-    LU = "LU",
-    LV = "LV",
-    LY = "LY",
-    MA = "MA",
-    MC = "MC",
-    MD = "MD",
-    ME = "ME",
-    MF = "MF",
-    MG = "MG",
-    MH = "MH",
-    MK = "MK",
-    ML = "ML",
-    MM = "MM",
-    MN = "MN",
-    MO = "MO",
-    MP = "MP",
-    MQ = "MQ",
-    MR = "MR",
-    MS = "MS",
-    MT = "MT",
-    MU = "MU",
-    MV = "MV",
-    MW = "MW",
-    MX = "MX",
-    MY = "MY",
-    MZ = "MZ",
-    NA = "NA",
-    NC = "NC",
-    NE = "NE",
-    NF = "NF",
-    NG = "NG",
-    NI = "NI",
-    NL = "NL",
-    NO = "NO",
-    NP = "NP",
-    NR = "NR",
-    NU = "NU",
-    NZ = "NZ",
-    OM = "OM",
-    PA = "PA",
-    PE = "PE",
-    PF = "PF",
-    PG = "PG",
-    PH = "PH",
-    PK = "PK",
-    PL = "PL",
-    PM = "PM",
-    PN = "PN",
-    PR = "PR",
-    PS = "PS",
-    PT = "PT",
-    PW = "PW",
-    PY = "PY",
-    QA = "QA",
-    RE = "RE",
-    RO = "RO",
-    RS = "RS",
-    RU = "RU",
-    RW = "RW",
-    SA = "SA",
-    SB = "SB",
-    SC = "SC",
-    SD = "SD",
-    SE = "SE",
-    SG = "SG",
-    SH = "SH",
-    SI = "SI",
-    SJ = "SJ",
-    SK = "SK",
-    SL = "SL",
-    SM = "SM",
-    SN = "SN",
-    SO = "SO",
-    SR = "SR",
-    SS = "SS",
-    ST = "ST",
-    SV = "SV",
-    SX = "SX",
-    SY = "SY",
-    SZ = "SZ",
-    TC = "TC",
-    TD = "TD",
-    TF = "TF",
-    TG = "TG",
-    TH = "TH",
-    TJ = "TJ",
-    TK = "TK",
-    TL = "TL",
-    TM = "TM",
-    TN = "TN",
-    TO = "TO",
-    TR = "TR",
-    TT = "TT",
-    TV = "TV",
-    TW = "TW",
-    TZ = "TZ",
-    UA = "UA",
-    UG = "UG",
-    UM = "UM",
-    US = "US",
-    UY = "UY",
-    UZ = "UZ",
-    VA = "VA",
-    VC = "VC",
-    VE = "VE",
-    VG = "VG",
-    VI = "VI",
-    VN = "VN",
-    VU = "VU",
-    WF = "WF",
-    WS = "WS",
-    YE = "YE",
-    YT = "YT",
-    ZA = "ZA",
-    ZM = "ZM",
-    ZW = "ZW",
+    Ad = "AD",
+    Ae = "AE",
+    Af = "AF",
+    Ag = "AG",
+    Ai = "AI",
+    Al = "AL",
+    Am = "AM",
+    Ao = "AO",
+    Aq = "AQ",
+    Ar = "AR",
+    As = "AS",
+    At = "AT",
+    Au = "AU",
+    Aw = "AW",
+    Ax = "AX",
+    Az = "AZ",
+    Ba = "BA",
+    Bb = "BB",
+    Bd = "BD",
+    Be = "BE",
+    Bf = "BF",
+    Bg = "BG",
+    Bh = "BH",
+    Bi = "BI",
+    Bj = "BJ",
+    Bl = "BL",
+    Bm = "BM",
+    Bn = "BN",
+    Bo = "BO",
+    Bq = "BQ",
+    Br = "BR",
+    Bs = "BS",
+    Bt = "BT",
+    Bv = "BV",
+    Bw = "BW",
+    By = "BY",
+    Bz = "BZ",
+    Ca = "CA",
+    Cc = "CC",
+    Cd = "CD",
+    Cf = "CF",
+    Cg = "CG",
+    Ch = "CH",
+    Ci = "CI",
+    Ck = "CK",
+    Cl = "CL",
+    Cm = "CM",
+    Cn = "CN",
+    Co = "CO",
+    Cr = "CR",
+    Cu = "CU",
+    Cv = "CV",
+    Cw = "CW",
+    Cx = "CX",
+    Cy = "CY",
+    Cz = "CZ",
+    De = "DE",
+    Dj = "DJ",
+    Dk = "DK",
+    Dm = "DM",
+    Do = "DO",
+    Dz = "DZ",
+    Ec = "EC",
+    Ee = "EE",
+    Eg = "EG",
+    Eh = "EH",
+    Er = "ER",
+    Es = "ES",
+    Et = "ET",
+    Fi = "FI",
+    Fj = "FJ",
+    Fk = "FK",
+    Fm = "FM",
+    Fo = "FO",
+    Fr = "FR",
+    Ga = "GA",
+    Gb = "GB",
+    Gd = "GD",
+    Ge = "GE",
+    Gf = "GF",
+    Gg = "GG",
+    Gh = "GH",
+    Gi = "GI",
+    Gl = "GL",
+    Gm = "GM",
+    Gn = "GN",
+    Gp = "GP",
+    Gq = "GQ",
+    Gr = "GR",
+    Gs = "GS",
+    Gt = "GT",
+    Gu = "GU",
+    Gw = "GW",
+    Gy = "GY",
+    Hk = "HK",
+    Hm = "HM",
+    Hn = "HN",
+    Hr = "HR",
+    Ht = "HT",
+    Hu = "HU",
+    Id = "ID",
+    Ie = "IE",
+    Il = "IL",
+    Im = "IM",
+    In = "IN",
+    Io = "IO",
+    Iq = "IQ",
+    Ir = "IR",
+    Is = "IS",
+    It = "IT",
+    Je = "JE",
+    Jm = "JM",
+    Jo = "JO",
+    Jp = "JP",
+    Ke = "KE",
+    Kg = "KG",
+    Kh = "KH",
+    Ki = "KI",
+    Km = "KM",
+    Kn = "KN",
+    Kp = "KP",
+    Kr = "KR",
+    Kw = "KW",
+    Ky = "KY",
+    Kz = "KZ",
+    La = "LA",
+    Lb = "LB",
+    Lc = "LC",
+    Li = "LI",
+    Lk = "LK",
+    Lr = "LR",
+    Ls = "LS",
+    Lt = "LT",
+    Lu = "LU",
+    Lv = "LV",
+    Ly = "LY",
+    Ma = "MA",
+    Mc = "MC",
+    Md = "MD",
+    Me = "ME",
+    Mf = "MF",
+    Mg = "MG",
+    Mh = "MH",
+    Mk = "MK",
+    Ml = "ML",
+    Mm = "MM",
+    Mn = "MN",
+    Mo = "MO",
+    Mp = "MP",
+    Mq = "MQ",
+    Mr = "MR",
+    Ms = "MS",
+    Mt = "MT",
+    Mu = "MU",
+    Mv = "MV",
+    Mw = "MW",
+    Mx = "MX",
+    My = "MY",
+    Mz = "MZ",
+    Na = "NA",
+    Nc = "NC",
+    Ne = "NE",
+    Nf = "NF",
+    Ng = "NG",
+    Ni = "NI",
+    Nl = "NL",
+    No = "NO",
+    Np = "NP",
+    Nr = "NR",
+    Nu = "NU",
+    Nz = "NZ",
+    Om = "OM",
+    Pa = "PA",
+    Pe = "PE",
+    Pf = "PF",
+    Pg = "PG",
+    Ph = "PH",
+    Pk = "PK",
+    Pl = "PL",
+    Pm = "PM",
+    Pn = "PN",
+    Pr = "PR",
+    Ps = "PS",
+    Pt = "PT",
+    Pw = "PW",
+    Py = "PY",
+    Qa = "QA",
+    Re = "RE",
+    Ro = "RO",
+    Rs = "RS",
+    Ru = "RU",
+    Rw = "RW",
+    Sa = "SA",
+    Sb = "SB",
+    Sc = "SC",
+    Sd = "SD",
+    Se = "SE",
+    Sg = "SG",
+    Sh = "SH",
+    Si = "SI",
+    Sj = "SJ",
+    Sk = "SK",
+    Sl = "SL",
+    Sm = "SM",
+    Sn = "SN",
+    So = "SO",
+    Sr = "SR",
+    Ss = "SS",
+    St = "ST",
+    Sv = "SV",
+    Sx = "SX",
+    Sy = "SY",
+    Sz = "SZ",
+    Tc = "TC",
+    Td = "TD",
+    Tf = "TF",
+    Tg = "TG",
+    Th = "TH",
+    Tj = "TJ",
+    Tk = "TK",
+    Tl = "TL",
+    Tm = "TM",
+    Tn = "TN",
+    To = "TO",
+    Tr = "TR",
+    Tt = "TT",
+    Tv = "TV",
+    Tw = "TW",
+    Tz = "TZ",
+    Ua = "UA",
+    Ug = "UG",
+    Um = "UM",
+    Us = "US",
+    Uy = "UY",
+    Uz = "UZ",
+    Va = "VA",
+    Vc = "VC",
+    Ve = "VE",
+    Vg = "VG",
+    Vi = "VI",
+    Vn = "VN",
+    Vu = "VU",
+    Wf = "WF",
+    Ws = "WS",
+    Ye = "YE",
+    Yt = "YT",
+    Za = "ZA",
+    Zm = "ZM",
+    Zw = "ZW",
     T1 = "T1",
 }
+#[doc = " A value of `IncomingRequestCfPropertiesGeographicInformation.isEUCountry`."]
 #[wasm_bindgen(private)]
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub enum IncomingRequestCfPropertiesGeographicInformationIsEUCountry {
+pub enum IncomingRequestCfPropertiesGeographicInformationIsEuCountry {
     One = "1",
 }
+#[doc = " A value of `IncomingRequestCfPropertiesTLSClientAuth.certVerified`."]
 #[wasm_bindgen(private)]
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub enum IncomingRequestCfPropertiesTLSClientAuthCertVerified {
-    SUCCESS = "SUCCESS",
-    FAILEDSelfSignedCertificate = "FAILED:self signed certificate",
-    FAILEDUnableToVerifyTheFirstCertificate = "FAILED:unable to verify the first certificate",
-    FAILEDCertificateIsNotYetValid = "FAILED:certificate is not yet valid",
-    FAILEDCertificateHasExpired = "FAILED:certificate has expired",
-    FAILED = "FAILED",
+pub enum IncomingRequestCfPropertiesTlsClientAuthCertVerified {
+    Success = "SUCCESS",
+    FailedSelfSignedCertificate = "FAILED:self signed certificate",
+    FailedUnableToVerifyTheFirstCertificate = "FAILED:unable to verify the first certificate",
+    FailedCertificateIsNotYetValid = "FAILED:certificate is not yet valid",
+    FailedCertificateHasExpired = "FAILED:certificate has expired",
+    Failed = "FAILED",
 }
+#[doc = " A value of `IncomingRequestCfPropertiesTLSClientAuth.certRevoked`."]
 #[wasm_bindgen(private)]
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub enum IncomingRequestCfPropertiesTLSClientAuthCertRevoked {
+pub enum IncomingRequestCfPropertiesTlsClientAuthCertRevoked {
     One = "1",
     Zero = "0",
 }
+#[doc = " A value of `IncomingRequestCfPropertiesTLSClientAuth.certPresented`."]
 #[wasm_bindgen(private)]
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub enum IncomingRequestCfPropertiesTLSClientAuthCertPresented {
+pub enum IncomingRequestCfPropertiesTlsClientAuthCertPresented {
     One = "1",
 }
+#[doc = " A value of `IncomingRequestCfPropertiesTLSClientAuthPlaceholder.certPresented`."]
 #[wasm_bindgen(private)]
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub enum IncomingRequestCfPropertiesTLSClientAuthPlaceholderCertPresented {
+pub enum IncomingRequestCfPropertiesTlsClientAuthPlaceholderCertPresented {
     Zero = "0",
 }
+#[doc = " A value of `IncomingRequestCfPropertiesTLSClientAuthPlaceholder.certVerified`."]
 #[wasm_bindgen(private)]
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub enum IncomingRequestCfPropertiesTLSClientAuthPlaceholderCertVerified {
-    NONE = "NONE",
+pub enum IncomingRequestCfPropertiesTlsClientAuthPlaceholderCertVerified {
+    None = "NONE",
 }
+#[doc = " A value of `IncomingRequestCfPropertiesTLSClientAuthPlaceholder.certRevoked`."]
 #[wasm_bindgen(private)]
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub enum IncomingRequestCfPropertiesTLSClientAuthPlaceholderCertRevoked {
+pub enum IncomingRequestCfPropertiesTlsClientAuthPlaceholderCertRevoked {
     Zero = "0",
 }
+#[doc = " A value of `IncomingRequestCfPropertiesTLSClientAuthPlaceholder.certIssuerDN`."]
 #[wasm_bindgen(private)]
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub enum IncomingRequestCfPropertiesTLSClientAuthPlaceholderCertIssuerDN {
+pub enum IncomingRequestCfPropertiesTlsClientAuthPlaceholderCertIssuerDn {
     Empty = "",
 }
+#[doc = " A value of `IncomingRequestCfPropertiesTLSClientAuthPlaceholder.certSubjectDN`."]
 #[wasm_bindgen(private)]
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub enum IncomingRequestCfPropertiesTLSClientAuthPlaceholderCertSubjectDN {
+pub enum IncomingRequestCfPropertiesTlsClientAuthPlaceholderCertSubjectDn {
     Empty = "",
 }
+#[doc = " A value of `IncomingRequestCfPropertiesTLSClientAuthPlaceholder.certIssuerDNRFC2253`."]
 #[wasm_bindgen(private)]
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub enum IncomingRequestCfPropertiesTLSClientAuthPlaceholderCertIssuerDNRFC2253 {
+pub enum IncomingRequestCfPropertiesTlsClientAuthPlaceholderCertIssuerDnrfc2253 {
     Empty = "",
 }
+#[doc = " A value of `IncomingRequestCfPropertiesTLSClientAuthPlaceholder.certSubjectDNRFC2253`."]
 #[wasm_bindgen(private)]
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub enum IncomingRequestCfPropertiesTLSClientAuthPlaceholderCertSubjectDNRFC2253 {
+pub enum IncomingRequestCfPropertiesTlsClientAuthPlaceholderCertSubjectDnrfc2253 {
     Empty = "",
 }
+#[doc = " A value of `IncomingRequestCfPropertiesTLSClientAuthPlaceholder.certIssuerDNLegacy`."]
 #[wasm_bindgen(private)]
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub enum IncomingRequestCfPropertiesTLSClientAuthPlaceholderCertIssuerDNLegacy {
+pub enum IncomingRequestCfPropertiesTlsClientAuthPlaceholderCertIssuerDnLegacy {
     Empty = "",
 }
+#[doc = " A value of `IncomingRequestCfPropertiesTLSClientAuthPlaceholder.certSubjectDNLegacy`."]
 #[wasm_bindgen(private)]
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub enum IncomingRequestCfPropertiesTLSClientAuthPlaceholderCertSubjectDNLegacy {
+pub enum IncomingRequestCfPropertiesTlsClientAuthPlaceholderCertSubjectDnLegacy {
     Empty = "",
 }
+#[doc = " A value of `IncomingRequestCfPropertiesTLSClientAuthPlaceholder.certSerial`."]
 #[wasm_bindgen(private)]
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub enum IncomingRequestCfPropertiesTLSClientAuthPlaceholderCertSerial {
+pub enum IncomingRequestCfPropertiesTlsClientAuthPlaceholderCertSerial {
     Empty = "",
 }
+#[doc = " A value of `IncomingRequestCfPropertiesTLSClientAuthPlaceholder.certIssuerSerial`."]
 #[wasm_bindgen(private)]
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub enum IncomingRequestCfPropertiesTLSClientAuthPlaceholderCertIssuerSerial {
+pub enum IncomingRequestCfPropertiesTlsClientAuthPlaceholderCertIssuerSerial {
     Empty = "",
 }
+#[doc = " A value of `IncomingRequestCfPropertiesTLSClientAuthPlaceholder.certSKI`."]
 #[wasm_bindgen(private)]
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub enum IncomingRequestCfPropertiesTLSClientAuthPlaceholderCertSKI {
+pub enum IncomingRequestCfPropertiesTlsClientAuthPlaceholderCertSki {
     Empty = "",
 }
+#[doc = " A value of `IncomingRequestCfPropertiesTLSClientAuthPlaceholder.certIssuerSKI`."]
 #[wasm_bindgen(private)]
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub enum IncomingRequestCfPropertiesTLSClientAuthPlaceholderCertIssuerSKI {
+pub enum IncomingRequestCfPropertiesTlsClientAuthPlaceholderCertIssuerSki {
     Empty = "",
 }
+#[doc = " A value of `IncomingRequestCfPropertiesTLSClientAuthPlaceholder.certFingerprintSHA1`."]
 #[wasm_bindgen(private)]
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub enum IncomingRequestCfPropertiesTLSClientAuthPlaceholderCertFingerprintSHA1 {
+pub enum IncomingRequestCfPropertiesTlsClientAuthPlaceholderCertFingerprintSha1 {
     Empty = "",
 }
+#[doc = " A value of `IncomingRequestCfPropertiesTLSClientAuthPlaceholder.certFingerprintSHA256`."]
 #[wasm_bindgen(private)]
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub enum IncomingRequestCfPropertiesTLSClientAuthPlaceholderCertFingerprintSHA256 {
+pub enum IncomingRequestCfPropertiesTlsClientAuthPlaceholderCertFingerprintSha256 {
     Empty = "",
 }
+#[doc = " A value of `IncomingRequestCfPropertiesTLSClientAuthPlaceholder.certNotBefore`."]
 #[wasm_bindgen(private)]
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub enum IncomingRequestCfPropertiesTLSClientAuthPlaceholderCertNotBefore {
+pub enum IncomingRequestCfPropertiesTlsClientAuthPlaceholderCertNotBefore {
     Empty = "",
 }
+#[doc = " A value of `IncomingRequestCfPropertiesTLSClientAuthPlaceholder.certNotAfter`."]
 #[wasm_bindgen(private)]
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub enum IncomingRequestCfPropertiesTLSClientAuthPlaceholderCertNotAfter {
+pub enum IncomingRequestCfPropertiesTlsClientAuthPlaceholderCertNotAfter {
     Empty = "",
 }
+#[doc = " A value of `IncomingRequestCfPropertiesTLSClientAuthPlaceholder.certRFC9440`."]
 #[wasm_bindgen(private)]
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub enum IncomingRequestCfPropertiesTLSClientAuthPlaceholderCertRFC9440 {
+pub enum IncomingRequestCfPropertiesTlsClientAuthPlaceholderCertRfc9440 {
     Empty = "",
 }
-pub type IncomingRequestCfPropertiesTLSClientAuthPlaceholderCertRFC9440TooLarge = bool;
+#[doc = " A value of `IncomingRequestCfPropertiesTLSClientAuthPlaceholder.certRFC9440TooLarge`."]
+pub type IncomingRequestCfPropertiesTlsClientAuthPlaceholderCertRfc9440TooLarge = bool;
+#[doc = " A value of `IncomingRequestCfPropertiesTLSClientAuthPlaceholder.certChainRFC9440`."]
 #[wasm_bindgen(private)]
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub enum IncomingRequestCfPropertiesTLSClientAuthPlaceholderCertChainRFC9440 {
+pub enum IncomingRequestCfPropertiesTlsClientAuthPlaceholderCertChainRfc9440 {
     Empty = "",
 }
-pub type IncomingRequestCfPropertiesTLSClientAuthPlaceholderCertChainRFC9440TooLarge = bool;
+#[doc = " A value of `IncomingRequestCfPropertiesTLSClientAuthPlaceholder.certChainRFC9440TooLarge`."]
+pub type IncomingRequestCfPropertiesTlsClientAuthPlaceholderCertChainRfc9440TooLarge = bool;
+#[doc = " A value of `D1Response.success`."]
 pub type D1ResponseSuccess = bool;
+#[doc = " The `constraintOrBookmark` argument of `D1Database.withSession`."]
 #[wasm_bindgen(private)]
 #[derive(Clone, Debug)]
 pub enum D1DatabaseConstraintOrBookmark {
@@ -26050,8 +28835,11 @@ impl ::core::convert::From<&::js_sys::JsString> for D1DatabaseConstraintOrBookma
         Self::String(::std::string::String::from(value))
     }
 }
+#[doc = " A value of `D1PreparedStatementOptions.columnNames`."]
 pub type D1PreparedStatementOptionsColumnNames = bool;
+#[doc = " A value of `D1PreparedStatementRawOptions.columnNames`."]
 pub type D1PreparedStatementRawOptionsColumnNames = bool;
+#[doc = " A value of `EmailAttachment.content`."]
 #[wasm_bindgen(private)]
 #[derive(Clone, Debug)]
 pub enum EmailAttachmentContent {
@@ -26104,12 +28892,14 @@ impl ::core::convert::From<&Uint8Array> for EmailAttachmentContent {
         Self::Uint8Array(::core::clone::Clone::clone(value))
     }
 }
+#[doc = " A value of `EmailAttachment.disposition`."]
 #[wasm_bindgen(private)]
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum EmailAttachmentDisposition {
     Inline = "inline",
     Attachment = "attachment",
 }
+#[doc = " Part of a union: a value of `EmailDestinations.to`."]
 #[wasm_bindgen(private, fallback)]
 #[derive(Clone, Debug)]
 pub enum StrOrEmailAddress {
@@ -26151,6 +28941,7 @@ impl ::core::convert::From<&EmailAddress> for StrOrEmailAddress {
         Self::EmailAddress(::core::clone::Clone::clone(value))
     }
 }
+#[doc = " A value of `EmailDestinations.to`."]
 #[wasm_bindgen(private, fallback)]
 #[derive(Clone, Debug)]
 pub enum EmailDestinationsTo {
@@ -26203,6 +28994,7 @@ impl ::core::convert::From<&EmailAddress> for EmailDestinationsTo {
         Self::EmailAddress(::core::clone::Clone::clone(value))
     }
 }
+#[doc = " A value of `EmailDestinations.cc`."]
 #[wasm_bindgen(private, fallback)]
 #[derive(Clone, Debug)]
 pub enum EmailDestinationsCc {
@@ -26255,6 +29047,7 @@ impl ::core::convert::From<&EmailAddress> for EmailDestinationsCc {
         Self::EmailAddress(::core::clone::Clone::clone(value))
     }
 }
+#[doc = " A value of `EmailDestinations.bcc`."]
 #[wasm_bindgen(private, fallback)]
 #[derive(Clone, Debug)]
 pub enum EmailDestinationsBcc {
@@ -26307,6 +29100,7 @@ impl ::core::convert::From<&EmailAddress> for EmailDestinationsBcc {
         Self::EmailAddress(::core::clone::Clone::clone(value))
     }
 }
+#[doc = " A value of `EmailReplyMessageBuilder.from`."]
 #[wasm_bindgen(private, fallback)]
 #[derive(Clone, Debug)]
 pub enum EmailReplyMessageBuilderFrom {
@@ -26348,6 +29142,7 @@ impl ::core::convert::From<&EmailAddress> for EmailReplyMessageBuilderFrom {
         Self::EmailAddress(::core::clone::Clone::clone(value))
     }
 }
+#[doc = " A value of `EmailReplyMessageBuilder.replyTo`."]
 #[wasm_bindgen(private, fallback)]
 #[derive(Clone, Debug)]
 pub enum EmailReplyMessageBuilderReplyTo {
@@ -26389,6 +29184,7 @@ impl ::core::convert::From<&EmailAddress> for EmailReplyMessageBuilderReplyTo {
         Self::EmailAddress(::core::clone::Clone::clone(value))
     }
 }
+#[doc = " A value of `EmailMessageBuilder.from`."]
 #[wasm_bindgen(private, fallback)]
 #[derive(Clone, Debug)]
 pub enum EmailMessageBuilderFrom {
@@ -26430,6 +29226,7 @@ impl ::core::convert::From<&EmailAddress> for EmailMessageBuilderFrom {
         Self::EmailAddress(::core::clone::Clone::clone(value))
     }
 }
+#[doc = " A value of `BasicImageTransformationsTrim.border`."]
 #[wasm_bindgen(private, fallback)]
 #[derive(Clone, Debug)]
 pub enum BasicImageTransformationsTrimBorderKind {
@@ -26455,6 +29252,7 @@ impl ::core::convert::From<&BasicImageTransformationsTrimBorder>
         Self::BasicImageTransformationsTrimBorder(::core::clone::Clone::clone(value))
     }
 }
+#[doc = " A union written in `BodyInit`."]
 #[wasm_bindgen(private)]
 #[derive(Clone, Debug)]
 pub enum BodyInitKind {
@@ -26487,29 +29285,29 @@ pub trait MapKey<M: ?Sized> {
     type Value: ::wasm_bindgen::JsGeneric;
     const KEY: &'static str;
 }
-#[doc = "The keys of [`WebSocketEventMap`]."]
+#[doc = " The keys of [`WebSocketEventMap`]."]
 pub mod web_socket_event_map {
     #[allow(unused_imports)]
     use super::*;
-    #[doc = "`close` of [`WebSocketEventMap`]."]
+    #[doc = " `close` of [`WebSocketEventMap`]."]
     pub struct Close;
     impl MapKey<WebSocketEventMap> for Close {
         type Value = CloseEvent;
         const KEY: &'static str = "close";
     }
-    #[doc = "`message` of [`WebSocketEventMap`]."]
+    #[doc = " `message` of [`WebSocketEventMap`]."]
     pub struct Message;
     impl MapKey<WebSocketEventMap> for Message {
         type Value = MessageEvent;
         const KEY: &'static str = "message";
     }
-    #[doc = "`open` of [`WebSocketEventMap`]."]
+    #[doc = " `open` of [`WebSocketEventMap`]."]
     pub struct Open;
     impl MapKey<WebSocketEventMap> for Open {
         type Value = Event;
         const KEY: &'static str = "open";
     }
-    #[doc = "`error` of [`WebSocketEventMap`]."]
+    #[doc = " `error` of [`WebSocketEventMap`]."]
     pub struct Error;
     impl MapKey<WebSocketEventMap> for Error {
         type Value = ErrorEvent;
@@ -26686,6 +29484,7 @@ impl WebSocket {
         )
     }
 }
+#[doc = " A JavaScript buffer: an `ArrayBuffer`, or a view of one."]
 #[wasm_bindgen(private)]
 #[derive(Clone, Debug)]
 pub enum Buffer {
@@ -26696,7 +29495,7 @@ pub enum Buffer {
 #[derive(Debug, Clone)]
 pub enum JsException {
     TypeError(TypeError),
-    DOMException(DOMException),
+    DomException(DomException),
     RangeError(RangeError),
     Error(Error),
     Other(JsValue),
@@ -26707,8 +29506,8 @@ impl From<JsValue> for JsException {
             Ok(error) => return Self::TypeError(error),
             Err(value) => value,
         };
-        let value = match value.dyn_into::<DOMException>() {
-            Ok(error) => return Self::DOMException(error),
+        let value = match value.dyn_into::<DomException>() {
+            Ok(error) => return Self::DomException(error),
             Err(value) => value,
         };
         let value = match value.dyn_into::<RangeError>() {
@@ -26726,7 +29525,7 @@ impl From<JsException> for JsValue {
     fn from(error: JsException) -> Self {
         match error {
             JsException::TypeError(error) => error.into(),
-            JsException::DOMException(error) => error.into(),
+            JsException::DomException(error) => error.into(),
             JsException::RangeError(error) => error.into(),
             JsException::Error(error) => error.into(),
             JsException::Other(value) => value,
@@ -26737,7 +29536,7 @@ impl AsRef<JsValue> for JsException {
     fn as_ref(&self) -> &JsValue {
         match self {
             Self::TypeError(error) => error.as_ref(),
-            Self::DOMException(error) => error.as_ref(),
+            Self::DomException(error) => error.as_ref(),
             Self::RangeError(error) => error.as_ref(),
             Self::Error(error) => error.as_ref(),
             Self::Other(value) => value,

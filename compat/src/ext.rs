@@ -329,7 +329,7 @@ pub async fn handle(
             let secret = env.secret("GREETING")?;
             let ns: DurableObjectNamespace = env.get("MACRO_COUNTER")?;
             let name = ns.id_from_name("x")?.name().unwrap_or_default();
-            let missing = env.get::<KVNamespace>("NOPE").unwrap_err().to_string();
+            let missing = env.get::<KvNamespace>("NOPE").unwrap_err().to_string();
             let not_string = env.var("MACRO_COUNTER").unwrap_err().to_string();
             let json: Body = env.object_var("EXT_JSON")?;
             Response::builder().ok(format!(

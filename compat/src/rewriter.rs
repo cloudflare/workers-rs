@@ -9,32 +9,32 @@ type Handler<T> = Function<fn(T) -> JsOption<Promise<Undefined>>>;
 
 fn on_element(
     handler: impl FnMut(Element) -> Result<()> + 'static,
-) -> HTMLRewriterElementContentHandlers {
+) -> HtmlRewriterElementContentHandlers {
     let mut handler = AssertUnwindSafe(handler);
     let handler: Handler<Element> = Function::from_fn(move |element: Element| {
         (*handler)(element).expect("the element handler failed");
         JsOption::new()
     });
-    HTMLRewriterElementContentHandlers::builder()
+    HtmlRewriterElementContentHandlers::builder()
         .element(&handler)
         .build()
 }
 
 fn on_text(
     handler: impl FnMut(Text) -> Result<()> + 'static,
-) -> HTMLRewriterElementContentHandlers {
+) -> HtmlRewriterElementContentHandlers {
     let mut handler = AssertUnwindSafe(handler);
     let handler: Handler<Text> = Function::from_fn(move |text: Text| {
         (*handler)(text).expect("the text handler failed");
         JsOption::new()
     });
-    HTMLRewriterElementContentHandlers::builder()
+    HtmlRewriterElementContentHandlers::builder()
         .text(&handler)
         .build()
 }
 
 /// `html` through the rewriter, read to its end.
-async fn rewritten(html: &str, rewriter: HTMLRewriter) -> Result<String> {
+async fn rewritten(html: &str, rewriter: HtmlRewriter) -> Result<String> {
     rewriter
         .transform(&Response::new_with_str(html)?)?
         .text()
@@ -42,7 +42,7 @@ async fn rewritten(html: &str, rewriter: HTMLRewriter) -> Result<String> {
 }
 
 pub async fn handle(segments: &[&str]) -> Result<Response> {
-    let rewriter = HTMLRewriter::new()?;
+    let rewriter = HtmlRewriter::new()?;
     let body = match segments {
         ["set-attribute"] => {
             let links = Rc::new(Cell::new(0));

@@ -223,8 +223,8 @@ async fn route(req: Request, env: Env, ctx: ExecutionContext) -> Result<Response
             Ok(Response::new_with_str("ok")?)
         }
         ("GET", ["log"]) => {
-            console.with(|c| c.log(&[JsValue::from("hello"), 1.0.into()]));
-            console.with(|c| c.warn(&["warned".into()]));
+            console().log(&[JsValue::from("hello"), 1.0.into()]);
+            console().warn(&["warned".into()]);
             Ok(Response::new_with_str("logged")?)
         }
         ("GET", ["stream"]) => {

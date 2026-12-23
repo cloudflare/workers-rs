@@ -258,6 +258,8 @@ pub async fn exec(req: Request, env: Env, _data: SomeSharedData) -> Result<Respo
     Response::builder().ok((result.count() as u64).to_string())
 }
 
+// The suite still covers `dump()`, which the runtime keeps for alpha databases.
+#[allow(deprecated)]
 pub async fn dump(_req: Request, env: Env, _data: SomeSharedData) -> Result<Response> {
     let db = env.db();
     let bytes = db.dump().await?.to_vec();

@@ -70,7 +70,7 @@ pub mod __macro {
     /// Logs the handler error and builds the 500 response; `respond_with_errors`
     /// passes the error's `Display` text for the body.
     pub fn error_response(err: JsValue, message: Option<String>) -> Response {
-        crate::console.with(|c| c.error(std::slice::from_ref(&err)));
+        crate::console().error(std::slice::from_ref(&err));
         let body = message.unwrap_or_else(|| "INTERNAL SERVER ERROR".to_owned());
         Response::builder()
             .error(body, 500)

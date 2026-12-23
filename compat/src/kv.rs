@@ -34,7 +34,7 @@ pub async fn handle_post_key_value(
     Ok(Response::json(&kv.list().await?.into())?)
 }
 
-async fn test_store(env: &Env) -> KVNamespace {
+async fn test_store(env: &Env) -> KvNamespace {
     env.test()
 }
 
@@ -79,7 +79,7 @@ pub async fn put_metadata(_req: Request, env: Env, _data: SomeSharedData) -> Res
         .put_with_options(
             "put_b",
             "test",
-            &KVNamespacePutOptions::builder()
+            &KvNamespacePutOptions::builder()
                 .metadata(&100.0.into())
                 .build(),
         )
@@ -99,7 +99,7 @@ pub async fn put_expiration(_req: Request, env: Env, _data: SomeSharedData) -> R
         .put_with_options(
             "put_c",
             "test",
-            &KVNamespacePutOptions::builder()
+            &KvNamespacePutOptions::builder()
                 .expiration(EXPIRATION.into())
                 .build(),
         )
@@ -109,7 +109,7 @@ pub async fn put_expiration(_req: Request, env: Env, _data: SomeSharedData) -> R
     kv_assert_eq!(val, "test")?;
 
     let list = store
-        .list_with_options(&KVNamespaceListOptions::builder().prefix("put_c").build())
+        .list_with_options(&KvNamespaceListOptions::builder().prefix("put_c").build())
         .await?;
     let key = list
         .keys()
@@ -139,7 +139,7 @@ pub async fn put_metadata_struct(
         .put_with_options(
             "put_d",
             "test",
-            &KVNamespacePutOptions::builder()
+            &KvNamespacePutOptions::builder()
                 .metadata(&serde_wasm_bindgen::to_value(&put_meta)?)
                 .build(),
         )

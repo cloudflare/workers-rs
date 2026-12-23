@@ -18,7 +18,7 @@ pub async fn handle(
     match segments {
         ["scheduler-wait"] => {
             let start = js_sys::Date::now();
-            scheduler.with(|s| s.wait(20.0)).await?;
+            scheduler().wait(20.0).await?;
             let waited = js_sys::Date::now() - start >= 10.0;
             Response::builder().ok(format!("waited={waited}"))
         }

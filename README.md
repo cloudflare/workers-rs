@@ -16,7 +16,7 @@ async fn fetch(_req: Request, _env: wasm_bindgen::JsValue, _ctx: ExecutionContex
 
 The app can bind its own `Env` from a TypeScript declaration. The
 [compatibility Worker](compat/src/lib.rs) uses the [build script](compat/build.rs)
-to generate its `Env`, reusing the SDK's `KVNamespace`, `D1Database` and
+to generate its `Env`, reusing the SDK's `KvNamespace`, `D1Database` and
 other binding types. An `http` handler can take `HttpRequest` and return
 `Result<HttpResponse>`.
 

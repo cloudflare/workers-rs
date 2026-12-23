@@ -1,4 +1,4 @@
-//! `worker::KvStore`'s fluent API beside the generated `KVNamespace` methods. The
+//! `worker::KvStore`'s fluent API beside the generated `KvNamespace` methods. The
 //! generated `get`/`put`/`list`/`delete` keep their names and raw shapes; the builders
 //! add the typed reads (`text`/`json`/`bytes`/`stream`, with or without metadata), the
 //! put options and the bulk `Map` decoding.
@@ -12,13 +12,13 @@ use wasm_bindgen::JsStringLike;
 use wasm_bindgen::JsValue;
 
 #[cfg(feature = "serde")]
-use crate::KVNamespaceGetWithMetadataResult;
+use crate::KvNamespaceGetWithMetadataResult;
 use crate::{
-    KVNamespace, KVNamespaceGetOptions, KVNamespaceListOptions, KVNamespaceListResult,
-    KVNamespacePutOptions, ReadableStream, Result,
+    KvNamespace, KvNamespaceGetOptions, KvNamespaceListOptions, KvNamespaceListResult,
+    KvNamespacePutOptions, ReadableStream, Result,
 };
 
-impl KVNamespace {
+impl KvNamespace {
     /// A typed read of `key`: `.text()`, `.json::<T>()`, `.bytes()`, `.stream()` and their
     /// `_with_metadata` forms.
     pub fn get_builder(&self, key: &str) -> KvGetBuilder {
@@ -62,7 +62,7 @@ impl KVNamespace {
             kv: self.clone(),
             key: key.to_owned(),
             value,
-            options: KVNamespacePutOptions::new(),
+            options: KvNamespacePutOptions::new(),
         }
     }
 
@@ -70,7 +70,7 @@ impl KVNamespace {
     pub fn list_builder(&self) -> KvListBuilder {
         KvListBuilder {
             kv: self.clone(),
-            options: KVNamespaceListOptions::new(),
+            options: KvNamespaceListOptions::new(),
         }
     }
 }
@@ -109,10 +109,10 @@ impl ToRawKvValue for String {
 }
 
 #[cfg(feature = "serde")]
-type TextEntry = KVNamespaceGetWithMetadataResult<String, JsValue>;
+type TextEntry = KvNamespaceGetWithMetadataResult<String, JsValue>;
 
-fn get_options(cache_ttl: Option<u64>) -> KVNamespaceGetOptions {
-    let builder = KVNamespaceGetOptions::builder();
+fn get_options(cache_ttl: Option<u64>) -> KvNamespaceGetOptions {
+    let builder = KvNamespaceGetOptions::builder();
     match cache_ttl {
         Some(ttl) => builder.cache_ttl(ttl.into()),
         None => builder,
@@ -127,7 +127,7 @@ fn parse_json<T: serde::de::DeserializeOwned>(text: Option<&str>) -> Result<Opti
 
 #[cfg(feature = "serde")]
 fn metadata<V, M: serde::de::DeserializeOwned>(
-    entry: &KVNamespaceGetWithMetadataResult<V, JsValue>,
+    entry: &KvNamespaceGetWithMetadataResult<V, JsValue>,
 ) -> Result<Option<M>> {
     Ok(entry
         .metadata()
@@ -138,7 +138,7 @@ fn metadata<V, M: serde::de::DeserializeOwned>(
 #[derive(Debug, Clone)]
 #[must_use = "a KvGetBuilder does nothing until one of its read methods is awaited"]
 pub struct KvGetBuilder {
-    kv: KVNamespace,
+    kv: KvNamespace,
     key: String,
     cache_ttl: Option<u64>,
 }
@@ -150,7 +150,7 @@ impl KvGetBuilder {
         self
     }
 
-    fn options(&self) -> KVNamespaceGetOptions {
+    fn options(&self) -> KvNamespaceGetOptions {
         get_options(self.cache_ttl)
     }
 
@@ -232,7 +232,7 @@ impl KvGetBuilder {
 #[derive(Debug, Clone)]
 #[must_use = "a KvGetBulkBuilder does nothing until one of its read methods is awaited"]
 pub struct KvGetBulkBuilder {
-    kv: KVNamespace,
+    kv: KvNamespace,
     keys: Vec<String>,
     cache_ttl: Option<u64>,
 }
@@ -315,10 +315,10 @@ enum KvPutValue {
 #[derive(Debug)]
 #[must_use = "a KvPutBuilder does nothing until `execute` is awaited"]
 pub struct KvPutBuilder {
-    kv: KVNamespace,
+    kv: KvNamespace,
     key: String,
     value: KvPutValue,
-    options: KVNamespacePutOptions,
+    options: KvNamespacePutOptions,
 }
 
 impl KvPutBuilder {
@@ -367,8 +367,8 @@ impl KvPutBuilder {
 #[derive(Debug)]
 #[must_use = "a KvListBuilder does nothing until `execute` is awaited"]
 pub struct KvListBuilder {
-    kv: KVNamespace,
-    options: KVNamespaceListOptions,
+    kv: KvNamespace,
+    options: KvNamespaceListOptions,
 }
 
 impl KvListBuilder {
@@ -389,7 +389,7 @@ impl KvListBuilder {
         self
     }
 
-    pub async fn execute(self) -> Result<KVNamespaceListResult> {
+    pub async fn execute(self) -> Result<KvNamespaceListResult> {
         self.kv.list_with_options(&self.options).await
     }
 }
