@@ -134,6 +134,109 @@ pub(crate) fn has_ranges(json: &str) -> Result<bool> {
     non_empty(json, "ranges")
 }
 
+const BASE64: &[u8; 64] = b"ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/";
+
+/// Read a base64 VLQ from `s` at `pos`, without interpreting a sign bit.
+fn read_vlq(s: &[u8], pos: &mut usize) -> Result<u64> {
+    let mut value = 0u64;
+    let mut shift = 0;
+    loop {
+        let digit = s
+            .get(*pos)
+            .and_then(|c| BASE64.iter().position(|b| b == c))
+            .ok_or_else(|| anyhow!("invalid VLQ in source map"))? as u64;
+        *pos += 1;
+        if shift > 58 {
+            bail!("VLQ overflow in source map");
+        }
+        value |= (digit & 31) << shift;
+        if digit & 32 == 0 {
+            return Ok(value);
+        }
+        shift += 5;
+    }
+}
+
+fn append_vlq(out: &mut String, mut rest: u64) {
+    loop {
+        let digit = (rest & 31) as usize;
+        rest >>= 5;
+        out.push(BASE64[digit | if rest > 0 { 32 } else { 0 }] as char);
+        if rest == 0 {
+            return;
+        }
+    }
+}
+
+/// `field` with its first value, an absolute offset, moved by `shift`.
+/// `signed` VLQs carry a sign bit, as `mappings`' do. Columns after it are
+/// relative and stay.
+fn shift_first(field: &str, skip: usize, signed: bool, shift: i64) -> Result<String> {
+    let bytes = field.as_bytes();
+    let mut pos = skip;
+    let raw = read_vlq(bytes, &mut pos)?;
+    let value = if signed {
+        let magnitude = (raw >> 1) as i64;
+        if raw & 1 == 1 {
+            -magnitude
+        } else {
+            magnitude
+        }
+    } else {
+        raw as i64
+    };
+    let moved = value
+        .checked_add(shift)
+        .filter(|v| *v >= 0)
+        .ok_or_else(|| anyhow!("source map offset out of range"))?;
+    let mut out = field[..skip].to_string();
+    append_vlq(
+        &mut out,
+        if signed {
+            (moved as u64) << 1
+        } else {
+            moved as u64
+        },
+    );
+    out.push_str(&field[pos..]);
+    Ok(out)
+}
+
+/// The map of a module whose code moved by `shift` bytes. Wasm maps have one
+/// generated line, whose columns are offsets in the module: the first of
+/// `mappings`, and the start of each top-level generated range, are
+/// absolute and the rest relative to them.
+pub(crate) fn shift_offsets(json: &str, shift: i64) -> Result<String> {
+    let mut map: serde_json::Value = serde_json::from_str(json)?;
+    if shift == 0 {
+        return Ok(json.to_string());
+    }
+    if let Some(mappings) = map.get_mut("mappings") {
+        let text = mappings.as_str().unwrap_or_default();
+        if text.contains(';') {
+            bail!("a Wasm source map has one line of mappings");
+        }
+        if !text.is_empty() {
+            *mappings = shift_first(text, 0, true, shift)?.into();
+        }
+    }
+    if let Some(ranges) = map.get_mut("ranges").and_then(|r| r.as_array_mut()) {
+        for range in ranges.iter_mut() {
+            let Some(text) = range.as_str().filter(|t| !t.is_empty()) else {
+                continue;
+            };
+            // `E`, the range's flags, then its start.
+            if !text.starts_with('E') {
+                bail!("a generated range starts with `E`");
+            }
+            let mut pos = 1;
+            read_vlq(text.as_bytes(), &mut pos)?;
+            *range = shift_first(text, pos, false, shift)?.into();
+        }
+    }
+    Ok(serde_json::to_string(&map)?)
+}
+
 /// The source map field that holds the module's function names: entry `i`
 /// names the function V8 reports as `wasm-function[i]`.
 const FUNCTION_NAMES_FIELD: &str = "x_cloudflare_wasm_function_names";
@@ -382,6 +485,37 @@ pub(crate) fn relocate_map(
 #[cfg(test)]
 mod test {
     use super::*;
+
+    #[test]
+    fn test_shift_offsets() {
+        // `gB` is 16, `kB` 18: only the first column moves.
+        let json = r#"{"version":3,"sources":["a.rs"],"names":[],"mappings":"gBAAA,CAAC","ranges":["EGgBAA,FC","EAkB,FA"]}"#;
+        let moved: serde_json::Value =
+            serde_json::from_str(&shift_offsets(json, 2).unwrap()).unwrap();
+        assert_eq!(moved["mappings"], "kBAAA,CAAC");
+        // Unsigned starts, after the flags: `gB` is 32, `kB` 36.
+        assert_eq!(moved["ranges"], serde_json::json!(["EGiBAA,FC", "EAmB,FA"]));
+        let back = shift_offsets(&shift_offsets(json, 40).unwrap(), -40).unwrap();
+        assert_eq!(
+            serde_json::from_str::<serde_json::Value>(&back).unwrap(),
+            serde_json::from_str::<serde_json::Value>(json).unwrap()
+        );
+        assert_eq!(shift_offsets(json, 0).unwrap(), json);
+        assert!(shift_offsets(json, -100).is_err());
+        let empty = r#"{"mappings":"","names":[],"sources":[],"version":3}"#;
+        assert_eq!(shift_offsets(empty, 5).unwrap(), empty);
+    }
+
+    #[test]
+    fn test_vlq_round_trip() {
+        for value in [0u64, 1, 15, 16, 31, 32, 1023, 1 << 20, u32::MAX as u64] {
+            let mut s = String::new();
+            append_vlq(&mut s, value);
+            let mut pos = 0;
+            assert_eq!(read_vlq(s.as_bytes(), &mut pos).unwrap(), value);
+            assert_eq!(pos, s.len());
+        }
+    }
 
     /// A module with a type, a function and a code section, then `custom`.
     fn module(custom: &[(&str, &[u8])]) -> Vec<u8> {

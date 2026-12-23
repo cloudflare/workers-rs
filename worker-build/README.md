@@ -39,16 +39,21 @@ section that later steps and tools rely on.
 
 ## Compilation hints
 
-V8 compiles a Wasm function the first time it's called, so a Worker's first request waits for
-every function it runs to compile. The build adds a `metadata.code.compilation_priority` section
-asking V8 to compile the functions of workers-rs and its dependencies that first requests run
-while the module loads instead. Functions are listed by name (`src/hints/sdk.txt`) and resolved
-through the module's name section, so a module without one, such as one built with
-`strip = true`, gets no hints. A name shared by more than 8 functions, as generic instantiations
-often do under Rust's legacy symbol mangling, is skipped. `wasm-opt` arguments that drop names and
-DWARF still drop them, after the hints are resolved. Runtimes that don't read the section ignore it.
-`--emscripten` builds and builds with `source-map = true` get no hints, as the section would move
-the code offsets the map refers to. `--no-compile-hints` leaves the section out.
+V8 compiles a Wasm function the first time it's called, so a Worker's first request waits for every
+function it runs to compile. The build adds a `metadata.code.compilation_priority` section asking V8
+to compile the functions of workers-rs and its dependencies that first requests run while the module
+loads instead. Functions are listed by name (`src/hints/sdk.txt`) and resolved through the module's
+name section, so a module without one, such as one built with `strip = true`, gets no hints. A name
+shared by more than 8 functions, as generic instantiations often do under Rust's legacy symbol
+mangling, is skipped. `wasm-opt` arguments without `-g` still drop the names, after the hints are
+resolved. A module with DWARF (`dwarf-debug-info`) or a source map gets no hints from such
+arguments, since wasm-opt would keep the DWARF and optimize less around it, and the arguments drop
+the source map. `--emscripten` builds have emcc keep the name section for the hints, then drop it
+unless the Cargo profile's `debug`, or `-g`, `-Cdebuginfo` or a debug `-Clink-arg` in the rustflags
+or flag in `EMCC_CFLAGS`, would have kept it. The section moves the code, so a source map's offsets
+move with it. Runtimes that don't read the section ignore it, and V8 reads it only with
+`--wasm-compilation-hints`, which workerd takes in its config's `v8Flags`. `--no-compile-hints`
+leaves the section out.
 
 ## Wasm source maps
 
