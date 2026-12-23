@@ -1,0 +1,11 @@
+{
+  "private": true,
+  "description": "Deploys the worker API docs built by docs/build.sh.",
+  "devDependencies": {
+    "wrangler": "4.160.1"
+  },
+  "allowScripts": {
+    "esbuild@0.28.2": true,
+    "workerd@1.20261110.1": true
+  }
+}
