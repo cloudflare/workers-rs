@@ -20,6 +20,12 @@ to generate its `Env`, reusing the SDK's `KVNamespace`, `D1Database` and
 other binding types. An `http` handler can take `HttpRequest` and return
 `Result<HttpResponse>`.
 
+## API docs
+
+The generated types and their docs are built from `main` by
+[`docs/build.sh`](docs/build.sh) and published by the `Docs` workflow. See
+[`docs/README.md`](docs/README.md) to build and serve them locally.
+
 ## Migrating an app
 
 * Remove `worker-sys` and import the generated types from `worker`. For
