@@ -111,6 +111,13 @@ impl ToRawKvValue for String {
 #[cfg(feature = "serde")]
 type TextEntry = KvNamespaceGetWithMetadataResult<String, JsValue>;
 
+/// A bulk read maps a key that does not exist to `null`, where the declaration
+/// promises a `{ value, metadata }` entry for every key.
+#[cfg(feature = "serde")]
+fn absent(entry: &TextEntry) -> bool {
+    entry.is_null() || entry.is_undefined()
+}
+
 fn get_options(cache_ttl: Option<u64>) -> KvNamespaceGetOptions {
     let builder = KvNamespaceGetOptions::builder();
     match cache_ttl {
@@ -288,6 +295,9 @@ impl KvGetBulkBuilder {
         self,
     ) -> Result<HashMap<String, (Option<String>, Option<M>)>> {
         Self::collect(self.text_map_with_metadata().await?, |entry| {
+            if absent(&entry) {
+                return Ok((None, None));
+            }
             Ok((entry.value(), metadata(&entry)?))
         })
     }
@@ -300,6 +310,9 @@ impl KvGetBulkBuilder {
         self,
     ) -> Result<HashMap<String, (Option<T>, Option<M>)>> {
         Self::collect(self.text_map_with_metadata().await?, |entry| {
+            if absent(&entry) {
+                return Ok((None, None));
+            }
             Ok((parse_json(entry.value().as_deref())?, metadata(&entry)?))
         })
     }
