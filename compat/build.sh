@@ -8,7 +8,9 @@ shift 2
 mkdir -p "${CARGO_TARGET_DIR:-target}"
 export CARGO_TARGET_DIR="$(cd "${CARGO_TARGET_DIR:-target}" && pwd)"
 cargo build --quiet --locked -p worker-build --bin worker-build
-cargo build --quiet --manifest-path wasm-bindgen/Cargo.toml --target-dir wasm-bindgen/target -p wasm-bindgen-cli --bin wasm-bindgen
+# wasm-bindgen ignores its own Cargo.lock, so the one its CLI is built with is kept here.
+cp compat/wasm-bindgen.lock wasm-bindgen/Cargo.lock
+cargo build --quiet --locked --manifest-path wasm-bindgen/Cargo.toml --target-dir wasm-bindgen/target -p wasm-bindgen-cli --bin wasm-bindgen
 export WASM_BINDGEN_BIN="$PWD/wasm-bindgen/target/debug/wasm-bindgen"
 builder="$CARGO_TARGET_DIR/debug/worker-build"
 crate=compat/module
