@@ -11,6 +11,26 @@ pub(crate) fn ensure_wasm_header(bytes: &[u8], pos: &mut usize) -> Result<()> {
     Ok(())
 }
 
+/// The offset of the code section, where its id byte is.
+pub(crate) fn code_section_start(wasm: &[u8]) -> Result<usize> {
+    let mut pos = 0;
+    ensure_wasm_header(wasm, &mut pos)?;
+    while pos < wasm.len() {
+        let start = pos;
+        let id = wasm[pos];
+        pos += 1;
+        let len = read_u32_leb128(wasm, &mut pos)? as usize;
+        if id == 10 {
+            return Ok(start);
+        }
+        pos = pos
+            .checked_add(len)
+            .filter(|end| *end <= wasm.len())
+            .ok_or_else(|| anyhow::anyhow!("invalid wasm section length"))?;
+    }
+    anyhow::bail!("the module has no code section")
+}
+
 pub(crate) fn read_wasm_name<'a>(
     bytes: &'a [u8],
     pos: &mut usize,

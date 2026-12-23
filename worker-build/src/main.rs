@@ -14,6 +14,7 @@ mod build;
 mod build_lock;
 mod emoji;
 mod emscripten;
+mod hints;
 mod lockfile;
 mod producers;
 mod source_map;
@@ -73,6 +74,12 @@ pub fn main() -> Result<()> {
     // Point the builder at the staging directory
     builder.out_dir = staging_dir.clone();
 
+    let with_coredump = env::var("COREDUMP").is_ok();
+    // The coredump rewrite renumbers functions, which the hints list.
+    if with_coredump {
+        builder.compile_hints = false;
+    }
+
     builder.init()?;
 
     let emscripten = builder.emscripten;
@@ -83,7 +90,6 @@ pub fn main() -> Result<()> {
     }
     builder.run()?;
 
-    let with_coredump = env::var("COREDUMP").is_ok();
     if with_coredump {
         println!("Adding wasm coredump");
         wasm_coredump(&staging_dir)?;

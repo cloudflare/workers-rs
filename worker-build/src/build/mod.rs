@@ -1,6 +1,7 @@
 use crate::binary::{GetBinary, WasmOpt};
 use crate::emoji;
 use crate::emscripten;
+use crate::hints;
 use crate::lockfile::{DepCheckError, Lockfile};
 use crate::source_map;
 use crate::versions::{
@@ -58,8 +59,16 @@ pub struct Build {
     pub source_map: bool,
     /// The debug level Cargo resolved for the unit linked into the Wasm
     /// module, the cdylib or the `--emscripten` bin, read for builds with a
-    /// source map.
+    /// source map and for `--emscripten` builds with compilation hints.
     pub debuginfo: Option<ArtifactDebuginfo>,
+    /// The build adds compilation hints to the module.
+    pub compile_hints: bool,
+    /// wasm-opt or emcc kept the name and DWARF sections only for
+    /// compilation hints, which drop them once they're resolved.
+    pub debug_info_for_hints_only: bool,
+    /// How far the compilation hints moved the code of the module, which its
+    /// source map's offsets follow.
+    pub code_shift: i64,
 }
 
 /// Whether a module built with a source map drops its name section: only
@@ -197,6 +206,11 @@ pub struct BuildOptions {
     #[clap(long = "bin", requires = "emscripten")]
     /// The bin target to link for --emscripten when the package has several.
     pub bin: Option<String>,
+
+    #[clap(long = "no-compile-hints")]
+    /// Don't ask V8 to compile the functions first requests run while the
+    /// module loads.
+    pub no_compile_hints: bool,
 }
 
 type BuildStep = fn(&mut Build) -> Result<()>;
@@ -260,6 +274,9 @@ impl Build {
             emscripten_toolchain: None,
             source_map: false,
             debuginfo: None,
+            compile_hints: !build_opts.no_compile_hints,
+            debug_info_for_hints_only: false,
+            code_shift: 0,
         })
     }
 
@@ -357,7 +374,10 @@ impl Build {
             if !no_opt {
                 steps.extend(steps![step_run_wasm_opt]);
             }
-            steps.extend(steps![step_finish_source_map]);
+            // After the last rewrite of the module, which would leave the
+            // hints' function indices behind, and before the source map is
+            // finished, as the hints move the code it addresses.
+            steps.extend(steps![step_add_compilation_hints, step_finish_source_map]);
         }
 
         steps.extend(steps![step_create_json,]);
@@ -428,9 +448,13 @@ impl Build {
                     tokio: self.crate_data.worker_tokio_feature(),
                     bindgen_dir: self.bindgen.as_ref().unwrap().parent().unwrap(),
                     source_map: self.source_map,
+                    keep_names: self.compile_hints,
                 });
         let lib = self.crate_data.crate_name();
-        let map_unit = self.source_map.then(|| match self.bin.as_deref() {
+        // Compilation hints of an `--emscripten` build read the debug level
+        // too, as it decides whether the module keeps its name section.
+        let read_debug = self.source_map || (self.emscripten && self.compile_hints);
+        let map_unit = read_debug.then(|| match self.bin.as_deref() {
             Some(bin) => target::MapUnit {
                 platform: target::WASM32_EMSCRIPTEN,
                 kind: "bin",
@@ -449,7 +473,17 @@ impl Build {
             self.panic_unwind,
             emscripten,
             map_unit,
+            self.source_map,
         )?;
+        // emcc kept the name section for the hints (`keep_names`), which
+        // rustc's `-g0` would otherwise have it drop. With a source map, the
+        // raised debug level keeps it, and `write_source_map` decides.
+        // `-g` or `-Cdebuginfo` in the rustflags keeps it too, though the
+        // unit graph doesn't show them.
+        if self.emscripten && self.compile_hints && !self.source_map {
+            self.debug_info_for_hints_only = self.debuginfo == Some(ArtifactDebuginfo::None)
+                && !target::rustflags_debuginfo(&self.crate_path)?;
+        }
 
         info!("wasm built at {:#?}.", self.target_out_dir());
         Ok(())
@@ -517,9 +551,23 @@ impl Build {
             })?;
             copy_dir(&snippets, &self.out_dir.join("snippets"))?;
         }
+        self.step_add_compilation_hints()?;
         if self.source_map {
             self.collect_source_map(&out, wasm_name, &wasm_out)?;
         }
+        Ok(())
+    }
+
+    /// Add compilation hints to the module, recording how far its code moved.
+    fn step_add_compilation_hints(&mut self) -> Result<()> {
+        if !self.compile_hints {
+            return Ok(());
+        }
+        let shifts = hints::add_compilation_hints(&self.out_dir, self.debug_info_for_hints_only)?;
+        self.code_shift = shifts
+            .get(&self.out_dir.join(self.wasm_out()))
+            .copied()
+            .unwrap_or(0);
         Ok(())
     }
 
@@ -572,18 +620,20 @@ impl Build {
                 self.crate_path.display()
             ));
         }
+        let json = source_map::shift_offsets(&map.json, self.code_shift)
+            .with_context(|| format!("Invalid source map {}", map_path.display()))?;
         let map_out = format!("{wasm_out}.map");
         let wasm_out = self.out_dir.join(wasm_out);
         let updated = source_map::set_source_mapping_url(&std::fs::read(&wasm_out)?, &map_out)?;
         let strip = strip_names(&self.profile, self.debuginfo.as_ref());
-        let (json, updated) = match source_map::move_function_names(&map.json, &updated, strip) {
+        let (json, updated) = match source_map::move_function_names(&json, &updated, strip) {
             Ok(moved) => moved,
             Err(e) => {
                 PBAR.warn(&format!(
                     "The module keeps its name section, as its function names could not be \
                      added to the source map: {e:#}"
                 ));
-                (map.json, updated)
+                (json, updated)
             }
         };
         std::fs::write(self.out_dir.join(&map_out), json)?;
@@ -757,6 +807,11 @@ impl Build {
             Some(args) => wasm_opt_args(args),
             None => return Ok(()),
         };
+        let mut args = args;
+        if self.compile_hints && !args.iter().any(|a| a == "-g" || a == "--debuginfo") {
+            args.push("--debuginfo".into());
+            self.debug_info_for_hints_only = true;
+        }
         info!("executing wasm-opt with {args:?}");
         WasmOpt
             .get_binary(None)
@@ -1080,6 +1135,7 @@ mod test {
             [
                 "step_run_wasm_bindgen",
                 "step_run_wasm_opt",
+                "step_add_compilation_hints",
                 "step_finish_source_map",
                 "step_create_json"
             ]
@@ -1088,6 +1144,7 @@ mod test {
             process_steps(true, false)[2..],
             [
                 "step_run_wasm_bindgen",
+                "step_add_compilation_hints",
                 "step_finish_source_map",
                 "step_create_json"
             ]
