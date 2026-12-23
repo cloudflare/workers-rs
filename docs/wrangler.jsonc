@@ -1,0 +1,9 @@
+// Serves the `worker` API docs built by `npm run docs` as static assets.
+{
+  "name": "workers-rs-docs",
+  "compatibility_date": "2026-11-01",
+  "assets": {
+    "directory": "../target/wasm32-unknown-unknown/doc",
+    "html_handling": "none"
+  }
+}
