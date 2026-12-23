@@ -46,9 +46,12 @@ while the module loads instead. Functions are listed by name (`src/hints/sdk.txt
 through the module's name section, so a module without one, such as one built with
 `strip = true`, gets no hints. A name shared by more than 8 functions, as generic instantiations
 often do under Rust's legacy symbol mangling, is skipped. `wasm-opt` arguments that drop names and
-DWARF still drop them, after the hints are resolved. Runtimes that don't read the section ignore it.
-`--emscripten` builds and builds with `source-map = true` get no hints, as the section would move
-the code offsets the map refers to. `--no-compile-hints` leaves the section out.
+DWARF still drop them, after the hints are resolved. `--emscripten` builds have emcc keep the name
+section for the hints, then drop it unless the Cargo profile's `debug`, or `-g` or `-Cdebuginfo` in
+the rustflags, would have kept it. The
+section moves the code, so a source map's offsets move with it. Runtimes that don't read the section
+ignore it, and V8 reads it only with `--wasm-compilation-hints`, which workerd takes in its config's
+`v8Flags`. `--no-compile-hints` leaves the section out.
 
 ## Wasm source maps
 

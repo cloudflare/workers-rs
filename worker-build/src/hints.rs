@@ -10,14 +10,15 @@
 
 use std::collections::{BTreeSet, HashMap};
 use std::fs;
-use std::path::Path;
+use std::path::{Path, PathBuf};
 
-use anyhow::{bail, Context, Result};
+use anyhow::{Context, Result};
 
 use crate::build::PBAR;
 use crate::source_map::{custom_section, function_names, remove_custom_section};
 use crate::wasm_util::{
-    append_u32_leb128, append_wasm_name, ensure_wasm_header, read_u32_leb128, read_wasm_name,
+    append_u32_leb128, append_wasm_name, code_section_start, ensure_wasm_header, read_u32_leb128,
+    read_wasm_name,
 };
 
 const SECTION: &str = "metadata.code.compilation_priority";
@@ -27,10 +28,15 @@ const SDK_NAMES: &str = include_str!("hints/sdk.txt");
 
 /// Add compilation hints for the SDK's functions to each module in
 /// `out_dir`. With `drop_debug_info`, the name and DWARF sections, which the
-/// build kept from wasm-opt only to resolve the names, are removed afterwards.
-pub(crate) fn add_compilation_hints(out_dir: &Path, drop_debug_info: bool) -> Result<()> {
+/// build kept only to resolve the names, are removed afterwards. Returns how
+/// far each module's code moved, for its source map.
+pub(crate) fn add_compilation_hints(
+    out_dir: &Path,
+    drop_debug_info: bool,
+) -> Result<HashMap<PathBuf, i64>> {
     let names: Vec<&str> = list_entries(SDK_NAMES).collect();
 
+    let mut shifts = HashMap::new();
     for entry in fs::read_dir(out_dir)? {
         let path = entry?.path();
         if path.extension().and_then(|s| s.to_str()) != Some("wasm") {
@@ -54,9 +60,11 @@ pub(crate) fn add_compilation_hints(out_dir: &Path, drop_debug_info: bool) -> Re
         if drop_debug_info {
             hinted = remove_debug_info(&hinted)?;
         }
+        let shift = code_section_start(&hinted)? as i64 - code_section_start(&wasm)? as i64;
         fs::write(&path, hinted).with_context(|| format!("Failed to write {}", path.display()))?;
+        shifts.insert(path, shift);
     }
-    Ok(())
+    Ok(shifts)
 }
 
 /// The module without the custom sections wasm-opt drops when not given `-g`:
@@ -206,22 +214,8 @@ fn section(funcs: &BTreeSet<u32>) -> Result<Vec<u8>> {
 /// `wasm` with `section` just before its code section, where V8 reads
 /// compilation hints.
 fn insert_before_code(wasm: &[u8], section: &[u8]) -> Result<Vec<u8>> {
-    let mut pos = 0;
-    ensure_wasm_header(wasm, &mut pos)?;
-    while pos < wasm.len() {
-        let start = pos;
-        let id = wasm[pos];
-        pos += 1;
-        let len = read_u32_leb128(wasm, &mut pos)? as usize;
-        if id == 10 {
-            return Ok([&wasm[..start], section, &wasm[start..]].concat());
-        }
-        pos = pos
-            .checked_add(len)
-            .filter(|end| *end <= wasm.len())
-            .ok_or_else(|| anyhow::anyhow!("invalid wasm section length"))?;
-    }
-    bail!("the module has no code section")
+    let start = code_section_start(wasm)?;
+    Ok([&wasm[..start], section, &wasm[start..]].concat())
 }
 
 #[cfg(test)]

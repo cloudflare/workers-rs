@@ -74,6 +74,12 @@ pub fn main() -> Result<()> {
     // Point the builder at the staging directory
     builder.out_dir = staging_dir.clone();
 
+    let with_coredump = env::var("COREDUMP").is_ok();
+    // The coredump rewrite renumbers functions, which the hints list.
+    if with_coredump {
+        builder.compile_hints = false;
+    }
+
     builder.init()?;
 
     let emscripten = builder.emscripten;
@@ -84,19 +90,12 @@ pub fn main() -> Result<()> {
     }
     builder.run()?;
 
-    let with_coredump = env::var("COREDUMP").is_ok();
     if with_coredump {
         println!("Adding wasm coredump");
         wasm_coredump(&staging_dir)?;
     }
 
     producers::inject_workers_rs_sdk_metadata(&staging_dir, VERSION)?;
-
-    // Last, as later rewrites of the module would leave the hints' function
-    // indices behind.
-    if builder.compile_hints {
-        hints::add_compilation_hints(&staging_dir, builder.debug_info_for_hints_only)?;
-    }
 
     if emscripten {
         fs::rename(

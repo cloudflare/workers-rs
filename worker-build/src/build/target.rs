@@ -361,6 +361,9 @@ pub struct EmscriptenBuild<'a> {
     pub bindgen_dir: &'a Path,
     /// Have emcc write a source map beside the linked wasm.
     pub source_map: bool,
+    /// Have emcc keep the name section, which compilation hints resolve
+    /// function names through.
+    pub keep_names: bool,
 }
 
 /// The unit that a build with a source map links into the Wasm module,
@@ -374,11 +377,16 @@ pub struct MapUnit<'a> {
 }
 
 /// The `-Clink-arg`s that configure the emcc link.
-fn emscripten_link_args(source_map: bool) -> Vec<String> {
+fn emscripten_link_args(source_map: bool, keep_names: bool) -> Vec<String> {
     let mut args: Vec<String> = emscripten::LINK_ARGS
         .iter()
         .map(|arg| format!("-Clink-arg={arg}"))
         .collect();
+    if keep_names {
+        // Follows rustc's own `-g0`, which drops the name section. Only the
+        // name section: Binaryen still optimizes fully.
+        args.push("-Clink-arg=--profiling-funcs".into());
+    }
     if source_map {
         // This follows rustc's own `-g0` or `--profiling-funcs`, and a later
         // `-g0` would turn the source map off again. Unlike `-g`, this keeps
@@ -389,10 +397,10 @@ fn emscripten_link_args(source_map: bool) -> Vec<String> {
 }
 
 /// Run `cargo build` targetting `wasm32-unknown-unknown`, or
-/// `wasm32-unknown-emscripten` with emcc as the linker. For builds with a
-/// source map, which pass `map_unit`, raises the profile's debug level to
-/// `limited` if that unit's is lower, with a warning, and returns the unit's
-/// level as Cargo resolved it.
+/// `wasm32-unknown-emscripten` with emcc as the linker. With `map_unit`,
+/// returns that unit's debug level as Cargo resolved it, and with
+/// `raise_debug`, for builds with a source map, first raises the profile's
+/// debug level to `limited` if the unit's is lower, with a warning.
 pub fn cargo_build_wasm(
     path: &Path,
     profile: BuildProfile,
@@ -400,6 +408,7 @@ pub fn cargo_build_wasm(
     panic_unwind: bool,
     emscripten: Option<EmscriptenBuild<'_>>,
     map_unit: Option<MapUnit<'_>>,
+    raise_debug: bool,
 ) -> Result<Option<ArtifactDebuginfo>> {
     let msg = if panic_unwind {
         format!("{}Compiling to Wasm (with panic=unwind)...", emoji::CYCLONE)
@@ -480,7 +489,9 @@ pub fn cargo_build_wasm(
                 .flags
                 .extend(emscripten::TOKIO_RUSTFLAGS.iter().map(|f| f.to_string()));
         }
-        rustflags.flags.extend(emscripten_link_args(em.source_map));
+        rustflags
+            .flags
+            .extend(emscripten_link_args(em.source_map, em.keep_names));
         cmd.env(
             "CARGO_TARGET_WASM32_UNKNOWN_EMSCRIPTEN_LINKER",
             em.toolchain.emcc(),
@@ -536,15 +547,17 @@ pub fn cargo_build_wasm(
     let mut debuginfo = None;
     if let Some(unit) = map_unit {
         let levels = read_levels(&cmd, &unit);
-        let override_set =
-            std::env::var_os(profile_env_var(&profile, "BUILD_OVERRIDE_DEBUG")).is_some();
-        let warning = levels
-            .as_ref()
-            .and_then(|levels| raise_warning(levels.wasm.as_ref()?));
-        if let Some(warning) = warning {
-            PBAR.warn(&warning);
+        if raise_debug {
+            let override_set =
+                std::env::var_os(profile_env_var(&profile, "BUILD_OVERRIDE_DEBUG")).is_some();
+            let warning = levels
+                .as_ref()
+                .and_then(|levels| raise_warning(levels.wasm.as_ref()?));
+            if let Some(warning) = warning {
+                PBAR.warn(&warning);
+            }
+            cmd.envs(build_env(levels.as_ref(), &profile, override_set));
         }
-        cmd.envs(build_env(levels.as_ref(), &profile, override_set));
         debuginfo = levels.and_then(|levels| levels.wasm);
     }
 
@@ -743,6 +756,37 @@ fn profile_env_var(profile: &BuildProfile, key: &str) -> String {
     )
 }
 
+/// Whether the rustflags Cargo uses for `--emscripten` builds of the crate
+/// at `path` turn debug info on (`-g`, or `-Cdebuginfo` other than 0, the
+/// last one winning), which the unit graph's debug level doesn't show.
+pub fn rustflags_debuginfo(path: &Path) -> Result<bool> {
+    let config = cargo_config2::Config::load_with_cwd(std::path::absolute(path)?)?;
+    let flags = config
+        .rustflags(WASM32_EMSCRIPTEN)?
+        .map(|f| f.flags)
+        .unwrap_or_default();
+    Ok(flags_debuginfo(&flags))
+}
+
+fn flags_debuginfo(flags: &[String]) -> bool {
+    let mut on = false;
+    let mut flags = flags.iter().map(String::as_str);
+    while let Some(flag) = flags.next() {
+        let codegen = match flag {
+            "-g" => {
+                on = true;
+                continue;
+            }
+            "-C" => flags.next().unwrap_or(""),
+            _ => flag.strip_prefix("-C").unwrap_or(""),
+        };
+        if let Some(level) = codegen.strip_prefix("debuginfo=") {
+            on = !matches!(level, "0" | "none");
+        }
+    }
+    on
+}
+
 #[cfg(test)]
 mod test {
     use super::{
@@ -756,16 +800,28 @@ mod test {
 
     #[test]
     fn test_emscripten_link_args_source_map_off() {
-        let args = emscripten_link_args(false);
+        let args = emscripten_link_args(false, false);
         assert!(args.iter().all(|arg| arg.starts_with("-Clink-arg=")));
         assert!(!args.iter().any(|arg| arg.contains("-g")));
     }
 
     #[test]
     fn test_emscripten_link_args_source_map_last() {
-        let off = emscripten_link_args(false).len();
-        let args = emscripten_link_args(true);
+        let off = emscripten_link_args(false, false).len();
+        let args = emscripten_link_args(true, false);
         assert_eq!(&args[off..], ["-Clink-arg=-gsource-map"]);
+    }
+
+    #[test]
+    fn test_emscripten_link_args_keep_names() {
+        let off = emscripten_link_args(false, false).len();
+        assert_eq!(
+            &emscripten_link_args(false, true)[off..],
+            ["-Clink-arg=--profiling-funcs"]
+        );
+        // `-gsource-map` stays last.
+        let args = emscripten_link_args(true, true);
+        assert_eq!(args.last().unwrap(), "-Clink-arg=-gsource-map");
     }
 
     #[test]
@@ -1033,6 +1089,20 @@ mod test {
     }
 
     #[test]
+    fn test_flags_debuginfo() {
+        let on = |flags: &[&str]| {
+            super::flags_debuginfo(&flags.iter().map(|f| f.to_string()).collect::<Vec<_>>())
+        };
+        assert!(!on(&[]));
+        assert!(on(&["-g"]));
+        assert!(on(&["-Cdebuginfo=2"]));
+        assert!(on(&["-C", "debuginfo=line-tables-only"]));
+        assert!(!on(&["-g", "-Cdebuginfo=0"]));
+        assert!(!on(&["-C", "debuginfo=none"]));
+        assert!(!on(&["--cfg=g", "-Copt-level=3"]));
+    }
+
+    #[test]
     fn test_project_rustflags() {
         let dir = TempDir(std::env::temp_dir().join(format!("wb-flags-{}", std::process::id())));
         let dir = &dir.0;
@@ -1055,7 +1125,7 @@ mod test {
                 format!("[{table}]\nrustflags=['--cfg=project']\n"),
             )
             .unwrap();
-            super::cargo_build_wasm(dir, BuildProfile::Dev, &[], false, None, None).unwrap();
+            super::cargo_build_wasm(dir, BuildProfile::Dev, &[], false, None, None, false).unwrap();
         }
     }
 
