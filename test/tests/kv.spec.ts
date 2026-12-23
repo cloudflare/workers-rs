@@ -8,7 +8,9 @@ const CASES = [
     "put-simple",
     "put-metadata",
     "put-metadata-struct",
-    "put-expiration"
+    "put-expiration",
+    "get-bulk",
+    "get-bulk-with-metadata"
 ]
 
 async function runTest() {

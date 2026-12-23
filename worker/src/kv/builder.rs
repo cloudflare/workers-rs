@@ -445,6 +445,11 @@ impl GetBulkOptionsBuilder {
                 return;
             }
             if let Some(k) = key.as_string() {
+                // A missing key has no `{ value, metadata }` entry at all.
+                if entry.is_null() || entry.is_undefined() {
+                    result.insert(k, (None, None));
+                    return;
+                }
                 let value = match kv::get(&entry, "value") {
                     Ok(v) => v,
                     Err(e) => {
@@ -487,6 +492,10 @@ impl GetBulkOptionsBuilder {
                 return;
             }
             if let Some(k) = key.as_string() {
+                if entry.is_null() || entry.is_undefined() {
+                    result.insert(k, (None, None));
+                    return;
+                }
                 let value_js = match kv::get(&entry, "value") {
                     Ok(v) => v,
                     Err(e) => {
