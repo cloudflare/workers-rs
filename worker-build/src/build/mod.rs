@@ -428,6 +428,7 @@ impl Build {
                     tokio: self.crate_data.worker_tokio_feature(),
                     bindgen_dir: self.bindgen.as_ref().unwrap().parent().unwrap(),
                     source_map: self.source_map,
+                    no_opt: self.no_opt,
                 });
         let lib = self.crate_data.crate_name();
         let map_unit = self.source_map.then(|| match self.bin.as_deref() {
