@@ -1,7 +1,7 @@
 use std::fmt;
 use std::str::FromStr;
 
-use crate::{Error, IncomingRequestCfProperties, Request, RequestInit, URL};
+use crate::{Error, IncomingRequestCfProperties, Request, RequestInit, Url};
 
 /// HTTP method of a `Request`, parsed from the generated `method() -> String`.
 #[derive(Default, Debug, Clone, Copy, PartialEq, Eq, Hash)]
@@ -94,8 +94,8 @@ impl Request {
         Ok(Request::new_with_str_and_init(url, &init)?)
     }
 
-    fn parsed_url(&self) -> crate::Result<URL> {
-        URL::new(self.url())
+    fn parsed_url(&self) -> crate::Result<Url> {
+        Url::new(self.url())
     }
 
     /// The path component of the request URL; `/` if the URL does not parse.

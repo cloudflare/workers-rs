@@ -5,27 +5,27 @@
 #[macro_export]
 macro_rules! console_log {
     ($($t:tt)*) => {
-        $crate::console.with(|c| c.log(&[$crate::wasm_bindgen::JsValue::from(::std::format!($($t)*))]))
+        $crate::console().log(&[$crate::wasm_bindgen::JsValue::from(::std::format!($($t)*))])
     };
 }
 
 #[macro_export]
 macro_rules! console_debug {
     ($($t:tt)*) => {
-        $crate::console.with(|c| c.debug(&[$crate::wasm_bindgen::JsValue::from(::std::format!($($t)*))]))
+        $crate::console().debug(&[$crate::wasm_bindgen::JsValue::from(::std::format!($($t)*))])
     };
 }
 
 #[macro_export]
 macro_rules! console_warn {
     ($($t:tt)*) => {
-        $crate::console.with(|c| c.warn(&[$crate::wasm_bindgen::JsValue::from(::std::format!($($t)*))]))
+        $crate::console().warn(&[$crate::wasm_bindgen::JsValue::from(::std::format!($($t)*))])
     };
 }
 
 #[macro_export]
 macro_rules! console_error {
     ($($t:tt)*) => {
-        $crate::console.with(|c| c.error(&[$crate::wasm_bindgen::JsValue::from(::std::format!($($t)*))]))
+        $crate::console().error(&[$crate::wasm_bindgen::JsValue::from(::std::format!($($t)*))])
     };
 }

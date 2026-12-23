@@ -12,7 +12,7 @@ fn key(req: &Request) -> Result<Option<String>> {
 }
 
 fn default_cache() -> Cache {
-    caches.with(CacheStorage::default)
+    caches().default()
 }
 
 fn timestamp_response() -> Result<Response> {

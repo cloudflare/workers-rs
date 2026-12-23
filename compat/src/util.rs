@@ -14,7 +14,7 @@ pub async fn sleep(ms: f64) {
 
 /// A parameter of the request URL, empty when it has none.
 pub fn query(req: &Request, name: &str) -> Result<String> {
-    Ok(URL::new(req.url())?
+    Ok(Url::new(req.url())?
         .search_params()
         .get(name)?
         .unwrap_or_default())

@@ -80,7 +80,7 @@ pub async fn handle_formdata_file_size(
     if let Some(entry) = form.get("file").map(FormEntry::from) {
         return match entry {
             FormEntry::File(file) => {
-                let kv: KVNamespace = env.file_sizes();
+                let kv: KvNamespace = env.file_sizes();
 
                 let b = file.bytes().await?.to_vec();
                 let record = FileSize {

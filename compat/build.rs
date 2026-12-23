@@ -25,8 +25,8 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
 }
 
 fn externals(map: &mut ExternalMap) {
+    map.add_mapping("KVNamespace=::worker::KvNamespace");
     for name in [
-        "KVNamespace",
         "Queue",
         "Fetcher",
         "DurableObjectNamespace",

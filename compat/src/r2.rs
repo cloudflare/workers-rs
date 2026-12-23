@@ -9,7 +9,7 @@ use worker::*;
 
 static SEEDED: AtomicBool = AtomicBool::new(false);
 
-/// `worker::HttpMetadata`: an owned, comparable view of `R2HTTPMetadata`.
+/// `worker::HttpMetadata`: an owned, comparable view of `R2httpMetadata`.
 /// `worker::Date`'s `PartialEq` compares `as_f64()` of a Date object, which is
 /// always `None`, so the original suite never compared `cache_expiry` values;
 /// equality here checks presence only to keep the assertions equivalent.
@@ -35,7 +35,7 @@ impl PartialEq for HttpMetadata {
 }
 
 impl HttpMetadata {
-    fn from_js(meta: &R2HTTPMetadata) -> Self {
+    fn from_js(meta: &R2httpMetadata) -> Self {
         Self {
             content_type: meta.content_type(),
             content_language: meta.content_language(),
@@ -46,8 +46,8 @@ impl HttpMetadata {
         }
     }
 
-    fn to_js(&self) -> R2HTTPMetadata {
-        let mut builder = R2HTTPMetadata::builder();
+    fn to_js(&self) -> R2httpMetadata {
+        let mut builder = R2httpMetadata::builder();
         if let Some(v) = &self.content_type {
             builder = builder.content_type(v);
         }
@@ -355,7 +355,7 @@ async fn put_full_properties(
     let (http_metadata, custom_metadata) = dummy_properties();
     let mut md5_hash: [u8; 16] = md5::compute("example").into();
     let options = R2PutOptions::builder()
-        .http_metadata_with_r2_http_metadata(&http_metadata.to_js())
+        .http_metadata_with_r2http_metadata(&http_metadata.to_js())
         .custom_metadata(
             &custom_metadata
                 .iter()

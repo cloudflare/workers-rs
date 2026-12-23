@@ -5,11 +5,11 @@ use crate::util::message;
 pub async fn handle(segments: &[&str]) -> Result<Response> {
     let body = match segments {
         ["dom-exception"] => match atob("not base64!") {
-            Err(JsException::DOMException(e)) => format!("DOMException: {}", e.message()),
+            Err(JsException::DomException(e)) => format!("DOMException: {}", e.message()),
             Err(other) => format!("other: {other}"),
             Ok(_) => "no DOMException".to_owned(),
         },
-        ["fallback"] => match structured_clone(HTMLRewriter::new()?) {
+        ["fallback"] => match structured_clone(HtmlRewriter::new()?) {
             Err(e) => message(&e),
             Ok(_) => "no error".to_owned(),
         },
