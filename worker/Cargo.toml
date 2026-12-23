@@ -13,6 +13,8 @@ rust-version.workspace = true
 [package.metadata.docs.rs]
 all-features = true
 default-target = "wasm32-unknown-unknown"
+targets = ["wasm32-unknown-unknown"]
+rustc-args = ["--cfg", "js_sys_unstable_apis"]
 rustdoc-args = ["--cfg", "js_sys_unstable_apis"]
 
 [dependencies]
