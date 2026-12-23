@@ -19,6 +19,7 @@
   "scripts": {
     "build": "cargo build --locked --target wasm32-unknown-unknown -p worker",
     "generate": "bash generate.sh",
+    "docs": "bash docs/build.sh",
     "test": "workers-compat run .",
     "test-http": "workers-compat run . --features http",
     "test-panic-unwind": "workers-compat run . --panic-unwind",
