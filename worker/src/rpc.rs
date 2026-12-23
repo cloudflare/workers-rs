@@ -1,13 +1,12 @@
-//! Workers JSRPC, `ctx.exports`, `cloudflare:workers`, Dynamic Workers (`WorkerLoader`),
-//! and Durable Object Facets helpers.
+//! Rust ergonomics for Workers JSRPC and `ctx.exports` over the `ts-gen`-generated bindings.
 
 use std::ops::Deref;
 
-use js_sys::{Function, Object, Promise, Reflect};
+use js_sys::{Object, Promise, Reflect};
 use wasm_bindgen::prelude::*;
 
 use crate::class::{callProxy1, disposeStub, dupStub, wrapRpcTarget};
-use crate::{Error, Fetcher, Result};
+use crate::{Error, Result};
 
 /// RAII handle for a remote Workers RPC stub (`RpcStub<T>`).
 ///
@@ -107,72 +106,4 @@ pub fn get_export<T: JsCast>(exports: &JsValue, name: &str) -> Result<T> {
         return Err(Error::Rust(format!("export `{name}` not found on exports")));
     }
     Ok(val.unchecked_into())
-}
-
-#[wasm_bindgen(inline_js = "
-import { env, exports } from 'cloudflare:workers';
-export function getCloudflareExports() { return exports; }
-export function getCloudflareEnv() { return env; }
-")]
-extern "C" {
-    #[wasm_bindgen(js_name = "getCloudflareExports")]
-    pub fn cloudflare_exports() -> JsValue;
-
-    #[wasm_bindgen(js_name = "getCloudflareEnv")]
-    pub fn cloudflare_env() -> JsValue;
-}
-
-#[wasm_bindgen(module = "cloudflare:workers")]
-extern "C" {
-    /// Temporarily overrides `cloudflare:workers` `exports` for the duration of `callback`.
-    #[wasm_bindgen(js_name = "withExports", catch)]
-    pub fn with_exports(
-        new_exports: &JsValue,
-        callback: &Function<fn() -> JsValue>,
-    ) -> Result<JsValue, JsValue>;
-
-    /// Temporarily overrides `cloudflare:workers` `env` for the duration of `callback`.
-    #[wasm_bindgen(js_name = "withEnv", catch)]
-    pub fn with_env(
-        new_env: &JsValue,
-        callback: &Function<fn() -> JsValue>,
-    ) -> Result<JsValue, JsValue>;
-
-    /// Temporarily overrides both `env` and `exports` for the duration of `callback`.
-    #[wasm_bindgen(js_name = "withEnvAndExports", catch)]
-    pub fn with_env_and_exports(
-        new_env: &JsValue,
-        new_exports: &JsValue,
-        callback: &Function<fn() -> JsValue>,
-    ) -> Result<JsValue, JsValue>;
-}
-
-#[wasm_bindgen]
-extern "C" {
-    /// Dynamic Worker loader binding (`WorkerLoader`).
-    #[wasm_bindgen(extends = Object)]
-    #[derive(Clone, Debug)]
-    pub type WorkerLoader;
-
-    #[wasm_bindgen(method, catch)]
-    pub fn get(
-        this: &WorkerLoader,
-        name: Option<&str>,
-        get_code: &Function<fn() -> Object>,
-    ) -> Result<WorkerStub, JsValue>;
-
-    /// Handle to a dynamically loaded Worker returned by [`WorkerLoader::get`].
-    #[wasm_bindgen(extends = Object)]
-    #[derive(Clone, Debug)]
-    pub type WorkerStub;
-
-    #[wasm_bindgen(method, js_name = "getEntrypoint", catch)]
-    pub fn get_entrypoint(this: &WorkerStub) -> Result<Fetcher, JsValue>;
-
-    #[wasm_bindgen(method, js_name = "getEntrypoint", catch)]
-    pub fn get_entrypoint_with_name(
-        this: &WorkerStub,
-        name: Option<&str>,
-        options: &JsValue,
-    ) -> Result<Fetcher, JsValue>;
 }

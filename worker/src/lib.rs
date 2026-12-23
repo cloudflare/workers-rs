@@ -31,6 +31,11 @@ pub use bindings::cloudflare::email::EmailMessage;
 pub use bindings::cloudflare::sockets::{
     connect, connect_with_address, connect_with_address_and_options, connect_with_options,
 };
+pub use bindings::cloudflare::workers::{
+    env as cloudflare_env, exports as cloudflare_exports, with_env, with_env_and_exports,
+    with_exports, WorkflowEvent, WorkflowStep, WorkflowStepContext, WorkflowStepEvent,
+    WorkflowStepOptions,
+};
 /// Stopgap: `MessageEvent::data` was retyped to this union by `@retype`, which the
 /// generator no longer reads; it remains the hibernation handler's message type.
 pub use bindings::MessageEventInitData as DataKind;
@@ -41,12 +46,10 @@ pub use error::{Error, Result};
 pub use ext::*;
 pub use router::{RouteContext, RouteParams, Router};
 pub use rpc::{
-    call_loopback_with_props, call_rpc_fn, cloudflare_env, cloudflare_exports, get_export,
-    into_rpc_target, with_env, with_env_and_exports, with_exports, RpcPromiseExt, RpcStub,
-    WorkerLoader, WorkerStub,
+    call_loopback_with_props, call_rpc_fn, get_export, into_rpc_target, RpcPromiseExt, RpcStub,
 };
 pub use worker_macros::{durable_object, entrypoint, event, rpc_target, send, workflow};
-pub use workflow::{Workflow, WorkflowEntrypoint, WorkflowEvent, WorkflowInstance, WorkflowStep};
+pub use workflow::WorkflowEntrypoint;
 
 pub use js_sys;
 #[cfg(feature = "url")]

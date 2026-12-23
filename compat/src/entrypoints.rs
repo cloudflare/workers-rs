@@ -362,24 +362,23 @@ impl EchoWorkflow {
             .and_then(|v| v.as_bool())
             .unwrap_or(false);
         let greeting = self.env.greeting();
-        let step_cb: Function<fn() -> Promise<JsValue>> = Function::once(move || {
-            future_to_promise(AssertUnwindSafe(async move {
-                Ok(JsValue::from_str(&format!("{greeting}:{message}")))
-            }))
-        });
+        let step_cb: Function<fn(WorkflowStepContext) -> Promise<JsValue>> =
+            Function::once(move |_ctx: WorkflowStepContext| {
+                future_to_promise(AssertUnwindSafe(async move {
+                    Ok(JsValue::from_str(&format!("{greeting}:{message}")))
+                }))
+            });
         let first = step
-            .do_step("echo", &step_cb)?
+            .do_("echo", &step_cb)
             .await?
             .as_string()
             .unwrap_or_default();
         if wait_event {
-            let opts: JsValue = json_obj(&[
-                ("type", JsValue::from_str("go")),
-                ("timeout", JsValue::from_str("10 seconds")),
-            ])?
-            .into();
-            let ev = step.wait_for_event("wait-go", &opts)?.await?;
-            let ev_payload = Reflect::get::<JsValue, _>(&ev, "payload")?.unwrap_or(JsValue::NULL);
+            let opts = WorkflowStepOptions::builder("go")
+                .timeout_with_str("10 seconds")
+                .build();
+            let ev = step.wait_for_event("wait-go", &opts).await?;
+            let ev_payload = ev.payload();
             let val = ev_payload
                 .dyn_ref::<Object>()
                 .and_then(|o| Reflect::get::<JsValue, _>(o, "val").ok().flatten())
@@ -400,17 +399,15 @@ async fn read_stream_text(stream: &ReadableStream<Uint8Array>) -> Result<String>
 
 async fn poll_workflow_output(inst: &WorkflowInstance) -> Result<String> {
     for _ in 0..60 {
-        let st = inst.status()?.await?;
-        let status = Reflect::get::<JsValue, _>(&st, "status")?
-            .and_then(|v| v.as_string())
-            .unwrap_or_default();
-        if status == "complete" {
-            return Ok(Reflect::get::<JsValue, _>(&st, "output")?
-                .and_then(|v| v.as_string())
-                .unwrap_or_default());
-        }
-        if status == "errored" {
-            return Err(Error::Rust("workflow errored".to_owned()));
+        let st = inst.status().await?;
+        match st.status() {
+            InstanceStatusStatus::Complete => {
+                return Ok(st.output().as_string().unwrap_or_default());
+            }
+            InstanceStatusStatus::Errored => {
+                return Err(Error::Rust("workflow errored".to_owned()));
+            }
+            _ => {}
         }
         scheduler().wait(50.0).await?;
     }
@@ -581,57 +578,45 @@ pub async fn handle_exports(
         }
         ["workflow"] => {
             let wf: Workflow = ctx.export("EchoWorkflow")?;
-            let params = EchoWorkflowParams::new(query(&req, "message")?);
-            let opts: JsValue = json_obj(&[
-                ("id", JsValue::from_str(&query(&req, "id")?)),
-                ("params", params.into()),
-            ])?
-            .into();
-            let inst = wf.create(&opts)?.await?;
+            let params: JsValue = EchoWorkflowParams::new(query(&req, "message")?).into();
+            let opts = WorkflowInstanceCreateOptions::builder()
+                .id(query(&req, "id")?)
+                .params(params)
+                .build();
+            let inst = wf.create_with_options(&opts).await?;
             Response::builder().ok(poll_workflow_output(&inst).await?)
         }
         ["workflow", "batch-and-event"] => {
             let wf: Workflow = ctx.export("EchoWorkflow")?;
-            let b1 = query(&req, "b1")?;
-            let b2 = query(&req, "b2")?;
-            let batch_arr = Array::of2(
-                &json_obj(&[
-                    ("id", JsValue::from_str(&b1)),
-                    ("params", EchoWorkflowParams::new("one").into()),
-                ])?
-                .into(),
-                &json_obj(&[
-                    ("id", JsValue::from_str(&b2)),
-                    ("params", EchoWorkflowParams::new("two").into()),
-                ])?
-                .into(),
-            );
-            let batch = wf.create_batch(&batch_arr)?.await?;
-            let batch_ids: Array<JsValue> = Array::new();
-            for i in 0..batch.length() {
-                if let Some(inst) = batch.get(i) {
-                    batch_ids.push(&JsValue::from_str(&inst.id()));
-                }
-            }
-            let ev_params = EchoWorkflowParams::builder(query(&req, "message")?)
-                .wait_event(true)
+            let b1_params: JsValue = EchoWorkflowParams::new("one").into();
+            let b2_params: JsValue = EchoWorkflowParams::new("two").into();
+            let o1 = WorkflowInstanceCreateOptions::builder()
+                .id(query(&req, "b1")?)
+                .params(b1_params)
                 .build();
-            let ev_opts: JsValue = json_obj(&[
-                ("id", JsValue::from_str(&query(&req, "evId")?)),
-                ("params", ev_params.into()),
-            ])?
-            .into();
-            let ev_inst = wf.create(&ev_opts)?.await?;
+            let o2 = WorkflowInstanceCreateOptions::builder()
+                .id(query(&req, "b2")?)
+                .params(b2_params)
+                .build();
+            let batch = wf.create_batch(&[o1, o2]).await?;
+            let batch_ids: Array<JsValue> = Array::new();
+            for inst in &batch {
+                batch_ids.push(&JsValue::from_str(&inst.id()));
+            }
+            let ev_params: JsValue = EchoWorkflowParams::builder(query(&req, "message")?)
+                .wait_event(true)
+                .build()
+                .into();
+            let ev_opts = WorkflowInstanceCreateOptions::builder()
+                .id(query(&req, "evId")?)
+                .params(ev_params)
+                .build();
+            let ev_inst = wf.create_with_options(&ev_opts).await?;
             scheduler().wait(100.0).await?;
-            let send_opts: JsValue = json_obj(&[
-                ("type", JsValue::from_str("go")),
-                (
-                    "payload",
-                    json_obj(&[("val", JsValue::from_str(&query(&req, "val")?))])?.into(),
-                ),
-            ])?
-            .into();
-            ev_inst.send_event(&send_opts)?.await?;
+            let ev_payload: JsValue =
+                json_obj(&[("val", JsValue::from_str(&query(&req, "val")?))])?.into();
+            let send_opts = WorkflowInstanceSendEvent::new("go", &ev_payload);
+            ev_inst.send_event(&send_opts).await?;
             let event_output = poll_workflow_output(&ev_inst).await?;
             json_res(&[
                 ("batchIds", batch_ids.into()),
@@ -661,7 +646,7 @@ pub async fn handle_exports(
                     .and_then(|o| Reflect::get::<JsValue, _>(o, "custom").ok().flatten())
                     .unwrap_or(JsValue::UNDEFINED)
             });
-            let inside = with_exports(&override_obj, &cb)?
+            let inside = with_exports(&override_obj, cb.unchecked_ref())?
                 .as_string()
                 .unwrap_or_default();
             let greeter: GreeterStub = get_export(&cloudflare_exports(), "Greeter")?;
@@ -677,7 +662,8 @@ pub async fn handle_exports(
             let new_exp: JsValue =
                 json_obj(&[("custom", JsValue::from_str(&query(&req, "expVal")?))])?.into();
             let cb: Function<fn() -> JsValue> = Function::once(|| {
-                let e = cloudflare_env()
+                let env_val: JsValue = cloudflare_env().into();
+                let e = env_val
                     .dyn_ref::<Object>()
                     .and_then(|o| Reflect::get::<JsValue, _>(o, "GREETING").ok().flatten())
                     .and_then(|v| v.as_string())
@@ -689,7 +675,7 @@ pub async fn handle_exports(
                     .unwrap_or_default();
                 JsValue::from_str(&format!("{e}:{x}"))
             });
-            let inside = with_env_and_exports(&new_env, &new_exp, &cb)?
+            let inside = with_env_and_exports(&new_env, &new_exp, cb.unchecked_ref())?
                 .as_string()
                 .unwrap_or_default();
             let greeter: GreeterStub = get_export(&cloudflare_exports(), "Greeter")?;
@@ -734,7 +720,7 @@ pub async fn handle_exports(
             });
             let worker_stub = env
                 .loader()
-                .get(Some(&format!("dyn-{prefix}")), &get_code)?;
+                .get(format!("dyn-{prefix}"), get_code.unchecked_ref())?;
             worker_stub
                 .get_entrypoint()?
                 .fetch_with_str("http://dyn/")
@@ -764,7 +750,7 @@ pub async fn handle_exports(
             });
             let worker_stub = env
                 .loader()
-                .get(Some(&format!("tail-{prefix}")), &get_code)?;
+                .get(format!("tail-{prefix}"), get_code.unchecked_ref())?;
             worker_stub
                 .get_entrypoint()?
                 .fetch_with_str("http://dyn/")

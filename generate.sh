@@ -30,9 +30,11 @@ target/debug/ts-gen --input node_modules/@cloudflare/workers-types/index.d.ts \
   --export R2Bucket R2Object R2ObjectBody R2Objects R2HTTPMetadata R2MultipartUpload \
   --export R2UploadedPart R2Range R2Checksums \
   --export Queue Fetcher Service DispatchNamespace \
+  --export WorkerLoader WorkerStub WorkerLoaderModule WorkerLoaderWorkerCode WorkerStubEntrypointOptions \
+  --export Workflow WorkflowInstance WorkflowInstanceCreateOptions InstanceStatus \
   --export Socket SocketOptions Hyperdrive AnalyticsEngineDataset RateLimit \
   --export SecretsStoreSecret WorkerVersionMetadata \
   --export IncomingRequestCfProperties RequestInitCfProperties ImageCompositeMode \
   --export crypto DigestStream console performance setTimeout clearTimeout \
-  --export cloudflare:sockets
+  --export cloudflare:sockets cloudflare:workers
 rustfmt --edition 2021 worker/src/bindings.rs
