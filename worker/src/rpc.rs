@@ -86,15 +86,6 @@ pub fn call_rpc_fn(func: &JsValue, arg: &JsValue) -> JsValue {
     callProxy1(func, arg)
 }
 
-/// Calls a loopback export binding from `ctx.exports` (or `cloudflare:workers` `exports`)
-/// with dynamic `{ props }`, returning the configured loopback binding cast to `T`.
-pub fn call_loopback_with_props<T: JsCast>(export: &JsValue, props: &JsValue) -> Result<T> {
-    let opts = Object::new();
-    Reflect::set(&opts, "props", props)?;
-    let bound = callProxy1(export, &opts.into());
-    Ok(bound.unchecked_into())
-}
-
 /// Looks up a named binding on a `ctx.exports` (or `cloudflare:workers` `exports`) object.
 pub fn get_export<T: JsCast>(exports: &JsValue, name: &str) -> Result<T> {
     let obj: &Object = exports

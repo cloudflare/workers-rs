@@ -45,9 +45,7 @@ pub use entrypoint::WorkerEntrypoint;
 pub use error::{Error, Result};
 pub use ext::*;
 pub use router::{RouteContext, RouteParams, Router};
-pub use rpc::{
-    call_loopback_with_props, call_rpc_fn, get_export, into_rpc_target, RpcPromiseExt, RpcStub,
-};
+pub use rpc::{call_rpc_fn, get_export, into_rpc_target, RpcPromiseExt, RpcStub};
 pub use worker_macros::{durable_object, entrypoint, event, rpc_target, send, workflow};
 pub use workflow::WorkflowEntrypoint;
 

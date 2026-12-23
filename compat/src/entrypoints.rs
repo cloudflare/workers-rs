@@ -9,34 +9,22 @@ use wasm_bindgen_futures::future_to_promise;
 use worker::*;
 
 use crate::env::{
-    EchoWorkflowParams, EntrypointProps, GreeterStub, NamedEntrypointStub, QueueBatchInit,
-    QueueBatchInitMessages, ScheduledInit,
+    DefaultLoopback, EchoWorkflowParams, EntrypointProps, FacetChildLoopback, FacetChildStub,
+    GreeterStub, LoopbackPropsOptions, NamedEntrypointLoopback, NamedEntrypointStub,
+    QueueBatchInit, QueueBatchInitMessages, ScheduledInit, TallyStub,
 };
 use crate::util::{message_text, on_websocket_events, query, WebsocketEvent};
 use crate::Env;
 
-#[wasm_bindgen]
-extern "C" {
-    type TallyRpcStub;
-
-    #[wasm_bindgen(method, catch)]
-    fn add(this: &TallyRpcStub, by: f64) -> Promise<f64, worker::Error>;
-
-    type FacetChildRpcStub;
-
-    #[wasm_bindgen(method, catch)]
-    fn describe(this: &FacetChildRpcStub) -> Promise<String, worker::Error>;
-}
-
-fn props_val(prefix: Option<&str>, count: Option<f64>) -> Result<JsValue> {
-    let obj = Object::new();
+fn props_opts(prefix: Option<&str>, count: Option<f64>) -> LoopbackPropsOptions {
+    let props = EntrypointProps::new();
     if let Some(p) = prefix {
-        Reflect::set(&obj, "prefix", &JsValue::from_str(p))?;
+        props.set_prefix(p);
     }
     if let Some(c) = count {
-        Reflect::set(&obj, "count", &JsValue::from_f64(c))?;
+        props.set_count(c);
     }
-    Ok(obj.into())
+    LoopbackPropsOptions::builder().props(&props).build()
 }
 
 fn read_props(val: &JsValue) -> (Option<String>, Option<f64>) {
@@ -157,8 +145,11 @@ impl NamedEntrypoint {
         let (prefix, count) = read_props(&props);
         let prefix = prefix.unwrap_or_else(|| "none".to_owned());
         let count = count.unwrap_or(0.0);
-        let next = props_val(Some(&format!("nested:{prefix}")), Some(count + 1.0))?;
-        let stub: NamedEntrypointStub = self.ctx.export_with_props("NamedEntrypoint", &next)?;
+        let ep: NamedEntrypointLoopback = self.ctx.export("NamedEntrypoint")?;
+        let stub = ep.call_with_opts(&props_opts(
+            Some(&format!("nested:{prefix}")),
+            Some(count + 1.0),
+        ))?;
         stub.greet(name).await
     }
 
@@ -293,9 +284,8 @@ impl DurableObject for FacetParent {
         let url = req.url_parsed()?;
         match url.path() {
             "/do-exports/entrypoint" => {
-                let p = props_val(Some(&query(&req, "prefix")?), None)?;
-                let stub: NamedEntrypointStub =
-                    self.state.export_with_props("NamedEntrypoint", &p)?;
+                let ep: NamedEntrypointLoopback = self.state.export("NamedEntrypoint")?;
+                let stub = ep.call_with_opts(&props_opts(Some(&query(&req, "prefix")?), None))?;
                 let greeting = stub.greet(query(&req, "name")?).await?;
                 Response::builder().ok(greeting)
             }
@@ -303,19 +293,16 @@ impl DurableObject for FacetParent {
                 let by: f64 = query(&req, "by")?.parse().unwrap_or(0.0);
                 let ns: DurableObjectNamespace = self.state.export("Tally")?;
                 let stub = ns.get_by_name(query(&req, "tally")?)?;
-                let total = stub.unchecked_ref::<TallyRpcStub>().add(by).await?;
+                let total = stub.unchecked_ref::<TallyStub>().add(by).await?;
                 Response::builder().ok(format!("{}", total as i64))
             }
             "/do-exports/facet" => {
                 let facet_name = query(&req, "facet")?;
                 let prefix = query(&req, "prefix")?;
                 let count: f64 = query(&req, "count")?.parse().unwrap_or(0.0);
-                let state = self.state.clone();
+                let fc: FacetChildLoopback = self.state.export("FacetChild")?;
+                let cls = fc.call_with_opts(&props_opts(Some(&prefix), Some(count)))?;
                 let get_opts: Function<fn() -> Object> = Function::once(move || {
-                    let p = props_val(Some(&prefix), Some(count)).expect("props");
-                    let cls: JsValue = state
-                        .export_with_props("FacetChild", &p)
-                        .expect("FacetChild loopback");
                     let opts = Object::new();
                     Reflect::set(&opts, "class", &cls).expect("set class");
                     opts
@@ -324,10 +311,7 @@ impl DurableObject for FacetParent {
                     .state
                     .facets()
                     .get(facet_name, get_opts.unchecked_ref())?;
-                let desc = child
-                    .unchecked_ref::<FacetChildRpcStub>()
-                    .describe()
-                    .await?;
+                let desc = child.unchecked_ref::<FacetChildStub>().describe().await?;
                 Response::builder().ok(desc)
             }
             _ => Response::builder().error("Not Found", 404),
@@ -433,8 +417,9 @@ pub async fn handle_exports(
         }
         ["entrypoint", "props-rpc"] => {
             let count: f64 = query(&req, "count")?.parse().unwrap_or(0.0);
-            let p = props_val(Some(&query(&req, "prefix")?), Some(count))?;
-            let stub: NamedEntrypointStub = ctx.export_with_props("NamedEntrypoint", &p)?;
+            let ep: NamedEntrypointLoopback = ctx.export("NamedEntrypoint")?;
+            let stub =
+                ep.call_with_opts(&props_opts(Some(&query(&req, "prefix")?), Some(count)))?;
             let greeting = stub.greet(query(&req, "name")?).await?;
             let echoed = stub.echo_props().await?;
             json_res(&[
@@ -444,20 +429,19 @@ pub async fn handle_exports(
         }
         ["entrypoint", "props-fetch"] => {
             let count: f64 = query(&req, "count")?.parse().unwrap_or(0.0);
-            let p = props_val(Some(&query(&req, "prefix")?), Some(count))?;
-            let stub: NamedEntrypointStub = ctx.export_with_props("NamedEntrypoint", &p)?;
+            let ep: NamedEntrypointLoopback = ctx.export("NamedEntrypoint")?;
+            let stub =
+                ep.call_with_opts(&props_opts(Some(&query(&req, "prefix")?), Some(count)))?;
             stub.fetch_with_str(format!("http://worker.test{}", query(&req, "path")?))
                 .await
         }
         ["entrypoint", "props-isolation"] => {
-            let p1 = props_val(Some(&query(&req, "a")?), Some(1.0))?;
-            let p2 = props_val(Some(&query(&req, "b")?), Some(2.0))?;
-            let s1: NamedEntrypointStub = ctx.export_with_props("NamedEntrypoint", &p1)?;
-            let s2: NamedEntrypointStub = ctx.export_with_props("NamedEntrypoint", &p2)?;
-            let plain_stub: NamedEntrypointStub = ctx.export("NamedEntrypoint")?;
+            let ep: NamedEntrypointLoopback = ctx.export("NamedEntrypoint")?;
+            let s1 = ep.call_with_opts(&props_opts(Some(&query(&req, "a")?), Some(1.0)))?;
+            let s2 = ep.call_with_opts(&props_opts(Some(&query(&req, "b")?), Some(2.0)))?;
             let first = s1.echo_props().await?;
             let second = s2.echo_props().await?;
-            let plain = plain_stub.echo_props().await?;
+            let plain = ep.echo_props().await?;
             json_res(&[
                 ("first", first.into()),
                 ("second", second.into()),
@@ -479,22 +463,22 @@ pub async fn handle_exports(
             Response::builder().ok("ok")
         }
         ["entrypoint", "connect"] => {
-            let p = props_val(Some(&query(&req, "prefix")?), None)?;
-            let stub: NamedEntrypointStub = ctx.export_with_props("NamedEntrypoint", &p)?;
+            let ep: NamedEntrypointLoopback = ctx.export("NamedEntrypoint")?;
+            let stub = ep.call_with_opts(&props_opts(Some(&query(&req, "prefix")?), None))?;
             let sock = stub.connect_with_str("127.0.0.1:80")?;
             let text = read_stream_text(&sock.readable()).await?;
             Response::builder().ok(text)
         }
         ["default", "fetch"] => {
             let count: f64 = query(&req, "count")?.parse().unwrap_or(0.0);
-            let def: Fetcher = ctx.export("default")?;
+            let def: DefaultLoopback = ctx.export("default")?;
             let plain = def
                 .fetch_with_str("http://worker.test/exports/self-echo")
                 .await?
                 .json()
                 .await?;
-            let p = props_val(Some(&query(&req, "prefix")?), Some(count))?;
-            let def_props: Fetcher = ctx.export_with_props("default", &p)?;
+            let def_props =
+                def.call_with_opts(&props_opts(Some(&query(&req, "prefix")?), Some(count)))?;
             let with_props = def_props
                 .fetch_with_str("http://worker.test/exports/self-echo")
                 .await?
@@ -505,7 +489,14 @@ pub async fn handle_exports(
         ["self-echo"] => {
             let props = ctx.props();
             let (prefix, count) = read_props(&props);
-            Ok(Response::json(&props_val(prefix.as_deref(), count)?)?)
+            let out = EntrypointProps::new();
+            if let Some(p) = prefix {
+                out.set_prefix(p);
+            }
+            if let Some(c) = count {
+                out.set_count(c);
+            }
+            Ok(Response::json(&out.into())?)
         }
         ["do", "fetch"] => {
             let ns: DurableObjectNamespace = ctx.export("Tally")?;
@@ -517,7 +508,7 @@ pub async fn handle_exports(
             let by: f64 = query(&req, "by")?.parse().unwrap_or(0.0);
             let ns: DurableObjectNamespace = ctx.export("Tally")?;
             let stub = ns.get_by_name(query(&req, "name")?)?;
-            let total = stub.unchecked_ref::<TallyRpcStub>().add(by).await?;
+            let total = stub.unchecked_ref::<TallyStub>().add(by).await?;
             Response::builder().ok(format!("{}", total as i64))
         }
         ["do", "namespace-ids"] => {
@@ -625,13 +616,12 @@ pub async fn handle_exports(
         }
         ["module-import"] => {
             let exports = cloudflare_exports();
-            let ep_raw: JsValue = get_export(&exports, "NamedEntrypoint")?;
-            let p = props_val(Some(&query(&req, "prefix")?), None)?;
-            let stub: NamedEntrypointStub = call_loopback_with_props(&ep_raw, &p)?;
+            let ep: NamedEntrypointLoopback = get_export(&exports, "NamedEntrypoint")?;
+            let stub = ep.call_with_opts(&props_opts(Some(&query(&req, "prefix")?), None))?;
             let greeting = stub.greet(query(&req, "name")?).await?;
             let ns: DurableObjectNamespace = get_export(&exports, "Tally")?;
             let tally_stub = ns.get_by_name(query(&req, "tally")?)?;
-            let total = tally_stub.unchecked_ref::<TallyRpcStub>().add(4.0).await?;
+            let total = tally_stub.unchecked_ref::<TallyStub>().add(4.0).await?;
             json_res(&[
                 ("greeting", JsValue::from_str(&greeting)),
                 ("total", JsValue::from_f64(total)),
@@ -686,8 +676,8 @@ pub async fn handle_exports(
             ])
         }
         ["pass-to-worker"] => {
-            let p = props_val(Some(&query(&req, "prefix")?), Some(9.0))?;
-            let stub: Fetcher = ctx.export_with_props("NamedEntrypoint", &p)?;
+            let ep: NamedEntrypointLoopback = ctx.export("NamedEntrypoint")?;
+            let stub = ep.call_with_opts(&props_opts(Some(&query(&req, "prefix")?), Some(9.0)))?;
             let reply = env
                 .helper_rpc()
                 .call_entrypoint_stub(&stub, query(&req, "name")?)
@@ -698,10 +688,9 @@ pub async fn handle_exports(
             let prefix = query(&req, "prefix")?;
             let outbound = query(&req, "outbound")?;
             let name = query(&req, "name")?;
-            let ep_env: Fetcher =
-                ctx.export_with_props("NamedEntrypoint", &props_val(Some(&prefix), Some(5.0))?)?;
-            let ep_out: Fetcher =
-                ctx.export_with_props("NamedEntrypoint", &props_val(Some(&outbound), Some(8.0))?)?;
+            let ep: NamedEntrypointLoopback = ctx.export("NamedEntrypoint")?;
+            let ep_env = ep.call_with_opts(&props_opts(Some(&prefix), Some(5.0)))?;
+            let ep_out = ep.call_with_opts(&props_opts(Some(&outbound), Some(8.0)))?;
             let name_json = serde_json::to_string(&name).unwrap();
             let code_src = format!(
                 "export default {{ async fetch(req, env) {{ const g = await env.EP.greet({name_json}); const o = await (await fetch(\"http://intercepted.test/dyn-path\")).text(); return new Response(g + \"|\" + o); }} }};"
@@ -728,8 +717,8 @@ pub async fn handle_exports(
         }
         ["dynamic-worker", "tail"] => {
             let prefix = query(&req, "prefix")?;
-            let tail_ep: Fetcher =
-                ctx.export_with_props("NamedEntrypoint", &props_val(Some(&prefix), None)?)?;
+            let ep: NamedEntrypointLoopback = ctx.export("NamedEntrypoint")?;
+            let tail_ep = ep.call_with_opts(&props_opts(Some(&prefix), None))?;
             let get_code: Function<fn() -> Object> = Function::once(move || {
                 let modules = json_obj(&[(
                     "d.js",
@@ -811,9 +800,11 @@ pub async fn handle_entrypoints(
         ["multi"] => {
             let name = query(&req, "name")?;
             let greeter = env.greeter().greet(&name).await?;
-            let p = props_val(Some(&query(&req, "prefix")?), None)?;
-            let named_stub: NamedEntrypointStub = ctx.export_with_props("NamedEntrypoint", &p)?;
-            let named = named_stub.greet(name).await?;
+            let ep: NamedEntrypointLoopback = ctx.export("NamedEntrypoint")?;
+            let named = ep
+                .call_with_opts(&props_opts(Some(&query(&req, "prefix")?), None))?
+                .greet(name)
+                .await?;
             json_res(&[
                 ("greeter", JsValue::from_str(&greeter)),
                 ("named", JsValue::from_str(&named)),

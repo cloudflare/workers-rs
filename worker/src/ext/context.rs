@@ -4,7 +4,7 @@ use std::panic::AssertUnwindSafe;
 use wasm_bindgen::{JsCast, JsValue};
 use wasm_bindgen_futures::future_to_promise;
 
-use crate::rpc::{call_loopback_with_props, get_export};
+use crate::rpc::get_export;
 use crate::{DurableObjectState, ExecutionContext, Result};
 
 impl ExecutionContext {
@@ -25,13 +25,6 @@ impl ExecutionContext {
         let exports = self.exports();
         get_export(&exports, name)
     }
-
-    /// Calls a loopback export binding from `ctx.exports` with dynamic `{ props }`.
-    pub fn export_with_props<T: JsCast>(&self, name: &str, props: &JsValue) -> Result<T> {
-        let exports = self.exports();
-        let entry: JsValue = get_export(&exports, name)?;
-        call_loopback_with_props(&entry, props)
-    }
 }
 
 impl DurableObjectState {
@@ -39,12 +32,5 @@ impl DurableObjectState {
     pub fn export<T: JsCast>(&self, name: &str) -> Result<T> {
         let exports = self.exports();
         get_export(&exports, name)
-    }
-
-    /// Calls a loopback export binding from `state.exports` with dynamic `{ props }`.
-    pub fn export_with_props<T: JsCast>(&self, name: &str, props: &JsValue) -> Result<T> {
-        let exports = self.exports();
-        let entry: JsValue = get_export(&exports, name)?;
-        call_loopback_with_props(&entry, props)
     }
 }
