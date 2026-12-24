@@ -5,11 +5,12 @@ use std::{
 
 use crate::{env::EnvBinding, Date, Error, Result};
 use js_sys::futures::JsFuture;
-use js_sys::Array;
+use js_sys::{Array, JsString};
 use serde::{de::DeserializeOwned, Serialize};
-use wasm_bindgen::{prelude::*, JsCast};
+use wasm_bindgen::{prelude::*, JsCast, JsThreadLocal};
 use worker_sys::{
-    Message as MessageSys, MessageBatch as MessageBatchSys, Queue as EdgeQueue,
+    Message as MessageSys, MessageBatch as MessageBatchSys,
+    MessageSendRequest as MessageSendRequestSys, Queue as EdgeQueue,
     QueueMetrics as QueueMetricsSys,
 };
 
@@ -367,6 +368,28 @@ pub enum QueueContentType {
     V8,
 }
 
+// rustfmt drops the values of these statics, see rustfmt#6267.
+#[wasm_bindgen]
+#[rustfmt::skip]
+extern "C" {
+    #[wasm_bindgen(thread_local_v2, static_string)]
+    static JSON: JsString = "json";
+    #[wasm_bindgen(thread_local_v2, static_string)]
+    static TEXT: JsString = "text";
+    #[wasm_bindgen(thread_local_v2, static_string)]
+    static V8: JsString = "v8";
+}
+
+impl QueueContentType {
+    fn js_string(self) -> &'static JsThreadLocal<JsString> {
+        match self {
+            Self::Json => &JSON,
+            Self::Text => &TEXT,
+            Self::V8 => &V8,
+        }
+    }
+}
+
 impl Serialize for QueueContentType {
     fn serialize<S>(&self, serializer: S) -> std::result::Result<S::Ok, S::Error>
     where
@@ -689,28 +712,21 @@ impl Queue {
             .body
             .into_iter()
             .map(|message: SendMessage<JsValue>| {
-                let body = message.message;
-                let message_send_request = js_sys::Object::new();
-
-                js_sys::Reflect::set(&message_send_request, &"body".into(), &body)?;
-                js_sys::Reflect::set(
-                    &message_send_request,
-                    &"contentType".into(),
-                    &serde_wasm_bindgen::to_value(
-                        &message.options.as_ref().map(|o| o.content_type),
-                    )?,
-                )?;
-                js_sys::Reflect::set(
-                    &message_send_request,
-                    &"delaySeconds".into(),
-                    &serde_wasm_bindgen::to_value(
-                        &message.options.as_ref().map(|o| o.delay_seconds),
-                    )?,
-                )?;
-
-                Ok::<JsValue, Error>(message_send_request.into())
+                let request = js_sys::Object::new().unchecked_into::<MessageSendRequestSys>();
+                request.set_body(&message.message);
+                if let Some(options) = message.options {
+                    if let Some(content_type) = options.content_type {
+                        content_type
+                            .js_string()
+                            .with(|content_type| request.set_content_type(content_type));
+                    }
+                    if let Some(delay_seconds) = options.delay_seconds {
+                        request.set_delay_seconds(delay_seconds);
+                    }
+                }
+                request
             })
-            .collect::<Result<js_sys::Array>>()?;
+            .collect::<Array>();
 
         let fut: JsFuture = self.0.send_batch(messages, batch_send_options)?.into();
         fut.await.map_err(Error::from)?;

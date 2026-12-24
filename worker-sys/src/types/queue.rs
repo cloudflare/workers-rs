@@ -72,6 +72,22 @@ extern "C" {
 extern "C" {
     #[wasm_bindgen(extends=js_sys::Object)]
     #[derive(Debug, Clone, PartialEq, Eq)]
+    pub type MessageSendRequest;
+
+    #[wasm_bindgen(method, setter)]
+    pub fn set_body(this: &MessageSendRequest, body: &JsValue);
+
+    #[wasm_bindgen(method, setter, js_name=contentType)]
+    pub fn set_content_type(this: &MessageSendRequest, content_type: &js_sys::JsString);
+
+    #[wasm_bindgen(method, setter, js_name=delaySeconds)]
+    pub fn set_delay_seconds(this: &MessageSendRequest, delay_seconds: u32);
+}
+
+#[wasm_bindgen]
+extern "C" {
+    #[wasm_bindgen(extends=js_sys::Object)]
+    #[derive(Debug, Clone, PartialEq, Eq)]
     pub type QueueMetrics;
 
     #[wasm_bindgen(method, getter, js_name=backlogCount)]
