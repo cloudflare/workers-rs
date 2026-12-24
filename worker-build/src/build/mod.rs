@@ -56,17 +56,37 @@ pub struct Build {
     pub emscripten_toolchain: Option<emscripten::Toolchain>,
     /// The build writes a source map.
     pub source_map: bool,
+    /// The build runs under `wrangler dev`, which sets `WRANGLER_COMMAND=dev`.
+    pub wrangler_dev: bool,
+    /// The source map is the one `wrangler dev` release builds write by
+    /// default, not one the profile asks for.
+    pub default_source_map: bool,
     /// The debug level Cargo resolved for the unit linked into the Wasm
     /// module, the cdylib or the `--emscripten` bin, read for builds with a
     /// source map.
     pub debuginfo: Option<ArtifactDebuginfo>,
 }
 
+/// Whether a build whose profile doesn't set `source-map` writes a source
+/// map: release builds under `wrangler dev`, so that local stack traces and
+/// debuggers can show the source. Not `--emscripten` builds, whose map needs a
+/// newer wasm-bindgen than the build otherwise does.
+fn source_map_by_default(profile: &BuildProfile, emscripten: bool, wrangler_dev: bool) -> bool {
+    wrangler_dev && matches!(profile, BuildProfile::Release) && !emscripten
+}
+
 /// Whether a module built with a source map drops its name section: only
 /// without debug info, and not for `--profiling`, whose local profiles need
-/// the names.
-fn strip_names(profile: &BuildProfile, debuginfo: Option<&ArtifactDebuginfo>) -> bool {
-    debuginfo == Some(&ArtifactDebuginfo::None) && !matches!(profile, BuildProfile::Profiling)
+/// the names, nor under `wrangler dev`, for stack traces where the map isn't
+/// applied.
+fn strip_names(
+    profile: &BuildProfile,
+    debuginfo: Option<&ArtifactDebuginfo>,
+    wrangler_dev: bool,
+) -> bool {
+    debuginfo == Some(&ArtifactDebuginfo::None)
+        && !matches!(profile, BuildProfile::Profiling)
+        && !wrangler_dev
 }
 
 /// What sort of output we're going to be generating and flags we're invoking
@@ -259,6 +279,8 @@ impl Build {
             bin: build_opts.bin,
             emscripten_toolchain: None,
             source_map: false,
+            wrangler_dev: std::env::var_os("WRANGLER_COMMAND").is_some_and(|c| c == "dev"),
+            default_source_map: false,
             debuginfo: None,
         })
     }
@@ -379,10 +401,13 @@ impl Build {
         } else {
             self.crate_data.check_crate_config()?;
         }
-        self.source_map = self
+        let source_map = self
             .crate_data
             .configured_profile(self.profile.clone())
             .source_map();
+        self.default_source_map = source_map.is_none()
+            && source_map_by_default(&self.profile, self.emscripten, self.wrangler_dev);
+        self.source_map = source_map.unwrap_or(self.default_source_map);
         info!("Crate is correctly configured.");
         Ok(())
     }
@@ -561,7 +586,9 @@ impl Build {
             texts,
         )
         .with_context(|| format!("Invalid source map {}", map_path.display()))?;
-        if !map.has_crate_sources {
+        // `wrangler dev`'s default map doesn't warn about a map the user
+        // didn't ask for.
+        if !map.has_crate_sources && !self.default_source_map {
             // worker-build raises the debug level itself, so this means it
             // couldn't read the profile, or something overrode the level.
             PBAR.warn(&format!(
@@ -575,7 +602,7 @@ impl Build {
         let map_out = format!("{wasm_out}.map");
         let wasm_out = self.out_dir.join(wasm_out);
         let updated = source_map::set_source_mapping_url(&std::fs::read(&wasm_out)?, &map_out)?;
-        let strip = strip_names(&self.profile, self.debuginfo.as_ref());
+        let strip = strip_names(&self.profile, self.debuginfo.as_ref(), self.wrangler_dev);
         let (json, updated) = match source_map::move_function_names(&map.json, &updated, strip) {
             Ok(moved) => moved,
             Err(e) => {
@@ -607,11 +634,13 @@ impl Build {
         if map.is_file() && has_map_sources(&map)? {
             return Ok(true);
         }
-        PBAR.warn(&format!(
-            "{wasm_out} has no DWARF line tables, so the build has no source map. Set \
-             `debug = \"limited\"` in the Cargo profile, and check that no per-package \
-             profile, `--config` or `-Cdebuginfo` in `RUSTFLAGS` turns them off."
-        ));
+        if !self.default_source_map {
+            PBAR.warn(&format!(
+                "{wasm_out} has no DWARF line tables, so the build has no source map. Set \
+                 `debug = \"limited\"` in the Cargo profile, and check that no per-package \
+                 profile, `--config` or `-Cdebuginfo` in `RUSTFLAGS` turns them off."
+            ));
+        }
         remove_source_map(&wasm)?;
         Ok(false)
     }
@@ -712,14 +741,34 @@ impl Build {
         // Without emcc, wasm-bindgen builds the map with `--source-map`. This
         // runs before the build, so without it the build is as without
         // `source-map`.
-        if !self.emscripten && self.source_map && !has_source_map_flag(version, bindgen_override)? {
-            PBAR.warn(&format!(
-                "`source-map` needs wasm-bindgen {} or later, but this crate uses {version}, so \
-                 the build has no source map. Update the crate's wasm-bindgen dependency, or set \
-                 WASM_BINDGEN_BIN to a wasm-bindgen CLI with `--source-map`.",
-                *MIN_SOURCE_MAP_WASM_BINDGEN_VERSION
-            ));
-            self.source_map = false;
+        if !self.emscripten && self.source_map {
+            // `wrangler dev`'s default map must not fail a build that didn't
+            // ask for a map, so an override is checked for the flag rather
+            // than trusted, and without it the map is left out quietly.
+            let has_flag = if self.default_source_map && bindgen_override {
+                cli_lists_flag(&bindgen, "--source-map")
+            } else {
+                has_source_map_flag(version, bindgen_override)?
+            };
+            if !has_flag {
+                if !self.default_source_map {
+                    PBAR.warn(&format!(
+                        "`source-map` needs wasm-bindgen {} or later, but this crate uses \
+                         {version}, so the build has no source map. Update the crate's \
+                         wasm-bindgen dependency, or set WASM_BINDGEN_BIN to a wasm-bindgen CLI \
+                         with `--source-map`.",
+                        *MIN_SOURCE_MAP_WASM_BINDGEN_VERSION
+                    ));
+                }
+                self.source_map = false;
+            }
+        }
+        if self.default_source_map && self.source_map {
+            PBAR.info(
+                "`wrangler dev` release builds default to `source-map = true`; set \
+                 `source-map = false` in `[package.metadata.wasm-pack.profile.release]` to \
+                 build without a map.",
+            );
         }
         self.bindgen = Some(bindgen);
         self.bindgen_override = bindgen_override;
@@ -918,6 +967,15 @@ fn wasm_bindgen_flags(profile: &CargoWasmPackProfile, source_map: bool) -> Vec<&
     flags
 }
 
+/// Whether the CLI at `path` lists `flag` in its help, which a
+/// `WASM_BINDGEN_BIN` older than the flag doesn't.
+fn cli_lists_flag(path: &Path, flag: &str) -> bool {
+    Command::new(path)
+        .arg("--help")
+        .output()
+        .is_ok_and(|out| String::from_utf8_lossy(&out.stdout).contains(flag))
+}
+
 /// Whether the wasm-bindgen CLI has `--source-map`: for the one worker-build
 /// installs, from the crate's wasm-bindgen `version`, which it matches. A
 /// `WASM_BINDGEN_BIN` override is trusted, as for the other version checks;
@@ -1058,8 +1116,9 @@ pub fn wasm_opt_run(
 #[cfg(test)]
 mod test {
     use super::{
-        has_source_map_flag, manifest::CargoWasmPackProfile, strip_names, wasm_bindgen_flags,
-        wasm_opt_args, wasm_opt_run, ArtifactDebuginfo, Build, BuildOptions, BuildProfile,
+        cli_lists_flag, has_source_map_flag, manifest, manifest::CargoWasmPackProfile,
+        source_map_by_default, strip_names, wasm_bindgen_flags, wasm_opt_args, wasm_opt_run,
+        ArtifactDebuginfo, Build, BuildOptions, BuildProfile,
     };
     use crate::build::utils::TempDir;
     use crate::versions::MIN_SOURCE_MAP_WASM_BINDGEN_VERSION;
@@ -1367,19 +1426,87 @@ fi"#;
     }
 
     #[test]
+    fn test_source_map_by_default() {
+        assert!(source_map_by_default(&BuildProfile::Release, false, true));
+        assert!(!source_map_by_default(&BuildProfile::Release, false, false));
+        assert!(!source_map_by_default(&BuildProfile::Release, true, true));
+        for profile in [
+            BuildProfile::Dev,
+            BuildProfile::Profiling,
+            BuildProfile::Custom("small".into()),
+        ] {
+            assert!(!source_map_by_default(&profile, false, true));
+        }
+    }
+
+    /// Under `wrangler dev`, a release build writes a map unless its profile
+    /// sets `source-map`.
+    #[test]
+    fn test_wrangler_dev_source_map() {
+        let dir = temp_dir("wrangler-dev-source-map");
+        for (wrangler_dev, setting, source_map, default) in [
+            (true, "", true, true),
+            (true, "source-map = false", false, false),
+            (true, "source-map = true", true, false),
+            // Outside `wrangler dev`, a profile without `source-map` has no map.
+            (false, "", false, false),
+            (false, "source-map = true", true, false),
+        ] {
+            let mut build = build_in(&dir.0);
+            let manifest = dir.0.join("Cargo.toml");
+            let mut toml = std::fs::read_to_string(&manifest).unwrap();
+            toml.push_str(&format!(
+                "[package.metadata.wasm-pack.profile.release]\n{setting}\n"
+            ));
+            std::fs::write(&manifest, toml).unwrap();
+            build.crate_data = manifest::CrateData::new(&dir.0, None).unwrap();
+            build.wrangler_dev = wrangler_dev;
+            build.step_check_crate_config().unwrap();
+            assert_eq!(
+                (build.source_map, build.default_source_map),
+                (source_map, default),
+                "{wrangler_dev} {setting:?}"
+            );
+        }
+    }
+
+    #[cfg(unix)]
+    #[test]
+    fn test_cli_lists_flag() {
+        let dir = temp_dir("cli-lists-flag");
+        let new = fake_exe(
+            dir.0.join("new"),
+            "echo '      --source-map  Write a source map'",
+        );
+        assert!(cli_lists_flag(&new, "--source-map"));
+        let old = fake_exe(dir.0.join("old"), "echo '      --keep-debug'");
+        assert!(!cli_lists_flag(&old, "--source-map"));
+        assert!(!cli_lists_flag(&dir.0.join("missing"), "--source-map"));
+    }
+
+    #[test]
     fn test_strip_names() {
         let none = Some(&ArtifactDebuginfo::None);
-        assert!(strip_names(&BuildProfile::Release, none));
-        assert!(strip_names(&BuildProfile::Custom("small".into()), none));
-        assert!(!strip_names(&BuildProfile::Profiling, none));
-        assert!(!strip_names(&BuildProfile::Release, None));
+        assert!(strip_names(&BuildProfile::Release, none, false));
+        assert!(strip_names(
+            &BuildProfile::Custom("small".into()),
+            none,
+            false
+        ));
+        assert!(!strip_names(&BuildProfile::Profiling, none, false));
+        assert!(!strip_names(&BuildProfile::Release, None, false));
+        // `wrangler dev` builds keep the names.
+        assert!(!strip_names(&BuildProfile::Release, none, true));
         for kept in [
             ArtifactDebuginfo::LineDirectivesOnly,
             ArtifactDebuginfo::LineTablesOnly,
             ArtifactDebuginfo::Limited,
             ArtifactDebuginfo::Full,
         ] {
-            assert!(!strip_names(&BuildProfile::Release, Some(&kept)), "{kept}");
+            assert!(
+                !strip_names(&BuildProfile::Release, Some(&kept), false),
+                "{kept}"
+            );
         }
     }
 
