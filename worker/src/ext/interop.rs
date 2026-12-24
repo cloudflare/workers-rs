@@ -16,10 +16,12 @@ use std::task::{Context, Poll};
 
 use bytes::Bytes;
 use futures_util::Stream;
-use http::{HeaderMap, StatusCode, Version};
+use http::{StatusCode, Version};
 use http_body::Body;
 use js_sys::Uint8Array;
 use pin_project::pin_project;
+
+use super::headers::{request_head, response_head};
 
 use crate::{
     readable_stream_from, AbortSignal, ByteStream, Error, FromRequest, Headers,
@@ -58,12 +60,13 @@ impl TryFrom<Request> for HttpRequest {
     type Error = Error;
 
     fn try_from(req: Request) -> Result<Self> {
+        let (method, url, headers) = request_head(&req)?;
         let mut builder = http::Request::builder()
-            .uri(req.url())
-            .method(req.method().as_str())
+            .uri(url)
+            .method(method.as_str())
             .extension(req.signal());
-        if let Some(headers) = builder.headers_mut() {
-            *headers = HeaderMap::try_from(&req.headers())?;
+        if let Some(map) = builder.headers_mut() {
+            *map = headers;
         }
         if let Some(cf) = req.cf() {
             builder = builder.version(version(&cf.http_protocol())).extension(cf);
@@ -102,9 +105,10 @@ impl TryFrom<Response> for HttpResponse {
     type Error = Error;
 
     fn try_from(res: Response) -> Result<Self> {
-        let mut builder = http::Response::builder().status(StatusCode::from_u16(res.status())?);
-        if let Some(headers) = builder.headers_mut() {
-            *headers = HeaderMap::try_from(&res.headers())?;
+        let (status, headers) = response_head(&res)?;
+        let mut builder = http::Response::builder().status(StatusCode::from_u16(status)?);
+        if let Some(map) = builder.headers_mut() {
+            *map = headers;
         }
         if let Some(ws) = res.web_socket() {
             builder = builder.extension(ws);
