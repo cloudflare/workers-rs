@@ -7,7 +7,7 @@ macro_rules! version {
 }
 
 // Current build toolchain, always used exactly for builds, unless overridden by {}_BIN env vars
-pub(crate) static LATEST_WASM_BINDGEN_VERSION: LazyLock<semver::Version> = version!("0.2.130");
+pub(crate) static LATEST_WASM_BINDGEN_VERSION: LazyLock<semver::Version> = version!("0.2.131");
 // Binaryen published version_134's binaries under the tag version_134.a.
 pub(crate) static CUR_WASM_OPT_VERSION: &str = "134.a";
 pub(crate) static CUR_EMSCRIPTEN_VERSION: &str = "7.0.0";
