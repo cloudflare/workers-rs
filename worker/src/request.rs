@@ -12,7 +12,6 @@ use std::borrow::Cow;
 #[cfg(test)]
 use url::form_urlencoded::Parse;
 use url::Url;
-use wasm_bindgen::JsCast;
 use worker_sys::ext::RequestExt;
 
 /// A [Request](https://developer.mozilla.org/en-US/docs/Web/API/Request) representation for
@@ -220,10 +219,7 @@ impl Request {
             .body()
             .ok_or_else(|| Error::RustError("no body for request".into()))?;
 
-        let stream = wasm_streams::ReadableStream::from_raw(stream.dyn_into().unwrap());
-        Ok(ByteStream {
-            inner: stream.into_stream(),
-        })
+        Ok(ByteStream::from(stream))
     }
 
     /// Get the `Headers` for this request.
