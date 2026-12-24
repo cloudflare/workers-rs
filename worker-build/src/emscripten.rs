@@ -64,6 +64,18 @@ pub const LINK_ARGS: &[&str] = &[
     // emcc strips the producers section by default; keep the language and
     // processed-by entries the toolchain records in it.
     "-sEMIT_PRODUCERS_SECTION=1",
+    // The runtime finds the CPU-limit signal and termination flag through these
+    // exported globals. emcc exports only functions, so name them for wasm-ld.
+    // Nothing reads `__instance_terminated` on Emscripten yet (wasm-bindgen's
+    // catch handler skips it there); it is exported to match other targets.
+    "-Wl,--export-if-defined=__instance_signal",
+    "-Wl,--export-if-defined=__instance_terminated",
+    // The runtime looks those globals up by export name, so the names must
+    // survive the link. Optimized links (-O2 and up, including -Os/-Oz) minify
+    // export names; linking emcc's exports library tells emcc that exports are
+    // looked up by name at runtime, which turns that minification off (for
+    // import names too). Its one function is only included when called.
+    "-lexports.js",
     // Leave the glue unminified, so the source map of the bundled Worker
     // points at its real lines instead of one minified line.
     "--minify=0",
