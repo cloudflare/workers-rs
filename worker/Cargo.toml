@@ -30,8 +30,6 @@ serde-wasm-bindgen = { workspace = true, optional = true }
 url = { version = "2.4.0", optional = true }
 wasm-bindgen.workspace = true
 wasm-bindgen-futures.workspace = true
-wasm-streams.workspace = true
-web-sys = { version = "0.3.107", features = ["ReadableStream"] }
 worker-macros.workspace = true
 
 [target.'cfg(target_os = "emscripten")'.dependencies]
