@@ -10,12 +10,25 @@ use wasm_bindgen::prelude::wasm_bindgen;
 use crate::Headers;
 
 #[wasm_bindgen(inline_js = r#"
-export function headers_entries_packed(headers) {
-    let packed = '';
+function pack_entries(headers, packed) {
     headers.forEach((value, name) => {
         packed += `${name.length}:${name}${value.length}:${value}`;
     });
     return packed;
+}
+
+export function headers_entries_packed(headers) {
+    return pack_entries(headers, '');
+}
+
+export function request_head_packed(request) {
+    const { method, url } = request;
+    return pack_entries(request.headers, `${method.length}:${method}${url.length}:${url}`);
+}
+
+export function response_head_packed(response) {
+    const status = String(response.status);
+    return pack_entries(response.headers, `${status.length}:${status}0:`);
 }
 
 export function headers_from_packed(packed) {
@@ -45,6 +58,15 @@ extern "C" {
     /// `append` error, the same `TypeError` a per-header `append` would.
     #[wasm_bindgen(catch)]
     fn headers_from_packed(packed: &str) -> crate::Result<Headers>;
+
+    /// The method and URL of `request` as the first packed pair, then its headers.
+    #[cfg(feature = "http")]
+    fn request_head_packed(request: &crate::Request) -> String;
+
+    /// The status of `response` and an empty value as the first packed pair, then its
+    /// headers.
+    #[cfg(feature = "http")]
+    fn response_head_packed(response: &crate::Response) -> String;
 }
 
 /// Length of `s` as JS sees it, in UTF-16 code units.
@@ -140,13 +162,54 @@ impl<'a, K: AsRef<str>, V: AsRef<str>> FromIterator<&'a (K, V)> for Headers {
 }
 
 #[cfg(feature = "http")]
+pub(crate) use http_impls::{request_head, response_head};
+
+#[cfg(feature = "http")]
 mod http_impls {
     use std::str::FromStr;
 
     use http::{HeaderMap, HeaderName, HeaderValue};
 
-    use super::{headers_entries_packed, headers_from_packed, pack, unpack};
-    use crate::{Error, Headers, Result};
+    use super::{
+        headers_entries_packed, headers_from_packed, pack, request_head_packed,
+        response_head_packed, unpack,
+    };
+    use crate::{Error, Headers, Request, Response, Result};
+
+    /// Collects unpacked entries into a `HeaderMap`, failing on the first entry `http`
+    /// rejects.
+    fn header_map<'a>(entries: impl Iterator<Item = (&'a str, &'a str)>) -> Result<HeaderMap> {
+        let mut map = HeaderMap::new();
+        for (name, value) in entries {
+            let name = HeaderName::from_str(name)
+                .map_err(|e| Error::Rust(format!("invalid header name `{name}`: {e}")))?;
+            let value = HeaderValue::from_bytes(value.as_bytes())
+                .map_err(|e| Error::Rust(format!("header `{name}` has an invalid value: {e}")))?;
+            map.append(name, value);
+        }
+        Ok(map)
+    }
+
+    /// The method, URL and headers of `request`, read in one crossing.
+    pub(crate) fn request_head(request: &Request) -> Result<(String, String, HeaderMap)> {
+        let packed = request_head_packed(request);
+        let mut entries = unpack(&packed);
+        let (method, url) = entries
+            .next()
+            .ok_or_else(|| Error::Rust("unreadable request method and URL".into()))?;
+        Ok((method.to_owned(), url.to_owned(), header_map(entries)?))
+    }
+
+    /// The status and headers of `response`, read in one crossing.
+    pub(crate) fn response_head(response: &Response) -> Result<(u16, HeaderMap)> {
+        let packed = response_head_packed(response);
+        let mut entries = unpack(&packed);
+        let status = entries
+            .next()
+            .and_then(|(status, _)| status.parse().ok())
+            .ok_or_else(|| Error::Rust("unreadable response status".into()))?;
+        Ok((status, header_map(entries)?))
+    }
 
     /// Decode header bytes as UTF-8, replacing invalid sequences as the runtime does.
     impl TryFrom<&HeaderMap> for Headers {
@@ -172,17 +235,7 @@ mod http_impls {
         type Error = Error;
 
         fn try_from(headers: &Headers) -> Result<Self> {
-            let packed = headers_entries_packed(headers);
-            let mut map = HeaderMap::new();
-            for (name, value) in unpack(&packed) {
-                let name = HeaderName::from_str(name)
-                    .map_err(|e| Error::Rust(format!("invalid header name `{name}`: {e}")))?;
-                let value = HeaderValue::from_bytes(value.as_bytes()).map_err(|e| {
-                    Error::Rust(format!("header `{name}` has an invalid value: {e}"))
-                })?;
-                map.append(name, value);
-            }
-            Ok(map)
+            header_map(unpack(&headers_entries_packed(headers)))
         }
     }
 
@@ -209,6 +262,15 @@ mod tests {
     #[test]
     fn empty() {
         assert_eq!(round_trip(&[]), "");
+    }
+
+    #[test]
+    fn head_pair_then_headers() {
+        // The layout `response_head_packed` and `request_head_packed` write.
+        let entries: Vec<_> = unpack("3:2000:12:content-type10:text/plain").collect();
+        assert_eq!(entries, [("200", ""), ("content-type", "text/plain")]);
+        let entries: Vec<_> = unpack("3:GET19:https://example.com").collect();
+        assert_eq!(entries, [("GET", "https://example.com")]);
     }
 
     #[test]
