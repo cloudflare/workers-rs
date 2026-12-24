@@ -47,8 +47,8 @@ other binding types. An `http` handler can take `HttpRequest` and return
   single-round-trip promise pipelining, and reach your Worker's own exports and
   props directly via the generated `AppExecutionContext<Props>` /
   `AppDurableObjectState<Props>` (`ctx.exports.MyEntrypoint.greet(...)`,
-  `ctx.exports.MyEntrypoint(&opts)?.greet(...)`, `ctx.props()`), with
-  `WorkflowStep::do_step(...)` for async Workflow steps.
+  `ctx.exports.MyEntrypoint(MyProps { ... })?.greet(...)`, `ctx.props.field`),
+  with `WorkflowStep::do_step(...)` for async Workflow steps.
 * Point Wrangler's `main` at `build/index.js`. The SDK logs panics with
   `console.error`; to handle them differently, set a panic hook in
   `#[event(start)]` as in [the example](compat/src/lib.rs). An abort of the
