@@ -4,8 +4,8 @@ version = "0.1.0"
 edition = "2021"
 publish = false
 
-# Standalone: the emscripten target, beta toolchain and dependency patches
-# stay out of the workspace lockfile.
+# Standalone: the emscripten target and beta toolchain stay out of the
+# workspace lockfile.
 [workspace]
 
 [dependencies]
@@ -14,11 +14,3 @@ sqlx = { version = "0.9.0", default-features = false, features = ["postgres", "r
 
 [profile.release]
 opt-level = "s"
-
-# REQUIRED Patchset - Tokio patchset, pending upstream PRs
-[patch.crates-io]
-# Pending https://github.com/tokio-rs/tokio/pull/8484
-tokio = { git = "https://github.com/guybedford/tokio", tag = "1.54.1-cf.emscripten" }
-
-# Pending release of https://github.com/tokio-rs/mio/pull/1969
-mio = { git = "https://github.com/tokio-rs/mio" }

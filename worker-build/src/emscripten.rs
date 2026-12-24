@@ -1,30 +1,21 @@
 //! Emscripten toolchain provisioning for `--emscripten` builds.
 //!
-//! A pinned emsdk release is installed under the worker-build cache directory
-//! and the patches in `worker-build/patches/emscripten/` are applied to its
-//! frontend. Patches are backports the Rust link depends on that the pinned
-//! release does not yet contain; each is dropped when the pin moves past it.
+//! A pinned Emscripten build is installed under the worker-build cache
+//! directory and any patches in `worker-build/patches/emscripten/` are applied
+//! to its frontend. Patches are backports the Rust link depends on that the
+//! pin does not yet contain; each is dropped when the pin moves past it.
 
 use crate::binary::{cache_root, download};
 use crate::build::PBAR;
 use crate::emoji::{CONFIG, DOWN_ARROW};
-use crate::versions::CUR_EMSCRIPTEN_VERSION;
+use crate::versions::{CUR_EMSCRIPTEN_VERSION, CUR_EMSDK_VERSION};
 use anyhow::{anyhow, bail, Context, Result};
 use std::env;
 use std::fs;
 use std::path::{Path, PathBuf};
 use std::process::Command;
 
-const PATCHES: &[(&str, &str)] = &[
-    (
-        "epoll-listener-microtask.patch",
-        include_str!("../patches/emscripten/epoll-listener-microtask.patch"),
-    ),
-    (
-        "noderawsockets-dns.patch",
-        include_str!("../patches/emscripten/noderawsockets-dns.patch"),
-    ),
-];
+const PATCHES: &[(&str, &str)] = &[];
 
 const STAMP: &str = ".worker-build-patches";
 
@@ -126,7 +117,7 @@ pub fn provision() -> Result<Toolchain> {
     })
 }
 
-/// Install the pinned emsdk release into the cache, patching its frontend when
+/// Install the pinned Emscripten build into the cache, patching its frontend when
 /// it is the one that will be used.
 fn provision_emsdk(patch_frontend: bool) -> Result<PathBuf> {
     let dir = cache_root()?.join(format!("emsdk-{CUR_EMSCRIPTEN_VERSION}"));
@@ -151,11 +142,11 @@ fn provision_emsdk(patch_frontend: bool) -> Result<PathBuf> {
     fs::create_dir_all(&dir)?;
 
     PBAR.info(&format!(
-        "{DOWN_ARROW}Downloading Emscripten SDK {CUR_EMSCRIPTEN_VERSION}..."
+        "{DOWN_ARROW}Downloading Emscripten SDK {CUR_EMSDK_VERSION}..."
     ));
     download(
         &format!(
-            "https://github.com/emscripten-core/emsdk/archive/refs/tags/{CUR_EMSCRIPTEN_VERSION}.tar.gz"
+            "https://github.com/emscripten-core/emsdk/archive/refs/tags/{CUR_EMSDK_VERSION}.tar.gz"
         ),
         &dir,
     )?;
