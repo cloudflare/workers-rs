@@ -6,7 +6,7 @@ use wasm_bindgen_futures::future_to_promise;
 
 use crate::ExecutionContext;
 
-impl ExecutionContext {
+impl<Props> ExecutionContext<Props> {
     /// Runs `future` in the background, keeping the invocation alive until it completes.
     /// The `Future` form of `wait_until`.
     pub fn spawn<F>(&self, future: F)

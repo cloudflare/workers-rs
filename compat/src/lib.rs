@@ -14,7 +14,7 @@ use worker::*;
 mod env {
     include!(concat!(env!("OUT_DIR"), "/env.rs"));
 }
-use env::Env;
+use env::{AppExecutionContext, EntrypointProps, Env};
 
 mod alarm;
 mod analytics_engine;
@@ -30,6 +30,7 @@ mod crypto;
 mod d1;
 mod durable;
 mod encoding;
+mod entrypoints;
 mod errors;
 #[cfg(all(feature = "tokio", target_os = "emscripten"))]
 mod event_loop;
@@ -40,6 +41,7 @@ mod header;
 mod init_gate;
 mod js_snippets;
 mod json;
+mod jsrpc;
 mod kv;
 mod outbound;
 mod put_raw;
@@ -115,7 +117,11 @@ type HandlerResponse = Response;
 
 /// Under `http` every request and response round-trips through the `http` crate types.
 #[event(fetch, respond_with_errors)]
-async fn fetch(req: HandlerRequest, env: Env, ctx: ExecutionContext) -> Result<HandlerResponse> {
+async fn fetch(
+    req: HandlerRequest,
+    env: Env,
+    ctx: AppExecutionContext<EntrypointProps>,
+) -> Result<HandlerResponse> {
     #[cfg(feature = "http")]
     {
         if req.method() == http::Method::POST && req.uri().path() == "/echo" {
@@ -128,7 +134,11 @@ async fn fetch(req: HandlerRequest, env: Env, ctx: ExecutionContext) -> Result<H
     route(req, env, ctx).await
 }
 
-async fn route(req: Request, env: Env, ctx: ExecutionContext) -> Result<Response> {
+async fn route(
+    req: Request,
+    env: Env,
+    ctx: AppExecutionContext<EntrypointProps>,
+) -> Result<Response> {
     let data = SomeSharedData { regex: &DATA_REGEX };
     let method = req.method();
     let url = req.url_parsed()?;
@@ -490,12 +500,23 @@ async fn route(req: Request, env: Env, ctx: ExecutionContext) -> Result<Response
         ("GET", ["streams", rest @ ..]) => streams::handle(rest).await,
         ("GET", ["tally", rest @ ..]) => tally::handle(req, env, rest).await,
         ("GET", ["rpc", rest @ ..]) => rpc::handle(req, env, rest).await,
-        ("GET", ["timers", rest @ ..]) => timers::handle(req, env, ctx, rest).await,
+        ("GET" | "POST", ["exports", rest @ ..]) => {
+            entrypoints::handle_exports(req, env, ctx, rest).await
+        }
+        ("GET" | "POST", ["entrypoints", rest @ ..]) => {
+            entrypoints::handle_entrypoints(req, env, ctx, rest).await
+        }
+        ("GET", ["jsrpc", rest @ ..]) => jsrpc::handle(req, env, rest).await,
+        ("GET", ["timers", rest @ ..]) => {
+            timers::handle(req, env, JsValue::from(ctx).unchecked_into(), rest).await
+        }
         #[cfg(all(feature = "tokio", target_os = "emscripten"))]
         ("GET", ["tokio", rest @ ..]) => event_loop::handle(env, rest).await,
         ("GET", ["ws", "close"]) => ws::handle_close(),
         ("GET", ["ws", "pair"]) => ws::handle_pair().await,
-        (_, ["ext", rest @ ..]) => ext::handle(req, env, ctx, rest).await,
+        (_, ["ext", rest @ ..]) => {
+            ext::handle(req, env, JsValue::from(ctx).unchecked_into(), rest).await
+        }
         _ => catchall(req, env, data).await,
     }
 }

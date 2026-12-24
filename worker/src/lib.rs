@@ -22,12 +22,19 @@ mod error;
 mod ext;
 mod init;
 mod router;
+pub mod rpc;
 pub mod send;
 pub mod signal;
+mod workflow;
 
 pub use bindings::cloudflare::email::EmailMessage;
 pub use bindings::cloudflare::sockets::{
     connect, connect_with_address, connect_with_address_and_options, connect_with_options,
+};
+pub use bindings::cloudflare::workers::{
+    env as cloudflare_env, exports as cloudflare_exports, with_env, with_env_and_exports,
+    with_exports, WorkflowEvent, WorkflowStep, WorkflowStepContext, WorkflowStepEvent,
+    WorkflowStepOptions,
 };
 /// Stopgap: `MessageEvent::data` was retyped to this union by `@retype`, which the
 /// generator no longer reads; it remains the hibernation handler's message type.
@@ -38,7 +45,9 @@ pub use entrypoint::WorkerEntrypoint;
 pub use error::{Error, Result};
 pub use ext::*;
 pub use router::{RouteContext, RouteParams, Router};
-pub use worker_macros::{durable_object, entrypoint, event, send};
+pub use rpc::{call_rpc_fn, into_rpc_target, RpcPromiseExt, RpcStub};
+pub use worker_macros::{durable_object, entrypoint, event, rpc_target, send, workflow};
+pub use workflow::WorkflowEntrypoint;
 
 pub use js_sys;
 #[cfg(feature = "url")]
@@ -57,15 +66,102 @@ pub mod ok {
 
 #[doc(hidden)]
 pub mod __macro {
-    use wasm_bindgen::JsValue;
+    use wasm_bindgen::convert::{FromWasmAbi, IntoWasmAbi};
+    use wasm_bindgen::{JsCast, JsValue};
 
     pub use worker_macros::consume;
 
-    pub use crate::class::{extend_durable_object, extend_worker_entrypoint};
+    pub use crate::class::{
+        extend_durable_object, extend_rpc_target, extend_worker_entrypoint,
+        extend_workflow_entrypoint,
+    };
     pub use crate::durable::has_durable_object_attribute;
     pub use crate::entrypoint::has_entrypoint_attribute;
     pub use crate::init::init;
-    use crate::Response;
+    pub use crate::workflow::has_workflow_attribute;
+    use crate::{
+        DataKind, DurableObject, Error, Request, Response, WebSocket, WorkerEntrypoint,
+        WorkflowEntrypoint,
+    };
+
+    pub fn new_worker_entrypoint<T, Ctx, Env>(ctx: JsValue, env: JsValue) -> T
+    where
+        T: WorkerEntrypoint<Ctx, Env = Env>,
+        Ctx: FromWasmAbi<Abi = u32>,
+        Env: JsCast,
+    {
+        let ctx = unsafe { Ctx::from_abi(ctx.into_abi()) };
+        T::new(ctx, env.unchecked_into())
+    }
+
+    pub fn new_workflow_entrypoint<T, Ctx, Env>(ctx: JsValue, env: JsValue) -> T
+    where
+        T: WorkflowEntrypoint<Ctx, Env = Env>,
+        Ctx: FromWasmAbi<Abi = u32>,
+        Env: JsCast,
+    {
+        let ctx = unsafe { Ctx::from_abi(ctx.into_abi()) };
+        T::new(ctx, env.unchecked_into())
+    }
+
+    pub fn new_durable_object<T, State, Env>(state: JsValue, env: JsValue) -> T
+    where
+        T: DurableObject<State, Env = Env>,
+        State: FromWasmAbi<Abi = u32>,
+        Env: JsCast,
+    {
+        let state = unsafe { State::from_abi(state.into_abi()) };
+        T::new(state, env.unchecked_into())
+    }
+
+    pub async fn durable_fetch<T, State>(this: &T, req: Request) -> crate::Result<Response>
+    where
+        T: DurableObject<State>,
+    {
+        this.fetch(req).await
+    }
+
+    pub async fn durable_alarm<T, State>(this: &T) -> crate::Result<()>
+    where
+        T: DurableObject<State>,
+    {
+        this.alarm().await
+    }
+
+    pub async fn durable_websocket_message<T, State>(
+        this: &T,
+        ws: WebSocket,
+        message: DataKind,
+    ) -> crate::Result<()>
+    where
+        T: DurableObject<State>,
+    {
+        this.websocket_message(ws, message).await
+    }
+
+    pub async fn durable_websocket_close<T, State>(
+        this: &T,
+        ws: WebSocket,
+        code: usize,
+        reason: String,
+        was_clean: bool,
+    ) -> crate::Result<()>
+    where
+        T: DurableObject<State>,
+    {
+        this.websocket_close(ws, code, reason, was_clean).await
+    }
+
+    pub async fn durable_websocket_error<T, State>(
+        this: &T,
+        ws: WebSocket,
+        error: Error,
+    ) -> crate::Result<()>
+    where
+        T: DurableObject<State>,
+    {
+        this.websocket_error(ws, error).await
+    }
 
     /// Logs the handler error and builds the 500 response; `respond_with_errors`
     /// passes the error's `Display` text for the body.

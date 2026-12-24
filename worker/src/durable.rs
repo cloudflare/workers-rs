@@ -3,14 +3,17 @@ use crate::{DataKind, DurableObjectState, Error, Request, Response, Result, WebS
 /// A Durable Object class. Implement on a struct marked `#[durable_object]`, which
 /// exports the struct as the JS class and forwards the platform's calls here.
 ///
-/// `Env` is the app's generated environment type. The `websocket_*` handlers are the
-/// hibernation API callbacks; `message` is the generated `string | ArrayBuffer` union,
-/// the same type `MessageEvent::data()` returns.
+/// `Env` is the app's generated environment type. `State` defaults to
+/// [`DurableObjectState`] and can be set to the app's generated state type (e.g.
+/// `AppDurableObjectState<MyProps>`) so `state.exports()` and `state.props()` are
+/// strongly typed. The `websocket_*` handlers are the hibernation API callbacks;
+/// `message` is the generated `string | ArrayBuffer` union, the same type
+/// `MessageEvent::data()` returns.
 #[allow(async_fn_in_trait)]
-pub trait DurableObject: has_durable_object_attribute + Sized {
+pub trait DurableObject<State = DurableObjectState>: has_durable_object_attribute + Sized {
     type Env;
 
-    fn new(state: DurableObjectState, env: Self::Env) -> Self;
+    fn new(state: State, env: Self::Env) -> Self;
 
     async fn fetch(&self, req: Request) -> Result<Response>;
 

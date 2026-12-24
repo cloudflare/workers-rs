@@ -37,6 +37,18 @@ other binding types. An `http` handler can take `HttpRequest` and return
   in place of `#[event(...)]` functions, beside the methods that were free
   `#[wasm_bindgen]` functions. The RPC methods of a `#[durable_object]` struct
   go in a `#[wasm_bindgen] impl`.
+* For Cloudflare Workflows, mark a struct and its impl `#[workflow]` and
+  implement `WorkflowEntrypoint`; `Workflow`, `WorkflowInstance`, `WorkflowStep`,
+  and `WorkflowEvent` are generated directly from `@cloudflare/workers-types`.
+* For returning or passing live stateful RPC objects, mark a struct and its
+  impl `#[rpc_target]` and wrap instances with `into_rpc_target(...)` (automatic
+  `[Symbol.dispose]()` cleanup). On the client side, wrap remote stubs in
+  `RpcStub<T>` for RAII disposal + `.dup()`, use `RpcPromiseExt::pipeline()` for
+  single-round-trip promise pipelining, and reach your Worker's own exports and
+  props directly via the generated `AppExecutionContext<Props>` /
+  `AppDurableObjectState<Props>` (`ctx.exports.MyEntrypoint.greet(...)`,
+  `ctx.exports.MyEntrypoint(MyProps { ... })?.greet(...)`, `ctx.props.field`),
+  with `WorkflowStep::do_step(...)` for async Workflow steps.
 * Point Wrangler's `main` at `build/index.js`. The SDK logs panics with
   `console.error`; to handle them differently, set a panic hook in
   `#[event(start)]` as in [the example](compat/src/lib.rs). An abort of the
