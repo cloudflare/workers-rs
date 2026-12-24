@@ -1,18 +1,15 @@
+use crate::headers::{
+    headers_entries_packed, headers_from_packed, pack_header_entry, unpack_header_entries,
+};
 use crate::Result;
 use http::{HeaderMap, HeaderName, HeaderValue};
-use js_sys::Array;
 
 pub(crate) fn header_map_from_web_sys_headers(
     from_headers: web_sys::Headers,
     to_headers: &mut HeaderMap,
 ) -> Result<()> {
-    // Header.entries() doesn't error: https://developer.mozilla.org/en-US/docs/Web/API/Headers/entries
-    for res in from_headers.entries().into_iter() {
-        // The entries iterator.next() will always return a proper value: https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Iteration_protocols
-        let a: Array = res?.into();
-        // The entries iterator always returns an array[2] of strings
-        let key = a.get(0).as_string().unwrap();
-        let value = a.get(1).as_string().unwrap();
+    let packed = headers_entries_packed(&from_headers);
+    for (key, value) in unpack_header_entries(&packed) {
         to_headers.append(
             HeaderName::from_bytes(key.as_bytes())?,
             HeaderValue::from_bytes(value.as_bytes())?,
@@ -22,9 +19,13 @@ pub(crate) fn header_map_from_web_sys_headers(
 }
 
 pub(crate) fn web_sys_headers_from_header_map(headers: &HeaderMap) -> Result<web_sys::Headers> {
-    let output = web_sys::Headers::new()?;
-    for (key, value) in headers.iter() {
-        output.append(key.as_str(), std::str::from_utf8(value.as_bytes())?)?;
+    if headers.is_empty() {
+        return Ok(web_sys::Headers::new()?);
     }
-    Ok(output)
+    let mut packed = String::with_capacity(headers.len() * 48);
+    for (key, value) in headers.iter() {
+        let value = std::str::from_utf8(value.as_bytes())?;
+        pack_header_entry(&mut packed, key.as_str(), value);
+    }
+    Ok(headers_from_packed(&packed)?)
 }
