@@ -26,14 +26,17 @@ wasm-streams = "=0.7.0"
 worker-codegen = { path = "worker-codegen", version = "0.2.0" }
 worker-macros = { path = "worker-macros", version = "0.9.0" }
 
+# "s" keeps loop vectorization and unrolling, which "z" disables at a large
+# runtime cost for little size saving once compressed. Use "z" only when
+# strictly size-bound.
 [profile.release]
-opt-level = "z"
+opt-level = "s"
 codegen-units = 1
 lto = true
 
 [profile.release.package."*"]
 codegen-units = 1
-opt-level = "z"
+opt-level = "s"
 
 # The CLI and the generated generic bindings need the same wasm-bindgen
 # revision.
