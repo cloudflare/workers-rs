@@ -929,12 +929,14 @@ fn has_source_map_flag(version: &str, bindgen_override: bool) -> Result<bool> {
     Ok(semver::Version::parse(version)? >= *MIN_SOURCE_MAP_WASM_BINDGEN_VERSION)
 }
 
-/// Appends the wasm features worker-build always enables to the profile's `wasm-opt` args.
+/// Appends the wasm features worker-build always enables to the profile's `wasm-opt` args,
+/// except those the args already enable or disable.
 fn wasm_opt_args(mut args: Vec<String>) -> Vec<String> {
     // Explicit feature set rather than --all-features so that new binaryen
     // encodings (e.g. compact imports) are never emitted before workerd
-    // supports them. Covers rustc wasm32-unknown-unknown defaults plus the
-    // exception handling used by wasm-bindgen catch wrappers.
+    // supports them. Covers rustc wasm32-unknown-unknown defaults, the
+    // exception handling used by wasm-bindgen catch wrappers, and the SIMD
+    // that `cargo_build_wasm` enables.
     for feature in [
         "mutable-globals",
         "sign-ext",
@@ -943,8 +945,15 @@ fn wasm_opt_args(mut args: Vec<String>) -> Vec<String> {
         "multivalue",
         "reference-types",
         "exception-handling",
+        "simd",
     ] {
-        args.push(format!("--enable-{feature}"));
+        let (enable, disable) = (
+            format!("--enable-{feature}"),
+            format!("--disable-{feature}"),
+        );
+        if !args.iter().any(|arg| *arg == enable || *arg == disable) {
+            args.push(enable);
+        }
     }
     args
 }
@@ -1389,6 +1398,17 @@ fi"#;
             .unwrap()
             .wasm_opt_args()
             .map(wasm_opt_args)
+    }
+
+    #[test]
+    fn test_wasm_opt_args_enable_simd() {
+        assert!(args("wasm-opt = true")
+            .unwrap()
+            .contains(&"--enable-simd".to_owned()));
+        let opted_out = args(r#"wasm-opt = ["-O", "--disable-simd"]"#).unwrap();
+        assert!(!opted_out.contains(&"--enable-simd".to_owned()));
+        let explicit = args(r#"wasm-opt = ["-O", "--enable-simd"]"#).unwrap();
+        assert_eq!(explicit.iter().filter(|a| *a == "--enable-simd").count(), 1);
     }
 
     #[test]
