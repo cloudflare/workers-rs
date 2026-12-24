@@ -44,11 +44,8 @@ fn expand_struct(export: Option<Ident>, target: ItemStruct) -> TokenStream {
             #[wasm_bindgen(wasm_bindgen = ::worker::wasm_bindgen #(, js_class = #js_class)*)]
             impl #name {
                 #[wasm_bindgen(constructor)]
-                pub fn new(
-                    ctx: ::worker::ExecutionContext,
-                    env: <#name as ::worker::WorkerEntrypoint>::Env,
-                ) -> Self {
-                    <Self as ::worker::WorkerEntrypoint>::new(ctx, env)
+                pub fn new(ctx: JsValue, env: JsValue) -> Self {
+                    ::worker::__macro::new_worker_entrypoint::<Self, _, _>(ctx, env)
                 }
             }
 

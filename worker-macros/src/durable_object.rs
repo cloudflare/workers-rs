@@ -52,7 +52,7 @@ pub fn expand(attr: TokenStream, item: TokenStream) -> Result<TokenStream> {
             #export_alarm
             pub async fn alarm(&self) -> ::core::result::Result<(), JsValue> {
                 ::std::panic::AssertUnwindSafe(async move {
-                    <Self as ::worker::DurableObject>::alarm(self).await.map_err(JsValue::from)
+                    ::worker::__macro::durable_alarm(self).await.map_err(JsValue::from)
                 })
                 .await
             }
@@ -68,7 +68,7 @@ pub fn expand(attr: TokenStream, item: TokenStream) -> Result<TokenStream> {
                 message: ::worker::DataKind,
             ) -> ::core::result::Result<(), JsValue> {
                 ::std::panic::AssertUnwindSafe(async move {
-                    <Self as ::worker::DurableObject>::websocket_message(self, ws, message)
+                    ::worker::__macro::durable_websocket_message(self, ws, message)
                         .await
                         .map_err(JsValue::from)
                 })
@@ -84,7 +84,7 @@ pub fn expand(attr: TokenStream, item: TokenStream) -> Result<TokenStream> {
                 was_clean: bool,
             ) -> ::core::result::Result<(), JsValue> {
                 ::std::panic::AssertUnwindSafe(async move {
-                    <Self as ::worker::DurableObject>::websocket_close(
+                    ::worker::__macro::durable_websocket_close(
                         self, ws, code, reason, was_clean,
                     )
                     .await
@@ -100,7 +100,7 @@ pub fn expand(attr: TokenStream, item: TokenStream) -> Result<TokenStream> {
                 error: JsValue,
             ) -> ::core::result::Result<(), JsValue> {
                 ::std::panic::AssertUnwindSafe(async move {
-                    <Self as ::worker::DurableObject>::websocket_error(
+                    ::worker::__macro::durable_websocket_error(
                         self, ws, ::worker::Error::from(error),
                     )
                     .await
@@ -135,11 +135,8 @@ pub fn expand(attr: TokenStream, item: TokenStream) -> Result<TokenStream> {
             )]
             impl #name {
                 #[wasm_bindgen(constructor)]
-                pub fn new(
-                    state: ::worker::DurableObjectState,
-                    env: <#name as ::worker::DurableObject>::Env,
-                ) -> Self {
-                    <Self as ::worker::DurableObject>::new(state, env)
+                pub fn new(state: JsValue, env: JsValue) -> Self {
+                    ::worker::__macro::new_durable_object::<Self, _, _>(state, env)
                 }
 
                 #export_fetch
@@ -148,7 +145,7 @@ pub fn expand(attr: TokenStream, item: TokenStream) -> Result<TokenStream> {
                     req: ::worker::Request,
                 ) -> ::core::result::Result<::worker::Response, JsValue> {
                     ::std::panic::AssertUnwindSafe(async move {
-                        <Self as ::worker::DurableObject>::fetch(self, req)
+                        ::worker::__macro::durable_fetch(self, req)
                             .await
                             .map_err(JsValue::from)
                     })

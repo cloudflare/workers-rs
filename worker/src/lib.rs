@@ -45,7 +45,7 @@ pub use entrypoint::WorkerEntrypoint;
 pub use error::{Error, Result};
 pub use ext::*;
 pub use router::{RouteContext, RouteParams, Router};
-pub use rpc::{call_rpc_fn, get_export, into_rpc_target, RpcPromiseExt, RpcStub};
+pub use rpc::{call_rpc_fn, into_rpc_target, RpcPromiseExt, RpcStub};
 pub use worker_macros::{durable_object, entrypoint, event, rpc_target, send, workflow};
 pub use workflow::WorkflowEntrypoint;
 
@@ -66,7 +66,7 @@ pub mod ok {
 
 #[doc(hidden)]
 pub mod __macro {
-    use wasm_bindgen::JsValue;
+    use wasm_bindgen::{JsCast, JsValue};
 
     pub use worker_macros::consume;
 
@@ -78,7 +78,86 @@ pub mod __macro {
     pub use crate::entrypoint::has_entrypoint_attribute;
     pub use crate::init::init;
     pub use crate::workflow::has_workflow_attribute;
-    use crate::Response;
+    use crate::{
+        DataKind, DurableObject, Error, Request, Response, WebSocket, WorkerEntrypoint,
+        WorkflowEntrypoint,
+    };
+
+    pub fn new_worker_entrypoint<T, Ctx, Env>(ctx: JsValue, env: JsValue) -> T
+    where
+        T: WorkerEntrypoint<Ctx, Env = Env>,
+        Ctx: JsCast,
+        Env: JsCast,
+    {
+        T::new(ctx.unchecked_into(), env.unchecked_into())
+    }
+
+    pub fn new_workflow_entrypoint<T, Ctx, Env>(ctx: JsValue, env: JsValue) -> T
+    where
+        T: WorkflowEntrypoint<Ctx, Env = Env>,
+        Ctx: JsCast,
+        Env: JsCast,
+    {
+        T::new(ctx.unchecked_into(), env.unchecked_into())
+    }
+
+    pub fn new_durable_object<T, State, Env>(state: JsValue, env: JsValue) -> T
+    where
+        T: DurableObject<State, Env = Env>,
+        State: JsCast,
+        Env: JsCast,
+    {
+        T::new(state.unchecked_into(), env.unchecked_into())
+    }
+
+    pub async fn durable_fetch<T, State>(this: &T, req: Request) -> crate::Result<Response>
+    where
+        T: DurableObject<State>,
+    {
+        this.fetch(req).await
+    }
+
+    pub async fn durable_alarm<T, State>(this: &T) -> crate::Result<()>
+    where
+        T: DurableObject<State>,
+    {
+        this.alarm().await
+    }
+
+    pub async fn durable_websocket_message<T, State>(
+        this: &T,
+        ws: WebSocket,
+        message: DataKind,
+    ) -> crate::Result<()>
+    where
+        T: DurableObject<State>,
+    {
+        this.websocket_message(ws, message).await
+    }
+
+    pub async fn durable_websocket_close<T, State>(
+        this: &T,
+        ws: WebSocket,
+        code: usize,
+        reason: String,
+        was_clean: bool,
+    ) -> crate::Result<()>
+    where
+        T: DurableObject<State>,
+    {
+        this.websocket_close(ws, code, reason, was_clean).await
+    }
+
+    pub async fn durable_websocket_error<T, State>(
+        this: &T,
+        ws: WebSocket,
+        error: Error,
+    ) -> crate::Result<()>
+    where
+        T: DurableObject<State>,
+    {
+        this.websocket_error(ws, error).await
+    }
 
     /// Logs the handler error and builds the 500 response; `respond_with_errors`
     /// passes the error's `Display` text for the body.

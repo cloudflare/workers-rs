@@ -1,12 +1,11 @@
-//! Rust ergonomics for Workers JSRPC and `ctx.exports` over the `ts-gen`-generated bindings.
+//! Rust ergonomics for Workers JSRPC over the `ts-gen`-generated bindings.
 
 use std::ops::Deref;
 
-use js_sys::{Object, Promise, Reflect};
+use js_sys::Promise;
 use wasm_bindgen::prelude::*;
 
 use crate::class::{callProxy1, disposeStub, dupStub, wrapRpcTarget};
-use crate::{Error, Result};
 
 /// RAII handle for a remote Workers RPC stub (`RpcStub<T>`).
 ///
@@ -84,17 +83,4 @@ pub fn into_rpc_target<T: Into<JsValue>>(target: T) -> JsValue {
 /// named `"call"`).
 pub fn call_rpc_fn(func: &JsValue, arg: &JsValue) -> JsValue {
     callProxy1(func, arg)
-}
-
-/// Looks up a named binding on a `ctx.exports` (or `cloudflare:workers` `exports`) object.
-pub fn get_export<T: JsCast>(exports: &JsValue, name: &str) -> Result<T> {
-    let obj: &Object = exports
-        .dyn_ref()
-        .ok_or_else(|| Error::Rust("exports is not an object".to_owned()))?;
-    let val = Reflect::get::<JsValue, _>(obj, name)?
-        .ok_or_else(|| Error::Rust(format!("export `{name}` not found on exports")))?;
-    if val.is_undefined() || val.is_null() {
-        return Err(Error::Rust(format!("export `{name}` not found on exports")));
-    }
-    Ok(val.unchecked_into())
 }
