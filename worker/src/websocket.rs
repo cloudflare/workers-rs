@@ -15,7 +15,7 @@ use std::rc::Rc;
 use std::task::{Context, Poll};
 use wasm_bindgen::convert::FromWasmAbi;
 use wasm_bindgen::prelude::Closure;
-use wasm_bindgen::JsCast;
+use wasm_bindgen::{JsCast, JsValue};
 
 pub use crate::ws_events::*;
 pub use worker_sys::WebSocketRequestResponsePair;
@@ -123,7 +123,18 @@ impl WebSocket {
     }
 
     /// Accepts the connection, allowing for messages to be sent to and from the `WebSocket`.
+    ///
+    /// This also sets the socket's `binaryType` to `"arraybuffer"`, so binary frames reach
+    /// [`MessageEvent::bytes`] as an `ArrayBuffer`. From compatibility date 2026-03-17 (the
+    /// `websocket_standard_binary_type` flag) the runtime default is `"blob"` instead.
     pub fn accept(&self) -> Result<()> {
+        // `Reflect.set` rather than `set_binary_type`, so a runtime where the property can't be
+        // assigned leaves the socket as it was instead of throwing.
+        let _ = js_sys::Reflect::set(
+            &self.socket,
+            &JsValue::from_str("binaryType"),
+            &JsValue::from_str("arraybuffer"),
+        );
         self.socket.accept().map_err(Error::from)
     }
 
@@ -364,7 +375,7 @@ impl AsRef<web_sys::WebSocket> for WebSocket {
 
 pub mod ws_events {
     use serde::de::DeserializeOwned;
-    use wasm_bindgen::JsValue;
+    use wasm_bindgen::{JsCast, JsValue};
 
     use crate::Error;
 
@@ -404,9 +415,14 @@ pub mod ws_events {
             value.as_string()
         }
 
+        /// Gets the payload of a binary message.
+        ///
+        /// Returns `None` for text messages, and for binary messages that did not arrive as an
+        /// `ArrayBuffer`, such as a `Blob` on a socket whose `binaryType` is `"blob"`. Sockets
+        /// accepted with [`WebSocket::accept`](crate::WebSocket::accept) receive `ArrayBuffer`s.
         pub fn bytes(&self) -> Option<Vec<u8>> {
             let value = self.data();
-            if value.is_object() {
+            if value.is_instance_of::<js_sys::ArrayBuffer>() {
                 Some(js_sys::Uint8Array::new(&value).to_vec())
             } else {
                 None

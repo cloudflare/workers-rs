@@ -1,8 +1,8 @@
 use super::SomeSharedData;
 use futures_util::StreamExt;
 use worker::{
-    js_sys::futures::spawn_local, Env, Request, Response, Result, WebSocket, WebSocketPair,
-    WebsocketEvent,
+    js_sys::futures::spawn_local, web_sys::BinaryType, Env, Request, Response, Result, WebSocket,
+    WebSocketPair, WebsocketEvent,
 };
 
 pub async fn handle_websocket(_req: Request, env: Env, _data: SomeSharedData) -> Result<Response> {
@@ -39,6 +39,50 @@ pub async fn handle_websocket(_req: Request, env: Env, _data: SomeSharedData) ->
         }
     });
 
+    Response::from_websocket(pair.client)
+}
+
+/// Echoes each binary message back as the bytes `MessageEvent::bytes` returned, or replies
+/// with the text `"none"` when it returned `None`.
+fn echo_bytes(server: WebSocket) {
+    spawn_local(async move {
+        let mut event_stream = server.events().expect("could not open stream");
+
+        while let Some(Ok(event)) = event_stream.next().await {
+            match event {
+                WebsocketEvent::Message(msg) => match msg.bytes() {
+                    Some(bytes) => server.send_with_bytes(bytes).expect("could not echo bytes"),
+                    None => server.send_with_str("none").expect("could not send reply"),
+                },
+                WebsocketEvent::Close(_) => break,
+            }
+        }
+    });
+}
+
+pub async fn handle_websocket_binary(
+    _req: Request,
+    _env: Env,
+    _data: SomeSharedData,
+) -> Result<Response> {
+    let pair = WebSocketPair::new()?;
+    // `accept` must leave the socket receiving `ArrayBuffer`s even though the test worker
+    // enables `websocket_standard_binary_type`, which makes `"blob"` the default.
+    pair.server.accept()?;
+    echo_bytes(pair.server);
+    Response::from_websocket(pair.client)
+}
+
+pub async fn handle_websocket_blob(
+    _req: Request,
+    _env: Env,
+    _data: SomeSharedData,
+) -> Result<Response> {
+    let pair = WebSocketPair::new()?;
+    pair.server.accept()?;
+    // Opt back into `Blob` frames, which `MessageEvent::bytes` can't read synchronously.
+    pair.server.as_ref().set_binary_type(BinaryType::Blob);
+    echo_bytes(pair.server);
     Response::from_websocket(pair.client)
 }
 
