@@ -127,7 +127,7 @@ jobs:
           sed -i '/"examples\/axum",/d' Cargo.toml
           for example in examples/*/; do
               example_name=$(basename "$example")
-              case "$example_name" in coredump|emscripten|emscripten-tokio|emscripten-tcp|emscripten-incoming-tcp|emscripten-sqlx)
+              case "$example_name" in coredump|emscripten|emscripten-tokio|emscripten-tcp|emscripten-incoming-tcp|emscripten-sqlx|emscripten-pre-init)
                 echo "Skipping $example_name example"
                 continue
                 ;;

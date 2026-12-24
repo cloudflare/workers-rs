@@ -1,0 +1,6 @@
+name = "pre-init-on-workers"
+main = "build/index.js"
+compatibility_date = "2026-03-17"
+
+[build]
+command = "cargo install \"worker-build@^0.9\" && worker-build --release"

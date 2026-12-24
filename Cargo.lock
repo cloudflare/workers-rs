@@ -1837,6 +1837,26 @@ dependencies = [
 ]
 
 [[package]]
+name = "pre-init-on-workers"
+version = "0.1.0"
+dependencies = [
+ "regex",
+ "serde",
+ "serde_json",
+ "worker",
+]
+
+[[package]]
+name = "pre-init-static-on-workers"
+version = "0.1.0"
+dependencies = [
+ "regex",
+ "serde",
+ "serde_json",
+ "worker",
+]
+
+[[package]]
 name = "prettyplease"
 version = "0.3.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
