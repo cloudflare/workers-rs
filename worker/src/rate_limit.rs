@@ -1,5 +1,5 @@
+use crate::js_future::JsFuture;
 use crate::{send::SendFuture, EnvBinding, Result};
-use js_sys::futures::JsFuture;
 use serde::{Deserialize, Serialize};
 use wasm_bindgen::{JsCast, JsValue};
 use worker_sys::RateLimiter as RateLimiterSys;

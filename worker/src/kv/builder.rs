@@ -1,6 +1,6 @@
 use std::collections::HashMap;
 
-use js_sys::futures::JsFuture;
+use crate::js_future::JsFuture;
 use js_sys::{ArrayBuffer, Function, Map as JsMap, Object, Promise, Uint8Array};
 use serde::{de::DeserializeOwned, Serialize};
 use serde_json::Value;

@@ -6,10 +6,10 @@ use serde::Serialize;
 use url::Url;
 use worker_sys::ext::WebSocketExt;
 
+#[cfg(feature = "http")]
+use crate::js_future::JsFuture;
 #[cfg(not(feature = "http"))]
 use crate::Fetch;
-#[cfg(feature = "http")]
-use js_sys::futures::JsFuture;
 use std::pin::Pin;
 use std::rc::Rc;
 use std::task::{Context, Poll};

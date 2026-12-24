@@ -5,7 +5,7 @@ use crate::{
     RequestInit, Result,
 };
 
-use js_sys::futures::JsFuture;
+use crate::js_future::JsFuture;
 use serde::de::DeserializeOwned;
 #[cfg(test)]
 use std::borrow::Cow;

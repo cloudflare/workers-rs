@@ -1,7 +1,7 @@
+use crate::js_future::JsFuture;
 use crate::streams::ByteStream;
 use crate::{env::EnvBinding, send::SendFuture};
 use crate::{Error, Result};
-use js_sys::futures::JsFuture;
 use serde::de::DeserializeOwned;
 use serde::Serialize;
 use wasm_bindgen::{JsCast, JsValue};

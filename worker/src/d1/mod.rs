@@ -6,7 +6,7 @@ use std::ops::Deref;
 use std::pin::Pin;
 use std::result::Result as StdResult;
 
-use js_sys::futures::JsFuture;
+use crate::js_future::JsFuture;
 use js_sys::Array;
 use js_sys::ArrayBuffer;
 use js_sys::JsString;

@@ -26,9 +26,10 @@ use crate::{
 };
 use js_sys::{Boolean as JsBoolean, JsString, Object as JsObject};
 
+use crate::js_future::JsFuture;
 use chrono::{DateTime, Utc};
 use futures_util::Future;
-use js_sys::futures::{future_to_promise, JsFuture};
+use js_sys::futures::future_to_promise;
 use js_sys::{Map, Number, Object};
 use serde::{de::DeserializeOwned, Serialize};
 use wasm_bindgen::{prelude::*, JsCast};

@@ -267,6 +267,7 @@ mod global;
 mod headers;
 mod http;
 mod hyperdrive;
+pub(crate) mod js_future;
 pub mod kv;
 pub mod observability;
 #[cfg(feature = "queue")]
