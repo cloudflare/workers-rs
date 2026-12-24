@@ -508,13 +508,15 @@ async fn route(
         }
         ("GET", ["jsrpc", rest @ ..]) => jsrpc::handle(req, env, rest).await,
         ("GET", ["timers", rest @ ..]) => {
-            timers::handle(req, env, ctx.unchecked_into(), rest).await
+            timers::handle(req, env, JsValue::from(ctx).unchecked_into(), rest).await
         }
         #[cfg(all(feature = "tokio", target_os = "emscripten"))]
         ("GET", ["tokio", rest @ ..]) => event_loop::handle(env, rest).await,
         ("GET", ["ws", "close"]) => ws::handle_close(),
         ("GET", ["ws", "pair"]) => ws::handle_pair().await,
-        (_, ["ext", rest @ ..]) => ext::handle(req, env, ctx.unchecked_into(), rest).await,
+        (_, ["ext", rest @ ..]) => {
+            ext::handle(req, env, JsValue::from(ctx).unchecked_into(), rest).await
+        }
         _ => catchall(req, env, data).await,
     }
 }

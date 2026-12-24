@@ -66,6 +66,7 @@ pub mod ok {
 
 #[doc(hidden)]
 pub mod __macro {
+    use wasm_bindgen::convert::{FromWasmAbi, IntoWasmAbi};
     use wasm_bindgen::{JsCast, JsValue};
 
     pub use worker_macros::consume;
@@ -86,28 +87,31 @@ pub mod __macro {
     pub fn new_worker_entrypoint<T, Ctx, Env>(ctx: JsValue, env: JsValue) -> T
     where
         T: WorkerEntrypoint<Ctx, Env = Env>,
-        Ctx: JsCast,
+        Ctx: FromWasmAbi<Abi = u32>,
         Env: JsCast,
     {
-        T::new(ctx.unchecked_into(), env.unchecked_into())
+        let ctx = unsafe { Ctx::from_abi(ctx.into_abi()) };
+        T::new(ctx, env.unchecked_into())
     }
 
     pub fn new_workflow_entrypoint<T, Ctx, Env>(ctx: JsValue, env: JsValue) -> T
     where
         T: WorkflowEntrypoint<Ctx, Env = Env>,
-        Ctx: JsCast,
+        Ctx: FromWasmAbi<Abi = u32>,
         Env: JsCast,
     {
-        T::new(ctx.unchecked_into(), env.unchecked_into())
+        let ctx = unsafe { Ctx::from_abi(ctx.into_abi()) };
+        T::new(ctx, env.unchecked_into())
     }
 
     pub fn new_durable_object<T, State, Env>(state: JsValue, env: JsValue) -> T
     where
         T: DurableObject<State, Env = Env>,
-        State: JsCast,
+        State: FromWasmAbi<Abi = u32>,
         Env: JsCast,
     {
-        T::new(state.unchecked_into(), env.unchecked_into())
+        let state = unsafe { State::from_abi(state.into_abi()) };
+        T::new(state, env.unchecked_into())
     }
 
     pub async fn durable_fetch<T, State>(this: &T, req: Request) -> crate::Result<Response>
