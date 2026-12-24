@@ -137,20 +137,8 @@ impl Request {
 
     /// Access this request's body encoded as JSON.
     pub async fn json<B: DeserializeOwned>(&mut self) -> Result<B> {
-        if !self.body_used {
-            self.body_used = true;
-            return JsFuture::from(self.edge_request.json()?)
-                .await
-                .map_err(|e| {
-                    Error::JsError(
-                        e.as_string()
-                            .unwrap_or_else(|| "failed to get JSON for body value".into()),
-                    )
-                })
-                .and_then(|val| serde_wasm_bindgen::from_value(val).map_err(Error::from));
-        }
-
-        Err(Error::BodyUsed)
+        let bytes = self.bytes().await?;
+        serde_json::from_slice(&bytes).map_err(Error::from)
     }
 
     /// Access this request's body as plaintext.
@@ -177,7 +165,7 @@ impl Request {
             self.body_used = true;
             return JsFuture::from(self.edge_request.array_buffer()?)
                 .await
-                .map(|val| js_sys::Uint8Array::new(&val).to_vec())
+                .map(crate::packed_ffi::array_buffer_to_bytes)
                 .map_err(|e| {
                     Error::JsError(
                         e.as_string()
@@ -187,6 +175,31 @@ impl Request {
         }
 
         Err(Error::BodyUsed)
+    }
+
+    /// Reads the request's HTTP method, raw URL string, and header `(name, value)` pairs in a
+    /// single batched JS FFI crossing, avoiding separate `method()`, `url()`, and per-header FFI
+    /// calls.
+    pub fn read_meta<R>(
+        &self,
+        f: impl FnOnce(Method, &str, &mut dyn Iterator<Item = (&str, &str)>) -> R,
+    ) -> R {
+        let packed = crate::packed_ffi::request_meta_packed(&self.edge_request);
+        let (method_str, url, mut headers) = crate::packed_ffi::unpack_request_meta(&packed);
+        let method = match method_str {
+            "GET" => Method::Get,
+            "POST" => Method::Post,
+            "HEAD" => Method::Head,
+            "PUT" => Method::Put,
+            "PATCH" => Method::Patch,
+            "DELETE" => Method::Delete,
+            "OPTIONS" => Method::Options,
+            "CONNECT" => Method::Connect,
+            "TRACE" => Method::Trace,
+            "REPORT" => Method::Report,
+            other => Method::from(other.to_string()),
+        };
+        f(method, url, &mut headers)
     }
 
     /// Access this request's body as a form-encoded payload and pull out fields and files.
