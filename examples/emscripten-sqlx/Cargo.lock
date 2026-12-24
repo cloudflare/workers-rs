@@ -1151,8 +1151,7 @@ checksum = "fd3ca314f692efd6c868f8408f53fe444634a845f96c028b97d35f6a1f79f0ee"
 [[package]]
 name = "tokio"
 version = "1.55.0"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "ecb21a858e7bdbe77dd1bc4a733743458aa1264d26f127ee7de297c57de2af1e"
+source = "git+https://github.com/guybedford/tokio?tag=1.55.0-cf.emscripten#ff29fe5942145d1a996a39855683cb49278354f8"
 dependencies = [
  "bytes",
  "libc",

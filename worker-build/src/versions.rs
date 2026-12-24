@@ -6,8 +6,9 @@ macro_rules! version {
     };
 }
 
-// Current build toolchain, always used exactly for builds, unless overridden by {}_BIN env vars
+// Named in dependency errors only: builds run the CLI matching the project's Cargo.lock
 pub(crate) static LATEST_WASM_BINDGEN_VERSION: LazyLock<semver::Version> = version!("0.2.131");
+// Current build toolchain, always used exactly for builds, unless overridden by {}_BIN env vars
 // Binaryen published version_134's binaries under the tag version_134.a.
 pub(crate) static CUR_WASM_OPT_VERSION: &str = "134.a";
 // An emscripten-releases build of Emscripten main (3619a4ccc0ca), installed with
