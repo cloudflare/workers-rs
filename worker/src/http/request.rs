@@ -4,9 +4,10 @@ use crate::Result;
 use crate::{http::redirect::RequestRedirect, AbortSignal};
 use worker_sys::ext::RequestExt;
 
-use crate::http::body::BodyStream;
+use crate::http::body::ImmediateBody;
 use crate::http::header::{header_map_from_web_sys_headers, web_sys_headers_from_header_map};
 use bytes::Bytes;
+use js_sys::Uint8Array;
 
 fn version_from_string(version: &str) -> http::Version {
     match version {
@@ -81,10 +82,16 @@ pub fn to_wasm<B: http_body::Body<Data = Bytes> + 'static>(
     }
 
     let body = req.into_body();
-    if !body.is_end_stream() {
-        let readable_stream =
-            wasm_streams::ReadableStream::from_stream(BodyStream::new(body)).into_raw();
-        init.set_body(readable_stream.as_ref());
+    match ImmediateBody::from_body(body) {
+        ImmediateBody::Empty => {}
+        ImmediateBody::Single(bytes) => {
+            let array = Uint8Array::from(bytes.as_ref());
+            init.set_body(array.as_ref());
+        }
+        ImmediateBody::Stream(body_stream) => {
+            let readable_stream = wasm_streams::ReadableStream::from_stream(body_stream).into_raw();
+            init.set_body(readable_stream.as_ref());
+        }
     }
 
     Ok(web_sys::Request::new_with_str_and_init(&uri, &init)?)
