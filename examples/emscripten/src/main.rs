@@ -55,6 +55,11 @@ fn report(dir: &Path, input: &str) -> std::io::Result<String> {
 
 #[event(fetch)]
 async fn fetch(mut req: Request, _env: Env, _ctx: Context) -> Result<Response> {
+    // Whether the runtime found the module's CPU-limit signal, which it looks
+    // up by export name; CI checks it on the `--release` build.
+    if req.path() == "/signal" {
+        return Response::ok(signal::is_registered().to_string());
+    }
     let text = match req.method() {
         Method::Post => req.text().await?,
         _ => return Response::ok("POST some text to get a word-frequency report\n"),

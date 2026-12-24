@@ -198,6 +198,7 @@ jobs:
 
           serve emscripten
           curl -sf -X POST --data-binary 'a b a' http://localhost:8787/ | grep -q '^   2 a$'
+          curl -sf http://localhost:8787/signal | grep -qx true
           stop emscripten
 
           serve emscripten-tokio
