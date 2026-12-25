@@ -482,9 +482,10 @@ and [emscripten-tcp](examples/emscripten-tcp) examples, which build up from
 `std::fs` on the in-memory filesystem, through Tokio timers, tasks and
 channels, to raw TCP.
 
-These builds unwind by default, so a panic fails only its own request, as with
-`--panic-unwind` below. An abort of the instance condemns its isolate in the
-same way as on `wasm32-unknown-unknown`.
+These builds unwind by default, so a panic in a handler fails only its own
+request, as with `--panic-unwind` below. A panic with no Rust frame to unwind to,
+such as one inside Tokio's drivers, aborts the instance instead. An abort of the
+instance condemns its isolate in the same way as on `wasm32-unknown-unknown`.
 
 ## Panic Recovery with `--panic-unwind`
 
