@@ -90,11 +90,11 @@ worker-macros = { version = "0.9.0", path = "worker-macros", features = ["queue"
 worker-sys = { version = "0.9.0", path = "worker-sys", features = ["d1", "queue"] }
 
 [profile.release]
-# rustc supports two "optimize for size" levels:  opt-level = "s" and "z".
-# These names were inherited from clang / LLVM and are not too descriptive
-# but "z" is meant to give the idea that it produces smaller binaries than "s".
+# rustc supports two "optimize for size" levels: opt-level = "s" and "z".
+# "s" trades some binary size for runtime speed compared with "z"; use "z"
+# only when strictly size-bound.
 # https://docs.rust-embedded.org/book/unsorted/speed-vs-size.html#optimize-for-size
-opt-level = "z"
+opt-level = "s"
 
 # by compiling as a single codegen unit (i.e. not in parallel),
 # it's possible to reduce size even further at the expense of
@@ -110,7 +110,7 @@ lto = true
 # https://docs.rust-embedded.org/book/unsorted/speed-vs-size.html#optimizing-dependencies
 [profile.release.package."*"]
 codegen-units = 1
-opt-level = "z"
+opt-level = "s"
 
 # These are local patches we use to test against local wasm bindgen
 # We always align on the exact stable wasm bindgen version for releases
