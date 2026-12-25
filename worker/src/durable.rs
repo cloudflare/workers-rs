@@ -712,18 +712,22 @@ impl Storage {
     {
         let mut closure = Some(closure);
         let mut output: Option<Result<T>> = None;
-        let mut js_closure = || -> std::result::Result<JsValue, JsValue> {
+        // A panic caught at the closure boundary leaves `output` empty, so the
+        // thrown panic is what gets returned.
+        let mut state = AssertUnwindSafe((&mut closure, &mut output));
+        let mut js_closure = move || -> std::result::Result<JsValue, JsValue> {
+            let (closure, output) = &mut *state;
             let f = closure
                 .take()
                 .expect("transactionSync closure invoked more than once");
             match f() {
                 Ok(val) => {
-                    output = Some(Ok(val));
+                    **output = Some(Ok(val));
                     Ok(JsValue::UNDEFINED)
                 }
                 Err(err) => {
                     let js_err = JsValue::from_str(&err.to_string());
-                    output = Some(Err(err));
+                    **output = Some(Err(err));
                     Err(js_err)
                 }
             }
