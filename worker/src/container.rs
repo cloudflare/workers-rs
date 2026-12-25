@@ -134,28 +134,7 @@ fn startup_options_to_js(options: ContainerStartupOptions) -> Result<JsValue> {
     }
 
     if options.env.size() != 0 {
-        let env = Object::new();
-        let mut conversion_error = None;
-        options.env.for_each(&mut |value: JsValue, key: JsValue| {
-            if conversion_error.is_some() {
-                return;
-            }
-
-            match Reflect::set(env.as_ref(), &key, &value) {
-                Ok(true) => {}
-                Ok(false) => {
-                    conversion_error = Some(Error::RustError(
-                        "Failed to set a container environment variable".to_string(),
-                    ));
-                }
-                Err(error) => conversion_error = Some(error.into()),
-            }
-        });
-
-        if let Some(error) = conversion_error {
-            return Err(error);
-        }
-
+        let env = Object::from_entries(&options.env)?;
         set_option(&startup_options, "env", env.as_ref())?;
     }
 
