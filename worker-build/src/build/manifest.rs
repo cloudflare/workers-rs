@@ -216,15 +216,7 @@ impl CargoWasmPackProfile {
                 omit_default_module_path: Some(false),
                 split_linked_modules: Some(false),
             },
-            // Profiling builds optimize for execution speed (-O3) while keeping
-            // the Wasm names section (--debuginfo), matching `Enabled(true)`'s
-            // default behavior on `wasm32-unknown-unknown` builds (out-of-binary
-            // source-map function names are currently only supported for
-            // `--emscripten` builds).
-            wasm_opt: Some(CargoWasmPackProfileWasmOpt::ExplicitArgs(vec![
-                "-O3".to_string(),
-                "--debuginfo".to_string(),
-            ])),
+            wasm_opt: Some(CargoWasmPackProfileWasmOpt::Enabled(true)),
             source_map: Some(false),
         }
     }
@@ -757,7 +749,7 @@ mod tests {
         assert_eq!(
             profiles.profiling.wasm_opt_args(),
             Some(vec![
-                "-O3".to_string(),
+                "-O".to_string(),
                 "--debuginfo".to_string(),
                 "--enable-simd".to_string(),
             ])
