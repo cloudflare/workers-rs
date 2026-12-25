@@ -13,6 +13,10 @@ crate-type = ["cdylib"]
 [package.metadata.wasm-pack.profile.release]
 source-map = true
 
+[package.metadata.wasm-pack.profile.dev]
+source-map = true
+source-map-variables = true
+
 [dependencies]
 serde = "1"
 worker.workspace = true

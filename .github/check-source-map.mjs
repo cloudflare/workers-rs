@@ -3,13 +3,15 @@
 // `--source-map` and wasm-opt's map update are covered, not only the unit
 // tests' hand-written maps.
 //
-// Usage: node .github/check-source-map.mjs <module> <map> <crate source>, where
-// the crate source is the label of the crate's `src/lib.rs` in the map, which
-// is relative to the workspace.
+// Usage: node .github/check-source-map.mjs <module> <map> <crate source> [dev],
+// where the crate source is the label of the crate's `src/lib.rs` in the map,
+// which is relative to the workspace, the directory this runs in. With `dev`,
+// the map is a `--dev` build's with `source-map-variables = true`.
 
 import { readFileSync } from "node:fs";
 
-const [wasmPath, mapPath, crateSource] = process.argv.slice(2);
+const [wasmPath, mapPath, crateSource, mode] = process.argv.slice(2);
+const dev = mode === "dev";
 const wasm = readFileSync(wasmPath);
 const map = JSON.parse(readFileSync(mapPath, "utf8"));
 
@@ -88,12 +90,26 @@ check(mappings > 0, "no mappings");
 check(Array.isArray(map.scopes) && map.scopes.some((scopes) => scopes), "no scopes");
 check(Array.isArray(map.ranges) && map.ranges.some((ranges) => ranges), "no ranges");
 
-// With the release profile's `debug = 0`, the function names move from the
-// module's name section into the map.
-check(map.x_cloudflare_wasm_function_names?.length > 0, "no x_cloudflare_wasm_function_names");
-check(!custom.has("name"), `${wasmPath} still has a name section`);
+let summary;
+if (dev) {
+  // A dev map embeds each source's text, and with `source-map-variables`,
+  // its scopes list variables (`D` items) that its ranges bind (`G` items).
+  const text = map.sourcesContent?.[map.sources.indexOf(crateSource)];
+  check(text === readFileSync(crateSource, "utf8"), `sourcesContent is not ${crateSource}'s text`);
+  const has = (lists, tag) =>
+    lists.some((list) => list?.split(",").some((item) => item.startsWith(tag)));
+  check(has(map.scopes, "D"), "no variables in the scopes");
+  check(has(map.ranges, "G"), "no variable bindings in the ranges");
+  summary = "source text and variables";
+} else {
+  // With the release profile's `debug = 0`, the function names move from the
+  // module's name section into the map.
+  check(map.x_cloudflare_wasm_function_names?.length > 0, "no x_cloudflare_wasm_function_names");
+  check(!custom.has("name"), `${wasmPath} still has a name section`);
+  summary = `${map.x_cloudflare_wasm_function_names.length} function names`;
+}
 
 console.log(
   `${mapPath}: ${mappings} mappings into the code section, ${map.sources.length} sources, ` +
-    `scopes and ranges, ${map.x_cloudflare_wasm_function_names.length} function names`
+    `scopes and ranges, ${summary}`
 );

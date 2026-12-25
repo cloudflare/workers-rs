@@ -192,7 +192,7 @@ impl CargoWasmPackProfile {
             },
             wasm_opt: None,
             source_map: Some(false),
-            source_map_variables: Some(true),
+            source_map_variables: Some(false),
         }
     }
 
@@ -327,7 +327,7 @@ impl CargoWasmPackProfile {
     }
 
     /// Get this profile's configured `source-map-variables` value: list each
-    /// function's variables in the source map, on by default for dev.
+    /// function's variables in the source map.
     pub fn source_map_variables(&self) -> bool {
         self.source_map_variables.unwrap()
     }

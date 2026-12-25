@@ -433,18 +433,23 @@ impl Build {
                     source_map: self.source_map,
                 });
         let lib = self.crate_data.crate_name();
+        let debug = if self.source_map_variables {
+            target::MapDebug::Full
+        } else {
+            target::MapDebug::Limited
+        };
         let map_unit = self.source_map.then(|| match self.bin.as_deref() {
             Some(bin) => target::MapUnit {
                 platform: target::WASM32_EMSCRIPTEN,
                 kind: "bin",
                 name: bin,
-                variables: self.source_map_variables,
+                debug,
             },
             None => target::MapUnit {
                 platform: target::WASM32_UNKNOWN,
                 kind: "cdylib",
                 name: &lib,
-                variables: self.source_map_variables,
+                debug,
             },
         });
         self.debuginfo = target::cargo_build_wasm(
@@ -728,11 +733,15 @@ impl Build {
         }
         // wasm-bindgen's `--source-map-variables` lists each function's
         // variables in the map, so Chrome DevTools shows them in the Scope
-        // pane. It ships with `--source-map`, in 0.2.131. The build doesn't
-        // ask for it, so an override is checked for it rather than trusted.
-        self.source_map_variables = self.source_map
-            && self.wants_source_map_variables()
-            && (!bindgen_override || cli_lists_flag(&bindgen, "--source-map-variables"));
+        // pane. It ships with `--source-map`, in 0.2.131.
+        if self.wants_source_map_variables() {
+            match self.source_map_variables_dropped() {
+                Some(reason) => PBAR.warn(&format!(
+                    "`source-map-variables = true` has no effect {reason}"
+                )),
+                None => self.source_map_variables = self.source_map,
+            }
+        }
         self.bindgen = Some(bindgen);
         self.bindgen_override = bindgen_override;
         info!("Installing wasm-bindgen-cli was successful.");
@@ -772,16 +781,30 @@ impl Build {
                 .is_some()
     }
 
-    /// Whether the build's map lists each function's variables, which only
-    /// full DWARF describes: as the profile's `source-map-variables` says, on
-    /// by default for dev, but not for `--emscripten`, whose map emcc writes,
-    /// nor when wasm-opt runs, as it drops them.
+    /// The profile's `source-map-variables`: list each function's variables
+    /// in the map, which only full DWARF describes.
     fn wants_source_map_variables(&self) -> bool {
         self.crate_data
             .configured_profile(self.profile.clone())
             .source_map_variables()
-            && !self.emscripten
-            && !self.runs_wasm_opt()
+    }
+
+    /// Why a build that asks for `source-map-variables` can't list them, to
+    /// end the warning that it has no effect.
+    fn source_map_variables_dropped(&self) -> Option<&'static str> {
+        let profile = self.crate_data.configured_profile(self.profile.clone());
+        if !profile.source_map() {
+            Some("without `source-map = true`.")
+        } else if self.emscripten {
+            Some("on `--emscripten` builds, whose source map emcc writes.")
+        } else if self.runs_wasm_opt() {
+            Some(
+                "when wasm-opt runs, as it drops the variables. Build with `--no-opt`, or set \
+                 `wasm-opt = false` in the profile.",
+            )
+        } else {
+            None
+        }
     }
 
     fn step_run_wasm_opt(&mut self) -> Result<()> {
@@ -963,15 +986,6 @@ fn wasm_bindgen_flags(
     flags
 }
 
-/// Whether the CLI at `path` lists `flag` in its help, which a
-/// `WASM_BINDGEN_BIN` older than the flag doesn't.
-fn cli_lists_flag(path: &Path, flag: &str) -> bool {
-    Command::new(path)
-        .arg("--help")
-        .output()
-        .is_ok_and(|out| String::from_utf8_lossy(&out.stdout).contains(flag))
-}
-
 /// Whether the wasm-bindgen CLI has `--source-map`: for the one worker-build
 /// installs, from the crate's wasm-bindgen `version`, which it matches. A
 /// `WASM_BINDGEN_BIN` override is trusted, as for the other version checks;
@@ -1112,7 +1126,7 @@ pub fn wasm_opt_run(
 #[cfg(test)]
 mod test {
     use super::{
-        cli_lists_flag, has_source_map_flag, manifest, manifest::CargoWasmPackProfile, strip_names,
+        has_source_map_flag, manifest, manifest::CargoWasmPackProfile, strip_names,
         wasm_bindgen_flags, wasm_opt_args, wasm_opt_run, ArtifactDebuginfo, Build, BuildOptions,
         BuildProfile,
     };
@@ -1180,51 +1194,52 @@ mod test {
         assert_eq!(flags(true, false, false), ["--keep-debug"]);
     }
 
-    /// A dev build's map lists variables unless the profile turns
-    /// `source-map-variables` off, wasm-opt runs or the build is
-    /// `--emscripten`; other profiles list them only when asked.
+    /// `source-map-variables` is off unless the profile sets it, and then has
+    /// no effect without a map, for `--emscripten` or when wasm-opt runs.
     #[test]
-    fn test_wants_source_map_variables() {
-        let dir = temp_dir("wants-source-map-variables");
-        let build = |profile: BuildProfile, metadata: &str| {
+    fn test_source_map_variables_dropped() {
+        let dir = temp_dir("source-map-variables-dropped");
+        let build = |profile: BuildProfile, settings: &str| {
             let mut build = build_in(&dir.0);
             let manifest = dir.0.join("Cargo.toml");
             let mut toml = std::fs::read_to_string(&manifest).unwrap();
-            toml.push_str(metadata);
+            let name = match &profile {
+                BuildProfile::Dev => "dev",
+                _ => "release",
+            };
+            toml.push_str(&format!(
+                "[package.metadata.wasm-pack.profile.{name}]\n{settings}"
+            ));
             std::fs::write(&manifest, toml).unwrap();
             build.crate_data = manifest::CrateData::new(&dir.0, None).unwrap();
             build.profile = profile;
             build
         };
-        let dev = "[package.metadata.wasm-pack.profile.dev]\n";
-        assert!(build(BuildProfile::Dev, "").wants_source_map_variables());
-        let off = format!("{dev}source-map-variables = false\n");
-        assert!(!build(BuildProfile::Dev, &off).wants_source_map_variables());
-        let wasm_opt = format!("{dev}wasm-opt = true\n");
-        assert!(!build(BuildProfile::Dev, &wasm_opt).wants_source_map_variables());
-        let mut emscripten = build(BuildProfile::Dev, "");
-        emscripten.emscripten = true;
-        assert!(!emscripten.wants_source_map_variables());
+        let dropped = |build: &Build| build.source_map_variables_dropped().map(|_| ());
+        assert!(!build(BuildProfile::Dev, "").wants_source_map_variables());
         assert!(!build(BuildProfile::Release, "").wants_source_map_variables());
-        let on = "[package.metadata.wasm-pack.profile.release]\nsource-map-variables = true\n";
-        assert!(!build(BuildProfile::Release, on).wants_source_map_variables());
-        let mut no_opt = build(BuildProfile::Release, on);
-        no_opt.no_opt = true;
-        assert!(no_opt.wants_source_map_variables());
-    }
 
-    #[cfg(unix)]
-    #[test]
-    fn test_cli_lists_flag() {
-        let dir = temp_dir("cli-lists-flag");
-        let new = fake_exe(
-            dir.0.join("new"),
-            "echo '      --source-map  Write a source map'",
-        );
-        assert!(cli_lists_flag(&new, "--source-map"));
-        let old = fake_exe(dir.0.join("old"), "echo '      --keep-debug'");
-        assert!(!cli_lists_flag(&old, "--source-map"));
-        assert!(!cli_lists_flag(&dir.0.join("missing"), "--source-map"));
+        let on = "source-map = true\nsource-map-variables = true\n";
+        let dev = build(BuildProfile::Dev, on);
+        assert!(dev.wants_source_map_variables());
+        assert_eq!(dropped(&dev), None);
+
+        let no_map = build(BuildProfile::Dev, "source-map-variables = true\n");
+        let reason = no_map.source_map_variables_dropped().unwrap();
+        assert!(reason.contains("without `source-map = true`"), "{reason}");
+
+        let mut emscripten = build(BuildProfile::Dev, on);
+        emscripten.emscripten = true;
+        let reason = emscripten.source_map_variables_dropped().unwrap();
+        assert!(reason.contains("--emscripten"), "{reason}");
+
+        let wasm_opt = build(BuildProfile::Dev, &format!("{on}wasm-opt = true\n"));
+        let reason = wasm_opt.source_map_variables_dropped().unwrap();
+        assert!(reason.contains("wasm-opt"), "{reason}");
+        let mut release = build(BuildProfile::Release, on);
+        assert!(dropped(&release).is_some());
+        release.no_opt = true;
+        assert_eq!(dropped(&release), None);
     }
 
     #[test]
