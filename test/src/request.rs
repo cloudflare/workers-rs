@@ -109,6 +109,16 @@ pub async fn handle_object_var(_req: Request, env: Env, _: SomeSharedData) -> Re
     Response::from_json(&obj)
 }
 
+#[worker::send]
+pub async fn handle_json_echo(
+    mut req: Request,
+    _env: Env,
+    _data: SomeSharedData,
+) -> Result<Response> {
+    let value: serde_json::Value = req.json().await?;
+    Response::from_json(&value)
+}
+
 pub async fn handle_bytes(_req: Request, _env: Env, _data: SomeSharedData) -> Result<Response> {
     Response::from_bytes(vec![1, 2, 3, 4, 5, 6, 7])
 }
