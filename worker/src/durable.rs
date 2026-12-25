@@ -703,6 +703,9 @@ impl Storage {
     /// If the closure returns `Err`, an exception is thrown back to the Workers
     /// runtime so SQLite rolls back the transaction, and the original [`Error`]
     /// is returned to the caller.
+    ///
+    /// A nested call is a savepoint: when it rolls back, the writes the outer
+    /// transaction made before it are kept.
     pub fn transaction_sync<F, T>(&self, closure: F) -> Result<T>
     where
         F: FnOnce() -> Result<T>,

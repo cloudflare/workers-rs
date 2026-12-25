@@ -66,4 +66,25 @@ describe("sqlite durable object", () => {
     expect(text).toContain(unsafeNegativeValue);
     expect(text).toContain("JavaScript safe range is ±9007199254740991");
   });
+
+  test.each([
+    ["commit", "ok: committed; ran=1; rows=a"],
+    ["rollback", "err: rolled back; ran=1; rows="],
+    ["nested-inner-rollback", "ok: inner: inner; ran=1; rows=a,c"],
+    ["nested-outer-rollback", "err: outer; ran=1; rows="],
+  ])("transaction_sync %s", async (name, expected) => {
+    const resp = await mf.dispatchFetch(
+      `${mfUrl}sql-counter/transaction-sync/transaction-sync/${name}`,
+    );
+    expect(resp.status).toBe(200);
+    expect(await resp.text()).toBe(expected);
+  });
+
+  test("transaction_sync rolls back on a SQL error", async () => {
+    const resp = await mf.dispatchFetch(
+      `${mfUrl}sql-counter/transaction-sync/transaction-sync/sql-error`,
+    );
+    expect(resp.status).toBe(200);
+    expect(await resp.text()).toMatch(/^err: .*SQLITE_ERROR.*; ran=1; rows=$/);
+  });
 });
