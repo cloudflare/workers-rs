@@ -17,10 +17,10 @@ path = "src/lib.rs"
 [dependencies]
 wasm-bindgen.workspace = true
 wasm-bindgen-macro-support.workspace = true
-syn = { version = "3.0.3", features = ['extra-traits'] }
-proc-macro2 = "1.0.60"
-quote = "1.0.28"
+syn = { version = "3.0.10", features = ['extra-traits'] }
+proc-macro2 = "1.0.107"
+quote = "1.0.47"
 prettyplease = { version = "0.3" }
-wit-parser = { version = "0.262" }
+wit-parser = { version = "0.264" }
 convert_case = { version = "0.12" }
 anyhow = { version = "1" }
