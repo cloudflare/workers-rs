@@ -5,7 +5,6 @@ use wasm_bindgen::prelude::*;
 // host without `cloudflare:workers`, such as a test runner, can still load
 // the module. There, or on a workerd without the export, an abort condemns
 // nothing and the aborted instance fails every later call, so it warns.
-#[cfg(not(target_os = "emscripten"))]
 #[wasm_bindgen(inline_js = "
 let abort, warned;
 import('cloudflare:workers').then((m) => { abort = m.abortIsolate; }, () => {});
@@ -25,7 +24,6 @@ extern "C" {
 
 // An aborted instance can't be called again, and nothing waiting on it can
 // finish, so the isolate goes with it.
-#[cfg(not(target_os = "emscripten"))]
 fn on_abort() {
     abort_isolate("WebAssembly instance aborted");
 }
@@ -45,7 +43,7 @@ fn init() {
         web_sys::console::error_2(&"Critical".into(), &panic_err);
         // With panic=abort the instance aborts when this hook returns. Condemn
         // the isolate here instead, where the stack is still the panic's.
-        #[cfg(all(not(panic = "unwind"), not(target_os = "emscripten")))]
+        #[cfg(not(panic = "unwind"))]
         {
             let reason = js_sys::Reflect::get(&panic_err, &"stack".into())
                 .ok()
@@ -55,6 +53,5 @@ fn init() {
         }
     }));
 
-    #[cfg(not(target_os = "emscripten"))]
     wasm_bindgen::handler::set_on_abort(on_abort);
 }
