@@ -18,6 +18,8 @@ jobs:
 
     steps:
       - uses: dtolnay/rust-toolchain@1.91.0
+        with:
+          targets: wasm32-unknown-unknown
       - uses: actions/checkout@v4
         with:
           submodules: true
