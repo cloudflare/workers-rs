@@ -237,12 +237,17 @@ jobs:
             sleep 1
           done
           sleep 1
-          test "$(curl -s -o /dev/null -w '%{http_code}' --max-time 20 http://localhost:8787/abort)" = 500
-          curl -sf --retry 5 --retry-all-errors --retry-delay 1 --max-time 20 http://localhost:8787/join | grep -q '"result":"abc"'
+          condemned=0
+          for path in abort overflow; do
+            test "$(curl -s -o /dev/null -w '%{http_code}' --max-time 20 http://localhost:8787/$path)" != 200
+            curl -sf --retry 5 --retry-all-errors --retry-delay 1 --max-time 20 http://localhost:8787/join | grep -q '"result":"abc"'
+            before=$condemned
+            condemned=$(grep -c 'abortIsolate() called' examples/emscripten-tokio/wrangler.log || true)
+            test "$condemned" -gt "$before"
+          done
           pkill -f wrangler-dist || true; sleep 1
           cat examples/emscripten-tokio/wrangler.log
-          grep -q 'abortIsolate() called' examples/emscripten-tokio/wrangler.log
-          ! grep -q 'had hung' examples/emscripten-tokio/wrangler.log
+          if grep -q 'had hung' examples/emscripten-tokio/wrangler.log; then exit 1; fi
 
       # Concurrent connections as the first traffic of a fresh Worker: each
       # must be accepted in the request that delivered it.

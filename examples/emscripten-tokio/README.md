@@ -39,6 +39,7 @@ Then try some of the example routes demonstrating Tokio functionality:
 | `curl http://localhost:8787/join` | `tokio::join!` over concurrent futures |
 | `curl http://localhost:8787/stack` | a spawned task using 256 KiB of stack |
 | `curl http://localhost:8787/abort` | an abort of the instance: this request fails, a new isolate serves the next |
+| `curl http://localhost:8787/overflow` | a stack overflow, which aborts the instance too |
 
 Each response carries the measured `elapsed_ms`, showing the work overlapping.
 

@@ -813,6 +813,7 @@ mod test {
     fn test_emscripten_link_args_source_map_off() {
         let args = emscripten_link_args(false, Path::new("pre.js"));
         assert!(args.iter().all(|arg| arg.starts_with("-Clink-arg=")));
+        assert!(args.contains(&"-Clink-arg=--pre-js=pre.js".to_string()));
         assert!(!args.iter().any(|arg| arg.contains("-g")));
     }
 

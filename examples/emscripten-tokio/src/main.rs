@@ -45,7 +45,8 @@ async fn fetch(req: Request, env: Env, _ctx: Context) -> Result<Response> {
                  GET /mutex      tokio::sync::Mutex shared across tasks\n\
                  GET /join       tokio::join! over concurrent futures\n\
                  GET /stack      a spawned task using 256 KiB of stack\n\
-                 GET /abort      abort the instance: a new isolate serves the next request\n",
+                 GET /abort      abort the instance: a new isolate serves the next request\n\
+                 GET /overflow   overflow the stack, which aborts the instance too\n",
             )
         })
         .get_async("/spawn", spawn)
@@ -56,6 +57,7 @@ async fn fetch(req: Request, env: Env, _ctx: Context) -> Result<Response> {
         .get_async("/join", join)
         .get_async("/stack", stack)
         .get_async("/abort", abort)
+        .get_async("/overflow", overflow)
         .run(req, env)
         .await
 }
@@ -213,4 +215,15 @@ async fn abort(_: Request, _: RouteContext<()>) -> Result<Response> {
         .poll(&mut std::task::Context::from_waker(&waker));
     sleep(Duration::from_millis(100)).await;
     Response::ok("not aborted")
+}
+
+/// Recursion without end, which overflows the stack.
+async fn overflow(_: Request, _: RouteContext<()>) -> Result<Response> {
+    #[allow(unconditional_recursion)]
+    #[inline(never)]
+    fn recurse(depth: u64) -> u64 {
+        let frame = std::hint::black_box([depth; 64]);
+        recurse(depth + 1) + frame[0]
+    }
+    Response::ok(recurse(0).to_string())
 }

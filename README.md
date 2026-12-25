@@ -482,6 +482,10 @@ and [emscripten-tcp](examples/emscripten-tcp) examples, which build up from
 `std::fs` on the in-memory filesystem, through Tokio timers, tasks and
 channels, to raw TCP.
 
+These builds unwind by default, so a panic fails only its own request, as with
+`--panic-unwind` below. An abort of the instance condemns its isolate in the
+same way as on `wasm32-unknown-unknown`.
+
 ## Panic Recovery with `--panic-unwind`
 
 By default, Rust panics in Workers compile with `panic=abort`, which terminates the WebAssembly
