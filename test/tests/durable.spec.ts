@@ -54,6 +54,19 @@ describe("durable", () => {
     expect(await resp.text()).toBe("Some(1):None:Some(1):2:two");
   });
 
+  test("storage list with options", async () => {
+    const resp = await mf.dispatchFetch(`${mfUrl}durable/list-options`);
+    expect(resp.status).toBe(200);
+    expect((await resp.text()).split("\n")).toEqual([
+      "all=list_a,list_b,list_c,list_d",
+      "start=list_b,list_c,list_d",
+      "start_after=list_c,list_d",
+      "end=list_a,list_b",
+      "reverse_limit=list_d,list_c",
+      "read_options=list_d",
+    ]);
+  });
+
   test("block-concurrency-while", async () => {
     const first = await mf.dispatchFetch(`${mfUrl}durable/block-concurrency`);
     expect(first.status).toBe(200);

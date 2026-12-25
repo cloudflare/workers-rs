@@ -814,10 +814,14 @@ impl Transaction {
 }
 
 #[derive(Default, Serialize, Debug)]
+#[serde(rename_all = "camelCase")]
 pub struct ListOptions<'a> {
     /// Key at which the list results should start, inclusive.
     #[serde(skip_serializing_if = "Option::is_none")]
     start: Option<&'a str>,
+    /// Key after which the list results should start, exclusive.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    start_after: Option<&'a str>,
     /// Key at which the list results should end, exclusive.
     #[serde(skip_serializing_if = "Option::is_none")]
     end: Option<&'a str>,
@@ -831,6 +835,12 @@ pub struct ListOptions<'a> {
     /// Maximum number of key-value pairs to return.
     #[serde(skip_serializing_if = "Option::is_none")]
     limit: Option<usize>,
+    /// Same as the option of the same name in [`DurableObjectGetOptions`].
+    #[serde(skip_serializing_if = "Option::is_none")]
+    allow_concurrency: Option<bool>,
+    /// Same as the option of the same name in [`DurableObjectGetOptions`].
+    #[serde(skip_serializing_if = "Option::is_none")]
+    no_cache: Option<bool>,
 }
 
 impl<'a> ListOptions<'a> {
@@ -842,6 +852,13 @@ impl<'a> ListOptions<'a> {
     /// Key at which the list results should start, inclusive.
     pub fn start(mut self, val: &'a str) -> Self {
         self.start = Some(val);
+        self
+    }
+
+    /// Key after which the list results should start, exclusive. The runtime rejects a list
+    /// that sets both this and [`start`](Self::start).
+    pub fn start_after(mut self, val: &'a str) -> Self {
+        self.start_after = Some(val);
         self
     }
 
@@ -867,6 +884,20 @@ impl<'a> ListOptions<'a> {
     /// Maximum number of key-value pairs to return.
     pub fn limit(mut self, val: usize) -> Self {
         self.limit = Some(val);
+        self
+    }
+
+    /// If true, the runtime can deliver other events to the object while the list is in
+    /// progress. See [`DurableObjectGetOptions::allow_concurrency`].
+    pub fn allow_concurrency(mut self, val: bool) -> Self {
+        self.allow_concurrency = Some(val);
+        self
+    }
+
+    /// If true, the listed values are not inserted into the in-memory cache. See
+    /// [`DurableObjectGetOptions::no_cache`].
+    pub fn no_cache(mut self, val: bool) -> Self {
+        self.no_cache = Some(val);
         self
     }
 }
