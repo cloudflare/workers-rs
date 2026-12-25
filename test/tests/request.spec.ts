@@ -45,6 +45,18 @@ test("headers with a non-ASCII value", async () => {
   expect(resp.headers.get("Hello")).toBe("World!");
 });
 
+test("headers get_all", async () => {
+  const resp = await mf.dispatchFetch(`${mfUrl}headers-get-all`, {
+    headers: { accept: "text/plain" },
+  });
+
+  expect(resp.status).toBe(200);
+  expect(await resp.json()).toEqual([
+    ["a=1; Expires=Wed, 21 Oct 2026 07:28:00 GMT", "b=2"],
+    true,
+  ]);
+});
+
 test("secret", async () => {
   const formData = new FormData();
   formData.append("secret", "EXAMPLE_SECRET");

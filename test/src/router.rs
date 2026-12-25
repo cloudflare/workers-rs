@@ -145,6 +145,7 @@ macro_rules! add_routes (
     add_route!($obj, get, "/test-data", request::handle_test_data);
     add_route!($obj, post, format_route!("/xor/{}", "num"), request::handle_xor);
     add_route!($obj, post, "/headers", request::handle_headers);
+    add_route!($obj, get, "/headers-get-all", request::handle_headers_get_all);
     add_route!($obj, post, "/formdata-name", form::handle_formdata_name);
     add_route!($obj, post, "/is-secret", form::handle_is_secret);
     add_route!($obj, post, "/formdata-file-size", form::handle_formdata_file_size);
