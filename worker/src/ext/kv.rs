@@ -127,9 +127,13 @@ fn get_options(cache_ttl: Option<u64>) -> KvNamespaceGetOptions {
     .build()
 }
 
+/// A stored `null` reads as `None`, like a missing key.
 #[cfg(feature = "serde")]
-fn parse_json<T: serde::de::DeserializeOwned>(text: Option<&str>) -> Result<Option<T>> {
-    Ok(text.map(serde_json::from_str).transpose()?)
+fn parse_json<T: serde::de::DeserializeOwned>(value: Option<&[u8]>) -> Result<Option<T>> {
+    match value {
+        Some(bytes) => Ok(serde_json::from_slice::<Option<T>>(bytes)?),
+        None => Ok(None),
+    }
 }
 
 #[cfg(feature = "serde")]
@@ -167,10 +171,11 @@ impl KvGetBuilder {
         Ok(text)
     }
 
-    /// The value parsed as JSON into `T`.
+    /// The value parsed as JSON into `T`. A stored `null` reads as `None`.
     #[cfg(feature = "serde")]
     pub async fn json<T: serde::de::DeserializeOwned>(self) -> Result<Option<T>> {
-        parse_json(self.text().await?.as_deref())
+        // Read as bytes rather than text, as passing a long string into Wasm is slow.
+        parse_json(self.bytes().await?.as_deref())
     }
 
     pub async fn bytes(self) -> Result<Option<Vec<u8>>> {
@@ -207,8 +212,8 @@ impl KvGetBuilder {
     >(
         self,
     ) -> Result<(Option<T>, Option<M>)> {
-        let (text, meta) = self.text_with_metadata().await?;
-        Ok((parse_json(text.as_deref())?, meta))
+        let (bytes, meta) = self.bytes_with_metadata().await?;
+        Ok((parse_json(bytes.as_deref())?, meta))
     }
 
     #[cfg(feature = "serde")]
@@ -282,11 +287,16 @@ impl KvGetBulkBuilder {
         })
     }
 
-    /// Every requested key parsed as JSON into `T`, `None` where absent.
+    /// Every requested key parsed as JSON into `T`, `None` where absent or a stored `null`.
     #[cfg(feature = "serde")]
     pub async fn json<T: serde::de::DeserializeOwned>(self) -> Result<HashMap<String, Option<T>>> {
         Self::collect(self.text_map().await?, |v| {
-            parse_json(v.into_option().map(String::from).as_deref())
+            parse_json(
+                v.into_option()
+                    .map(String::from)
+                    .as_deref()
+                    .map(str::as_bytes),
+            )
         })
     }
 
@@ -313,7 +323,8 @@ impl KvGetBulkBuilder {
             if absent(&entry) {
                 return Ok((None, None));
             }
-            Ok((parse_json(entry.value().as_deref())?, metadata(&entry)?))
+            let value = parse_json(entry.value().as_deref().map(str::as_bytes))?;
+            Ok((value, metadata(&entry)?))
         })
     }
 }
