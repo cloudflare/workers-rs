@@ -27,6 +27,7 @@ mod fetch;
 mod form;
 mod js_snippets;
 mod kv;
+mod pre_init;
 mod put_raw;
 mod queue;
 mod r2;

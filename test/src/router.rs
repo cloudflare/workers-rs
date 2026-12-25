@@ -1,7 +1,7 @@
 use crate::signal;
 use crate::{
     ai, alarm, analytics_engine, assets, auto_response, cache, container, counter, custom_spans,
-    d1, durable, fetch, form, js_snippets, kv, put_raw, queue, r2, rate_limit, request,
+    d1, durable, fetch, form, js_snippets, kv, pre_init, put_raw, queue, r2, rate_limit, request,
     secret_store, send_email, service, socket, sql_counter, sql_iterator, user, ws, SomeSharedData,
     GLOBAL_SECOND_START, GLOBAL_STATE,
 };
@@ -197,6 +197,7 @@ macro_rules! add_routes (
     add_route!($obj, get, sync, "/request-signal", request::handle_request_signal);
     add_route!($obj, get, "/custom-response-body", request::handle_custom_response_body);
     add_route!($obj, get, "/init-called", handle_init_called);
+    add_route!($obj, get, sync, "/pre-init", pre_init::handle_pre_init);
     add_route!($obj, get, "/cache-example", cache::handle_cache_example);
     add_route!($obj, get, format_route!("/cache-api/get/{}", "key"), cache::handle_cache_api_get);
     add_route!($obj, put, format_route!("/cache-api/put/{}", "key"), cache::handle_cache_api_put);

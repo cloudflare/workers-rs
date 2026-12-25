@@ -350,6 +350,7 @@ impl Build {
                 step_build_wasm,
                 step_create_dir,
                 step_collect_emscripten_output,
+                step_emscripten_pre_init,
             ]);
         } else {
             steps.extend(steps![
@@ -465,6 +466,13 @@ impl Build {
         Ok(())
     }
 
+    /// The module cargo built for wasm32-unknown-unknown.
+    fn cargo_wasm_path(&self) -> PathBuf {
+        self.target_out_dir()
+            .join(self.crate_data.crate_name())
+            .with_extension("wasm")
+    }
+
     /// Cargo's output directory for the selected target and profile.
     fn target_out_dir(&self) -> PathBuf {
         let target_directory = {
@@ -530,6 +538,25 @@ impl Build {
         if self.source_map {
             self.collect_source_map(&out, wasm_name, &wasm_out)?;
         }
+        Ok(())
+    }
+
+    /// Take the snapshot of `#[worker::pre_init]` functions, which emcc's
+    /// wasm-bindgen wired to run at instantiation.
+    fn step_emscripten_pre_init(&mut self) -> Result<()> {
+        let toolchain = self.emscripten_toolchain.as_ref().unwrap();
+        let bin = self.bin.as_deref().unwrap();
+        let out = self.target_out_dir();
+        let prefix = self.crate_data.name_prefix();
+        crate::emscripten_pre_init::run(&crate::emscripten_pre_init::Inputs {
+            out_dir: &self.out_dir,
+            prefix: &prefix,
+            work_dir: &out.join(format!("{bin}.pre-init")),
+            bindgen: self.bindgen.as_deref().unwrap(),
+            binaryen_bin: &toolchain.binaryen_bin,
+            emscripten_dir: &toolchain.emscripten_dir,
+            source_map: self.source_map,
+        })?;
         Ok(())
     }
 
@@ -750,6 +777,12 @@ impl Build {
 
     fn step_run_wasm_bindgen(&mut self) -> Result<()> {
         info!("Building the wasm bindings...");
+        let mut extra_args = crate::pre_init::bindgen_args(
+            &self.cargo_wasm_path(),
+            self.wasm_bindgen_version.as_deref().unwrap(),
+            self.bindgen_override,
+        )?;
+        extra_args.extend(self.extra_args.iter().cloned());
         wasm_bindgen_build(
             &self.crate_data,
             self.bindgen.as_ref().unwrap(),
@@ -760,7 +793,7 @@ impl Build {
             self.profile.clone(),
             self.source_map,
             self.source_map_variables,
-            &self.extra_args,
+            &extra_args,
             &self.extra_options,
         )?;
         if self.source_map {
@@ -863,7 +896,7 @@ fn snippets_dir(profile_dir: &Path, js: &str) -> Option<PathBuf> {
         .find(|dir| wanted.iter().all(|w| dir.join(w).is_dir()))
 }
 
-fn copy_dir(from: &Path, to: &Path) -> Result<()> {
+pub(crate) fn copy_dir(from: &Path, to: &Path) -> Result<()> {
     std::fs::create_dir_all(to)?;
     for entry in std::fs::read_dir(from)? {
         let entry = entry?;
@@ -999,7 +1032,7 @@ fn has_source_map_flag(version: &str, bindgen_override: bool) -> Result<bool> {
 
 /// Appends the wasm features worker-build always enables to the profile's `wasm-opt` args,
 /// except those the args already enable or disable.
-fn wasm_opt_args(mut args: Vec<String>) -> Vec<String> {
+pub(crate) fn wasm_opt_args(mut args: Vec<String>) -> Vec<String> {
     // Explicit feature set rather than --all-features so that new binaryen
     // encodings (e.g. compact imports) are never emitted before workerd
     // supports them. Covers rustc wasm32-unknown-unknown defaults, the
