@@ -30,7 +30,6 @@ async function runBenchmark() {
       {
         config: {
           name: 'benchmark',
-          type: 'worker',
           compatibilityDate: '2025-01-06',
           manifest: { mainModule: 'build/index.js', modules },
         },

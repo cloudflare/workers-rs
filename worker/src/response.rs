@@ -183,14 +183,7 @@ impl Response {
         match &self.body {
             ResponseBody::Body(bytes) => Ok(bytes.clone()),
             ResponseBody::Empty => Ok(Vec::new()),
-            ResponseBody::Stream(_) => {
-                self.stream()?
-                    .try_fold(Vec::new(), |mut bytes, mut chunk| async move {
-                        bytes.append(&mut chunk);
-                        Ok(bytes)
-                    })
-                    .await
-            }
+            ResponseBody::Stream(stream) => crate::streams::read_to_vec(stream).await,
         }
     }
 
