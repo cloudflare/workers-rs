@@ -271,7 +271,6 @@ pub async fn put_properties(_req: Request, env: Env, _data: SomeSharedData) -> R
     Response::builder().ok("ok")
 }
 
-#[allow(clippy::large_stack_arrays)]
 pub async fn put_multipart(_req: Request, env: Env, _data: SomeSharedData) -> Result<Response> {
     const R2_MULTIPART_CHUNK_MIN_SIZE: usize = 5 * 1_024 * 1_024; // 5MiB.
 
@@ -279,10 +278,10 @@ pub async fn put_multipart(_req: Request, env: Env, _data: SomeSharedData) -> Re
 
     let upload = bucket.create_multipart_upload("multipart_upload").await?;
 
-    // R2 requires chunks – except for the last one – to be at least 5MiB long.
+    // R2 requires every part except the last to be the same size, and at least 5MiB long.
     let chunk_sizes = [
-        R2_MULTIPART_CHUNK_MIN_SIZE + 100,
-        R2_MULTIPART_CHUNK_MIN_SIZE + 200,
+        R2_MULTIPART_CHUNK_MIN_SIZE,
+        R2_MULTIPART_CHUNK_MIN_SIZE,
         500,
     ];
     let mut uploaded_parts = vec![];
@@ -290,36 +289,40 @@ pub async fn put_multipart(_req: Request, env: Env, _data: SomeSharedData) -> Re
         let chunk = vec![u8::try_from(chunk_index).unwrap(); chunk_size];
         uploaded_parts.push(
             upload
+                // Part numbers start at 1.
                 .upload_part_with_buffer(
-                    u16::try_from(chunk_index).unwrap(),
+                    u16::try_from(chunk_index + 1).unwrap(),
                     js_sys::ArrayBuffer::from(&chunk[..]),
                 )
                 .await?,
         );
     }
-    upload.complete(&uploaded_parts).await?;
+    let completed = upload.complete(&uploaded_parts).await?;
+    assert_eq!(completed.key(), "multipart_upload");
+    // `complete()` resolves to an object without a body, like `head()`.
+    assert!(!js_sys::Reflect::has(
+        completed.as_ref(),
+        js_sys::JsString::from("body")
+    )?);
 
     let complete_object = bucket.get("multipart_upload").await?.unwrap();
     let complete_object_bytes = complete_object.bytes().await?.to_vec();
 
     assert_eq!(
         complete_object_bytes.len(),
-        R2_MULTIPART_CHUNK_MIN_SIZE + 100 + R2_MULTIPART_CHUNK_MIN_SIZE + 200 + 500
+        R2_MULTIPART_CHUNK_MIN_SIZE * 2 + 500
     );
-    assert_eq!(
-        complete_object_bytes[0..R2_MULTIPART_CHUNK_MIN_SIZE + 100],
-        [0; R2_MULTIPART_CHUNK_MIN_SIZE + 100]
+    assert!(complete_object_bytes[..R2_MULTIPART_CHUNK_MIN_SIZE]
+        .iter()
+        .all(|byte| *byte == 0));
+    assert!(
+        complete_object_bytes[R2_MULTIPART_CHUNK_MIN_SIZE..R2_MULTIPART_CHUNK_MIN_SIZE * 2]
+            .iter()
+            .all(|byte| *byte == 1)
     );
-    assert_eq!(
-        complete_object_bytes[R2_MULTIPART_CHUNK_MIN_SIZE + 100..]
-            [..R2_MULTIPART_CHUNK_MIN_SIZE + 200],
-        [1; R2_MULTIPART_CHUNK_MIN_SIZE + 200]
-    );
-    assert_eq!(
-        complete_object_bytes
-            [R2_MULTIPART_CHUNK_MIN_SIZE + 100 + R2_MULTIPART_CHUNK_MIN_SIZE + 200..],
-        [2; 500]
-    );
+    assert!(complete_object_bytes[R2_MULTIPART_CHUNK_MIN_SIZE * 2..]
+        .iter()
+        .all(|byte| *byte == 2));
 
     Response::builder().ok("ok")
 }

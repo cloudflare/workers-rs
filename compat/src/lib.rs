@@ -355,6 +355,9 @@ async fn route(req: Request, env: Env, ctx: ExecutionContext) -> Result<Response
         ("GET", ["now"]) => request::handle_now(req, env, data).await,
         ("GET", ["cloned"]) => request::handle_cloned(req, env, data).await,
         ("GET", ["cloned-stream"]) => request::handle_cloned_stream(req, env, data).await,
+        ("GET", ["response-stream-bytes"]) => {
+            request::handle_response_stream_bytes(req, env, data).await
+        }
         ("GET", ["cloned-fetch"]) => fetch::handle_cloned_fetch(req, env, data).await,
         ("GET", ["cloned-response"]) => {
             fetch::handle_cloned_response_attributes(req, env, data).await
@@ -390,6 +393,7 @@ async fn route(req: Request, env: Env, ctx: ExecutionContext) -> Result<Response
         ("GET", ["d1", "dump"]) => d1::dump(req, env, data).await,
         ("POST", ["d1", "exec"]) => d1::exec(req, env, data).await,
         ("GET", ["d1", "error"]) => d1::error(req, env, data).await,
+        ("GET", ["d1", "all_error"]) => d1::all_error(req, env, data).await,
         ("GET", ["d1", "jsvalue_null_is_null"]) => d1::jsvalue_null_is_null(req, env, data).await,
         ("GET", ["d1", "serialize_optional_none"]) => {
             d1::serialize_optional_none(req, env, data).await

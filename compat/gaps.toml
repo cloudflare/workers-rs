@@ -11,6 +11,12 @@ expectedFailures = [
   "http > a response with a statusText",
 ]
 
+["only/rust/ext.spec.ts"]
+comment = "Method::all() lists QUERY, which the pinned spec predates"
+expectedFailures = [
+  "ts-gen-worker ext > Method parse/Display/all",
+]
+
 ["only/rust/panic.spec.ts"]
 comment = "An abort condemns the isolate, where the spec expects the instance to be reinitialized in place"
 expectedFailures = [

@@ -245,6 +245,32 @@ pub async fn handle_cloned_stream(
     Response::builder().ok((left == right).to_string())
 }
 
+/// A stream body is read whole, once, and a failing stream fails the read.
+pub async fn handle_response_stream_bytes(
+    _req: Request,
+    _env: Env,
+    _data: SomeSharedData,
+) -> Result<Response> {
+    let chunk = |i: u8| vec![i; 4096];
+    let chunks: Vec<Result<Vec<u8>>> = (0..=255).map(|i| Ok(chunk(i))).collect();
+    let resp = Response::builder().body(Some(readable_stream_from(futures_util::stream::iter(
+        chunks,
+    ))))?;
+    let whole = resp.bytes().await?.to_vec() == (0..=255).flat_map(chunk).collect::<Vec<u8>>();
+    let reread = resp.bytes().await.is_err();
+
+    let resp =
+        Response::builder().body(Some(readable_stream_from(futures_util::stream::iter([
+            Ok(b"partial".to_vec()),
+            Err(Error::Rust("Error: aborted".into())),
+        ]))))?;
+    let aborted = resp.bytes().await.is_err();
+
+    Response::builder().ok(format!(
+        "whole={whole} reread_err={reread} aborted_err={aborted}"
+    ))
+}
+
 pub async fn handle_custom_response_body(
     _req: Request,
     _env: Env,

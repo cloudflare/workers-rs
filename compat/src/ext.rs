@@ -3,6 +3,7 @@
 //! default error policy is only exercised through `__macro::error_response`.
 
 use std::cell::RefCell;
+use std::collections::HashMap;
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::time::Duration;
 
@@ -129,12 +130,36 @@ fn router<'a>() -> Router<'a, Env, u32> {
                 ctx.env.greeting()
             ))
         })
+        .query_async("/ext/router/query", |req, _ctx| async move {
+            let method: Method = req.method().parse()?;
+            Response::builder().ok(format!("{method:?} {}", req.text().await?))
+        })
+        .on("/ext/router/on", |req, _ctx| {
+            Response::builder().ok(format!("on {}", req.method()))
+        })
+        .head("/ext/router/items/:id", |_req, _ctx| {
+            Response::builder().empty()
+        })
+        .get("/ext/router/items/:id", |_req, _ctx| {
+            Response::builder().empty()
+        })
+        .options("/ext/router/items/:id", |_req, _ctx| {
+            Response::builder().empty()
+        })
         .or_else_any_method("/ext/router/any", |req, _ctx| {
             Response::builder().ok(format!("any {}", req.method()))
         })
 }
 
 fn assert_send<T: Send>(_: &T) {}
+
+fn same<T: PartialEq + std::fmt::Debug>(left: &T, right: &T) -> Result<()> {
+    if left == right {
+        Ok(())
+    } else {
+        Err(Error::from(format!("{left:#?} != {right:#?}")))
+    }
+}
 
 #[send]
 async fn send_handler(env: Env) -> Result<String> {
@@ -432,6 +457,112 @@ pub async fn handle(
             Response::builder().ok(format!(
                 "{text:?} {text2:?} {meta:?} {no_meta:?} {n:?} {j:?} {bytes:?} {missing:?} {stream} {no_stream} | {bulk:?} | {bulk_meta:?} | {names:?} {} {all} {after}",
                 list.list_complete(),
+            ))
+        }
+
+        ("GET", ["kv-json"]) => {
+            let kv = env.ext_kv();
+            kv.put_builder("json_a", vec![1, 2, 3])?
+                .metadata(7)?
+                .execute()
+                .await?;
+            kv.put_builder("json_null", "null")?
+                .metadata(8)?
+                .execute()
+                .await?;
+            kv.put_builder("json_text", "value")?.execute().await?;
+
+            let a = Some(vec![1u32, 2, 3]);
+            let json = |key: &str| kv.get_builder(key);
+            same(&json("json_a").json::<Vec<u32>>().await?, &a)?;
+            same(&json("json_null").json::<Vec<u32>>().await?, &None)?;
+            same(&json("json_missing").json::<Vec<u32>>().await?, &None)?;
+            same(
+                &json("json_a").json_with_metadata::<Vec<u32>, u32>().await?,
+                &(a.clone(), Some(7)),
+            )?;
+            same(
+                &json("json_null")
+                    .json_with_metadata::<Vec<u32>, u32>()
+                    .await?,
+                &(None, Some(8)),
+            )?;
+
+            let keys = ["json_a", "json_null", "json_missing"];
+            let values = kv.get_bulk(&keys).json::<Vec<u32>>().await?;
+            same(&values["json_a"], &a)?;
+            same(&values["json_null"], &None)?;
+            same(&values["json_missing"], &None)?;
+
+            let values = kv
+                .get_bulk(&keys)
+                .json_with_metadata::<Vec<u32>, u32>()
+                .await?;
+            same(&values["json_a"], &(a, Some(7)))?;
+            same(&values["json_null"], &(None, Some(8)))?;
+            same(&values["json_missing"], &(None, None))?;
+
+            // A key a bulk read with metadata does not find is `(None, None)`.
+            let values = kv
+                .get_bulk(&["json_text", "json_missing"])
+                .text_with_metadata::<u32>()
+                .await?;
+            same(&values["json_text"], &(Some("value".to_string()), None))?;
+            same(&values["json_missing"], &(None, None))?;
+
+            // Values `put_builder` writes read back exactly, which `JSON.parse` can't
+            // do for integers above 2^53 or for non-string map keys.
+            let map = HashMap::from([(1u32, "one".to_string())]);
+            kv.put_builder("json_u64", u64::MAX)?.execute().await?;
+            kv.put_builder("json_map", &map)?.execute().await?;
+            same(&json("json_u64").json::<u64>().await?, &Some(u64::MAX))?;
+            same(
+                &json("json_map").json::<HashMap<u32, String>>().await?,
+                &Some(map.clone()),
+            )?;
+            let values = kv.get_bulk(&["json_u64"]).json::<u64>().await?;
+            same(&values["json_u64"], &Some(u64::MAX))?;
+            let values = kv
+                .get_bulk(&["json_map"])
+                .json::<HashMap<u32, String>>()
+                .await?;
+            same(&values["json_map"], &Some(map))?;
+
+            // A value that isn't JSON is a serialization error.
+            kv.put_builder("json_bad", "not json")?.execute().await?;
+            let single = json("json_bad").json::<Vec<u32>>().await;
+            let bulk = kv.get_bulk(&["json_bad"]).json::<Vec<u32>>().await;
+            if !matches!(single, Err(Error::Serde(_))) || !matches!(bulk, Err(Error::Serde(_))) {
+                return Response::builder()
+                    .error("expected a serialization error for a non-JSON value", 500);
+            }
+
+            for key in [
+                "json_a",
+                "json_null",
+                "json_text",
+                "json_u64",
+                "json_map",
+                "json_bad",
+            ] {
+                kv.delete(key).await?;
+            }
+            Response::builder().ok("passed")
+        }
+
+        ("GET", ["request-query"]) => {
+            let bare = Request::new_with_method("https://upstream.test/x", Method::Query)?;
+            let body = r#"{"search":"workers"}"#;
+            let init = RequestInit::<IncomingRequestCfProperties>::builder_typed()
+                .method(Method::Query.as_ref())
+                .body_with_str(body)
+                .build();
+            let with_body = Request::new_with_str_and_init("https://upstream.test/x", &init)?;
+            let parsed: Method = with_body.method().parse()?;
+            Response::builder().ok(format!(
+                "{} {parsed:?} {}",
+                bare.method(),
+                with_body.text().await?
             ))
         }
 

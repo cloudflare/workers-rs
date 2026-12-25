@@ -281,6 +281,23 @@ pub async fn error(_req: Request, env: Env, _data: SomeSharedData) -> Result<Res
     Response::builder().ok("")
 }
 
+/// A failed query is the same error from `all()` as from the other D1 methods.
+pub async fn all_error(_req: Request, env: Env, _data: SomeSharedData) -> Result<Response> {
+    let db = env.db();
+    let error = db
+        .prepare("SELECT * FROM table_that_does_not_exist")
+        .all()
+        .await
+        .expect_err("did not get error");
+
+    let cause = d1_cause(&error);
+    if cause.contains("no such table") {
+        Response::builder().ok("ok")
+    } else {
+        Response::builder().ok(format!("expected a D1 error, got: {error} ({cause})"))
+    }
+}
+
 #[derive(Debug, Deserialize)]
 struct NullablePerson {
     id: u32,
