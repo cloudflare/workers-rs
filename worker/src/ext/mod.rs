@@ -17,6 +17,7 @@ mod kv;
 mod response;
 #[cfg(feature = "serde")]
 mod serde;
+mod storage;
 mod streams;
 mod websocket;
 
