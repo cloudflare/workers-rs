@@ -179,6 +179,12 @@ impl<'a, D: 'a> Router<'a, D> {
         self
     }
 
+    /// Register an HTTP handler that will exclusively respond to QUERY requests.
+    pub fn query(mut self, pattern: &str, func: HandlerFn<D>) -> Self {
+        self.add_handler(pattern, Handler::Sync(func), vec![Method::Query]);
+        self
+    }
+
     /// Register an HTTP handler that will respond to any requests.
     pub fn on(mut self, pattern: &str, func: HandlerFn<D>) -> Self {
         self.add_handler(pattern, Handler::Sync(func), Method::all());
@@ -316,6 +322,24 @@ impl<'a, D: 'a> Router<'a, D> {
             pattern,
             Handler::Async(Rc::new(move |req, info| Box::pin(func(req, info)))),
             vec![Method::Options],
+        );
+        self
+    }
+
+    /// Register an HTTP handler that will exclusively respond to QUERY requests. Enables the use
+    /// of `async/await` syntax in the callback.
+    pub fn query_async<T>(
+        mut self,
+        pattern: &str,
+        func: impl Fn(Request, RouteContext<D>) -> T + 'a,
+    ) -> Self
+    where
+        T: Future<Output = Result<Response>> + 'a,
+    {
+        self.add_handler(
+            pattern,
+            Handler::Async(Rc::new(move |req, info| Box::pin(func(req, info)))),
+            vec![Method::Query],
         );
         self
     }
@@ -473,6 +497,35 @@ mod tests {
         assert_eq!(
             response.headers().get("allow").unwrap().as_deref(),
             Some("HEAD, GET, OPTIONS")
+        );
+    }
+
+    async fn run_query(router: Router<'_, ()>) -> Response {
+        let request = Request::new("https://example.com/search", Method::Query).unwrap();
+        let env = js_sys::Object::new().unchecked_into();
+        router.run(request, env).await.unwrap()
+    }
+
+    #[wasm_bindgen_test]
+    async fn query_is_routed_as_its_own_method() {
+        let mut response =
+            run_query(Router::new().query("/search", |_, _| Response::ok("query"))).await;
+        assert_eq!(response.text().await.unwrap(), "query");
+
+        let mut response = run_query(
+            Router::new().query_async("/search", |_, _| async { Response::ok("query_async") }),
+        )
+        .await;
+        assert_eq!(response.text().await.unwrap(), "query_async");
+
+        let mut response = run_query(Router::new().on("/search", |_, _| Response::ok("on"))).await;
+        assert_eq!(response.text().await.unwrap(), "on");
+
+        let response = run_query(Router::new().get("/search", |_, _| Response::ok("get"))).await;
+        assert_eq!(response.status_code(), 405);
+        assert_eq!(
+            response.headers().get("allow").unwrap().as_deref(),
+            Some("GET")
         );
     }
 }
