@@ -260,9 +260,9 @@ async fn route(req: Request, env: Env, ctx: ExecutionContext) -> Result<Response
         }
         ("GET", ["error"]) => Err(Error::Rust("boom".to_string())),
         ("GET", ["message-event-data"]) => {
-            let init = MessageEventInit::new_with_str("");
-            js_sys::Reflect::set(&init, "data", &JsValue::from(1))?;
-            let data = MessageEvent::new("message", &init)?.data();
+            let init = MessageEventInit::new();
+            init.set_data(&JsValue::from(1));
+            let data = MessageEvent::new_with_initializer("message", &init).data();
             let kind = if data.is_string() || data.is_instance_of::<js_sys::ArrayBuffer>() {
                 "string or binary"
             } else {

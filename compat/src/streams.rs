@@ -101,7 +101,7 @@ pub async fn handle(segments: &[&str]) -> Result<Response> {
             return Ok(Response::new_with_readable_stream(&stream)?);
         }
         ["encoder"] => {
-            let encoder = TextEncoderStream::new()?;
+            let encoder = TextEncoderStream::new();
             let body: ReadableStream<Uint8Array> =
                 from_start(["one ", "two ", "three"])?.pipe_through(encoder.unchecked_ref())?;
             return Ok(Response::new_with_readable_stream(&body)?);

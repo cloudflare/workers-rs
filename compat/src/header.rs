@@ -29,7 +29,7 @@ pub fn handle(req: Request, segments: &[&str]) -> Result<Response> {
                     Undefined::UNDEFINED
                 })
             };
-            headers.for_each(&each)?;
+            headers.for_each(&each);
             let seen = seen.borrow();
             seen.join(",")
         }

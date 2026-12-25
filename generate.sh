@@ -5,10 +5,12 @@ cd "$(dirname "$0")"
 
 cargo build --quiet --locked --manifest-path ts-gen/Cargo.toml --target-dir target -p ts-gen -p ts-gen-wasm-bindgen
 export TS_GEN_WASM_BINDGEN="$PWD/target/debug/ts-gen-wasm-bindgen"
-target/debug/ts-gen --input node_modules/@cloudflare/workers-types/index.d.ts \
+# ts-gen vendors the workers-types it is tested against, patched where upstream is wrong.
+target/debug/ts-gen --input ts-gen/workers/workers-types-*/index.d.ts \
   --output worker/src/bindings.rs \
   --annotate types/annotations.d.ts \
-  -- --experimental-generic-mono --promise-returns promise --fallible \
+  --annotate ts-gen/workers/throws.d.ts \
+  -- --experimental-generic-mono --promise-returns promise \
   --error-type crate::Error --error-enum JsException \
   --export Request RequestInit Response ResponseInit Headers fetch \
   --export ReadableStream ReadableStreamDefaultReader ReadableStreamBYOBReader \

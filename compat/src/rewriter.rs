@@ -42,7 +42,7 @@ async fn rewritten(html: &str, rewriter: HtmlRewriter) -> Result<String> {
 }
 
 pub async fn handle(segments: &[&str]) -> Result<Response> {
-    let rewriter = HtmlRewriter::new()?;
+    let rewriter = HtmlRewriter::new();
     let body = match segments {
         ["set-attribute"] => {
             let links = Rc::new(Cell::new(0));

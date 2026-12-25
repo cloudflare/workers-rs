@@ -16,7 +16,7 @@ impl DurableObject for AutoResponseObject {
     async fn fetch(&self, req: Request) -> Result<Response> {
         match req.path().as_str() {
             "/set" => {
-                let pair = WebSocketRequestResponsePair::new("ping", "pong")?;
+                let pair = WebSocketRequestResponsePair::new("ping", "pong");
                 self.state
                     .set_web_socket_auto_response_with_maybe_req_resp(&pair)?;
                 Response::builder().ok("ok")

@@ -9,7 +9,7 @@ pub async fn handle(segments: &[&str]) -> Result<Response> {
             Err(other) => format!("other: {other}"),
             Ok(_) => "no DOMException".to_owned(),
         },
-        ["fallback"] => match structured_clone(HtmlRewriter::new()?) {
+        ["fallback"] => match structured_clone(HtmlRewriter::new()) {
             Err(e) => message(&e),
             Ok(_) => "no error".to_owned(),
         },

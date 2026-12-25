@@ -15,7 +15,6 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     let options = GenerateOptions::new()
         .experimental_generic_mono(true)
         .promise_returns(PromiseReturns::Promise)
-        .fallible(true)
         .error_type("worker::Error");
     let (source, diagnostics) = generate_from_ir(lowered.ir, None, externals, &options)?;
     diagnostics.emit();

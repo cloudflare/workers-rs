@@ -16,7 +16,7 @@ pub async fn sleep(ms: f64) {
 pub fn query(req: &Request, name: &str) -> Result<String> {
     Ok(Url::new(req.url())?
         .search_params()
-        .get(name)?
+        .get(name)
         .unwrap_or_default())
 }
 

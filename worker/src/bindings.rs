@@ -60,34 +60,28 @@ extern "C" {
     #[doc = " The **`console.clear()`** static method clears the console if possible."]
     #[doc = ""]
     #[doc = " [MDN Reference](https://developer.mozilla.org/docs/Web/API/console/clear_static)"]
-    #[wasm_bindgen(method, catch)]
-    pub fn clear(this: &Console) -> Result<(), crate::Error>;
+    #[wasm_bindgen(method)]
+    pub fn clear(this: &Console);
     #[doc = " The **`console.count()`** static method logs the number of times that this particular call to count() has been called."]
     #[doc = ""]
     #[doc = " [MDN Reference](https://developer.mozilla.org/docs/Web/API/console/count_static)"]
-    #[wasm_bindgen(method, catch)]
-    pub fn count(this: &Console) -> Result<(), crate::Error>;
+    #[wasm_bindgen(method)]
+    pub fn count(this: &Console);
     #[doc = " The **`console.count()`** static method logs the number of times that this particular call to count() has been called."]
     #[doc = ""]
     #[doc = " [MDN Reference](https://developer.mozilla.org/docs/Web/API/console/count_static)"]
-    #[wasm_bindgen(method, catch, js_name = "count")]
-    pub fn count_with_label(
-        this: &Console,
-        label: impl ::wasm_bindgen::JsStringLike,
-    ) -> Result<(), crate::Error>;
+    #[wasm_bindgen(method, js_name = "count")]
+    pub fn count_with_label(this: &Console, label: impl ::wasm_bindgen::JsStringLike);
     #[doc = " The **`console.countReset()`** static method resets counter used with console.count()."]
     #[doc = ""]
     #[doc = " [MDN Reference](https://developer.mozilla.org/docs/Web/API/console/countReset_static)"]
-    #[wasm_bindgen(method, catch, js_name = "countReset")]
-    pub fn count_reset(this: &Console) -> Result<(), crate::Error>;
+    #[wasm_bindgen(method, js_name = "countReset")]
+    pub fn count_reset(this: &Console);
     #[doc = " The **`console.countReset()`** static method resets counter used with console.count()."]
     #[doc = ""]
     #[doc = " [MDN Reference](https://developer.mozilla.org/docs/Web/API/console/countReset_static)"]
-    #[wasm_bindgen(method, catch, js_name = "countReset")]
-    pub fn count_reset_with_label(
-        this: &Console,
-        label: impl ::wasm_bindgen::JsStringLike,
-    ) -> Result<(), crate::Error>;
+    #[wasm_bindgen(method, js_name = "countReset")]
+    pub fn count_reset_with_label(this: &Console, label: impl ::wasm_bindgen::JsStringLike);
     #[doc = " The **`console.debug()`** static method outputs a message to the console at the \"debug\" log level. The message is only displayed to the user if the console is configured to display debug output. In most cases, the log level is configured within the console UI. This log level might correspond to the Debug or Verbose log level."]
     #[doc = ""]
     #[doc = " [MDN Reference](https://developer.mozilla.org/docs/Web/API/console/debug_static)"]
@@ -135,8 +129,8 @@ extern "C" {
     #[doc = " The **`console.groupEnd()`** static method exits the current inline group in the console. See Using groups in the console in the console documentation for details and examples."]
     #[doc = ""]
     #[doc = " [MDN Reference](https://developer.mozilla.org/docs/Web/API/console/groupEnd_static)"]
-    #[wasm_bindgen(method, catch, js_name = "groupEnd")]
-    pub fn group_end(this: &Console) -> Result<(), crate::Error>;
+    #[wasm_bindgen(method, js_name = "groupEnd")]
+    pub fn group_end(this: &Console);
     #[doc = " The **`console.info()`** static method outputs a message to the console at the \"info\" log level. The message is only displayed to the user if the console is configured to display info output. In most cases, the log level is configured within the console UI. The message may receive special formatting, such as a small \"i\" icon next to it."]
     #[doc = ""]
     #[doc = " [MDN Reference](https://developer.mozilla.org/docs/Web/API/console/info_static)"]
@@ -172,29 +166,23 @@ extern "C" {
     #[doc = " The **`console.time()`** static method starts a timer you can use to track how long an operation takes. You give each timer a unique name, and may have up to 10,000 timers running on a given page. When you call console.timeEnd() with the same name, the browser will output the time, in milliseconds, that elapsed since the timer was started."]
     #[doc = ""]
     #[doc = " [MDN Reference](https://developer.mozilla.org/docs/Web/API/console/time_static)"]
-    #[wasm_bindgen(method, catch)]
-    pub fn time(this: &Console) -> Result<(), crate::Error>;
+    #[wasm_bindgen(method)]
+    pub fn time(this: &Console);
     #[doc = " The **`console.time()`** static method starts a timer you can use to track how long an operation takes. You give each timer a unique name, and may have up to 10,000 timers running on a given page. When you call console.timeEnd() with the same name, the browser will output the time, in milliseconds, that elapsed since the timer was started."]
     #[doc = ""]
     #[doc = " [MDN Reference](https://developer.mozilla.org/docs/Web/API/console/time_static)"]
-    #[wasm_bindgen(method, catch, js_name = "time")]
-    pub fn time_with_label(
-        this: &Console,
-        label: impl ::wasm_bindgen::JsStringLike,
-    ) -> Result<(), crate::Error>;
+    #[wasm_bindgen(method, js_name = "time")]
+    pub fn time_with_label(this: &Console, label: impl ::wasm_bindgen::JsStringLike);
     #[doc = " The **`console.timeEnd()`** static method stops a timer that was previously started by calling console.time()."]
     #[doc = ""]
     #[doc = " [MDN Reference](https://developer.mozilla.org/docs/Web/API/console/timeEnd_static)"]
-    #[wasm_bindgen(method, catch, js_name = "timeEnd")]
-    pub fn time_end(this: &Console) -> Result<(), crate::Error>;
+    #[wasm_bindgen(method, js_name = "timeEnd")]
+    pub fn time_end(this: &Console);
     #[doc = " The **`console.timeEnd()`** static method stops a timer that was previously started by calling console.time()."]
     #[doc = ""]
     #[doc = " [MDN Reference](https://developer.mozilla.org/docs/Web/API/console/timeEnd_static)"]
-    #[wasm_bindgen(method, catch, js_name = "timeEnd")]
-    pub fn time_end_with_label(
-        this: &Console,
-        label: impl ::wasm_bindgen::JsStringLike,
-    ) -> Result<(), crate::Error>;
+    #[wasm_bindgen(method, js_name = "timeEnd")]
+    pub fn time_end_with_label(this: &Console, label: impl ::wasm_bindgen::JsStringLike);
     #[doc = " The **`console.timeLog()`** static method logs the current value of a timer that was previously started by calling console.time()."]
     #[doc = ""]
     #[doc = " [MDN Reference](https://developer.mozilla.org/docs/Web/API/console/timeLog_static)"]
@@ -209,13 +197,10 @@ extern "C" {
         label: Option<&str>,
         data: &[JsValue],
     ) -> Result<(), crate::Error>;
-    #[wasm_bindgen(method, catch, js_name = "timeStamp")]
-    pub fn time_stamp(this: &Console) -> Result<(), crate::Error>;
-    #[wasm_bindgen(method, catch, js_name = "timeStamp")]
-    pub fn time_stamp_with_label(
-        this: &Console,
-        label: impl ::wasm_bindgen::JsStringLike,
-    ) -> Result<(), crate::Error>;
+    #[wasm_bindgen(method, js_name = "timeStamp")]
+    pub fn time_stamp(this: &Console);
+    #[wasm_bindgen(method, js_name = "timeStamp")]
+    pub fn time_stamp_with_label(this: &Console, label: impl ::wasm_bindgen::JsStringLike);
     #[doc = " The **`console.trace()`** static method outputs a stack trace to the console."]
     #[doc = ""]
     #[doc = " [MDN Reference](https://developer.mozilla.org/docs/Web/API/console/trace_static)"]
@@ -298,8 +283,8 @@ pub fn clear_timeout_with_null() -> Result<(), crate::Error> {
 }
 #[wasm_bindgen(experimental_generic_mono)]
 extern "C" {
-    #[wasm_bindgen(catch, js_name = "queueMicrotask")]
-    pub fn queue_microtask(task: &Function) -> Result<(), crate::Error>;
+    #[wasm_bindgen(js_name = "queueMicrotask")]
+    pub fn queue_microtask(task: &Function);
 }
 #[wasm_bindgen(experimental_generic_mono)]
 extern "C" {
@@ -428,6 +413,18 @@ extern "C" {
     pub fn set_cache<Props>(this: &ExecutionContext<Props>, val: &CacheContext);
     #[wasm_bindgen(method, getter)]
     pub fn access<Props>(this: &ExecutionContext<Props>) -> Option<CloudflareAccessContext>;
+    #[wasm_bindgen(method, catch, js_name = "mapVirtualHost")]
+    pub fn map_virtual_host<Props>(
+        this: &ExecutionContext<Props>,
+        fetcher: &Fetcher,
+        port: f64,
+    ) -> Result<String, crate::Error>;
+    #[wasm_bindgen(method, catch, js_name = "mapVirtualHost")]
+    pub fn map_virtual_host_js_string<Props>(
+        this: &ExecutionContext<Props>,
+        fetcher: &Fetcher,
+        port: f64,
+    ) -> Result<JsString, crate::Error>;
     #[wasm_bindgen(method, getter)]
     pub fn tracing<Props>(this: &ExecutionContext<Props>) -> Tracing;
     #[wasm_bindgen(method, setter)]
@@ -607,6 +604,11 @@ extern "C" {
     pub type CacheContext;
     #[wasm_bindgen(method, catch)]
     pub fn purge(
+        this: &CacheContext,
+        options: &CachePurgeOptions,
+    ) -> Promise<CachePurgeResult, crate::Error>;
+    #[wasm_bindgen(method, catch)]
+    pub fn invalidate(
         this: &CacheContext,
         options: &CachePurgeOptions,
     ) -> Promise<CachePurgeResult, crate::Error>;
@@ -983,6 +985,12 @@ extern "C" {
     pub fn abort_with_reason<Props>(
         this: &DurableObjectState<Props>,
         reason: impl ::wasm_bindgen::JsStringLike,
+    ) -> Result<(), crate::Error>;
+    #[wasm_bindgen(method, catch, js_name = "abort")]
+    pub fn abort_with_reason_and_options<Props>(
+        this: &DurableObjectState<Props>,
+        reason: Option<&str>,
+        options: &DurableObjectAbortOptions,
     ) -> Result<(), crate::Error>;
 }
 #[wasm_bindgen(experimental_generic_mono)]
@@ -1390,6 +1398,52 @@ extern "C" {
 extern "C" {
     # [wasm_bindgen (extends = Object , is_type_of = JsValue :: is_object)]
     #[derive(Debug, Clone, PartialEq, Eq)]
+    pub type DurableObjectAbortOptions;
+    #[wasm_bindgen(method, getter, js_name = "retryAlarm")]
+    pub fn retry_alarm(this: &DurableObjectAbortOptions) -> Option<bool>;
+    #[wasm_bindgen(method, setter, js_name = "retryAlarm")]
+    pub fn set_retry_alarm(this: &DurableObjectAbortOptions, val: bool);
+}
+impl DurableObjectAbortOptions {
+    #[doc = " Construct a new [`DurableObjectAbortOptions`]."]
+    pub fn new() -> DurableObjectAbortOptions {
+        Self::builder().build()
+    }
+    #[doc = " Start building a new [`DurableObjectAbortOptions`]."]
+    pub fn builder() -> DurableObjectAbortOptionsBuilder {
+        DurableObjectAbortOptionsBuilder {
+            inner: JsCast::unchecked_into(js_sys::Object::new()),
+        }
+    }
+}
+impl Default for DurableObjectAbortOptions {
+    fn default() -> Self {
+        Self::new()
+    }
+}
+#[doc = " Builds a new [`DurableObjectAbortOptions`]: set its optional fields, then [`build`](Self::build) it."]
+pub struct DurableObjectAbortOptionsBuilder {
+    inner: DurableObjectAbortOptions,
+}
+impl DurableObjectAbortOptionsBuilder {
+    pub fn retry_alarm(self, val: bool) -> Self {
+        self.inner.set_retry_alarm(val);
+        self
+    }
+    #[doc = " The [`DurableObjectAbortOptions`] built."]
+    pub fn build(self) -> DurableObjectAbortOptions {
+        self.inner
+    }
+}
+impl From<DurableObjectAbortOptions> for DurableObjectAbortOptionsBuilder {
+    fn from(inner: DurableObjectAbortOptions) -> Self {
+        Self { inner }
+    }
+}
+#[wasm_bindgen(experimental_generic_mono)]
+extern "C" {
+    # [wasm_bindgen (extends = Object , is_type_of = JsValue :: is_object)]
+    #[derive(Debug, Clone, PartialEq, Eq)]
     pub type DurableObjectListOptions;
     #[wasm_bindgen(method, getter)]
     pub fn start(this: &DurableObjectListOptions) -> Option<String>;
@@ -1717,11 +1771,11 @@ extern "C" {
     # [wasm_bindgen (extends = Object)]
     #[derive(Debug, Clone, PartialEq, Eq)]
     pub type WebSocketRequestResponsePair;
-    #[wasm_bindgen(constructor, catch)]
+    #[wasm_bindgen(constructor)]
     pub fn new(
         request: impl ::wasm_bindgen::JsStringLike,
         response: impl ::wasm_bindgen::JsStringLike,
-    ) -> Result<WebSocketRequestResponsePair, crate::Error>;
+    ) -> WebSocketRequestResponsePair;
     #[wasm_bindgen(method, getter)]
     pub fn request(this: &WebSocketRequestResponsePair) -> String;
     #[wasm_bindgen(method, getter, js_name = "request")]
@@ -1924,13 +1978,10 @@ extern "C" {
     # [wasm_bindgen (extends = Object)]
     #[derive(Debug, Clone, PartialEq, Eq)]
     pub type Event;
-    #[wasm_bindgen(constructor, catch)]
-    pub fn new(r#type: impl ::wasm_bindgen::JsStringLike) -> Result<Event, crate::Error>;
-    #[wasm_bindgen(constructor, catch)]
-    pub fn new_with_init(
-        r#type: impl ::wasm_bindgen::JsStringLike,
-        init: &EventInit,
-    ) -> Result<Event, crate::Error>;
+    #[wasm_bindgen(constructor)]
+    pub fn new(r#type: impl ::wasm_bindgen::JsStringLike) -> Event;
+    #[wasm_bindgen(constructor)]
+    pub fn new_with_init(r#type: impl ::wasm_bindgen::JsStringLike, init: &EventInit) -> Event;
     #[doc = " The **`type`** read-only property of the Event interface returns a string containing the event's type. It is set when the event is constructed and is the name commonly used to refer to the specific event, such as click, load, or error."]
     #[doc = ""]
     #[doc = " [MDN Reference](https://developer.mozilla.org/docs/Web/API/Event/type)"]
@@ -2017,23 +2068,23 @@ extern "C" {
     #[doc = " The **`stopImmediatePropagation()`** method of the Event interface prevents other listeners of the same event from being called."]
     #[doc = ""]
     #[doc = " [MDN Reference](https://developer.mozilla.org/docs/Web/API/Event/stopImmediatePropagation)"]
-    #[wasm_bindgen(method, catch, js_name = "stopImmediatePropagation")]
-    pub fn stop_immediate_propagation(this: &Event) -> Result<(), crate::Error>;
+    #[wasm_bindgen(method, js_name = "stopImmediatePropagation")]
+    pub fn stop_immediate_propagation(this: &Event);
     #[doc = " The **`preventDefault()`** method of the Event interface tells the user agent that the event is being explicitly handled, so its default action, such as page scrolling, link navigation, or pasting text, should not be taken."]
     #[doc = ""]
     #[doc = " [MDN Reference](https://developer.mozilla.org/docs/Web/API/Event/preventDefault)"]
-    #[wasm_bindgen(method, catch, js_name = "preventDefault")]
-    pub fn prevent_default(this: &Event) -> Result<(), crate::Error>;
+    #[wasm_bindgen(method, js_name = "preventDefault")]
+    pub fn prevent_default(this: &Event);
     #[doc = " The **`stopPropagation()`** method of the Event interface prevents further propagation of the current event in the capturing and bubbling phases. It does not, however, prevent any default behaviors from occurring; for instance, clicks on links are still processed. If you want to stop those behaviors, see the preventDefault() method. It also does not prevent propagation to other event-handlers of the current element. If you want to stop those, see stopImmediatePropagation()."]
     #[doc = ""]
     #[doc = " [MDN Reference](https://developer.mozilla.org/docs/Web/API/Event/stopPropagation)"]
-    #[wasm_bindgen(method, catch, js_name = "stopPropagation")]
-    pub fn stop_propagation(this: &Event) -> Result<(), crate::Error>;
+    #[wasm_bindgen(method, js_name = "stopPropagation")]
+    pub fn stop_propagation(this: &Event);
     #[doc = " The **`composedPath()`** method of the Event interface returns the event's path which is an array of the objects on which listeners will be invoked. This does not include nodes in shadow trees if the shadow root was created with its ShadowRoot.mode closed."]
     #[doc = ""]
     #[doc = " [MDN Reference](https://developer.mozilla.org/docs/Web/API/Event/composedPath)"]
-    #[wasm_bindgen(method, catch, js_name = "composedPath")]
-    pub fn composed_path(this: &Event) -> Result<Vec<EventTarget>, crate::Error>;
+    #[wasm_bindgen(method, js_name = "composedPath")]
+    pub fn composed_path(this: &Event) -> Vec<EventTarget>;
     # [wasm_bindgen (static_method_of = Event , getter , js_name = "NONE")]
     pub fn none() -> f64;
     # [wasm_bindgen (static_method_of = Event , getter , js_name = "CAPTURING_PHASE")]
@@ -2126,10 +2177,10 @@ extern "C" {
     # [wasm_bindgen (extends = Object)]
     #[derive(Debug, Clone, PartialEq, Eq)]
     pub type EventTarget<EventMap = Object<Event>>;
-    #[wasm_bindgen(constructor, catch)]
-    pub fn new() -> Result<EventTarget, crate::Error>;
-    #[wasm_bindgen(constructor, catch)]
-    pub fn new_typed<EventMap>() -> Result<EventTarget<EventMap>, crate::Error>;
+    #[wasm_bindgen(constructor)]
+    pub fn new() -> EventTarget;
+    #[wasm_bindgen(constructor)]
+    pub fn new_typed<EventMap>() -> EventTarget<EventMap>;
     #[doc = " The **`addEventListener()`** method of the EventTarget interface sets up a function that will be called whenever the specified event is delivered to the target."]
     #[doc = ""]
     #[doc = " [MDN Reference](https://developer.mozilla.org/docs/Web/API/EventTarget/addEventListener)"]
@@ -3658,6 +3709,18 @@ extern "C" {
     pub fn k_js_string(this: &JsonWebKey) -> Option<JsString>;
     #[wasm_bindgen(method, setter)]
     pub fn set_k(this: &JsonWebKey, val: impl ::wasm_bindgen::JsStringLike);
+    #[wasm_bindgen(method, getter, js_name = "pub")]
+    pub fn pub_(this: &JsonWebKey) -> Option<String>;
+    #[wasm_bindgen(method, getter, js_name = "pub")]
+    pub fn pub__js_string(this: &JsonWebKey) -> Option<JsString>;
+    #[wasm_bindgen(method, setter)]
+    pub fn set_pub(this: &JsonWebKey, val: impl ::wasm_bindgen::JsStringLike);
+    #[wasm_bindgen(method, getter, js_name = "priv")]
+    pub fn priv_(this: &JsonWebKey) -> Option<String>;
+    #[wasm_bindgen(method, getter, js_name = "priv")]
+    pub fn priv__js_string(this: &JsonWebKey) -> Option<JsString>;
+    #[wasm_bindgen(method, setter)]
+    pub fn set_priv(this: &JsonWebKey, val: impl ::wasm_bindgen::JsStringLike);
 }
 impl JsonWebKey {
     #[doc = " Construct a new [`JsonWebKey`]."]
@@ -3742,6 +3805,14 @@ impl JsonWebKeyBuilder {
     }
     pub fn k(self, val: impl ::wasm_bindgen::JsStringLike) -> Self {
         self.inner.set_k(val);
+        self
+    }
+    pub fn pub_(self, val: impl ::wasm_bindgen::JsStringLike) -> Self {
+        self.inner.set_pub(val);
+        self
+    }
+    pub fn priv_(self, val: impl ::wasm_bindgen::JsStringLike) -> Self {
+        self.inner.set_priv(val);
         self
     }
     #[doc = " The [`JsonWebKey`] built."]
@@ -4348,6 +4419,21 @@ extern "C" {
     pub fn salt_length(this: &SubtleCryptoSignAlgorithm) -> Option<f64>;
     #[wasm_bindgen(method, setter, js_name = "saltLength")]
     pub fn set_salt_length(this: &SubtleCryptoSignAlgorithm, val: f64);
+    #[wasm_bindgen(method, getter, js_name = "context")]
+    pub fn context_js_buffer(this: &SubtleCryptoSignAlgorithm) -> Option<Buffer>;
+    #[wasm_bindgen(method, getter, js_name = "context")]
+    fn __context(this: &SubtleCryptoSignAlgorithm) -> Option<JsValue>;
+    #[wasm_bindgen(method, setter)]
+    pub fn set_context(
+        this: &SubtleCryptoSignAlgorithm,
+        #[wasm_bindgen(slice = "copy")] val: impl ::js_sys::BufferSourceLike,
+    );
+}
+impl SubtleCryptoSignAlgorithm {
+    pub fn context(&self) -> Option<Vec<u8>> {
+        let v = self.__context();
+        v.map(|v| __ts_gen_buffer_bytes(&v))
+    }
 }
 impl SubtleCryptoSignAlgorithm {
     #[doc = " Construct a new [`SubtleCryptoSignAlgorithm`]."]
@@ -4384,6 +4470,10 @@ impl SubtleCryptoSignAlgorithmBuilder {
     }
     pub fn salt_length(self, val: f64) -> Self {
         self.inner.set_salt_length(val);
+        self
+    }
+    pub fn context(self, val: impl ::js_sys::BufferSourceLike) -> Self {
+        self.inner.set_context(val);
         self
     }
     #[doc = " The [`SubtleCryptoSignAlgorithm`] built."]
@@ -4665,10 +4755,66 @@ extern "C" {
     pub fn new_with_algorithm(
         algorithm: &SubtleCryptoHashAlgorithm,
     ) -> Result<DigestStream, crate::Error>;
+    #[wasm_bindgen(constructor, catch)]
+    pub fn new_with_options(
+        algorithm: impl ::wasm_bindgen::JsStringLike,
+        options: &DigestStreamOptions,
+    ) -> Result<DigestStream, crate::Error>;
+    #[wasm_bindgen(constructor, catch)]
+    pub fn new_with_algorithm_and_options(
+        algorithm: &SubtleCryptoHashAlgorithm,
+        options: &DigestStreamOptions,
+    ) -> Result<DigestStream, crate::Error>;
     #[wasm_bindgen(method, getter)]
     pub fn digest(this: &DigestStream) -> Promise<ArrayBuffer>;
     #[wasm_bindgen(method, getter, js_name = "bytesWritten")]
     pub fn bytes_written(this: &DigestStream) -> DigestStreamBytesWritten;
+}
+#[wasm_bindgen(experimental_generic_mono)]
+extern "C" {
+    # [wasm_bindgen (extends = Object , is_type_of = JsValue :: is_object)]
+    #[derive(Debug, Clone, PartialEq, Eq)]
+    pub type DigestStreamOptions;
+    #[wasm_bindgen(method, getter, js_name = "toWellFormed")]
+    pub fn to_well_formed(this: &DigestStreamOptions) -> Option<bool>;
+    #[wasm_bindgen(method, setter, js_name = "toWellFormed")]
+    pub fn set_to_well_formed(this: &DigestStreamOptions, val: bool);
+}
+impl DigestStreamOptions {
+    #[doc = " Construct a new [`DigestStreamOptions`]."]
+    pub fn new() -> DigestStreamOptions {
+        Self::builder().build()
+    }
+    #[doc = " Start building a new [`DigestStreamOptions`]."]
+    pub fn builder() -> DigestStreamOptionsBuilder {
+        DigestStreamOptionsBuilder {
+            inner: JsCast::unchecked_into(js_sys::Object::new()),
+        }
+    }
+}
+impl Default for DigestStreamOptions {
+    fn default() -> Self {
+        Self::new()
+    }
+}
+#[doc = " Builds a new [`DigestStreamOptions`]: set its optional fields, then [`build`](Self::build) it."]
+pub struct DigestStreamOptionsBuilder {
+    inner: DigestStreamOptions,
+}
+impl DigestStreamOptionsBuilder {
+    pub fn to_well_formed(self, val: bool) -> Self {
+        self.inner.set_to_well_formed(val);
+        self
+    }
+    #[doc = " The [`DigestStreamOptions`] built."]
+    pub fn build(self) -> DigestStreamOptions {
+        self.inner
+    }
+}
+impl From<DigestStreamOptions> for DigestStreamOptionsBuilder {
+    fn from(inner: DigestStreamOptions) -> Self {
+        Self { inner }
+    }
 }
 #[wasm_bindgen(experimental_generic_mono)]
 extern "C" {
@@ -4750,8 +4896,8 @@ extern "C" {
     # [wasm_bindgen (extends = Object)]
     #[derive(Debug, Clone, PartialEq, Eq)]
     pub type TextEncoder;
-    #[wasm_bindgen(constructor, catch)]
-    pub fn new() -> Result<TextEncoder, crate::Error>;
+    #[wasm_bindgen(constructor)]
+    pub fn new() -> TextEncoder;
     #[doc = " The **`TextEncoder.encode()`** method takes a string as input, and returns a Uint8Array containing the string encoded using UTF-8."]
     #[doc = ""]
     #[doc = " [MDN Reference](https://developer.mozilla.org/docs/Web/API/TextEncoder/encode)"]
@@ -4909,6 +5055,18 @@ extern "C" {
     #[derive(Debug, Clone, PartialEq, Eq)]
     pub type ErrorEventErrorEventInit;
     #[wasm_bindgen(method, getter)]
+    pub fn bubbles(this: &ErrorEventErrorEventInit) -> Option<bool>;
+    #[wasm_bindgen(method, setter)]
+    pub fn set_bubbles(this: &ErrorEventErrorEventInit, val: bool);
+    #[wasm_bindgen(method, getter)]
+    pub fn cancelable(this: &ErrorEventErrorEventInit) -> Option<bool>;
+    #[wasm_bindgen(method, setter)]
+    pub fn set_cancelable(this: &ErrorEventErrorEventInit, val: bool);
+    #[wasm_bindgen(method, getter)]
+    pub fn composed(this: &ErrorEventErrorEventInit) -> Option<bool>;
+    #[wasm_bindgen(method, setter)]
+    pub fn set_composed(this: &ErrorEventErrorEventInit, val: bool);
+    #[wasm_bindgen(method, getter)]
     pub fn message(this: &ErrorEventErrorEventInit) -> Option<String>;
     #[wasm_bindgen(method, getter, js_name = "message")]
     pub fn message_js_string(this: &ErrorEventErrorEventInit) -> Option<JsString>;
@@ -4955,6 +5113,18 @@ pub struct ErrorEventErrorEventInitBuilder {
     inner: ErrorEventErrorEventInit,
 }
 impl ErrorEventErrorEventInitBuilder {
+    pub fn bubbles(self, val: bool) -> Self {
+        self.inner.set_bubbles(val);
+        self
+    }
+    pub fn cancelable(self, val: bool) -> Self {
+        self.inner.set_cancelable(val);
+        self
+    }
+    pub fn composed(self, val: bool) -> Self {
+        self.inner.set_composed(val);
+        self
+    }
     pub fn message(self, val: impl ::wasm_bindgen::JsStringLike) -> Self {
         self.inner.set_message(val);
         self
@@ -4993,11 +5163,13 @@ extern "C" {
     # [wasm_bindgen (extends = Event , extends = Object)]
     #[derive(Debug, Clone, PartialEq, Eq)]
     pub type MessageEvent;
-    #[wasm_bindgen(constructor, catch)]
-    pub fn new(
+    #[wasm_bindgen(constructor)]
+    pub fn new(r#type: impl ::wasm_bindgen::JsStringLike) -> MessageEvent;
+    #[wasm_bindgen(constructor)]
+    pub fn new_with_initializer(
         r#type: impl ::wasm_bindgen::JsStringLike,
         initializer: &MessageEventInit,
-    ) -> Result<MessageEvent, crate::Error>;
+    ) -> MessageEvent;
     #[doc = " The **`data`** read-only property of the MessageEvent interface represents the data sent by the message emitter."]
     #[doc = ""]
     #[doc = " [MDN Reference](https://developer.mozilla.org/docs/Web/API/MessageEvent/data)"]
@@ -5040,32 +5212,115 @@ extern "C" {
     #[derive(Debug, Clone, PartialEq, Eq)]
     pub type MessageEventInit;
     #[wasm_bindgen(method, getter)]
-    pub fn data(this: &MessageEventInit) -> MessageEventInitData;
+    pub fn bubbles(this: &MessageEventInit) -> Option<bool>;
     #[wasm_bindgen(method, setter)]
-    pub fn set_data(this: &MessageEventInit, val: &MessageEventInitData);
-    #[wasm_bindgen(method, setter, js_name = "data")]
-    pub fn set_data_with_array_buffer(this: &MessageEventInit, val: &ArrayBuffer);
-    #[wasm_bindgen(method, setter, js_name = "data")]
-    pub fn set_data_with_str(this: &MessageEventInit, val: impl ::wasm_bindgen::JsStringLike);
+    pub fn set_bubbles(this: &MessageEventInit, val: bool);
+    #[wasm_bindgen(method, getter)]
+    pub fn cancelable(this: &MessageEventInit) -> Option<bool>;
+    #[wasm_bindgen(method, setter)]
+    pub fn set_cancelable(this: &MessageEventInit, val: bool);
+    #[wasm_bindgen(method, getter)]
+    pub fn composed(this: &MessageEventInit) -> Option<bool>;
+    #[wasm_bindgen(method, setter)]
+    pub fn set_composed(this: &MessageEventInit, val: bool);
+    #[wasm_bindgen(method, getter)]
+    pub fn data(this: &MessageEventInit) -> Option<MessageEventInitData>;
+    #[wasm_bindgen(method, setter)]
+    pub fn set_data(this: &MessageEventInit, val: &JsValue);
+    #[wasm_bindgen(method, getter)]
+    pub fn origin(this: &MessageEventInit) -> Option<String>;
+    #[wasm_bindgen(method, getter, js_name = "origin")]
+    pub fn origin_js_string(this: &MessageEventInit) -> Option<JsString>;
+    #[wasm_bindgen(method, setter)]
+    pub fn set_origin(this: &MessageEventInit, val: impl ::wasm_bindgen::JsStringLike);
+    #[wasm_bindgen(method, getter, js_name = "lastEventId")]
+    pub fn last_event_id(this: &MessageEventInit) -> Option<String>;
+    #[wasm_bindgen(method, getter, js_name = "lastEventId")]
+    pub fn last_event_id_js_string(this: &MessageEventInit) -> Option<JsString>;
+    #[wasm_bindgen(method, setter, js_name = "lastEventId")]
+    pub fn set_last_event_id(this: &MessageEventInit, val: impl ::wasm_bindgen::JsStringLike);
+    #[wasm_bindgen(method, getter)]
+    pub fn source(this: &MessageEventInit) -> Option<MessagePort>;
+    #[wasm_bindgen(method, setter)]
+    pub fn set_source(this: &MessageEventInit, val: &MessagePort);
+    #[wasm_bindgen(method, setter, js_name = "source")]
+    fn __set_source_with_null(this: &MessageEventInit, val: &::wasm_bindgen::JsValue);
+    #[wasm_bindgen(method, getter)]
+    pub fn ports(this: &MessageEventInit) -> Option<Vec<MessagePort>>;
+    #[wasm_bindgen(method, setter)]
+    pub fn set_ports(this: &MessageEventInit, val: &[MessagePort]);
+}
+impl MessageEventInit {
+    pub fn set_source_with_null(&self) {
+        self.__set_source_with_null(&::wasm_bindgen::JsValue::NULL)
+    }
 }
 impl MessageEventInit {
     #[doc = " Construct a new [`MessageEventInit`]."]
-    pub fn new(data: &MessageEventInitData) -> MessageEventInit {
-        let inner: MessageEventInit = JsCast::unchecked_into(js_sys::Object::new());
-        inner.set_data(data);
-        inner
+    pub fn new() -> MessageEventInit {
+        Self::builder().build()
     }
-    #[doc = " Construct a new [`MessageEventInit`]."]
-    pub fn new_with_array_buffer(data: &ArrayBuffer) -> MessageEventInit {
-        let inner: MessageEventInit = JsCast::unchecked_into(js_sys::Object::new());
-        inner.set_data_with_array_buffer(data);
-        inner
+    #[doc = " Start building a new [`MessageEventInit`]."]
+    pub fn builder() -> MessageEventInitBuilder {
+        MessageEventInitBuilder {
+            inner: JsCast::unchecked_into(js_sys::Object::new()),
+        }
     }
-    #[doc = " Construct a new [`MessageEventInit`]."]
-    pub fn new_with_str(data: impl ::wasm_bindgen::JsStringLike) -> MessageEventInit {
-        let inner: MessageEventInit = JsCast::unchecked_into(js_sys::Object::new());
-        inner.set_data_with_str(data);
-        inner
+}
+impl Default for MessageEventInit {
+    fn default() -> Self {
+        Self::new()
+    }
+}
+#[doc = " Builds a new [`MessageEventInit`]: set its optional fields, then [`build`](Self::build) it."]
+pub struct MessageEventInitBuilder {
+    inner: MessageEventInit,
+}
+impl MessageEventInitBuilder {
+    pub fn bubbles(self, val: bool) -> Self {
+        self.inner.set_bubbles(val);
+        self
+    }
+    pub fn cancelable(self, val: bool) -> Self {
+        self.inner.set_cancelable(val);
+        self
+    }
+    pub fn composed(self, val: bool) -> Self {
+        self.inner.set_composed(val);
+        self
+    }
+    pub fn data(self, val: &JsValue) -> Self {
+        self.inner.set_data(val);
+        self
+    }
+    pub fn origin(self, val: impl ::wasm_bindgen::JsStringLike) -> Self {
+        self.inner.set_origin(val);
+        self
+    }
+    pub fn last_event_id(self, val: impl ::wasm_bindgen::JsStringLike) -> Self {
+        self.inner.set_last_event_id(val);
+        self
+    }
+    pub fn source(self, val: &MessagePort) -> Self {
+        self.inner.set_source(val);
+        self
+    }
+    pub fn source_with_null(self) -> Self {
+        self.inner.set_source_with_null();
+        self
+    }
+    pub fn ports(self, val: &[MessagePort]) -> Self {
+        self.inner.set_ports(val);
+        self
+    }
+    #[doc = " The [`MessageEventInit`] built."]
+    pub fn build(self) -> MessageEventInit {
+        self.inner
+    }
+}
+impl From<MessageEventInit> for MessageEventInitBuilder {
+    fn from(inner: MessageEventInit) -> Self {
+        Self { inner }
     }
 }
 #[wasm_bindgen(experimental_generic_mono)]
@@ -5158,18 +5413,17 @@ extern "C" {
     pub fn keys(this: &FormData) -> Iterator<JsString>;
     #[wasm_bindgen(method)]
     pub fn values(this: &FormData) -> Iterator;
-    #[wasm_bindgen(method, catch, js_name = "forEach")]
+    #[wasm_bindgen(method, js_name = "forEach")]
     pub fn for_each(
         this: &FormData,
         callback: &Function<fn(JsValue, JsString, FormData) -> Undefined>,
-    ) -> Result<(), crate::Error>;
-    #[wasm_bindgen(method, catch, js_name = "forEach")]
+    );
+    #[wasm_bindgen(method, js_name = "forEach")]
     pub fn for_each_with_this_arg<This>(
         this: &FormData,
         callback: &Function<fn(JsValue, JsString, FormData) -> Undefined>,
         this_arg: This,
-    ) -> Result<(), crate::Error>
-    where
+    ) where
         This: ::wasm_bindgen::convert::IntoWasmAbi;
     #[wasm_bindgen(method, js_name = "[Symbol.iterator]")]
     fn __iterator(this: &FormData) -> Iterator<ArrayTuple<(JsString, JsValue)>>;
@@ -5250,19 +5504,19 @@ extern "C" {
     # [wasm_bindgen (extends = Object , js_name = "HTMLRewriter")]
     #[derive(Debug, Clone, PartialEq, Eq)]
     pub type HtmlRewriter;
-    #[wasm_bindgen(constructor, js_class = "HTMLRewriter", catch)]
-    pub fn new() -> Result<HtmlRewriter, crate::Error>;
+    #[wasm_bindgen(constructor, js_class = "HTMLRewriter")]
+    pub fn new() -> HtmlRewriter;
     #[wasm_bindgen(method, catch)]
     pub fn on(
         this: &HtmlRewriter,
         selector: impl ::wasm_bindgen::JsStringLike,
         handlers: &HtmlRewriterElementContentHandlers,
     ) -> Result<HtmlRewriter, crate::Error>;
-    #[wasm_bindgen(method, catch, js_name = "onDocument")]
+    #[wasm_bindgen(method, js_name = "onDocument")]
     pub fn on_document(
         this: &HtmlRewriter,
         handlers: &HtmlRewriterDocumentContentHandlers,
-    ) -> Result<HtmlRewriter, crate::Error>;
+    ) -> HtmlRewriter;
     #[wasm_bindgen(method, catch)]
     pub fn transform(this: &HtmlRewriter, response: &Response) -> Result<Response, crate::Error>;
 }
@@ -6135,13 +6389,13 @@ extern "C" {
     #[doc = " The **`getSetCookie()`** method of the Headers interface returns an array containing the values of all Set-Cookie headers associated with a response. This allows Headers objects to handle having multiple Set-Cookie headers, which wasn't possible prior to its implementation."]
     #[doc = ""]
     #[doc = " [MDN Reference](https://developer.mozilla.org/docs/Web/API/Headers/getSetCookie)"]
-    #[wasm_bindgen(method, catch, js_name = "getSetCookie")]
-    pub fn get_set_cookie(this: &Headers) -> Result<Vec<String>, crate::Error>;
+    #[wasm_bindgen(method, js_name = "getSetCookie")]
+    pub fn get_set_cookie(this: &Headers) -> Vec<String>;
     #[doc = " The **`getSetCookie()`** method of the Headers interface returns an array containing the values of all Set-Cookie headers associated with a response. This allows Headers objects to handle having multiple Set-Cookie headers, which wasn't possible prior to its implementation."]
     #[doc = ""]
     #[doc = " [MDN Reference](https://developer.mozilla.org/docs/Web/API/Headers/getSetCookie)"]
-    #[wasm_bindgen(method, catch, js_name = "getSetCookie")]
-    pub fn get_set_cookie_js_string(this: &Headers) -> Result<Array<JsString>, crate::Error>;
+    #[wasm_bindgen(method, js_name = "getSetCookie")]
+    pub fn get_set_cookie_js_string(this: &Headers) -> Array<JsString>;
     #[doc = " The **`has()`** method of the Headers interface returns a boolean stating whether a Headers object contains a certain header."]
     #[doc = ""]
     #[doc = " [MDN Reference](https://developer.mozilla.org/docs/Web/API/Headers/has)"]
@@ -6192,18 +6446,17 @@ extern "C" {
         this: &Headers,
         name: impl ::wasm_bindgen::JsStringLike,
     ) -> Result<(), JsException>;
-    #[wasm_bindgen(method, catch, js_name = "forEach")]
+    #[wasm_bindgen(method, js_name = "forEach")]
     pub fn for_each(
         this: &Headers,
         callback: &Function<fn(JsString, JsString, Headers) -> Undefined>,
-    ) -> Result<(), crate::Error>;
-    #[wasm_bindgen(method, catch, js_name = "forEach")]
+    );
+    #[wasm_bindgen(method, js_name = "forEach")]
     pub fn for_each_with_this_arg<This>(
         this: &Headers,
         callback: &Function<fn(JsString, JsString, Headers) -> Undefined>,
         this_arg: This,
-    ) -> Result<(), crate::Error>
-    where
+    ) where
         This: ::wasm_bindgen::convert::IntoWasmAbi;
     #[wasm_bindgen(method)]
     pub fn entries(this: &Headers) -> Iterator<ArrayTuple<(JsString, JsString)>>;
@@ -6388,8 +6641,8 @@ extern "C" {
         body: &JsValue,
         init: &ResponseInit,
     ) -> Result<Response, JsException>;
-    # [wasm_bindgen (static_method_of = Response , catch)]
-    pub fn error() -> Result<Response, crate::Error>;
+    # [wasm_bindgen (static_method_of = Response)]
+    pub fn error() -> Response;
     #[doc = " ## Errors"]
     #[doc = ""]
     #[doc = " * `RangeError` — if `status` is not a redirect status"]
@@ -9704,12 +9957,12 @@ extern "C" {
         key: impl ::wasm_bindgen::JsStringLike,
         options: &R2MultipartOptions,
     ) -> Promise<R2MultipartUpload, crate::Error>;
-    #[wasm_bindgen(method, catch, js_name = "resumeMultipartUpload")]
+    #[wasm_bindgen(method, js_name = "resumeMultipartUpload")]
     pub fn resume_multipart_upload(
         this: &R2Bucket,
         key: impl ::wasm_bindgen::JsStringLike,
         upload_id: impl ::wasm_bindgen::JsStringLike,
-    ) -> Result<R2MultipartUpload, crate::Error>;
+    ) -> R2MultipartUpload;
     #[wasm_bindgen(method, catch)]
     pub fn delete(
         this: &R2Bucket,
@@ -10090,7 +10343,7 @@ impl R2UploadedPart {
 }
 #[wasm_bindgen(experimental_generic_mono)]
 extern "C" {
-    # [wasm_bindgen (extends = Object)]
+    # [wasm_bindgen (extends = Object , is_type_of = JsValue :: is_object)]
     #[derive(Debug, Clone, PartialEq, Eq)]
     pub type R2Object;
     #[wasm_bindgen(method, getter)]
@@ -10742,8 +10995,8 @@ extern "C" {
     pub fn sha384(this: &R2Checksums) -> Option<ArrayBuffer>;
     #[wasm_bindgen(method, getter)]
     pub fn sha512(this: &R2Checksums) -> Option<ArrayBuffer>;
-    #[wasm_bindgen(method, catch, js_name = "toJSON")]
-    pub fn to_json(this: &R2Checksums) -> Result<R2StringChecksums, crate::Error>;
+    #[wasm_bindgen(method, js_name = "toJSON")]
+    pub fn to_json(this: &R2Checksums) -> R2StringChecksums;
 }
 #[wasm_bindgen(experimental_generic_mono)]
 extern "C" {
@@ -12678,8 +12931,8 @@ extern "C" {
     # [wasm_bindgen (extends = TransformStream , extends = Object)]
     #[derive(Debug, Clone, PartialEq, Eq)]
     pub type TextEncoderStream;
-    #[wasm_bindgen(constructor, catch)]
-    pub fn new() -> Result<TextEncoderStream, crate::Error>;
+    #[wasm_bindgen(constructor)]
+    pub fn new() -> TextEncoderStream;
     #[wasm_bindgen(method, getter)]
     pub fn encoding(this: &TextEncoderStream) -> String;
     #[wasm_bindgen(method, getter, js_name = "encoding")]
@@ -12882,43 +13135,43 @@ extern "C" {
     #[doc = " The **`toJSON()`** method of the URL interface returns a string containing a serialized version of the URL, although in practice it seems to have the same effect as URL.toString()."]
     #[doc = ""]
     #[doc = " [MDN Reference](https://developer.mozilla.org/docs/Web/API/URL/toJSON)"]
-    #[wasm_bindgen(method, catch, js_name = "toJSON")]
-    pub fn to_json(this: &Url) -> Result<String, crate::Error>;
+    #[wasm_bindgen(method, js_name = "toJSON")]
+    pub fn to_json(this: &Url) -> String;
     #[doc = " The **`toJSON()`** method of the URL interface returns a string containing a serialized version of the URL, although in practice it seems to have the same effect as URL.toString()."]
     #[doc = ""]
     #[doc = " [MDN Reference](https://developer.mozilla.org/docs/Web/API/URL/toJSON)"]
-    #[wasm_bindgen(method, catch, js_name = "toJSON")]
-    pub fn to_json_js_string(this: &Url) -> Result<JsString, crate::Error>;
+    #[wasm_bindgen(method, js_name = "toJSON")]
+    pub fn to_json_js_string(this: &Url) -> JsString;
     #[wasm_bindgen(method, catch, js_name = "toString")]
-    pub fn try_to_string(this: &Url) -> Result<String, crate::Error>;
-    #[wasm_bindgen(method, catch, js_name = "toString")]
-    pub fn to_string_js_string(this: &Url) -> Result<JsString, crate::Error>;
+    fn __to_string(this: &Url) -> Result<String, crate::Error>;
+    #[wasm_bindgen(method, js_name = "toString")]
+    pub fn to_string_js_string(this: &Url) -> JsString;
     #[doc = " The **`URL.canParse()`** static method of the URL interface returns a boolean indicating whether or not an absolute URL, or a relative URL combined with a base URL, are parsable and valid."]
     #[doc = ""]
     #[doc = " [MDN Reference](https://developer.mozilla.org/docs/Web/API/URL/canParse_static)"]
-    # [wasm_bindgen (static_method_of = Url , js_class = "URL" , catch , js_name = "canParse")]
-    pub fn can_parse(url: impl ::wasm_bindgen::JsStringLike) -> Result<bool, crate::Error>;
+    # [wasm_bindgen (static_method_of = Url , js_class = "URL" , js_name = "canParse")]
+    pub fn can_parse(url: impl ::wasm_bindgen::JsStringLike) -> bool;
     #[doc = " The **`URL.canParse()`** static method of the URL interface returns a boolean indicating whether or not an absolute URL, or a relative URL combined with a base URL, are parsable and valid."]
     #[doc = ""]
     #[doc = " [MDN Reference](https://developer.mozilla.org/docs/Web/API/URL/canParse_static)"]
-    # [wasm_bindgen (static_method_of = Url , js_class = "URL" , catch , js_name = "canParse")]
+    # [wasm_bindgen (static_method_of = Url , js_class = "URL" , js_name = "canParse")]
     pub fn can_parse_with_base(
         url: impl ::wasm_bindgen::JsStringLike,
         base: impl ::wasm_bindgen::JsStringLike,
-    ) -> Result<bool, crate::Error>;
+    ) -> bool;
     #[doc = " The **`URL.parse()`** static method of the URL interface returns a newly created URL object representing the URL defined by the parameters."]
     #[doc = ""]
     #[doc = " [MDN Reference](https://developer.mozilla.org/docs/Web/API/URL/parse_static)"]
-    # [wasm_bindgen (static_method_of = Url , js_class = "URL" , catch)]
-    pub fn parse(url: impl ::wasm_bindgen::JsStringLike) -> Result<Option<Url>, crate::Error>;
+    # [wasm_bindgen (static_method_of = Url , js_class = "URL")]
+    pub fn parse(url: impl ::wasm_bindgen::JsStringLike) -> Option<Url>;
     #[doc = " The **`URL.parse()`** static method of the URL interface returns a newly created URL object representing the URL defined by the parameters."]
     #[doc = ""]
     #[doc = " [MDN Reference](https://developer.mozilla.org/docs/Web/API/URL/parse_static)"]
-    # [wasm_bindgen (static_method_of = Url , js_class = "URL" , catch , js_name = "parse")]
+    # [wasm_bindgen (static_method_of = Url , js_class = "URL" , js_name = "parse")]
     pub fn parse_with_base(
         url: impl ::wasm_bindgen::JsStringLike,
         base: impl ::wasm_bindgen::JsStringLike,
-    ) -> Result<Option<Url>, crate::Error>;
+    ) -> Option<Url>;
     #[doc = " The **`createObjectURL()`** static method of the URL interface creates a string containing a blob URL pointing to the object given in the parameter."]
     #[doc = ""]
     #[doc = " [MDN Reference](https://developer.mozilla.org/docs/Web/API/URL/createObjectURL_static)"]
@@ -12949,7 +13202,7 @@ extern "C" {
 }
 impl core::fmt::Display for Url {
     fn fmt(&self, f: &mut core::fmt::Formatter<'_>) -> core::fmt::Result {
-        f.write_str(&self.try_to_string().map_err(|_| core::fmt::Error)?)
+        f.write_str(&self.__to_string().map_err(|_| core::fmt::Error)?)
     }
 }
 #[wasm_bindgen(experimental_generic_mono)]
@@ -12978,117 +13231,102 @@ extern "C" {
     #[doc = " The **`append()`** method of the URLSearchParams interface appends a specified key/value pair as a new search parameter."]
     #[doc = ""]
     #[doc = " [MDN Reference](https://developer.mozilla.org/docs/Web/API/URLSearchParams/append)"]
-    #[wasm_bindgen(method, catch)]
+    #[wasm_bindgen(method)]
     pub fn append(
         this: &UrlSearchParams,
         name: impl ::wasm_bindgen::JsStringLike,
         value: impl ::wasm_bindgen::JsStringLike,
-    ) -> Result<(), crate::Error>;
+    );
     #[doc = " The **`delete()`** method of the URLSearchParams interface deletes specified parameters and their associated value(s) from the list of all search parameters."]
     #[doc = ""]
     #[doc = " [MDN Reference](https://developer.mozilla.org/docs/Web/API/URLSearchParams/delete)"]
-    #[wasm_bindgen(method, catch)]
-    pub fn delete(
-        this: &UrlSearchParams,
-        name: impl ::wasm_bindgen::JsStringLike,
-    ) -> Result<(), crate::Error>;
+    #[wasm_bindgen(method)]
+    pub fn delete(this: &UrlSearchParams, name: impl ::wasm_bindgen::JsStringLike);
     #[doc = " The **`delete()`** method of the URLSearchParams interface deletes specified parameters and their associated value(s) from the list of all search parameters."]
     #[doc = ""]
     #[doc = " [MDN Reference](https://developer.mozilla.org/docs/Web/API/URLSearchParams/delete)"]
-    #[wasm_bindgen(method, catch, js_name = "delete")]
+    #[wasm_bindgen(method, js_name = "delete")]
     pub fn delete_with_value(
         this: &UrlSearchParams,
         name: impl ::wasm_bindgen::JsStringLike,
         value: impl ::wasm_bindgen::JsStringLike,
-    ) -> Result<(), crate::Error>;
+    );
     #[doc = " The **`get()`** method of the URLSearchParams interface returns the first value associated to the given search parameter."]
     #[doc = ""]
     #[doc = " [MDN Reference](https://developer.mozilla.org/docs/Web/API/URLSearchParams/get)"]
-    #[wasm_bindgen(method, catch)]
-    pub fn get(
-        this: &UrlSearchParams,
-        name: impl ::wasm_bindgen::JsStringLike,
-    ) -> Result<Option<String>, crate::Error>;
+    #[wasm_bindgen(method)]
+    pub fn get(this: &UrlSearchParams, name: impl ::wasm_bindgen::JsStringLike) -> Option<String>;
     #[doc = " The **`get()`** method of the URLSearchParams interface returns the first value associated to the given search parameter."]
     #[doc = ""]
     #[doc = " [MDN Reference](https://developer.mozilla.org/docs/Web/API/URLSearchParams/get)"]
-    #[wasm_bindgen(method, catch, js_name = "get")]
+    #[wasm_bindgen(method, js_name = "get")]
     pub fn get_js_string(
         this: &UrlSearchParams,
         name: impl ::wasm_bindgen::JsStringLike,
-    ) -> Result<Option<JsString>, crate::Error>;
+    ) -> Option<JsString>;
     #[doc = " The **`getAll()`** method of the URLSearchParams interface returns all the values associated with a given search parameter as an array."]
     #[doc = ""]
     #[doc = " [MDN Reference](https://developer.mozilla.org/docs/Web/API/URLSearchParams/getAll)"]
-    #[wasm_bindgen(method, catch, js_name = "getAll")]
-    pub fn get_all(
-        this: &UrlSearchParams,
-        name: impl ::wasm_bindgen::JsStringLike,
-    ) -> Result<Vec<String>, crate::Error>;
+    #[wasm_bindgen(method, js_name = "getAll")]
+    pub fn get_all(this: &UrlSearchParams, name: impl ::wasm_bindgen::JsStringLike) -> Vec<String>;
     #[doc = " The **`getAll()`** method of the URLSearchParams interface returns all the values associated with a given search parameter as an array."]
     #[doc = ""]
     #[doc = " [MDN Reference](https://developer.mozilla.org/docs/Web/API/URLSearchParams/getAll)"]
-    #[wasm_bindgen(method, catch, js_name = "getAll")]
+    #[wasm_bindgen(method, js_name = "getAll")]
     pub fn get_all_js_string(
         this: &UrlSearchParams,
         name: impl ::wasm_bindgen::JsStringLike,
-    ) -> Result<Array<JsString>, crate::Error>;
+    ) -> Array<JsString>;
     #[doc = " The **`has()`** method of the URLSearchParams interface returns a boolean value that indicates whether the specified parameter is in the search parameters."]
     #[doc = ""]
     #[doc = " [MDN Reference](https://developer.mozilla.org/docs/Web/API/URLSearchParams/has)"]
-    #[wasm_bindgen(method, catch)]
-    pub fn has(
-        this: &UrlSearchParams,
-        name: impl ::wasm_bindgen::JsStringLike,
-    ) -> Result<bool, crate::Error>;
+    #[wasm_bindgen(method)]
+    pub fn has(this: &UrlSearchParams, name: impl ::wasm_bindgen::JsStringLike) -> bool;
     #[doc = " The **`has()`** method of the URLSearchParams interface returns a boolean value that indicates whether the specified parameter is in the search parameters."]
     #[doc = ""]
     #[doc = " [MDN Reference](https://developer.mozilla.org/docs/Web/API/URLSearchParams/has)"]
-    #[wasm_bindgen(method, catch, js_name = "has")]
+    #[wasm_bindgen(method, js_name = "has")]
     pub fn has_with_value(
         this: &UrlSearchParams,
         name: impl ::wasm_bindgen::JsStringLike,
         value: impl ::wasm_bindgen::JsStringLike,
-    ) -> Result<bool, crate::Error>;
+    ) -> bool;
     #[doc = " The **`set()`** method of the URLSearchParams interface sets the value associated with a given search parameter to the given value. If there were several matching values, this method deletes the others. If the search parameter doesn't exist, this method creates it."]
     #[doc = ""]
     #[doc = " [MDN Reference](https://developer.mozilla.org/docs/Web/API/URLSearchParams/set)"]
-    #[wasm_bindgen(method, catch)]
+    #[wasm_bindgen(method)]
     pub fn set(
         this: &UrlSearchParams,
         name: impl ::wasm_bindgen::JsStringLike,
         value: impl ::wasm_bindgen::JsStringLike,
-    ) -> Result<(), crate::Error>;
+    );
     #[doc = " The **`URLSearchParams.sort()`** method sorts all key/value pairs contained in this object in place and returns undefined. Key/value pairs are sorted by the values of the UTF-16 code units of the keys. This method uses a stable sorting algorithm (i.e., the relative order between key/value pairs with equal keys will be preserved)."]
     #[doc = ""]
     #[doc = " [MDN Reference](https://developer.mozilla.org/docs/Web/API/URLSearchParams/sort)"]
-    #[wasm_bindgen(method, catch)]
-    pub fn sort(this: &UrlSearchParams) -> Result<(), crate::Error>;
-    #[wasm_bindgen(method, catch)]
-    pub fn entries(
-        this: &UrlSearchParams,
-    ) -> Result<Iterator<ArrayTuple<(JsString, JsString)>>, crate::Error>;
-    #[wasm_bindgen(method, catch)]
-    pub fn keys(this: &UrlSearchParams) -> Result<Iterator<JsString>, crate::Error>;
-    #[wasm_bindgen(method, catch)]
-    pub fn values(this: &UrlSearchParams) -> Result<Iterator<JsString>, crate::Error>;
-    #[wasm_bindgen(method, catch, js_name = "forEach")]
+    #[wasm_bindgen(method)]
+    pub fn sort(this: &UrlSearchParams);
+    #[wasm_bindgen(method)]
+    pub fn entries(this: &UrlSearchParams) -> Iterator<ArrayTuple<(JsString, JsString)>>;
+    #[wasm_bindgen(method)]
+    pub fn keys(this: &UrlSearchParams) -> Iterator<JsString>;
+    #[wasm_bindgen(method)]
+    pub fn values(this: &UrlSearchParams) -> Iterator<JsString>;
+    #[wasm_bindgen(method, js_name = "forEach")]
     pub fn for_each(
         this: &UrlSearchParams,
         callback: &Function<fn(JsString, JsString, UrlSearchParams) -> Undefined>,
-    ) -> Result<(), crate::Error>;
-    #[wasm_bindgen(method, catch, js_name = "forEach")]
+    );
+    #[wasm_bindgen(method, js_name = "forEach")]
     pub fn for_each_with_this_arg<This>(
         this: &UrlSearchParams,
         callback: &Function<fn(JsString, JsString, UrlSearchParams) -> Undefined>,
         this_arg: This,
-    ) -> Result<(), crate::Error>
-    where
+    ) where
         This: ::wasm_bindgen::convert::IntoWasmAbi;
     #[wasm_bindgen(method, catch, js_name = "toString")]
-    pub fn try_to_string(this: &UrlSearchParams) -> Result<String, crate::Error>;
-    #[wasm_bindgen(method, catch, js_name = "toString")]
-    pub fn to_string_js_string(this: &UrlSearchParams) -> Result<JsString, crate::Error>;
+    fn __to_string(this: &UrlSearchParams) -> Result<String, crate::Error>;
+    #[wasm_bindgen(method, js_name = "toString")]
+    pub fn to_string_js_string(this: &UrlSearchParams) -> JsString;
     #[wasm_bindgen(method, js_name = "[Symbol.iterator]")]
     fn __iterator(this: &UrlSearchParams) -> Iterator<ArrayTuple<(JsString, JsString)>>;
     #[wasm_bindgen(method, catch, js_name = "[Symbol.iterator]")]
@@ -13119,7 +13357,7 @@ impl<'a> ::core::iter::IntoIterator for &'a UrlSearchParams {
 }
 impl core::fmt::Display for UrlSearchParams {
     fn fmt(&self, f: &mut core::fmt::Formatter<'_>) -> core::fmt::Result {
-        f.write_str(&self.try_to_string().map_err(|_| core::fmt::Error)?)
+        f.write_str(&self.__to_string().map_err(|_| core::fmt::Error)?)
     }
 }
 #[wasm_bindgen(experimental_generic_mono)]
@@ -13164,6 +13402,18 @@ extern "C" {
     #[derive(Debug, Clone, PartialEq, Eq)]
     pub type CloseEventInit;
     #[wasm_bindgen(method, getter)]
+    pub fn bubbles(this: &CloseEventInit) -> Option<bool>;
+    #[wasm_bindgen(method, setter)]
+    pub fn set_bubbles(this: &CloseEventInit, val: bool);
+    #[wasm_bindgen(method, getter)]
+    pub fn cancelable(this: &CloseEventInit) -> Option<bool>;
+    #[wasm_bindgen(method, setter)]
+    pub fn set_cancelable(this: &CloseEventInit, val: bool);
+    #[wasm_bindgen(method, getter)]
+    pub fn composed(this: &CloseEventInit) -> Option<bool>;
+    #[wasm_bindgen(method, setter)]
+    pub fn set_composed(this: &CloseEventInit, val: bool);
+    #[wasm_bindgen(method, getter)]
     pub fn code(this: &CloseEventInit) -> Option<f64>;
     #[wasm_bindgen(method, setter)]
     pub fn set_code(this: &CloseEventInit, val: f64);
@@ -13200,6 +13450,18 @@ pub struct CloseEventInitBuilder {
     inner: CloseEventInit,
 }
 impl CloseEventInitBuilder {
+    pub fn bubbles(self, val: bool) -> Self {
+        self.inner.set_bubbles(val);
+        self
+    }
+    pub fn cancelable(self, val: bool) -> Self {
+        self.inner.set_cancelable(val);
+        self
+    }
+    pub fn composed(self, val: bool) -> Self {
+        self.inner.set_composed(val);
+        self
+    }
     pub fn code(self, val: f64) -> Self {
         self.inner.set_code(val);
         self
@@ -13224,41 +13486,9 @@ impl From<CloseEventInit> for CloseEventInitBuilder {
 }
 #[wasm_bindgen(experimental_generic_mono)]
 extern "C" {
-    # [wasm_bindgen (extends = Object , is_type_of = JsValue :: is_object)]
+    # [wasm_bindgen (is_type_of = | _ | false)]
     #[derive(Debug, Clone, PartialEq, Eq)]
     pub type WebSocketEventMap;
-    #[wasm_bindgen(method, getter)]
-    pub fn close(this: &WebSocketEventMap) -> CloseEvent;
-    #[wasm_bindgen(method, setter)]
-    pub fn set_close(this: &WebSocketEventMap, val: &CloseEvent);
-    #[wasm_bindgen(method, getter)]
-    pub fn message(this: &WebSocketEventMap) -> MessageEvent;
-    #[wasm_bindgen(method, setter)]
-    pub fn set_message(this: &WebSocketEventMap, val: &MessageEvent);
-    #[wasm_bindgen(method, getter)]
-    pub fn open(this: &WebSocketEventMap) -> Event;
-    #[wasm_bindgen(method, setter)]
-    pub fn set_open(this: &WebSocketEventMap, val: &Event);
-    #[wasm_bindgen(method, getter)]
-    pub fn error(this: &WebSocketEventMap) -> ErrorEvent;
-    #[wasm_bindgen(method, setter)]
-    pub fn set_error(this: &WebSocketEventMap, val: &ErrorEvent);
-}
-impl WebSocketEventMap {
-    #[doc = " Construct a new [`WebSocketEventMap`]."]
-    pub fn new(
-        close: &CloseEvent,
-        message: &MessageEvent,
-        open: &Event,
-        error: &ErrorEvent,
-    ) -> WebSocketEventMap {
-        let inner: WebSocketEventMap = JsCast::unchecked_into(js_sys::Object::new());
-        inner.set_close(close);
-        inner.set_message(message);
-        inner.set_open(open);
-        inner.set_error(error);
-        inner
-    }
 }
 #[wasm_bindgen(experimental_generic_mono)]
 extern "C" {
@@ -13496,9 +13726,7 @@ extern "C" {
     #[derive(Debug, Clone, PartialEq, Eq)]
     pub type SqlStorageCursor<T = JsValue>;
     #[wasm_bindgen(method, catch)]
-    pub fn next<T>(
-        this: &SqlStorageCursor<T>,
-    ) -> Result<SqlStorageCursorNextReturn<T>, crate::Error>;
+    pub fn next<T>(this: &SqlStorageCursor<T>) -> Result<IteratorNext, crate::Error>;
     #[wasm_bindgen(method, catch, js_name = "toArray")]
     pub fn to_array<T>(this: &SqlStorageCursor<T>) -> Result<Vec<T>, crate::Error>
     where
@@ -13546,77 +13774,6 @@ where
             }
         };
         ::core::iter::Iterator::scan(::core::iter::repeat(()), self.__iterator(), read)
-    }
-}
-#[wasm_bindgen(experimental_generic_mono)]
-extern "C" {
-    #[doc = " What `SqlStorageCursor.next` returns."]
-    # [wasm_bindgen (extends = Object , is_type_of = JsValue :: is_object)]
-    #[derive(Debug, Clone, PartialEq, Eq)]
-    pub type SqlStorageCursorNextReturn<T = JsValue>;
-    #[wasm_bindgen(method, getter)]
-    pub fn done<T>(this: &SqlStorageCursorNextReturn<T>) -> Option<bool>;
-    #[wasm_bindgen(method, setter)]
-    pub fn set_done<T>(this: &SqlStorageCursorNextReturn<T>, val: bool);
-    #[wasm_bindgen(method, getter)]
-    pub fn value<T>(this: &SqlStorageCursorNextReturn<T>) -> Option<T>
-    where
-        Option<T>: ::wasm_bindgen::convert::FromWasmAbi;
-    #[wasm_bindgen(method, setter)]
-    pub fn set_value<T>(this: &SqlStorageCursorNextReturn<T>, val: T)
-    where
-        T: ::wasm_bindgen::convert::IntoWasmAbi;
-}
-impl<T: ::wasm_bindgen::convert::IntoWasmAbi> SqlStorageCursorNextReturn<T> {
-    #[doc = " Construct a new [`SqlStorageCursorNextReturn`]."]
-    pub fn new_typed() -> SqlStorageCursorNextReturn<T> {
-        Self::builder_typed().build()
-    }
-    #[doc = " Start building a new [`SqlStorageCursorNextReturn`]."]
-    pub fn builder_typed() -> SqlStorageCursorNextReturnBuilder<T> {
-        SqlStorageCursorNextReturnBuilder {
-            inner: JsCast::unchecked_into(js_sys::Object::new()),
-        }
-    }
-}
-impl SqlStorageCursorNextReturn<JsValue> {
-    #[doc = " Construct a new [`SqlStorageCursorNextReturn`]."]
-    pub fn new() -> Self {
-        Self::new_typed()
-    }
-    #[doc = " Start building a new [`SqlStorageCursorNextReturn`]."]
-    pub fn builder() -> SqlStorageCursorNextReturnBuilder<JsValue> {
-        Self::builder_typed()
-    }
-}
-impl<T: ::wasm_bindgen::convert::IntoWasmAbi> Default for SqlStorageCursorNextReturn<T> {
-    fn default() -> Self {
-        Self::new_typed()
-    }
-}
-#[doc = " Builds a new [`SqlStorageCursorNextReturn`]: set its optional fields, then [`build`](Self::build) it."]
-pub struct SqlStorageCursorNextReturnBuilder<T> {
-    inner: SqlStorageCursorNextReturn<T>,
-}
-impl<T: ::wasm_bindgen::convert::IntoWasmAbi> SqlStorageCursorNextReturnBuilder<T> {
-    pub fn done(self, val: bool) -> Self {
-        self.inner.set_done(val);
-        self
-    }
-    pub fn value(self, val: T) -> Self {
-        self.inner.set_value(val);
-        self
-    }
-    #[doc = " The [`SqlStorageCursorNextReturn`] built."]
-    pub fn build(self) -> SqlStorageCursorNextReturn<T> {
-        self.inner
-    }
-}
-impl<T: ::wasm_bindgen::convert::IntoWasmAbi> From<SqlStorageCursorNextReturn<T>>
-    for SqlStorageCursorNextReturnBuilder<T>
-{
-    fn from(inner: SqlStorageCursorNextReturn<T>) -> Self {
-        Self { inner }
     }
 }
 #[wasm_bindgen(experimental_generic_mono)]
@@ -14100,6 +14257,8 @@ extern "C" {
     pub type Container;
     #[wasm_bindgen(method, getter)]
     pub fn running(this: &Container) -> bool;
+    #[wasm_bindgen(method, getter)]
+    pub fn images(this: &Container) -> Object<JsString>;
     #[wasm_bindgen(method, catch)]
     pub fn start(this: &Container) -> Result<(), crate::Error>;
     #[wasm_bindgen(method, catch, js_name = "start")]
@@ -14135,13 +14294,10 @@ extern "C" {
         this: &Container,
         binding: &Fetcher,
     ) -> Promise<(), crate::Error>;
-    #[wasm_bindgen(method, catch, js_name = "snapshotDirectory")]
-    pub fn snapshot_directory(
-        this: &Container,
-        options: &ContainerDirectorySnapshotOptions,
-    ) -> Promise<ContainerDirectorySnapshot, crate::Error>;
     #[wasm_bindgen(method, catch, js_name = "snapshotContainer")]
-    pub fn snapshot_container(
+    pub fn snapshot_container(this: &Container) -> Promise<ContainerSnapshot, crate::Error>;
+    #[wasm_bindgen(method, catch, js_name = "snapshotContainer")]
+    pub fn snapshot_container_with_options(
         this: &Container,
         options: &ContainerSnapshotOptions,
     ) -> Promise<ContainerSnapshot, crate::Error>;
@@ -14162,6 +14318,8 @@ extern "C" {
         cmd: &[impl ::wasm_bindgen::JsStringLike],
         options: &ContainerExecOptions,
     ) -> Promise<ExecProcess, crate::Error>;
+    #[wasm_bindgen(method, catch)]
+    pub fn inspect(this: &Container) -> Promise<Option<ContainerInfo>, crate::Error>;
 }
 #[wasm_bindgen(experimental_generic_mono)]
 extern "C" {
@@ -14236,67 +14394,11 @@ impl From<ContainerDirectorySnapshot> for ContainerDirectorySnapshotBuilder {
 extern "C" {
     # [wasm_bindgen (extends = Object , is_type_of = JsValue :: is_object)]
     #[derive(Debug, Clone, PartialEq, Eq)]
-    pub type ContainerDirectorySnapshotOptions;
-    #[wasm_bindgen(method, getter)]
-    pub fn dir(this: &ContainerDirectorySnapshotOptions) -> String;
-    #[wasm_bindgen(method, getter, js_name = "dir")]
-    pub fn dir_js_string(this: &ContainerDirectorySnapshotOptions) -> JsString;
-    #[wasm_bindgen(method, setter)]
-    pub fn set_dir(
-        this: &ContainerDirectorySnapshotOptions,
-        val: impl ::wasm_bindgen::JsStringLike,
-    );
-    #[wasm_bindgen(method, getter)]
-    pub fn name(this: &ContainerDirectorySnapshotOptions) -> Option<String>;
-    #[wasm_bindgen(method, getter, js_name = "name")]
-    pub fn name_js_string(this: &ContainerDirectorySnapshotOptions) -> Option<JsString>;
-    #[wasm_bindgen(method, setter)]
-    pub fn set_name(
-        this: &ContainerDirectorySnapshotOptions,
-        val: impl ::wasm_bindgen::JsStringLike,
-    );
-}
-impl ContainerDirectorySnapshotOptions {
-    #[doc = " Construct a new [`ContainerDirectorySnapshotOptions`]."]
-    pub fn new(dir: impl ::wasm_bindgen::JsStringLike) -> ContainerDirectorySnapshotOptions {
-        Self::builder(dir).build()
-    }
-    #[doc = " Start building a new [`ContainerDirectorySnapshotOptions`]."]
-    pub fn builder(
-        dir: impl ::wasm_bindgen::JsStringLike,
-    ) -> ContainerDirectorySnapshotOptionsBuilder {
-        let inner: ContainerDirectorySnapshotOptions =
-            JsCast::unchecked_into(js_sys::Object::new());
-        inner.set_dir(dir);
-        ContainerDirectorySnapshotOptionsBuilder { inner }
-    }
-}
-#[doc = " Builds a new [`ContainerDirectorySnapshotOptions`]: set its optional fields, then [`build`](Self::build) it."]
-pub struct ContainerDirectorySnapshotOptionsBuilder {
-    inner: ContainerDirectorySnapshotOptions,
-}
-impl ContainerDirectorySnapshotOptionsBuilder {
-    pub fn name(self, val: impl ::wasm_bindgen::JsStringLike) -> Self {
-        self.inner.set_name(val);
-        self
-    }
-    #[doc = " The [`ContainerDirectorySnapshotOptions`] built."]
-    pub fn build(self) -> ContainerDirectorySnapshotOptions {
-        self.inner
-    }
-}
-impl From<ContainerDirectorySnapshotOptions> for ContainerDirectorySnapshotOptionsBuilder {
-    fn from(inner: ContainerDirectorySnapshotOptions) -> Self {
-        Self { inner }
-    }
-}
-#[wasm_bindgen(experimental_generic_mono)]
-extern "C" {
-    # [wasm_bindgen (extends = Object , is_type_of = JsValue :: is_object)]
-    #[derive(Debug, Clone, PartialEq, Eq)]
     pub type ContainerDirectorySnapshotRestoreParams;
     #[wasm_bindgen(method, getter)]
-    pub fn snapshot(this: &ContainerDirectorySnapshotRestoreParams) -> ContainerDirectorySnapshot;
+    pub fn snapshot(
+        this: &ContainerDirectorySnapshotRestoreParams,
+    ) -> Option<ContainerDirectorySnapshot>;
     #[wasm_bindgen(method, setter)]
     pub fn set_snapshot(
         this: &ContainerDirectorySnapshotRestoreParams,
@@ -14316,17 +14418,19 @@ extern "C" {
 }
 impl ContainerDirectorySnapshotRestoreParams {
     #[doc = " Construct a new [`ContainerDirectorySnapshotRestoreParams`]."]
-    pub fn new(snapshot: &ContainerDirectorySnapshot) -> ContainerDirectorySnapshotRestoreParams {
-        Self::builder(snapshot).build()
+    pub fn new() -> ContainerDirectorySnapshotRestoreParams {
+        Self::builder().build()
     }
     #[doc = " Start building a new [`ContainerDirectorySnapshotRestoreParams`]."]
-    pub fn builder(
-        snapshot: &ContainerDirectorySnapshot,
-    ) -> ContainerDirectorySnapshotRestoreParamsBuilder {
-        let inner: ContainerDirectorySnapshotRestoreParams =
-            JsCast::unchecked_into(js_sys::Object::new());
-        inner.set_snapshot(snapshot);
-        ContainerDirectorySnapshotRestoreParamsBuilder { inner }
+    pub fn builder() -> ContainerDirectorySnapshotRestoreParamsBuilder {
+        ContainerDirectorySnapshotRestoreParamsBuilder {
+            inner: JsCast::unchecked_into(js_sys::Object::new()),
+        }
+    }
+}
+impl Default for ContainerDirectorySnapshotRestoreParams {
+    fn default() -> Self {
+        Self::new()
     }
 }
 #[doc = " Builds a new [`ContainerDirectorySnapshotRestoreParams`]: set its optional fields, then [`build`](Self::build) it."]
@@ -14334,6 +14438,10 @@ pub struct ContainerDirectorySnapshotRestoreParamsBuilder {
     inner: ContainerDirectorySnapshotRestoreParams,
 }
 impl ContainerDirectorySnapshotRestoreParamsBuilder {
+    pub fn snapshot(self, val: &ContainerDirectorySnapshot) -> Self {
+        self.inner.set_snapshot(val);
+        self
+    }
     pub fn mount_point(self, val: impl ::wasm_bindgen::JsStringLike) -> Self {
         self.inner.set_mount_point(val);
         self
@@ -14478,6 +14586,21 @@ extern "C" {
     #[derive(Debug, Clone, PartialEq, Eq)]
     pub type ContainerStartupOptions;
     #[wasm_bindgen(method, getter)]
+    pub fn image(this: &ContainerStartupOptions) -> Option<String>;
+    #[wasm_bindgen(method, getter, js_name = "image")]
+    pub fn image_js_string(this: &ContainerStartupOptions) -> Option<JsString>;
+    #[wasm_bindgen(method, setter)]
+    pub fn set_image(this: &ContainerStartupOptions, val: impl ::wasm_bindgen::JsStringLike);
+    #[wasm_bindgen(method, getter, js_name = "containerSnapshot")]
+    pub fn container_snapshot(
+        this: &ContainerStartupOptions,
+    ) -> Option<ContainerSnapshotRestoreParams>;
+    #[wasm_bindgen(method, setter, js_name = "containerSnapshot")]
+    pub fn set_container_snapshot(
+        this: &ContainerStartupOptions,
+        val: &ContainerSnapshotRestoreParams,
+    );
+    #[wasm_bindgen(method, getter)]
     pub fn entrypoint(this: &ContainerStartupOptions) -> Option<Vec<String>>;
     #[wasm_bindgen(method, getter, js_name = "entrypoint")]
     pub fn entrypoint_js_string(this: &ContainerStartupOptions) -> Option<Array<JsString>>;
@@ -14487,13 +14610,46 @@ extern "C" {
         val: &[impl ::wasm_bindgen::JsStringLike],
     );
     #[wasm_bindgen(method, getter, js_name = "enableInternet")]
-    pub fn enable_internet(this: &ContainerStartupOptions) -> bool;
+    pub fn enable_internet(this: &ContainerStartupOptions) -> Option<bool>;
     #[wasm_bindgen(method, setter, js_name = "enableInternet")]
     pub fn set_enable_internet(this: &ContainerStartupOptions, val: bool);
     #[wasm_bindgen(method, getter)]
     pub fn env(this: &ContainerStartupOptions) -> Option<Object<JsString>>;
     #[wasm_bindgen(method, setter)]
     pub fn set_env(this: &ContainerStartupOptions, val: &Object<JsString>);
+    #[wasm_bindgen(method, getter)]
+    pub fn instance(this: &ContainerStartupOptions) -> Option<ContainerStartupOptionsInstance>;
+    #[wasm_bindgen(method, setter)]
+    pub fn set_instance(this: &ContainerStartupOptions, val: &ContainerStartupOptionsInstance);
+    #[wasm_bindgen(method, setter, js_name = "instance")]
+    pub fn set_instance_with_container_start_resources(
+        this: &ContainerStartupOptions,
+        val: &ContainerStartResources,
+    );
+    #[wasm_bindgen(method, setter, js_name = "instance")]
+    fn __set_instance_lite(this: &ContainerStartupOptions, val: impl ::wasm_bindgen::JsStringLike);
+    #[wasm_bindgen(method, setter, js_name = "instance")]
+    fn __set_instance_basic(this: &ContainerStartupOptions, val: impl ::wasm_bindgen::JsStringLike);
+    #[wasm_bindgen(method, setter, js_name = "instance")]
+    fn __set_instance_standard_1(
+        this: &ContainerStartupOptions,
+        val: impl ::wasm_bindgen::JsStringLike,
+    );
+    #[wasm_bindgen(method, setter, js_name = "instance")]
+    fn __set_instance_standard_2(
+        this: &ContainerStartupOptions,
+        val: impl ::wasm_bindgen::JsStringLike,
+    );
+    #[wasm_bindgen(method, setter, js_name = "instance")]
+    fn __set_instance_standard_3(
+        this: &ContainerStartupOptions,
+        val: impl ::wasm_bindgen::JsStringLike,
+    );
+    #[wasm_bindgen(method, setter, js_name = "instance")]
+    fn __set_instance_standard_4(
+        this: &ContainerStartupOptions,
+        val: impl ::wasm_bindgen::JsStringLike,
+    );
     #[wasm_bindgen(method, getter)]
     pub fn labels(this: &ContainerStartupOptions) -> Option<Object<JsString>>;
     #[wasm_bindgen(method, setter)]
@@ -14507,26 +14663,42 @@ extern "C" {
         this: &ContainerStartupOptions,
         val: &[ContainerDirectorySnapshotRestoreParams],
     );
-    #[wasm_bindgen(method, getter, js_name = "containerSnapshot")]
-    pub fn container_snapshot(
-        this: &ContainerStartupOptions,
-    ) -> Option<ContainerSnapshotRestoreParams>;
-    #[wasm_bindgen(method, setter, js_name = "containerSnapshot")]
-    pub fn set_container_snapshot(
-        this: &ContainerStartupOptions,
-        val: &ContainerSnapshotRestoreParams,
-    );
+}
+impl ContainerStartupOptions {
+    pub fn set_instance_lite(&self) {
+        self.__set_instance_lite("lite")
+    }
+    pub fn set_instance_basic(&self) {
+        self.__set_instance_basic("basic")
+    }
+    pub fn set_instance_standard_1(&self) {
+        self.__set_instance_standard_1("standard-1")
+    }
+    pub fn set_instance_standard_2(&self) {
+        self.__set_instance_standard_2("standard-2")
+    }
+    pub fn set_instance_standard_3(&self) {
+        self.__set_instance_standard_3("standard-3")
+    }
+    pub fn set_instance_standard_4(&self) {
+        self.__set_instance_standard_4("standard-4")
+    }
 }
 impl ContainerStartupOptions {
     #[doc = " Construct a new [`ContainerStartupOptions`]."]
-    pub fn new(enable_internet: bool) -> ContainerStartupOptions {
-        Self::builder(enable_internet).build()
+    pub fn new() -> ContainerStartupOptions {
+        Self::builder().build()
     }
     #[doc = " Start building a new [`ContainerStartupOptions`]."]
-    pub fn builder(enable_internet: bool) -> ContainerStartupOptionsBuilder {
-        let inner: ContainerStartupOptions = JsCast::unchecked_into(js_sys::Object::new());
-        inner.set_enable_internet(enable_internet);
-        ContainerStartupOptionsBuilder { inner }
+    pub fn builder() -> ContainerStartupOptionsBuilder {
+        ContainerStartupOptionsBuilder {
+            inner: JsCast::unchecked_into(js_sys::Object::new()),
+        }
+    }
+}
+impl Default for ContainerStartupOptions {
+    fn default() -> Self {
+        Self::new()
     }
 }
 #[doc = " Builds a new [`ContainerStartupOptions`]: set its optional fields, then [`build`](Self::build) it."]
@@ -14534,12 +14706,56 @@ pub struct ContainerStartupOptionsBuilder {
     inner: ContainerStartupOptions,
 }
 impl ContainerStartupOptionsBuilder {
+    pub fn image(self, val: impl ::wasm_bindgen::JsStringLike) -> Self {
+        self.inner.set_image(val);
+        self
+    }
+    pub fn container_snapshot(self, val: &ContainerSnapshotRestoreParams) -> Self {
+        self.inner.set_container_snapshot(val);
+        self
+    }
     pub fn entrypoint(self, val: &[impl ::wasm_bindgen::JsStringLike]) -> Self {
         self.inner.set_entrypoint(val);
         self
     }
+    pub fn enable_internet(self, val: bool) -> Self {
+        self.inner.set_enable_internet(val);
+        self
+    }
     pub fn env(self, val: &Object<JsString>) -> Self {
         self.inner.set_env(val);
+        self
+    }
+    pub fn instance(self, val: &ContainerStartupOptionsInstance) -> Self {
+        self.inner.set_instance(val);
+        self
+    }
+    pub fn instance_with_container_start_resources(self, val: &ContainerStartResources) -> Self {
+        self.inner.set_instance_with_container_start_resources(val);
+        self
+    }
+    pub fn instance_lite(self) -> Self {
+        self.inner.set_instance_lite();
+        self
+    }
+    pub fn instance_basic(self) -> Self {
+        self.inner.set_instance_basic();
+        self
+    }
+    pub fn instance_standard_1(self) -> Self {
+        self.inner.set_instance_standard_1();
+        self
+    }
+    pub fn instance_standard_2(self) -> Self {
+        self.inner.set_instance_standard_2();
+        self
+    }
+    pub fn instance_standard_3(self) -> Self {
+        self.inner.set_instance_standard_3();
+        self
+    }
+    pub fn instance_standard_4(self) -> Self {
+        self.inner.set_instance_standard_4();
         self
     }
     pub fn labels(self, val: &Object<JsString>) -> Self {
@@ -14550,10 +14766,6 @@ impl ContainerStartupOptionsBuilder {
         self.inner.set_directory_snapshots(val);
         self
     }
-    pub fn container_snapshot(self, val: &ContainerSnapshotRestoreParams) -> Self {
-        self.inner.set_container_snapshot(val);
-        self
-    }
     #[doc = " The [`ContainerStartupOptions`] built."]
     pub fn build(self) -> ContainerStartupOptions {
         self.inner
@@ -14562,6 +14774,62 @@ impl ContainerStartupOptionsBuilder {
 impl From<ContainerStartupOptions> for ContainerStartupOptionsBuilder {
     fn from(inner: ContainerStartupOptions) -> Self {
         Self { inner }
+    }
+}
+#[wasm_bindgen(experimental_generic_mono)]
+extern "C" {
+    # [wasm_bindgen (extends = Object , is_type_of = JsValue :: is_object)]
+    #[derive(Debug, Clone, PartialEq, Eq)]
+    pub type ContainerInfo;
+    #[wasm_bindgen(method, getter)]
+    pub fn labels(this: &ContainerInfo) -> Object<JsString>;
+    #[wasm_bindgen(method, setter)]
+    pub fn set_labels(this: &ContainerInfo, val: &Object<JsString>);
+    #[wasm_bindgen(method, getter)]
+    pub fn image(this: &ContainerInfo) -> String;
+    #[wasm_bindgen(method, getter, js_name = "image")]
+    pub fn image_js_string(this: &ContainerInfo) -> JsString;
+    #[wasm_bindgen(method, setter)]
+    pub fn set_image(this: &ContainerInfo, val: impl ::wasm_bindgen::JsStringLike);
+}
+impl ContainerInfo {
+    #[doc = " Construct a new [`ContainerInfo`]."]
+    pub fn new(
+        labels: &Object<JsString>,
+        image: impl ::wasm_bindgen::JsStringLike,
+    ) -> ContainerInfo {
+        let inner: ContainerInfo = JsCast::unchecked_into(js_sys::Object::new());
+        inner.set_labels(labels);
+        inner.set_image(image);
+        inner
+    }
+}
+#[wasm_bindgen(experimental_generic_mono)]
+extern "C" {
+    # [wasm_bindgen (extends = Object , is_type_of = JsValue :: is_object)]
+    #[derive(Debug, Clone, PartialEq, Eq)]
+    pub type ContainerStartResources;
+    #[wasm_bindgen(method, getter)]
+    pub fn vcpu(this: &ContainerStartResources) -> f64;
+    #[wasm_bindgen(method, setter)]
+    pub fn set_vcpu(this: &ContainerStartResources, val: f64);
+    #[wasm_bindgen(method, getter, js_name = "memoryMib")]
+    pub fn memory_mib(this: &ContainerStartResources) -> f64;
+    #[wasm_bindgen(method, setter, js_name = "memoryMib")]
+    pub fn set_memory_mib(this: &ContainerStartResources, val: f64);
+    #[wasm_bindgen(method, getter, js_name = "diskMb")]
+    pub fn disk_mb(this: &ContainerStartResources) -> f64;
+    #[wasm_bindgen(method, setter, js_name = "diskMb")]
+    pub fn set_disk_mb(this: &ContainerStartResources, val: f64);
+}
+impl ContainerStartResources {
+    #[doc = " Construct a new [`ContainerStartResources`]."]
+    pub fn new(vcpu: f64, memory_mib: f64, disk_mb: f64) -> ContainerStartResources {
+        let inner: ContainerStartResources = JsCast::unchecked_into(js_sys::Object::new());
+        inner.set_vcpu(vcpu);
+        inner.set_memory_mib(memory_mib);
+        inner.set_disk_mb(disk_mb);
+        inner
     }
 }
 #[wasm_bindgen(experimental_generic_mono)]
@@ -14849,8 +15117,8 @@ extern "C" {
     pub type Performance;
     #[wasm_bindgen(method, getter, js_name = "timeOrigin")]
     pub fn time_origin(this: &Performance) -> f64;
-    #[wasm_bindgen(method, catch)]
-    pub fn now(this: &Performance) -> Result<f64, crate::Error>;
+    #[wasm_bindgen(method)]
+    pub fn now(this: &Performance) -> f64;
     #[wasm_bindgen(method, getter, js_name = "eventCounts")]
     pub fn event_counts(this: &Performance) -> EventCounts;
     #[doc = " The **`clearMarks()`** method removes all or specific PerformanceMark objects from the browser's performance timeline."]
@@ -15053,8 +15321,8 @@ extern "C" {
     pub fn idle_time(this: &PerformanceNodeTiming) -> f64;
     #[wasm_bindgen(method, getter, js_name = "uvMetricsInfo")]
     pub fn uv_metrics_info(this: &PerformanceNodeTiming) -> UvMetricsInfo;
-    #[wasm_bindgen(method, catch, js_name = "toJSON")]
-    pub fn to_json(this: &PerformanceNodeTiming) -> Result<Object, crate::Error>;
+    #[wasm_bindgen(method, js_name = "toJSON")]
+    pub fn to_json(this: &PerformanceNodeTiming) -> Object;
 }
 #[wasm_bindgen(experimental_generic_mono)]
 extern "C" {
@@ -15097,8 +15365,8 @@ extern "C" {
     #[doc = " [MDN Reference](https://developer.mozilla.org/docs/Web/API/PerformanceMark/detail)"]
     #[wasm_bindgen(method, getter)]
     pub fn detail(this: &PerformanceMark) -> JsValue;
-    #[wasm_bindgen(method, catch, js_name = "toJSON")]
-    pub fn to_json(this: &PerformanceMark) -> Result<Object, crate::Error>;
+    #[wasm_bindgen(method, js_name = "toJSON")]
+    pub fn to_json(this: &PerformanceMark) -> Object;
 }
 #[wasm_bindgen(experimental_generic_mono)]
 extern "C" {
@@ -15113,8 +15381,8 @@ extern "C" {
     #[doc = " [MDN Reference](https://developer.mozilla.org/docs/Web/API/PerformanceMeasure/detail)"]
     #[wasm_bindgen(method, getter)]
     pub fn detail(this: &PerformanceMeasure) -> JsValue;
-    #[wasm_bindgen(method, catch, js_name = "toJSON")]
-    pub fn to_json(this: &PerformanceMeasure) -> Result<Object, crate::Error>;
+    #[wasm_bindgen(method, js_name = "toJSON")]
+    pub fn to_json(this: &PerformanceMeasure) -> Object;
 }
 #[wasm_bindgen(experimental_generic_mono)]
 extern "C" {
@@ -15281,8 +15549,8 @@ extern "C" {
     #[doc = " The **`toJSON()`** method is a serializer; it returns a JSON representation of the PerformanceEntry object."]
     #[doc = ""]
     #[doc = " [MDN Reference](https://developer.mozilla.org/docs/Web/API/PerformanceEntry/toJSON)"]
-    #[wasm_bindgen(method, catch, js_name = "toJSON")]
-    pub fn to_json(this: &PerformanceEntry) -> Result<Object, crate::Error>;
+    #[wasm_bindgen(method, js_name = "toJSON")]
+    pub fn to_json(this: &PerformanceEntry) -> Object;
 }
 #[wasm_bindgen(experimental_generic_mono)]
 extern "C" {
@@ -15291,33 +15559,27 @@ extern "C" {
     pub type EventCounts;
     #[wasm_bindgen(method, getter)]
     pub fn size(this: &EventCounts) -> f64;
-    #[wasm_bindgen(method, catch)]
-    pub fn get(
-        this: &EventCounts,
-        event_type: impl ::wasm_bindgen::JsStringLike,
-    ) -> Result<Option<f64>, crate::Error>;
-    #[wasm_bindgen(method, catch)]
-    pub fn has(
-        this: &EventCounts,
-        event_type: impl ::wasm_bindgen::JsStringLike,
-    ) -> Result<bool, crate::Error>;
-    #[wasm_bindgen(method, catch)]
-    pub fn entries(this: &EventCounts) -> Result<Iterator<Array<JsString>>, crate::Error>;
-    #[wasm_bindgen(method, catch)]
-    pub fn keys(this: &EventCounts) -> Result<Iterator<JsString>, crate::Error>;
-    #[wasm_bindgen(method, catch)]
-    pub fn values(this: &EventCounts) -> Result<Iterator<Number>, crate::Error>;
-    #[wasm_bindgen(method, catch, js_name = "forEach")]
+    #[wasm_bindgen(method)]
+    pub fn get(this: &EventCounts, event_type: impl ::wasm_bindgen::JsStringLike) -> Option<f64>;
+    #[wasm_bindgen(method)]
+    pub fn has(this: &EventCounts, event_type: impl ::wasm_bindgen::JsStringLike) -> bool;
+    #[wasm_bindgen(method)]
+    pub fn entries(this: &EventCounts) -> Iterator<Array<JsString>>;
+    #[wasm_bindgen(method)]
+    pub fn keys(this: &EventCounts) -> Iterator<JsString>;
+    #[wasm_bindgen(method)]
+    pub fn values(this: &EventCounts) -> Iterator<Number>;
+    #[wasm_bindgen(method, js_name = "forEach")]
     pub fn for_each(
         this: &EventCounts,
         param1: &Function<fn(Number, JsString, EventCounts) -> Undefined>,
-    ) -> Result<(), crate::Error>;
-    #[wasm_bindgen(method, catch, js_name = "forEach")]
+    );
+    #[wasm_bindgen(method, js_name = "forEach")]
     pub fn for_each_with_param2(
         this: &EventCounts,
         param1: &Function<fn(Number, JsString, EventCounts) -> Undefined>,
         param2: &JsValue,
-    ) -> Result<(), crate::Error>;
+    );
     #[wasm_bindgen(method, js_name = "[Symbol.iterator]")]
     fn __iterator(this: &EventCounts) -> Iterator<Array<JsString>>;
     #[wasm_bindgen(method, catch, js_name = "[Symbol.iterator]")]
@@ -15386,6 +15648,8 @@ extern "C" {
         this: &Tracing,
         name: impl ::wasm_bindgen::JsStringLike,
     ) -> Result<Span, crate::Error>;
+    #[wasm_bindgen(method, catch, js_name = "getActiveSpan")]
+    pub fn get_active_span(this: &Tracing) -> Result<Option<Span>, crate::Error>;
     #[wasm_bindgen(method, getter, js_name = "Span")]
     pub fn span(this: &Tracing) -> JsValue;
     #[wasm_bindgen(method, setter, js_name = "Span")]
@@ -15398,6 +15662,8 @@ extern "C" {
     pub type Span;
     #[wasm_bindgen(method, getter, js_name = "isTraced")]
     pub fn is_traced(this: &Span) -> bool;
+    #[wasm_bindgen(method, catch, js_name = "spanContext")]
+    pub fn span_context(this: &Span) -> Result<TracingSpanContext, crate::Error>;
     #[wasm_bindgen(method, catch, js_name = "setAttribute")]
     pub fn set_attribute(
         this: &Span,
@@ -15418,8 +15684,125 @@ extern "C" {
     ) -> Result<Span, crate::Error>;
     #[wasm_bindgen(method, catch, js_name = "setAttributes")]
     pub fn set_attributes(this: &Span, attributes: &Object) -> Result<Span, crate::Error>;
+    #[wasm_bindgen(method, catch, js_name = "recordException")]
+    pub fn record_exception(
+        this: &Span,
+        exception: impl ::wasm_bindgen::JsStringLike,
+    ) -> Result<(), crate::Error>;
+    #[wasm_bindgen(method, catch, js_name = "recordException")]
+    pub fn record_exception_with_span_record_exception_exception(
+        this: &Span,
+        exception: &SpanRecordExceptionException,
+    ) -> Result<(), crate::Error>;
+    #[wasm_bindgen(method, catch, js_name = "recordException")]
+    pub fn record_exception_with_span_record_exception_exception2(
+        this: &Span,
+        exception: &SpanRecordExceptionException2,
+    ) -> Result<(), crate::Error>;
+    #[wasm_bindgen(method, catch, js_name = "recordException")]
+    pub fn record_exception_with_span_record_exception_exception3(
+        this: &Span,
+        exception: &SpanRecordExceptionException3,
+    ) -> Result<(), crate::Error>;
+    #[wasm_bindgen(method, catch, js_name = "updateName")]
+    pub fn update_name(
+        this: &Span,
+        name: impl ::wasm_bindgen::JsStringLike,
+    ) -> Result<Span, crate::Error>;
+    #[wasm_bindgen(method, catch, js_name = "setStatus")]
+    pub fn set_status(this: &Span, status: &TracingSpanStatus) -> Result<Span, crate::Error>;
     #[wasm_bindgen(method, catch)]
     pub fn end(this: &Span) -> Result<(), crate::Error>;
+}
+#[wasm_bindgen(private)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum TracingSpanStatusCode {
+    Unset = "unset",
+    Ok = "ok",
+    Error = "error",
+}
+#[wasm_bindgen(experimental_generic_mono)]
+extern "C" {
+    # [wasm_bindgen (extends = Object , is_type_of = JsValue :: is_object)]
+    #[derive(Debug, Clone, PartialEq, Eq)]
+    pub type TracingSpanStatus;
+    #[wasm_bindgen(method, getter)]
+    pub fn code(this: &TracingSpanStatus) -> TracingSpanStatusCode;
+    #[wasm_bindgen(method, setter)]
+    pub fn set_code(this: &TracingSpanStatus, val: TracingSpanStatusCode);
+    #[wasm_bindgen(method, getter)]
+    pub fn message(this: &TracingSpanStatus) -> Option<String>;
+    #[wasm_bindgen(method, getter, js_name = "message")]
+    pub fn message_js_string(this: &TracingSpanStatus) -> Option<JsString>;
+    #[wasm_bindgen(method, setter)]
+    pub fn set_message(this: &TracingSpanStatus, val: impl ::wasm_bindgen::JsStringLike);
+}
+impl TracingSpanStatus {
+    #[doc = " Construct a new [`TracingSpanStatus`]."]
+    pub fn new(code: TracingSpanStatusCode) -> TracingSpanStatus {
+        Self::builder(code).build()
+    }
+    #[doc = " Start building a new [`TracingSpanStatus`]."]
+    pub fn builder(code: TracingSpanStatusCode) -> TracingSpanStatusBuilder {
+        let inner: TracingSpanStatus = JsCast::unchecked_into(js_sys::Object::new());
+        inner.set_code(code);
+        TracingSpanStatusBuilder { inner }
+    }
+}
+#[doc = " Builds a new [`TracingSpanStatus`]: set its optional fields, then [`build`](Self::build) it."]
+pub struct TracingSpanStatusBuilder {
+    inner: TracingSpanStatus,
+}
+impl TracingSpanStatusBuilder {
+    pub fn message(self, val: impl ::wasm_bindgen::JsStringLike) -> Self {
+        self.inner.set_message(val);
+        self
+    }
+    #[doc = " The [`TracingSpanStatus`] built."]
+    pub fn build(self) -> TracingSpanStatus {
+        self.inner
+    }
+}
+impl From<TracingSpanStatus> for TracingSpanStatusBuilder {
+    fn from(inner: TracingSpanStatus) -> Self {
+        Self { inner }
+    }
+}
+#[wasm_bindgen(experimental_generic_mono)]
+extern "C" {
+    # [wasm_bindgen (extends = Object , is_type_of = JsValue :: is_object)]
+    #[derive(Debug, Clone, PartialEq, Eq)]
+    pub type TracingSpanContext;
+    #[wasm_bindgen(method, getter, js_name = "traceId")]
+    pub fn trace_id(this: &TracingSpanContext) -> String;
+    #[wasm_bindgen(method, getter, js_name = "traceId")]
+    pub fn trace_id_js_string(this: &TracingSpanContext) -> JsString;
+    #[wasm_bindgen(method, setter, js_name = "traceId")]
+    pub fn set_trace_id(this: &TracingSpanContext, val: impl ::wasm_bindgen::JsStringLike);
+    #[wasm_bindgen(method, getter, js_name = "spanId")]
+    pub fn span_id(this: &TracingSpanContext) -> String;
+    #[wasm_bindgen(method, getter, js_name = "spanId")]
+    pub fn span_id_js_string(this: &TracingSpanContext) -> JsString;
+    #[wasm_bindgen(method, setter, js_name = "spanId")]
+    pub fn set_span_id(this: &TracingSpanContext, val: impl ::wasm_bindgen::JsStringLike);
+    #[wasm_bindgen(method, getter, js_name = "traceFlags")]
+    pub fn trace_flags(this: &TracingSpanContext) -> f64;
+    #[wasm_bindgen(method, setter, js_name = "traceFlags")]
+    pub fn set_trace_flags(this: &TracingSpanContext, val: f64);
+}
+impl TracingSpanContext {
+    #[doc = " Construct a new [`TracingSpanContext`]."]
+    pub fn new(
+        trace_id: impl ::wasm_bindgen::JsStringLike,
+        span_id: impl ::wasm_bindgen::JsStringLike,
+        trace_flags: f64,
+    ) -> TracingSpanContext {
+        let inner: TracingSpanContext = JsCast::unchecked_into(js_sys::Object::new());
+        inner.set_trace_id(trace_id);
+        inner.set_span_id(span_id);
+        inner.set_trace_flags(trace_flags);
+        inner
+    }
 }
 #[wasm_bindgen(experimental_generic_mono)]
 extern "C" {
@@ -15707,6 +16090,25 @@ extern "C" {
     #[doc = " (e.g. { '200-299': 86400, '404': 1, '500-599': 0 })"]
     #[wasm_bindgen(method, setter, js_name = "cacheTtlByStatus")]
     pub fn set_cache_ttl_by_status(this: &RequestInitCfProperties, val: &Object<Number>);
+    #[doc = " Controls whether Cloudflare uses range requests when fetching the response"]
+    #[doc = " from the origin."]
+    #[doc = ""]
+    #[doc = " - `\"on\"`: enable origin range requests for this request."]
+    #[doc = " - `\"off\"`: disable origin range requests for this request."]
+    #[wasm_bindgen(method, getter, js_name = "originRangeRequests")]
+    pub fn origin_range_requests(
+        this: &RequestInitCfProperties,
+    ) -> Option<RequestInitCfPropertiesOriginRangeRequests>;
+    #[doc = " Controls whether Cloudflare uses range requests when fetching the response"]
+    #[doc = " from the origin."]
+    #[doc = ""]
+    #[doc = " - `\"on\"`: enable origin range requests for this request."]
+    #[doc = " - `\"off\"`: disable origin range requests for this request."]
+    #[wasm_bindgen(method, setter, js_name = "originRangeRequests")]
+    pub fn set_origin_range_requests(
+        this: &RequestInitCfProperties,
+        val: RequestInitCfPropertiesOriginRangeRequests,
+    );
     #[doc = " Controls how responses with a `Vary` header are cached for this request."]
     #[wasm_bindgen(method, getter)]
     pub fn vary(this: &RequestInitCfProperties) -> Option<RequestInitCfPropertiesVary>;
@@ -15927,6 +16329,15 @@ impl RequestInitCfPropertiesBuilder {
     #[doc = " (e.g. { '200-299': 86400, '404': 1, '500-599': 0 })"]
     pub fn cache_ttl_by_status(self, val: &Object<Number>) -> Self {
         self.inner.set_cache_ttl_by_status(val);
+        self
+    }
+    #[doc = " Controls whether Cloudflare uses range requests when fetching the response"]
+    #[doc = " from the origin."]
+    #[doc = ""]
+    #[doc = " - `\"on\"`: enable origin range requests for this request."]
+    #[doc = " - `\"off\"`: disable origin range requests for this request."]
+    pub fn origin_range_requests(self, val: RequestInitCfPropertiesOriginRangeRequests) -> Self {
+        self.inner.set_origin_range_requests(val);
         self
     }
     #[doc = " Controls how responses with a `Vary` header are cached for this request."]
@@ -23907,6 +24318,279 @@ impl From<PartialKvNamespaceGetOptionsUndefined> for PartialKvNamespaceGetOption
 }
 #[wasm_bindgen(experimental_generic_mono)]
 extern "C" {
+    #[doc = " The type of the `exception` argument of `Span.recordException`."]
+    # [wasm_bindgen (extends = Object , is_type_of = JsValue :: is_object)]
+    #[derive(Debug, Clone, PartialEq, Eq)]
+    pub type SpanRecordExceptionException;
+    #[wasm_bindgen(method, getter)]
+    pub fn code(this: &SpanRecordExceptionException) -> SpanRecordExceptionExceptionCode;
+    #[wasm_bindgen(method, setter)]
+    pub fn set_code(this: &SpanRecordExceptionException, val: &SpanRecordExceptionExceptionCode);
+    #[wasm_bindgen(method, setter, js_name = "code")]
+    pub fn set_code_with_str(
+        this: &SpanRecordExceptionException,
+        val: impl ::wasm_bindgen::JsStringLike,
+    );
+    #[wasm_bindgen(method, setter, js_name = "code")]
+    pub fn set_code_with_f64(this: &SpanRecordExceptionException, val: f64);
+    #[wasm_bindgen(method, getter)]
+    pub fn name(this: &SpanRecordExceptionException) -> Option<String>;
+    #[wasm_bindgen(method, getter, js_name = "name")]
+    pub fn name_js_string(this: &SpanRecordExceptionException) -> Option<JsString>;
+    #[wasm_bindgen(method, setter)]
+    pub fn set_name(this: &SpanRecordExceptionException, val: impl ::wasm_bindgen::JsStringLike);
+    #[wasm_bindgen(method, getter)]
+    pub fn message(this: &SpanRecordExceptionException) -> Option<String>;
+    #[wasm_bindgen(method, getter, js_name = "message")]
+    pub fn message_js_string(this: &SpanRecordExceptionException) -> Option<JsString>;
+    #[wasm_bindgen(method, setter)]
+    pub fn set_message(this: &SpanRecordExceptionException, val: impl ::wasm_bindgen::JsStringLike);
+    #[wasm_bindgen(method, getter)]
+    pub fn stack(this: &SpanRecordExceptionException) -> Option<String>;
+    #[wasm_bindgen(method, getter, js_name = "stack")]
+    pub fn stack_js_string(this: &SpanRecordExceptionException) -> Option<JsString>;
+    #[wasm_bindgen(method, setter)]
+    pub fn set_stack(this: &SpanRecordExceptionException, val: impl ::wasm_bindgen::JsStringLike);
+}
+impl SpanRecordExceptionException {
+    #[doc = " Construct a new [`SpanRecordExceptionException`]."]
+    pub fn new(code: &SpanRecordExceptionExceptionCode) -> SpanRecordExceptionException {
+        Self::builder(code).build()
+    }
+    #[doc = " Construct a new [`SpanRecordExceptionException`]."]
+    pub fn new_with_str(code: impl ::wasm_bindgen::JsStringLike) -> SpanRecordExceptionException {
+        Self::builder_with_str(code).build()
+    }
+    #[doc = " Construct a new [`SpanRecordExceptionException`]."]
+    pub fn new_with_f64(code: f64) -> SpanRecordExceptionException {
+        Self::builder_with_f64(code).build()
+    }
+    #[doc = " Start building a new [`SpanRecordExceptionException`]."]
+    pub fn builder(code: &SpanRecordExceptionExceptionCode) -> SpanRecordExceptionExceptionBuilder {
+        let inner: SpanRecordExceptionException = JsCast::unchecked_into(js_sys::Object::new());
+        inner.set_code(code);
+        SpanRecordExceptionExceptionBuilder { inner }
+    }
+    #[doc = " Start building a new [`SpanRecordExceptionException`]."]
+    pub fn builder_with_str(
+        code: impl ::wasm_bindgen::JsStringLike,
+    ) -> SpanRecordExceptionExceptionBuilder {
+        let inner: SpanRecordExceptionException = JsCast::unchecked_into(js_sys::Object::new());
+        inner.set_code_with_str(code);
+        SpanRecordExceptionExceptionBuilder { inner }
+    }
+    #[doc = " Start building a new [`SpanRecordExceptionException`]."]
+    pub fn builder_with_f64(code: f64) -> SpanRecordExceptionExceptionBuilder {
+        let inner: SpanRecordExceptionException = JsCast::unchecked_into(js_sys::Object::new());
+        inner.set_code_with_f64(code);
+        SpanRecordExceptionExceptionBuilder { inner }
+    }
+}
+#[doc = " Builds a new [`SpanRecordExceptionException`]: set its optional fields, then [`build`](Self::build) it."]
+pub struct SpanRecordExceptionExceptionBuilder {
+    inner: SpanRecordExceptionException,
+}
+impl SpanRecordExceptionExceptionBuilder {
+    pub fn name(self, val: impl ::wasm_bindgen::JsStringLike) -> Self {
+        self.inner.set_name(val);
+        self
+    }
+    pub fn message(self, val: impl ::wasm_bindgen::JsStringLike) -> Self {
+        self.inner.set_message(val);
+        self
+    }
+    pub fn stack(self, val: impl ::wasm_bindgen::JsStringLike) -> Self {
+        self.inner.set_stack(val);
+        self
+    }
+    #[doc = " The [`SpanRecordExceptionException`] built."]
+    pub fn build(self) -> SpanRecordExceptionException {
+        self.inner
+    }
+}
+impl From<SpanRecordExceptionException> for SpanRecordExceptionExceptionBuilder {
+    fn from(inner: SpanRecordExceptionException) -> Self {
+        Self { inner }
+    }
+}
+#[wasm_bindgen(experimental_generic_mono)]
+extern "C" {
+    #[doc = " The type of the `exception` argument of `Span.recordException`."]
+    # [wasm_bindgen (extends = Object , is_type_of = JsValue :: is_object)]
+    #[derive(Debug, Clone, PartialEq, Eq)]
+    pub type SpanRecordExceptionException2;
+    #[wasm_bindgen(method, getter)]
+    pub fn code(this: &SpanRecordExceptionException2) -> Option<SpanRecordExceptionException2Code>;
+    #[wasm_bindgen(method, setter)]
+    pub fn set_code(this: &SpanRecordExceptionException2, val: &SpanRecordExceptionException2Code);
+    #[wasm_bindgen(method, setter, js_name = "code")]
+    pub fn set_code_with_str(
+        this: &SpanRecordExceptionException2,
+        val: impl ::wasm_bindgen::JsStringLike,
+    );
+    #[wasm_bindgen(method, setter, js_name = "code")]
+    pub fn set_code_with_f64(this: &SpanRecordExceptionException2, val: f64);
+    #[wasm_bindgen(method, getter)]
+    pub fn name(this: &SpanRecordExceptionException2) -> String;
+    #[wasm_bindgen(method, getter, js_name = "name")]
+    pub fn name_js_string(this: &SpanRecordExceptionException2) -> JsString;
+    #[wasm_bindgen(method, setter)]
+    pub fn set_name(this: &SpanRecordExceptionException2, val: impl ::wasm_bindgen::JsStringLike);
+    #[wasm_bindgen(method, getter)]
+    pub fn message(this: &SpanRecordExceptionException2) -> Option<String>;
+    #[wasm_bindgen(method, getter, js_name = "message")]
+    pub fn message_js_string(this: &SpanRecordExceptionException2) -> Option<JsString>;
+    #[wasm_bindgen(method, setter)]
+    pub fn set_message(
+        this: &SpanRecordExceptionException2,
+        val: impl ::wasm_bindgen::JsStringLike,
+    );
+    #[wasm_bindgen(method, getter)]
+    pub fn stack(this: &SpanRecordExceptionException2) -> Option<String>;
+    #[wasm_bindgen(method, getter, js_name = "stack")]
+    pub fn stack_js_string(this: &SpanRecordExceptionException2) -> Option<JsString>;
+    #[wasm_bindgen(method, setter)]
+    pub fn set_stack(this: &SpanRecordExceptionException2, val: impl ::wasm_bindgen::JsStringLike);
+}
+impl SpanRecordExceptionException2 {
+    #[doc = " Construct a new [`SpanRecordExceptionException2`]."]
+    pub fn new(name: impl ::wasm_bindgen::JsStringLike) -> SpanRecordExceptionException2 {
+        Self::builder(name).build()
+    }
+    #[doc = " Start building a new [`SpanRecordExceptionException2`]."]
+    pub fn builder(
+        name: impl ::wasm_bindgen::JsStringLike,
+    ) -> SpanRecordExceptionException2Builder {
+        let inner: SpanRecordExceptionException2 = JsCast::unchecked_into(js_sys::Object::new());
+        inner.set_name(name);
+        SpanRecordExceptionException2Builder { inner }
+    }
+}
+#[doc = " Builds a new [`SpanRecordExceptionException2`]: set its optional fields, then [`build`](Self::build) it."]
+pub struct SpanRecordExceptionException2Builder {
+    inner: SpanRecordExceptionException2,
+}
+impl SpanRecordExceptionException2Builder {
+    pub fn code(self, val: &SpanRecordExceptionException2Code) -> Self {
+        self.inner.set_code(val);
+        self
+    }
+    pub fn code_with_str(self, val: impl ::wasm_bindgen::JsStringLike) -> Self {
+        self.inner.set_code_with_str(val);
+        self
+    }
+    pub fn code_with_f64(self, val: f64) -> Self {
+        self.inner.set_code_with_f64(val);
+        self
+    }
+    pub fn message(self, val: impl ::wasm_bindgen::JsStringLike) -> Self {
+        self.inner.set_message(val);
+        self
+    }
+    pub fn stack(self, val: impl ::wasm_bindgen::JsStringLike) -> Self {
+        self.inner.set_stack(val);
+        self
+    }
+    #[doc = " The [`SpanRecordExceptionException2`] built."]
+    pub fn build(self) -> SpanRecordExceptionException2 {
+        self.inner
+    }
+}
+impl From<SpanRecordExceptionException2> for SpanRecordExceptionException2Builder {
+    fn from(inner: SpanRecordExceptionException2) -> Self {
+        Self { inner }
+    }
+}
+#[wasm_bindgen(experimental_generic_mono)]
+extern "C" {
+    #[doc = " The type of the `exception` argument of `Span.recordException`."]
+    # [wasm_bindgen (extends = Object , is_type_of = JsValue :: is_object)]
+    #[derive(Debug, Clone, PartialEq, Eq)]
+    pub type SpanRecordExceptionException3;
+    #[wasm_bindgen(method, getter)]
+    pub fn code(this: &SpanRecordExceptionException3) -> Option<SpanRecordExceptionException3Code>;
+    #[wasm_bindgen(method, setter)]
+    pub fn set_code(this: &SpanRecordExceptionException3, val: &SpanRecordExceptionException3Code);
+    #[wasm_bindgen(method, setter, js_name = "code")]
+    pub fn set_code_with_str(
+        this: &SpanRecordExceptionException3,
+        val: impl ::wasm_bindgen::JsStringLike,
+    );
+    #[wasm_bindgen(method, setter, js_name = "code")]
+    pub fn set_code_with_f64(this: &SpanRecordExceptionException3, val: f64);
+    #[wasm_bindgen(method, getter)]
+    pub fn name(this: &SpanRecordExceptionException3) -> Option<String>;
+    #[wasm_bindgen(method, getter, js_name = "name")]
+    pub fn name_js_string(this: &SpanRecordExceptionException3) -> Option<JsString>;
+    #[wasm_bindgen(method, setter)]
+    pub fn set_name(this: &SpanRecordExceptionException3, val: impl ::wasm_bindgen::JsStringLike);
+    #[wasm_bindgen(method, getter)]
+    pub fn message(this: &SpanRecordExceptionException3) -> String;
+    #[wasm_bindgen(method, getter, js_name = "message")]
+    pub fn message_js_string(this: &SpanRecordExceptionException3) -> JsString;
+    #[wasm_bindgen(method, setter)]
+    pub fn set_message(
+        this: &SpanRecordExceptionException3,
+        val: impl ::wasm_bindgen::JsStringLike,
+    );
+    #[wasm_bindgen(method, getter)]
+    pub fn stack(this: &SpanRecordExceptionException3) -> Option<String>;
+    #[wasm_bindgen(method, getter, js_name = "stack")]
+    pub fn stack_js_string(this: &SpanRecordExceptionException3) -> Option<JsString>;
+    #[wasm_bindgen(method, setter)]
+    pub fn set_stack(this: &SpanRecordExceptionException3, val: impl ::wasm_bindgen::JsStringLike);
+}
+impl SpanRecordExceptionException3 {
+    #[doc = " Construct a new [`SpanRecordExceptionException3`]."]
+    pub fn new(message: impl ::wasm_bindgen::JsStringLike) -> SpanRecordExceptionException3 {
+        Self::builder(message).build()
+    }
+    #[doc = " Start building a new [`SpanRecordExceptionException3`]."]
+    pub fn builder(
+        message: impl ::wasm_bindgen::JsStringLike,
+    ) -> SpanRecordExceptionException3Builder {
+        let inner: SpanRecordExceptionException3 = JsCast::unchecked_into(js_sys::Object::new());
+        inner.set_message(message);
+        SpanRecordExceptionException3Builder { inner }
+    }
+}
+#[doc = " Builds a new [`SpanRecordExceptionException3`]: set its optional fields, then [`build`](Self::build) it."]
+pub struct SpanRecordExceptionException3Builder {
+    inner: SpanRecordExceptionException3,
+}
+impl SpanRecordExceptionException3Builder {
+    pub fn code(self, val: &SpanRecordExceptionException3Code) -> Self {
+        self.inner.set_code(val);
+        self
+    }
+    pub fn code_with_str(self, val: impl ::wasm_bindgen::JsStringLike) -> Self {
+        self.inner.set_code_with_str(val);
+        self
+    }
+    pub fn code_with_f64(self, val: f64) -> Self {
+        self.inner.set_code_with_f64(val);
+        self
+    }
+    pub fn name(self, val: impl ::wasm_bindgen::JsStringLike) -> Self {
+        self.inner.set_name(val);
+        self
+    }
+    pub fn stack(self, val: impl ::wasm_bindgen::JsStringLike) -> Self {
+        self.inner.set_stack(val);
+        self
+    }
+    #[doc = " The [`SpanRecordExceptionException3`] built."]
+    pub fn build(self) -> SpanRecordExceptionException3 {
+        self.inner
+    }
+}
+impl From<SpanRecordExceptionException3> for SpanRecordExceptionException3Builder {
+    fn from(inner: SpanRecordExceptionException3) -> Self {
+        Self { inner }
+    }
+}
+#[wasm_bindgen(experimental_generic_mono)]
+extern "C" {
     #[doc = " The type of `CloudflareAccessIdentity.idp`."]
     # [wasm_bindgen (extends = Object , is_type_of = JsValue :: is_object)]
     #[derive(Debug, Clone, PartialEq, Eq)]
@@ -26754,7 +27438,7 @@ pub enum R2ListOptionsInclude {
     CustomMetadata = "customMetadata",
 }
 #[doc = " What `R2Bucket.get` returns."]
-#[wasm_bindgen(private)]
+#[wasm_bindgen(private, fallback)]
 #[derive(Clone, Debug)]
 pub enum R2BucketGetResult {
     R2ObjectBody(R2ObjectBody),
@@ -27971,6 +28655,28 @@ impl ::core::convert::From<&BigInt> for ContainerDurationMs {
         Self::BigInt(::core::clone::Clone::clone(value))
     }
 }
+#[doc = " A value of `ContainerStartupOptions.instance`."]
+#[wasm_bindgen(private, fallback)]
+#[derive(Clone, Debug)]
+pub enum ContainerStartupOptionsInstance {
+    Lite = "lite",
+    Basic = "basic",
+    Standard1 = "standard-1",
+    Standard2 = "standard-2",
+    Standard3 = "standard-3",
+    Standard4 = "standard-4",
+    ContainerStartResources(ContainerStartResources),
+}
+impl ::core::convert::From<ContainerStartResources> for ContainerStartupOptionsInstance {
+    fn from(value: ContainerStartResources) -> Self {
+        Self::ContainerStartResources(value)
+    }
+}
+impl ::core::convert::From<&ContainerStartResources> for ContainerStartupOptionsInstance {
+    fn from(value: &ContainerStartResources) -> Self {
+        Self::ContainerStartResources(::core::clone::Clone::clone(value))
+    }
+}
 #[doc = " The `options` argument of `MessagePort.postMessage`."]
 #[wasm_bindgen(private, fallback)]
 #[derive(Clone, Debug)]
@@ -28125,6 +28831,91 @@ impl ::core::convert::From<&::js_sys::JsString> for SpanAttributes {
     fn from(value: &::js_sys::JsString) -> Self {
         Self::String(::std::string::String::from(value))
     }
+}
+#[doc = " The `exception` argument of `Span.recordException`."]
+#[wasm_bindgen(private, fallback)]
+#[derive(Clone, Debug)]
+pub enum SpanException {
+    String(String),
+    Object(Object),
+}
+impl ::core::convert::From<&str> for SpanException {
+    fn from(value: &str) -> Self {
+        Self::String(::std::string::String::from(value))
+    }
+}
+impl ::core::convert::From<::std::string::String> for SpanException {
+    fn from(value: ::std::string::String) -> Self {
+        Self::String(value)
+    }
+}
+impl ::core::convert::From<&::std::string::String> for SpanException {
+    fn from(value: &::std::string::String) -> Self {
+        Self::String(value.clone())
+    }
+}
+impl ::core::convert::From<::js_sys::JsString> for SpanException {
+    fn from(value: ::js_sys::JsString) -> Self {
+        Self::String(::std::string::String::from(value))
+    }
+}
+impl ::core::convert::From<&::js_sys::JsString> for SpanException {
+    fn from(value: &::js_sys::JsString) -> Self {
+        Self::String(::std::string::String::from(value))
+    }
+}
+impl ::core::convert::From<Object> for SpanException {
+    fn from(value: Object) -> Self {
+        Self::Object(value)
+    }
+}
+impl ::core::convert::From<&Object> for SpanException {
+    fn from(value: &Object) -> Self {
+        Self::Object(::core::clone::Clone::clone(value))
+    }
+}
+impl ::core::convert::From<SpanRecordExceptionException> for SpanException {
+    fn from(value: SpanRecordExceptionException) -> Self {
+        Self::Object(::core::convert::Into::into(value))
+    }
+}
+impl ::core::convert::From<&SpanRecordExceptionException> for SpanException {
+    fn from(value: &SpanRecordExceptionException) -> Self {
+        Self::Object(::core::convert::Into::into(::core::clone::Clone::clone(
+            value,
+        )))
+    }
+}
+impl ::core::convert::From<SpanRecordExceptionException2> for SpanException {
+    fn from(value: SpanRecordExceptionException2) -> Self {
+        Self::Object(::core::convert::Into::into(value))
+    }
+}
+impl ::core::convert::From<&SpanRecordExceptionException2> for SpanException {
+    fn from(value: &SpanRecordExceptionException2) -> Self {
+        Self::Object(::core::convert::Into::into(::core::clone::Clone::clone(
+            value,
+        )))
+    }
+}
+impl ::core::convert::From<SpanRecordExceptionException3> for SpanException {
+    fn from(value: SpanRecordExceptionException3) -> Self {
+        Self::Object(::core::convert::Into::into(value))
+    }
+}
+impl ::core::convert::From<&SpanRecordExceptionException3> for SpanException {
+    fn from(value: &SpanRecordExceptionException3) -> Self {
+        Self::Object(::core::convert::Into::into(::core::clone::Clone::clone(
+            value,
+        )))
+    }
+}
+#[doc = " A value of `RequestInitCfProperties.originRangeRequests`."]
+#[wasm_bindgen(private)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum RequestInitCfPropertiesOriginRangeRequests {
+    On = "on",
+    Off = "off",
 }
 #[doc = " A value of `RequestInitCfProperties.grpcWeb`."]
 #[wasm_bindgen(private)]
@@ -29224,6 +30015,117 @@ impl ::core::convert::From<EmailAddress> for EmailMessageBuilderFrom {
 impl ::core::convert::From<&EmailAddress> for EmailMessageBuilderFrom {
     fn from(value: &EmailAddress) -> Self {
         Self::EmailAddress(::core::clone::Clone::clone(value))
+    }
+}
+#[doc = " A value of `SpanRecordExceptionException.code`."]
+#[wasm_bindgen(private)]
+#[derive(Clone, Debug)]
+pub enum SpanRecordExceptionExceptionCode {
+    String(String),
+    F64(f64),
+}
+impl ::core::convert::From<&str> for SpanRecordExceptionExceptionCode {
+    fn from(value: &str) -> Self {
+        Self::String(::std::string::String::from(value))
+    }
+}
+impl ::core::convert::From<::std::string::String> for SpanRecordExceptionExceptionCode {
+    fn from(value: ::std::string::String) -> Self {
+        Self::String(value)
+    }
+}
+impl ::core::convert::From<&::std::string::String> for SpanRecordExceptionExceptionCode {
+    fn from(value: &::std::string::String) -> Self {
+        Self::String(value.clone())
+    }
+}
+impl ::core::convert::From<::js_sys::JsString> for SpanRecordExceptionExceptionCode {
+    fn from(value: ::js_sys::JsString) -> Self {
+        Self::String(::std::string::String::from(value))
+    }
+}
+impl ::core::convert::From<&::js_sys::JsString> for SpanRecordExceptionExceptionCode {
+    fn from(value: &::js_sys::JsString) -> Self {
+        Self::String(::std::string::String::from(value))
+    }
+}
+impl ::core::convert::From<f64> for SpanRecordExceptionExceptionCode {
+    fn from(value: f64) -> Self {
+        Self::F64(value)
+    }
+}
+#[doc = " A value of `SpanRecordExceptionException2.code`."]
+#[wasm_bindgen(private)]
+#[derive(Clone, Debug)]
+pub enum SpanRecordExceptionException2Code {
+    String(String),
+    F64(f64),
+}
+impl ::core::convert::From<&str> for SpanRecordExceptionException2Code {
+    fn from(value: &str) -> Self {
+        Self::String(::std::string::String::from(value))
+    }
+}
+impl ::core::convert::From<::std::string::String> for SpanRecordExceptionException2Code {
+    fn from(value: ::std::string::String) -> Self {
+        Self::String(value)
+    }
+}
+impl ::core::convert::From<&::std::string::String> for SpanRecordExceptionException2Code {
+    fn from(value: &::std::string::String) -> Self {
+        Self::String(value.clone())
+    }
+}
+impl ::core::convert::From<::js_sys::JsString> for SpanRecordExceptionException2Code {
+    fn from(value: ::js_sys::JsString) -> Self {
+        Self::String(::std::string::String::from(value))
+    }
+}
+impl ::core::convert::From<&::js_sys::JsString> for SpanRecordExceptionException2Code {
+    fn from(value: &::js_sys::JsString) -> Self {
+        Self::String(::std::string::String::from(value))
+    }
+}
+impl ::core::convert::From<f64> for SpanRecordExceptionException2Code {
+    fn from(value: f64) -> Self {
+        Self::F64(value)
+    }
+}
+#[doc = " A value of `SpanRecordExceptionException3.code`."]
+#[wasm_bindgen(private)]
+#[derive(Clone, Debug)]
+pub enum SpanRecordExceptionException3Code {
+    String(String),
+    F64(f64),
+}
+impl ::core::convert::From<&str> for SpanRecordExceptionException3Code {
+    fn from(value: &str) -> Self {
+        Self::String(::std::string::String::from(value))
+    }
+}
+impl ::core::convert::From<::std::string::String> for SpanRecordExceptionException3Code {
+    fn from(value: ::std::string::String) -> Self {
+        Self::String(value)
+    }
+}
+impl ::core::convert::From<&::std::string::String> for SpanRecordExceptionException3Code {
+    fn from(value: &::std::string::String) -> Self {
+        Self::String(value.clone())
+    }
+}
+impl ::core::convert::From<::js_sys::JsString> for SpanRecordExceptionException3Code {
+    fn from(value: ::js_sys::JsString) -> Self {
+        Self::String(::std::string::String::from(value))
+    }
+}
+impl ::core::convert::From<&::js_sys::JsString> for SpanRecordExceptionException3Code {
+    fn from(value: &::js_sys::JsString) -> Self {
+        Self::String(::std::string::String::from(value))
+    }
+}
+impl ::core::convert::From<f64> for SpanRecordExceptionException3Code {
+    fn from(value: f64) -> Self {
+        Self::F64(value)
     }
 }
 #[doc = " A value of `BasicImageTransformationsTrim.border`."]

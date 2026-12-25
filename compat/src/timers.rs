@@ -35,7 +35,7 @@ pub async fn handle(
                     Undefined::UNDEFINED
                 })
             };
-            queue_microtask(task.unchecked_ref())?;
+            queue_microtask(task.unchecked_ref());
             order.borrow_mut().push("after");
             done.await
                 .map_err(|_| Error::from("the microtask did not run"))?;

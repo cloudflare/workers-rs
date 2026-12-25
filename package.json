@@ -13,8 +13,7 @@
   },
   "homepage": "https://github.com/cloudflare/workers-rs#readme",
   "devDependencies": {
-    "@cloudflare/workers-compat": "file:compat/cloudflare-workers-compat-0.1.0.tgz",
-    "@cloudflare/workers-types": "5.20260818.1"
+    "@cloudflare/workers-compat": "file:compat/cloudflare-workers-compat-0.1.0.tgz"
   },
   "scripts": {
     "build": "cargo build --locked --target wasm32-unknown-unknown -p worker",

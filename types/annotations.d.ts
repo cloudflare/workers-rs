@@ -5,7 +5,9 @@
 // `@throws` is limited to classes the Fetch and Streams specs pin.
 // `@throws {never}` is given to members that cannot throw: workerd's
 // implementation was checked for each group below (a typed binding
-// already rules out the argument-type errors JSG would raise).
+// already rules out the argument-type errors JSG would raise). ts-gen's
+// `workers/throws.d.ts` is applied after this file and states the rest;
+// a member it tags is not repeated here.
 //
 // `@tw-abi` gives a `number` the integer type `worker` exposes. u64/i64
 // on a `number` (R2 sizes, KV expirations, alarm times) lower to an
@@ -50,12 +52,6 @@ declare class Headers {
   set(name: string, value: string): void;
   /** @throws {TypeError} if `name` is not `Set-Cookie` */
   getAll(name: string): string[];
-  /** @throws {never} */
-  entries(): IterableIterator<[key: string, value: string]>;
-  /** @throws {never} */
-  keys(): IterableIterator<string>;
-  /** @throws {never} */
-  values(): IterableIterator<string>;
 }
 
 // workers-types drops `readonly` on these JSG instance properties, but workerd
@@ -93,6 +89,9 @@ declare class Response {
   static redirect(url: string, status?: number): Response;
   /** @throws {TypeError} if `any` cannot be serialized or `maybeInit` is invalid */
   static json(any: any, maybeInit?: ResponseInit | Response): Response;
+  // Stated here since a class is declared in one side file only.
+  /** @throws {never} */
+  static error(): Response;
   /** @throws {TypeError} if the body has already been used */
   clone(): Response;
   /** @tw-abi u16 */
@@ -177,12 +176,6 @@ declare abstract class SqlStorageCursor {
   get rowsRead(): number;
   /** @tw-abi u32 */
   get rowsWritten(): number;
-  /**
-   * Allocates the row iterator; the query runs when it is advanced
-   * (`next` / `toArray` keep their failure mode).
-   * @throws {never}
-   */
-  raw<U extends SqlStorageValue[]>(): IterableIterator<U>;
 }
 
 interface Container {
@@ -334,22 +327,7 @@ declare class File extends Blob {
   get lastModified(): number;
 }
 
-// Pure constructors: workerd's `d1-api.ts` `prepare` / `withSession` build a
-// statement or session object without talking to the database;
-// `getBookmark` reads a field.
-declare abstract class D1Database {
-  /** @throws {never} */
-  prepare(query: string): D1PreparedStatement;
-  /** @throws {never} */
-  withSession(constraintOrBookmark?: D1SessionBookmarkOrConstraint): D1DatabaseSession;
-}
-/** {@string copy} */
-declare abstract class D1DatabaseSession {
-  /** @throws {never} */
-  prepare(query: string): D1PreparedStatement;
-  /** @throws {never} */
-  getBookmark(): D1SessionBookmark | null;
-}
+/** {@string copy} */ interface D1DatabaseSession {}
 
 // `waitUntil` records the promise and `passThroughOnException` sets a flag.
 interface ExecutionContext<Props = unknown> {
@@ -359,46 +337,7 @@ interface ExecutionContext<Props = unknown> {
   passThroughOnException(): void;
 }
 
-// A multipart body has no name validation (unlike `Headers`), so the
-// accessors and mutators cannot throw.
-declare class FormData {
-  /** @throws {never} */
-  constructor();
-  /** @throws {never} */
-  append(name: string, value: string | Blob): void;
-  /** @throws {never} */
-  delete(name: string): void;
-  /** @throws {never} */
-  get(name: string): (File | string) | null;
-  /** @throws {never} */
-  getAll(name: string): (File | string)[];
-  /** @throws {never} */
-  has(name: string): boolean;
-  /** @throws {never} */
-  set(name: string, value: string | Blob): void;
-  /** @throws {never} */
-  entries(): IterableIterator<[key: string, value: File | string]>;
-  /** @throws {never} */
-  keys(): IterableIterator<string>;
-  /** @throws {never} */
-  values(): IterableIterator<File | string>;
-}
-
-// `new AbortController()` allocates a signal; `abort()` is not listed since
-// workerd propagates a throwing abort listener out of `dispatchEvent`.
-declare class AbortController {
-  /** @throws {never} */
-  constructor();
-}
-
-// Identity accessors over an already-validated id.
-/** {@string copy} */
-interface DurableObjectId {
-  /** @throws {never} */
-  toString(): string;
-  /** @throws {never} */
-  equals(other: DurableObjectId): boolean;
-}
+/** {@string copy} */ interface DurableObjectId {}
 
 // `{@string copy}` makes a string return a `String` only, without the `JsString`
 // `_js_string` twin. It is the default for every declaration whose strings are
@@ -413,7 +352,6 @@ interface DurableObjectId {
 /** {@string copy} */ interface CloudflareAccessContext {}
 /** {@string copy} */ interface CloudflareAccessIdentity {}
 /** {@string copy} */ interface ContainerDirectorySnapshot {}
-/** {@string copy} */ interface ContainerDirectorySnapshotOptions {}
 /** {@string copy} */ interface ContainerDirectorySnapshotRestoreParams {}
 /** {@string copy} */ interface ContainerExecOptions {}
 /** {@string copy} */ interface ContainerSnapshot {}
@@ -550,7 +488,14 @@ interface SubtleCrypto {
 // A `MessagePort` message is any structured clone, so a trailing `any` gives the
 // enum a catch-all `JsValue` arm instead of a throw.
 /** {@string copy} */
-declare class MessageEvent {
+interface MessageEvent {
   /** @retype */
   readonly data: string | ArrayBuffer | Blob | any;
+}
+
+// The payload a WebSocket message carries, which is what `worker` builds an
+// init from; upstream widens it to `any` for `MessagePort`.
+interface MessageEventInit {
+  /** @retype */
+  data?: ArrayBuffer | string;
 }

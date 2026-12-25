@@ -21,16 +21,16 @@ pub fn handle(req: Request, segments: &[&str]) -> Result<Response> {
             .map(|(name, value)| format!("{name}={value}"))
             .collect::<Vec<_>>()
             .join("\n"),
-        ["get-all"] => params.get_all("tag")?.join(","),
+        ["get-all"] => params.get_all("tag").join(","),
         ["sort"] => {
-            params.append("added", "by worker")?;
-            params.sort()?;
-            params.try_to_string()?
+            params.append("added", "by worker");
+            params.sort();
+            params.to_string()
         }
         ["relative"] => {
             let base = Url::new("https://example.com/dir/page")?;
             let next = Url::new_with_str_and_url("../next?page=2", &base)?;
-            next.search_params().append("from", base.pathname())?;
+            next.search_params().append("from", base.pathname());
             next.set_hash("top");
             next.href()
         }
@@ -38,11 +38,11 @@ pub fn handle(req: Request, segments: &[&str]) -> Result<Response> {
             Err(e) => e.to_string(),
             Ok(url) => url.href(),
         },
-        ["parse"] => Url::parse("not a url")?.map_or("null".to_owned(), |url| url.href()),
+        ["parse"] => Url::parse("not a url").map_or("null".to_owned(), |url| url.href()),
         ["can-parse"] => format!(
             "{} {}",
-            Url::can_parse("https://example.com/")?,
-            Url::can_parse("not a url")?
+            Url::can_parse("https://example.com/"),
+            Url::can_parse("not a url")
         ),
         _ => return Response::builder().error("Not Found", 404),
     };
