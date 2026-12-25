@@ -492,10 +492,3 @@ interface MessageEvent {
   /** @retype */
   readonly data: string | ArrayBuffer | Blob | any;
 }
-
-// The payload a WebSocket message carries, which is what `worker` builds an
-// init from; upstream widens it to `any` for `MessagePort`.
-interface MessageEventInit {
-  /** @retype */
-  data?: ArrayBuffer | string;
-}

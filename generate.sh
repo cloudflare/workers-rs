@@ -26,7 +26,7 @@ target/debug/ts-gen --input ts-gen/workers/workers-types-*/index.d.ts \
   --export ScheduledController ExecutionContext MessageBatch Message ExtendableEvent \
   --export EmailMessage ForwardableEmailMessage EmailEvent SendEmail \
   --export DurableObjectNamespace DurableObjectId DurableObjectStub DurableObjectState \
-  --export DurableObjectStorage DurableObjectTransaction SqlStorage SqlStorageCursor Container \
+  --export DurableObjectStorage DurableObjectTransaction DurableObjectMessage SqlStorage SqlStorageCursor Container \
   --export KVNamespace \
   --export D1Database D1DatabaseSession D1PreparedStatement D1Result D1ExecResult \
   --export R2Bucket R2Object R2ObjectBody R2Objects R2HTTPMetadata R2MultipartUpload \

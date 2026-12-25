@@ -5224,7 +5224,7 @@ extern "C" {
     #[wasm_bindgen(method, setter)]
     pub fn set_composed(this: &MessageEventInit, val: bool);
     #[wasm_bindgen(method, getter)]
-    pub fn data(this: &MessageEventInit) -> Option<MessageEventInitData>;
+    pub fn data(this: &MessageEventInit) -> JsValue;
     #[wasm_bindgen(method, setter)]
     pub fn set_data(this: &MessageEventInit, val: &JsValue);
     #[wasm_bindgen(method, getter)]
@@ -23936,6 +23936,53 @@ pub mod cloudflare {
             }
         }
     }
+    #[doc = " Bindings of the `cloudflare:workers` module."]
+    pub mod workers {
+        #[allow(unused_imports)]
+        use super::*;
+        #[doc = " The `message` argument of `DurableObject.webSocketMessage`."]
+        #[wasm_bindgen(private)]
+        #[derive(Clone, Debug)]
+        pub enum DurableObjectMessage {
+            String(String),
+            ArrayBuffer(ArrayBuffer),
+        }
+        impl ::core::convert::From<&str> for DurableObjectMessage {
+            fn from(value: &str) -> Self {
+                Self::String(::std::string::String::from(value))
+            }
+        }
+        impl ::core::convert::From<::std::string::String> for DurableObjectMessage {
+            fn from(value: ::std::string::String) -> Self {
+                Self::String(value)
+            }
+        }
+        impl ::core::convert::From<&::std::string::String> for DurableObjectMessage {
+            fn from(value: &::std::string::String) -> Self {
+                Self::String(value.clone())
+            }
+        }
+        impl ::core::convert::From<::js_sys::JsString> for DurableObjectMessage {
+            fn from(value: ::js_sys::JsString) -> Self {
+                Self::String(::std::string::String::from(value))
+            }
+        }
+        impl ::core::convert::From<&::js_sys::JsString> for DurableObjectMessage {
+            fn from(value: &::js_sys::JsString) -> Self {
+                Self::String(::std::string::String::from(value))
+            }
+        }
+        impl ::core::convert::From<ArrayBuffer> for DurableObjectMessage {
+            fn from(value: ArrayBuffer) -> Self {
+                Self::ArrayBuffer(value)
+            }
+        }
+        impl ::core::convert::From<&ArrayBuffer> for DurableObjectMessage {
+            fn from(value: &ArrayBuffer) -> Self {
+                Self::ArrayBuffer(::core::clone::Clone::clone(value))
+            }
+        }
+    }
     #[doc = " Bindings of the `cloudflare:sockets` module."]
     pub mod sockets {
         #[allow(unused_imports)]
@@ -25302,6 +25349,48 @@ impl ::core::convert::From<&Url> for FetchInput {
         Self::Url(::core::clone::Clone::clone(value))
     }
 }
+#[doc = " The `message` argument of `DurableObject.webSocketMessage`."]
+#[wasm_bindgen(private)]
+#[derive(Clone, Debug)]
+pub enum DurableObjectMessage {
+    String(String),
+    ArrayBuffer(ArrayBuffer),
+}
+impl ::core::convert::From<&str> for DurableObjectMessage {
+    fn from(value: &str) -> Self {
+        Self::String(::std::string::String::from(value))
+    }
+}
+impl ::core::convert::From<::std::string::String> for DurableObjectMessage {
+    fn from(value: ::std::string::String) -> Self {
+        Self::String(value)
+    }
+}
+impl ::core::convert::From<&::std::string::String> for DurableObjectMessage {
+    fn from(value: &::std::string::String) -> Self {
+        Self::String(value.clone())
+    }
+}
+impl ::core::convert::From<::js_sys::JsString> for DurableObjectMessage {
+    fn from(value: ::js_sys::JsString) -> Self {
+        Self::String(::std::string::String::from(value))
+    }
+}
+impl ::core::convert::From<&::js_sys::JsString> for DurableObjectMessage {
+    fn from(value: &::js_sys::JsString) -> Self {
+        Self::String(::std::string::String::from(value))
+    }
+}
+impl ::core::convert::From<ArrayBuffer> for DurableObjectMessage {
+    fn from(value: ArrayBuffer) -> Self {
+        Self::ArrayBuffer(value)
+    }
+}
+impl ::core::convert::From<&ArrayBuffer> for DurableObjectMessage {
+    fn from(value: &ArrayBuffer) -> Self {
+        Self::ArrayBuffer(::core::clone::Clone::clone(value))
+    }
+}
 #[doc = " The `scheduledTime` argument of `DurableObjectTransaction.setAlarm`."]
 #[wasm_bindgen(private)]
 #[derive(Clone, Debug)]
@@ -26655,48 +26744,6 @@ impl ::core::convert::From<BigInt> for DigestStreamBytesWritten {
 impl ::core::convert::From<&BigInt> for DigestStreamBytesWritten {
     fn from(value: &BigInt) -> Self {
         Self::BigInt(::core::clone::Clone::clone(value))
-    }
-}
-#[doc = " A value of `MessageEventInit.data`."]
-#[wasm_bindgen(private)]
-#[derive(Clone, Debug)]
-pub enum MessageEventInitData {
-    ArrayBuffer(ArrayBuffer),
-    String(String),
-}
-impl ::core::convert::From<ArrayBuffer> for MessageEventInitData {
-    fn from(value: ArrayBuffer) -> Self {
-        Self::ArrayBuffer(value)
-    }
-}
-impl ::core::convert::From<&ArrayBuffer> for MessageEventInitData {
-    fn from(value: &ArrayBuffer) -> Self {
-        Self::ArrayBuffer(::core::clone::Clone::clone(value))
-    }
-}
-impl ::core::convert::From<&str> for MessageEventInitData {
-    fn from(value: &str) -> Self {
-        Self::String(::std::string::String::from(value))
-    }
-}
-impl ::core::convert::From<::std::string::String> for MessageEventInitData {
-    fn from(value: ::std::string::String) -> Self {
-        Self::String(value)
-    }
-}
-impl ::core::convert::From<&::std::string::String> for MessageEventInitData {
-    fn from(value: &::std::string::String) -> Self {
-        Self::String(value.clone())
-    }
-}
-impl ::core::convert::From<::js_sys::JsString> for MessageEventInitData {
-    fn from(value: ::js_sys::JsString) -> Self {
-        Self::String(::std::string::String::from(value))
-    }
-}
-impl ::core::convert::From<&::js_sys::JsString> for MessageEventInitData {
-    fn from(value: &::js_sys::JsString) -> Self {
-        Self::String(::std::string::String::from(value))
     }
 }
 #[doc = " The `value` argument of `FormData.append`."]

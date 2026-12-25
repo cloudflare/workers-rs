@@ -29,9 +29,8 @@ pub use bindings::cloudflare::email::EmailMessage;
 pub use bindings::cloudflare::sockets::{
     connect, connect_with_address, connect_with_address_and_options, connect_with_options,
 };
-/// Stopgap: `MessageEvent::data` was retyped to this union by `@retype`, which the
-/// generator no longer reads; it remains the hibernation handler's message type.
-pub use bindings::MessageEventInitData as DataKind;
+/// The message a hibernating WebSocket delivers to `websocket_message`.
+pub use bindings::DurableObjectMessage as DataKind;
 pub use bindings::*;
 pub use durable::DurableObject;
 pub use entrypoint::WorkerEntrypoint;
