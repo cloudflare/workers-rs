@@ -443,21 +443,21 @@ This code generator is pre-alpha, with no support guarantee, and implemented onl
 
 ## CPU Limits
 
-Rust Workers have CPU limits assigned by the platform. To gracefully detect these limits we provide a `worker::signals` API.
+Rust Workers have CPU limits assigned by the platform. To gracefully detect these limits we provide a `worker::signal` API.
 
 This allows for graceful backoff by detecting when the Worker is near its CPU limit and will be terminated using:
 
 ```rs
-use worker::signals;
+use worker::signal;
 
 pub fn do_work () {
-    while !signals::is_near_cpu_limit() {
+    while !signal::is_near_cpu_limit() {
         // hot loop
     }
 }
 ```
 
-See [Signal Example](examples/signals) for a full end-to-end workflow.
+See [Signal Example](examples/signal) for a full end-to-end workflow.
 
 ## Emscripten
 
