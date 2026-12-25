@@ -2,7 +2,6 @@
 // host without `cloudflare:workers`, such as a test runner, can still load
 // the module. There, or on a workerd without the export, an abort condemns
 // nothing and the aborted instance fails every later call, so it warns.
-#[cfg(not(target_os = "emscripten"))]
 #[wasm_bindgen::prelude::wasm_bindgen(inline_js = "
 let abort, warned;
 import('cloudflare:workers').then((m) => { abort = m.abortIsolate; }, () => {});
@@ -24,7 +23,7 @@ extern "C" {
     fn abort_isolate(reason: &str);
 
     /// `abort_isolate` with the current stack as the reason.
-    #[cfg(not(panic = "unwind"))]
+    #[cfg(not(any(panic = "unwind", target_os = "emscripten")))]
     #[wasm_bindgen(js_name = abortIsolateAtPanic)]
     fn abort_isolate_at_panic(message: &str);
 }
@@ -32,8 +31,9 @@ extern "C" {
 /// An aborted instance (a panic under `panic=abort`, `unreachable`, OOM, a JS
 /// exception crossing Wasm frames) can't be called again, and nothing waiting on
 /// it can finish, so the isolate goes with it. Requires
-/// `wasm-bindgen --force-enable-abort-handler`.
-#[cfg(not(target_os = "emscripten"))]
+/// `wasm-bindgen --force-enable-abort-handler`. On Emscripten, which runs no
+/// callbacks once the instance has aborted, wasm-bindgen calls this from
+/// `Module.onAbort`.
 fn on_abort() {
     abort_isolate("WebAssembly instance aborted");
 }
@@ -45,13 +45,12 @@ fn on_abort() {
 /// app's, so every `#[event(start)]` calls this first: a hook the app sets there is
 /// then never replaced by the default one.
 ///
-/// Does nothing on Emscripten, which owns instantiation and whose default panic hook
-/// already prints.
+/// Emscripten keeps its default panic hook, which already prints.
 pub fn init() {
-    #[cfg(not(target_os = "emscripten"))]
-    {
-        static INIT: std::sync::Once = std::sync::Once::new();
-        INIT.call_once(|| {
+    static INIT: std::sync::Once = std::sync::Once::new();
+    INIT.call_once(|| {
+        #[cfg(not(target_os = "emscripten"))]
+        {
             // The default of 10 frames ends before a panic's stack reaches the code
             // that panicked.
             js_sys::Error::set_stack_trace_limit(&100.into());
@@ -62,12 +61,11 @@ pub fn init() {
                 #[cfg(not(panic = "unwind"))]
                 abort_isolate_at_panic(&format!("Rust panic: {info}"));
             }));
-            wasm_bindgen::handler::set_on_abort(on_abort);
-        });
-    }
+        }
+        wasm_bindgen::handler::set_on_abort(on_abort);
+    });
 }
 
-#[cfg(not(target_os = "emscripten"))]
 #[wasm_bindgen::prelude::wasm_bindgen(start, private)]
 fn __worker_start() {
     init();
