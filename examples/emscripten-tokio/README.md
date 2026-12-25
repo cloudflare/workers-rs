@@ -38,8 +38,17 @@ Then try some of the example routes demonstrating Tokio functionality:
 | `curl http://localhost:8787/mutex` | `tokio::sync::Mutex` shared across tasks |
 | `curl http://localhost:8787/join` | `tokio::join!` over concurrent futures |
 | `curl http://localhost:8787/stack` | a spawned task using 256 KiB of stack |
+| `curl http://localhost:8787/abort` | an abort of the instance: this request fails, a new isolate serves the next |
+| `curl http://localhost:8787/overflow` | a stack overflow, which aborts the instance too |
 
 Each response carries the measured `elapsed_ms`, showing the work overlapping.
+
+A panic in a handler fails only its own request. One with no Rust frame to
+unwind to, such as a panic inside Tokio's drivers, aborts the instance, and
+Emscripten then runs none of its callbacks, so no timer or socket would wake
+again. The `worker` crate condemns the isolate with `abortIsolate()` instead:
+the requests in flight fail and the next request starts a new isolate. Under
+`wrangler dev` the local runtime restarts.
 
 ## What's Next
 

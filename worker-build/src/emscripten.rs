@@ -61,6 +61,13 @@ pub const LINK_ARGS: &[&str] = &[
     // catch handler skips it there); it is exported to match other targets.
     "-Wl,--export-if-defined=__instance_signal",
     "-Wl,--export-if-defined=__instance_terminated",
+    // Optimized links otherwise put static data below the stack, where a
+    // stack overflow overwrites it, the abort handler included, before it
+    // traps. Below the stack is only the end of memory.
+    "-Wl,--stack-first",
+    // The abort hook resets the stack pointer with these after an overflow.
+    "-Wl,--export=_emscripten_stack_restore",
+    "-Wl,--export=emscripten_stack_get_base",
     // The runtime looks those globals up by export name, so the names must
     // survive the link. Optimized links (-O2 and up, including -Os/-Oz) minify
     // export names; linking emcc's exports library tells emcc that exports are
@@ -72,12 +79,16 @@ pub const LINK_ARGS: &[&str] = &[
     "--minify=0",
 ];
 
+const PRE_JS: &str = include_str!("js/emscripten-pre.js");
+
 pub const EMCC_CFLAGS: &[&str] = &["-fwasm-exceptions", "-sWASM_LEGACY_EXCEPTIONS=0"];
 
 pub struct Toolchain {
     /// Directory containing `emcc`.
     pub emscripten_dir: PathBuf,
     pub em_config: PathBuf,
+    /// `--pre-js` restoring the abort hook that `-sAUTO_INIT` drops.
+    pub pre_js: PathBuf,
 }
 
 impl Toolchain {
@@ -123,9 +134,20 @@ pub fn provision() -> Result<Toolchain> {
     let em_config = cache_root()?.join(format!("emscripten-{CUR_EMSCRIPTEN_VERSION}.config"));
     write_config(&em_config, &emsdk)?;
 
+    // Named by content: the path is in RUSTFLAGS, so a change rebuilds.
+    let pre_js = cache_root()?.join(format!(
+        "emscripten-pre-{:016x}.js",
+        fnv1a(PRE_JS.as_bytes())
+    ));
+    if fs::read_to_string(&pre_js).ok().as_deref() != Some(PRE_JS) {
+        fs::write(&pre_js, PRE_JS)
+            .with_context(|| format!("Failed to write {}", pre_js.display()))?;
+    }
+
     Ok(Toolchain {
         emscripten_dir,
         em_config,
+        pre_js,
     })
 }
 
