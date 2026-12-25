@@ -10,7 +10,7 @@ publish = false
 
 [dependencies]
 worker = { path = "../../worker", features = ["experimental_tokio"] }
-sqlx = { version = "0.9.0", default-features = false, features = ["postgres", "runtime-tokio"] }
+sqlx = { version = "0.9.1", default-features = false, features = ["postgres", "runtime-tokio"] }
 
 [profile.release]
 opt-level = "s"
