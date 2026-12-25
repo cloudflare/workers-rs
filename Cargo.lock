@@ -462,7 +462,7 @@ checksum = "be95d4a884358a21a199689323c29e9256b4a1b315e22f183d155422041d3a9a"
 
 [[package]]
 name = "container-echo"
-version = "0.4.0"
+version = "0.5.0"
 dependencies = [
  "axum",
  "tokio",
@@ -2344,7 +2344,7 @@ dependencies = [
 
 [[package]]
 name = "signal-test"
-version = "0.2.0"
+version = "0.3.0"
 dependencies = [
  "num-bigint",
  "num-integer",
@@ -3614,7 +3614,7 @@ dependencies = [
 
 [[package]]
 name = "worker"
-version = "0.9.0"
+version = "0.10.0"
 dependencies = [
  "async-trait",
  "axum",
@@ -3648,7 +3648,7 @@ dependencies = [
 
 [[package]]
 name = "worker-build"
-version = "0.9.0"
+version = "0.10.0"
 dependencies = [
  "anyhow",
  "cargo-config2",
@@ -3693,7 +3693,7 @@ dependencies = [
 
 [[package]]
 name = "worker-macros"
-version = "0.9.0"
+version = "0.10.0"
 dependencies = [
  "async-trait",
  "proc-macro2",
@@ -3740,7 +3740,7 @@ dependencies = [
 
 [[package]]
 name = "worker-sys"
-version = "0.9.0"
+version = "0.10.0"
 dependencies = [
  "cfg-if",
  "js-sys",
@@ -3750,7 +3750,7 @@ dependencies = [
 
 [[package]]
 name = "workers-rs-benchmark"
-version = "0.3.0"
+version = "0.4.0"
 dependencies = [
  "futures-util",
  "serde",
