@@ -316,3 +316,8 @@ test("http response with exact body length", async () => {
   expect(resp.headers.get("content-length")).toBe("12");
   expect(await resp.text()).toBe("exact-length");
 });
+
+test("response stream bytes", async () => {
+  const resp = await mf.dispatchFetch(`${mfUrl}response-stream-bytes`);
+  expect(await resp.text()).toBe("whole=true reread_err=true aborted_err=true");
+});

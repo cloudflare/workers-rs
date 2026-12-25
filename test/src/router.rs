@@ -189,6 +189,7 @@ macro_rules! add_routes (
     add_route!($obj, get, "/now", request::handle_now);
     add_route!($obj, get, "/cloned", request::handle_cloned);
     add_route!($obj, get, "/cloned-stream", request::handle_cloned_stream);
+    add_route!($obj, get, "/response-stream-bytes", request::handle_response_stream_bytes);
     add_route!($obj, get, "/cloned-fetch", fetch::handle_cloned_fetch);
     add_route!($obj, get, "/cloned-response", fetch::handle_cloned_response_attributes);
     add_route!($obj, get, format_route!("/wait/{}", "delay"), request::handle_wait_delay);
