@@ -10,8 +10,7 @@ npx wrangler dev
 
 This uses an `experimental_tokio` [Tokio event loop on wasm-bindgen](https://wasm-bindgen.github.io/wasm-bindgen/reference/emscripten.html#tokio) to support Tokio inside of workers.
 
-While upstream PRs are still in progress, a Tokio patchset is needed to run
-this example, which is contained in `Cargo.toml`.
+It needs Tokio 1.55 or later, for its host-driven event loops.
 
 With these, every `#[event]` and `#[durable_object]` handler runs on its own
 Tokio event loop whose wait *is* the Workers event loop. There is no
@@ -19,9 +18,9 @@ Tokio event loop whose wait *is* the Workers event loop. There is no
 `tokio::sync` and `tokio::join!` work inside a plain `async fn` handler as they
 do natively, with no stack switching.
 
-Worker-build installs Emscripten 7 under `--emscripten`, whose epoll readiness
-listeners the event loop waits on, auto applies an Emscripten patch for
-non-blocking hostname lookups, and passes the unstable cfgs both crates gate
+Worker-build installs a pinned build of Emscripten's main branch under
+`--emscripten`, whose epoll readiness listeners the event loop waits on, and
+passes the unstable cfgs both crates gate
 this behind (`tokio_unstable`, `wasm_bindgen_unstable_tokio`).
 
 ```sh
