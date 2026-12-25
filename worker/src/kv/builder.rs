@@ -21,6 +21,16 @@ fn deserialize_nullable<T: DeserializeOwned>(value: JsValue) -> Result<Option<T>
     }
 }
 
+/// Parses a possibly-missing value with `serde_json`, the encoding `put` writes.
+/// This is a lot cheaper than `type: "json"`, whose parsed result has to be
+/// converted one JS property at a time. A stored `null` reads as `None`.
+fn parse_json<T: DeserializeOwned>(value: Option<&[u8]>) -> Result<Option<T>, KvError> {
+    match value {
+        Some(bytes) => Ok(serde_json::from_slice::<Option<T>>(bytes)?),
+        None => Ok(None),
+    }
+}
+
 /// Extracts and deserializes metadata from a JS object with a "metadata" field.
 fn extract_metadata<M: DeserializeOwned>(entry: &JsValue) -> Result<Option<M>, KvError> {
     let metadata = kv::get(entry, "metadata")?;
@@ -218,13 +228,14 @@ impl GetOptionsBuilder {
         Ok(value.as_string())
     }
 
-    /// Tries to deserialize the inner text to the generic type.
+    /// Tries to deserialize the value to the generic type with `serde_json`. A stored `null`
+    /// reads as `None`, like a missing key.
     pub async fn json<T>(self) -> Result<Option<T>, KvError>
     where
         T: DeserializeOwned,
     {
-        let value = self.value_type(GetValueType::Json).get().await?;
-        deserialize_nullable(value)
+        // Read as bytes rather than text, as passing a long string into Wasm is slow.
+        parse_json(self.bytes().await?.as_deref())
     }
 
     /// Gets the value as a byte slice.
@@ -278,17 +289,15 @@ impl GetOptionsBuilder {
         Ok((value.as_string(), metadata))
     }
 
-    /// Tries to deserialize the inner text to the generic type along with it's metadata.
+    /// Tries to deserialize the value to the generic type with `serde_json`, along with its
+    /// metadata. A stored `null` reads as `None`, like a missing key.
     pub async fn json_with_metadata<T, M>(self) -> Result<(Option<T>, Option<M>), KvError>
     where
         T: DeserializeOwned,
         M: DeserializeOwned,
     {
-        let (value, metadata) = self
-            .value_type(GetValueType::Json)
-            .get_with_metadata()
-            .await?;
-        Ok((deserialize_nullable(value)?, metadata))
+        let (value, metadata) = self.bytes_with_metadata().await?;
+        Ok((parse_json(value.as_deref())?, metadata))
     }
 
     /// Gets the value as a byte slice and it's associated metadata.
@@ -335,7 +344,6 @@ pub(crate) enum GetValueType {
     Text,
     ArrayBuffer,
     Stream,
-    Json,
 }
 
 /// A builder to configure bulk get requests.
@@ -387,12 +395,14 @@ impl GetBulkOptionsBuilder {
         Ok(result)
     }
 
-    /// Tries to deserialize all values to the generic type.
+    /// Tries to deserialize all values to the generic type with `serde_json`. A stored `null`
+    /// reads as `None`, like a missing key.
     pub async fn json<T>(self) -> Result<HashMap<String, Option<T>>, KvError>
     where
         T: DeserializeOwned,
     {
-        let map = self.value_type(GetValueType::Json).get().await?;
+        // Bulk reads only support text and JSON.
+        let map = self.value_type(GetValueType::Text).get().await?;
         let mut result = HashMap::new();
         let mut last_err: Option<KvError> = None;
         map.for_each(&mut |value, key| {
@@ -400,7 +410,7 @@ impl GetBulkOptionsBuilder {
                 return;
             }
             if let Some(k) = key.as_string() {
-                match deserialize_nullable(value) {
+                match parse_json(value.as_string().as_deref().map(str::as_bytes)) {
                     Ok(v) => {
                         result.insert(k, v);
                     }
@@ -473,7 +483,8 @@ impl GetBulkOptionsBuilder {
         Ok(result)
     }
 
-    /// Tries to deserialize all values to the generic type along with their associated metadata.
+    /// Tries to deserialize all values to the generic type with `serde_json`, along with their
+    /// associated metadata. A stored `null` reads as `None`, like a missing key.
     pub async fn json_with_metadata<T, M>(
         self,
     ) -> Result<HashMap<String, (Option<T>, Option<M>)>, KvError>
@@ -482,7 +493,7 @@ impl GetBulkOptionsBuilder {
         M: DeserializeOwned,
     {
         let map = self
-            .value_type(GetValueType::Json)
+            .value_type(GetValueType::Text)
             .get_with_metadata()
             .await?;
         let mut result = HashMap::new();
@@ -503,7 +514,8 @@ impl GetBulkOptionsBuilder {
                         return;
                     }
                 };
-                match (deserialize_nullable(value_js), extract_metadata(&entry)) {
+                let value = parse_json(value_js.as_string().as_deref().map(str::as_bytes));
+                match (value, extract_metadata(&entry)) {
                     (Ok(value), Ok(metadata)) => {
                         result.insert(k, (value, metadata));
                     }

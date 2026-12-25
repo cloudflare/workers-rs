@@ -1,7 +1,7 @@
 use super::SomeSharedData;
 use serde::{Deserialize, Serialize};
 use std::collections::HashMap;
-use worker::{Env, Request, Response, Result};
+use worker::{Env, KvError, Request, Response, Result};
 
 macro_rules! kv_assert_eq {
     ($left: expr, $right: expr) => {{
@@ -167,6 +167,84 @@ pub async fn put_struct_map(mut req: Request, env: Env, _data: SomeSharedData) -
 
     let val = store.get("put_struct_map").json::<MapValue>().await?;
     kv_assert_eq!(val, Some(input))?;
+
+    Response::ok("passed")
+}
+
+#[worker::send]
+pub async fn get_json(_req: Request, env: Env, _data: SomeSharedData) -> Result<Response> {
+    let store = env.kv(TEST_NAMESPACE)?;
+    store
+        .put("json_a", vec![1, 2, 3])?
+        .metadata(7)?
+        .execute()
+        .await?;
+    store
+        .put("json_null", "null")?
+        .metadata(8)?
+        .execute()
+        .await?;
+
+    let a = Some(vec![1u32, 2, 3]);
+    kv_assert_eq!(store.get("json_a").json::<Vec<u32>>().await?, a)?;
+    kv_assert_eq!(store.get("json_null").json::<Vec<u32>>().await?, None)?;
+    kv_assert_eq!(store.get("json_missing").json::<Vec<u32>>().await?, None)?;
+    kv_assert_eq!(
+        store
+            .get("json_a")
+            .json_with_metadata::<Vec<u32>, u32>()
+            .await?,
+        (a.clone(), Some(7))
+    )?;
+    kv_assert_eq!(
+        store
+            .get("json_null")
+            .json_with_metadata::<Vec<u32>, u32>()
+            .await?,
+        (None, Some(8))
+    )?;
+
+    let keys = ["json_a", "json_null", "json_missing"];
+    let values = store.get_bulk(&keys).json::<Vec<u32>>().await?;
+    kv_assert_eq!(values.get("json_a").unwrap(), &a)?;
+    kv_assert_eq!(values.get("json_null").unwrap(), &None)?;
+    kv_assert_eq!(values.get("json_missing").unwrap(), &None)?;
+
+    let values = store
+        .get_bulk(&keys)
+        .json_with_metadata::<Vec<u32>, u32>()
+        .await?;
+    kv_assert_eq!(values.get("json_a").unwrap(), &(a, Some(7)))?;
+    kv_assert_eq!(values.get("json_null").unwrap(), &(None, Some(8)))?;
+    kv_assert_eq!(values.get("json_missing").unwrap(), &(None, None))?;
+
+    // Values `put` writes read back exactly, which `JSON.parse` can't do for
+    // integers above 2^53 or for non-string map keys.
+    let map = HashMap::from([(1u32, "one".to_string())]);
+    store.put("json_u64", u64::MAX)?.execute().await?;
+    store.put("json_map", &map)?.execute().await?;
+    kv_assert_eq!(store.get("json_u64").json::<u64>().await?, Some(u64::MAX))?;
+    kv_assert_eq!(
+        store.get("json_map").json::<HashMap<u32, String>>().await?,
+        Some(map.clone())
+    )?;
+    let values = store.get_bulk(&["json_u64"]).json::<u64>().await?;
+    kv_assert_eq!(values.get("json_u64").unwrap(), &Some(u64::MAX))?;
+    let values = store
+        .get_bulk(&["json_map"])
+        .json::<HashMap<u32, String>>()
+        .await?;
+    kv_assert_eq!(values.get("json_map").unwrap(), &Some(map))?;
+
+    // A value that isn't JSON is a serialization error.
+    store.put("json_bad", "not json")?.execute().await?;
+    let single = store.get("json_bad").json::<Vec<u32>>().await;
+    let bulk = store.get_bulk(&["json_bad"]).json::<Vec<u32>>().await;
+    if !matches!(single, Err(KvError::Serialization(_)))
+        || !matches!(bulk, Err(KvError::Serialization(_)))
+    {
+        return Response::error("expected a serialization error for a non-JSON value", 500);
+    }
 
     Response::ok("passed")
 }
