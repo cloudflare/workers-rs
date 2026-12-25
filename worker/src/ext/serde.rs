@@ -1,12 +1,12 @@
 use serde::de::DeserializeOwned;
 use serde::Serialize;
 
-use js_sys::Object;
+use js_sys::{JsString, Map, Object};
 use wasm_bindgen::{JsCast, JsValue};
 
 use crate::{
-    DurableObjectGetOptions, DurableObjectStorage, Message, Request, Response, ResponseInitBuilder,
-    Result,
+    DurableObjectGetOptions, DurableObjectStorage, Error, Message, Request, Response,
+    ResponseInitBuilder, Result,
 };
 
 impl Request {
@@ -64,11 +64,18 @@ impl DurableObjectStorage {
         self.put(key, &serde_wasm_bindgen::to_value(value)?).await
     }
 
-    /// `storage.put(entries)`: each field of `entries` (a struct or a string-keyed map) is
-    /// stored under its name, its value serialized as `put_serialized` would.
+    /// `storage.put(entries)`: each field of `entries` (a struct or a map) is stored under
+    /// its name, its value serialized as `put_serialized` would.
     pub async fn put_entries_serialized<T: Serialize + ?Sized>(&self, entries: &T) -> Result<()> {
-        let serializer = serde_wasm_bindgen::Serializer::new().serialize_maps_as_objects(true);
-        let entries: Object = entries.serialize(&serializer)?.unchecked_into();
+        let entries = serde_wasm_bindgen::to_value(entries)?;
+        // A `Map` has no own properties for the runtime to read entries from.
+        let entries: Object = if entries.is_instance_of::<Map>() {
+            Object::from_entries_typed(entries.unchecked_ref::<Map<JsString, JsValue>>())?
+        } else if entries.is_object() {
+            entries.unchecked_into()
+        } else {
+            return Err(Error::Rust("entries must be a struct or a map".into()));
+        };
         self.put_with_entries(&entries).await
     }
 }

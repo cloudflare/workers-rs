@@ -1,5 +1,6 @@
 use crate::Env;
 use js_sys::Uint8Array;
+use std::collections::HashMap;
 use wasm_bindgen::convert::Upcast;
 use wasm_bindgen::prelude::*;
 use worker::*;
@@ -46,6 +47,53 @@ impl PutRawTestObject {
 
         Ok(())
     }
+
+    async fn put_multiple_map(&self) -> Result<()> {
+        let storage = self.state.storage();
+        let values = HashMap::from([("map_one", 1), ("map_two", 2)]);
+        storage.put_entries_serialized(&values).await?;
+
+        assert_eq!(
+            storage.get_into::<i32>("map_one").await?,
+            Some(1),
+            "Didn't store the first entry of a map with put_entries_serialized"
+        );
+        assert_eq!(
+            storage.get_into::<i32>("map_two").await?,
+            Some(2),
+            "Didn't store the second entry of a map with put_entries_serialized"
+        );
+
+        // Only the entries container becomes an object: each value is stored as
+        // `put_serialized` stores it.
+        let nested = HashMap::from([(1u32, "a".to_string())]);
+        storage.put_serialized("single", &nested).await?;
+        storage
+            .put_entries_serialized(&HashMap::from([("multiple", &nested)]))
+            .await?;
+        for key in ["single", "multiple"] {
+            let stored = storage.get_typed::<JsValue>(key).await?;
+            assert!(
+                stored.is_some_and(|value| value.is_instance_of::<js_sys::Map>()),
+                "Didn't store the map under '{key}' as a Map"
+            );
+        }
+        assert_eq!(
+            storage.get_into::<HashMap<u32, String>>("multiple").await?,
+            Some(nested),
+            "Didn't round-trip a map value stored with put_entries_serialized"
+        );
+
+        assert!(
+            storage.put_entries_serialized(&1).await.is_err(),
+            "Didn't reject entries that are neither a struct nor a map"
+        );
+        for key in ["map_one", "map_two", "single", "multiple"] {
+            storage.delete(key).await?;
+        }
+
+        Ok(())
+    }
 }
 
 impl DurableObject for PutRawTestObject {
@@ -58,6 +106,7 @@ impl DurableObject for PutRawTestObject {
     async fn fetch(&self, _req: Request) -> Result<Response> {
         self.put_raw().await?;
         self.put_multiple_raw().await?;
+        self.put_multiple_map().await?;
 
         Response::builder().ok("ok")
     }
