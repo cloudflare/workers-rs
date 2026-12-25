@@ -44,7 +44,9 @@ other binding types. An `http` handler can take `HttpRequest` and return
   `unreachable` trap, a stack overflow or running out of memory) condemns its
   isolate with `abortIsolate()` from `cloudflare:workers`: the requests in
   flight on it fail and the next request starts a new isolate. With
-  `--panic-unwind` a panic fails only its own request.
+  `--panic-unwind` a panic fails only its own request. `--emscripten` builds
+  unwind by default, and an abort there, such as a panic inside Tokio's
+  drivers with no Rust frame to unwind to, condemns the isolate the same way.
 
 To try the SDK before release, add your app as a member of this workspace
 so it inherits the dependency patches. For a crate at `my-app/`, put the
