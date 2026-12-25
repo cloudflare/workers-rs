@@ -219,6 +219,7 @@ macro_rules! add_routes (
     add_route!($obj, get,  "/d1/dump", d1::dump);
     add_route!($obj, post, "/d1/exec", d1::exec);
     add_route!($obj, get, "/d1/error", d1::error);
+    add_route!($obj, get, "/d1/all_error", d1::all_error);
     add_route!($obj, get, "/d1/jsvalue_null_is_null", d1::jsvalue_null_is_null);
     add_route!($obj, get, "/d1/serialize_optional_none", d1::serialize_optional_none);
     add_route!($obj, get, "/d1/serialize_optional_some", d1::serialize_optional_some);

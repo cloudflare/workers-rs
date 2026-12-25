@@ -230,6 +230,21 @@ pub async fn error(_req: Request, env: Env, _data: SomeSharedData) -> Result<Res
     Response::ok("")
 }
 
+#[worker::send]
+pub async fn all_error(_req: Request, env: Env, _data: SomeSharedData) -> Result<Response> {
+    let db = env.d1("DB")?;
+    let error = db
+        .prepare("SELECT * FROM table_that_does_not_exist")
+        .all()
+        .await
+        .expect_err("did not get error");
+
+    match error {
+        Error::D1(_) => Response::ok("ok"),
+        other => Response::ok(format!("expected D1 error, got: {other}")),
+    }
+}
+
 #[derive(Debug, Deserialize)]
 struct NullablePerson {
     id: u32,
