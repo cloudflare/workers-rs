@@ -372,9 +372,10 @@ impl<'a, D: 'a> Router<'a, D> {
     /// Handle the request provided to the `Router` and return a `Future`.
     pub async fn run(self, req: Request, env: Env) -> Result<Response> {
         let (handlers, data, or_else_any_method_handler) = self.split();
+        let path = req.path();
 
         if let Some(handlers) = handlers.get(&req.method()) {
-            if let Ok(Match { value, params }) = handlers.at(&req.path()) {
+            if let Ok(Match { value, params }) = handlers.at(&path) {
                 let route_info = RouteContext {
                     data,
                     env,
@@ -387,18 +388,28 @@ impl<'a, D: 'a> Router<'a, D> {
             }
         }
 
-        for method in Method::all() {
-            if method == Method::Head || method == Method::Options || method == Method::Trace {
-                continue;
-            }
-            if let Some(handlers) = handlers.get(&method) {
-                if let Ok(Match { .. }) = handlers.at(&req.path()) {
-                    return Response::error("Method Not Allowed", 405);
-                }
-            }
+        let allowed_methods: Vec<_> = Method::all()
+            .into_iter()
+            .filter(|method| {
+                handlers
+                    .get(method)
+                    .is_some_and(|handlers| handlers.at(&path).is_ok())
+            })
+            .collect();
+        if allowed_methods
+            .iter()
+            .any(|method| !matches!(method, Method::Head | Method::Options | Method::Trace))
+        {
+            let allow = allowed_methods
+                .iter()
+                .map(Method::as_ref)
+                .collect::<Vec<_>>();
+            let mut response = Response::error("Method Not Allowed", 405)?;
+            response.headers_mut().set("Allow", &allow.join(", "))?;
+            return Ok(response);
         }
 
-        if let Ok(Match { value, params }) = or_else_any_method_handler.at(&req.path()) {
+        if let Ok(Match { value, params }) = or_else_any_method_handler.at(&path) {
             let route_info = RouteContext {
                 data,
                 env,
@@ -436,5 +447,32 @@ impl From<matchit::Params<'_, '_>> for RouteParams {
         }
 
         route_params
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use wasm_bindgen::JsCast;
+    use wasm_bindgen_test::wasm_bindgen_test;
+
+    #[wasm_bindgen_test]
+    async fn method_not_allowed_lists_methods_for_the_requested_path() {
+        let request = Request::new("https://example.com/items/42", Method::Delete).unwrap();
+        let env = js_sys::Object::new().unchecked_into();
+        let response = Router::new()
+            .head("/items/:id", |_, _| Response::empty())
+            .get("/items/:id", |_, _| Response::empty())
+            .options("/items/:id", |_, _| Response::empty())
+            .post("/other", |_, _| Response::empty())
+            .run(request, env)
+            .await
+            .unwrap();
+
+        assert_eq!(response.status_code(), 405);
+        assert_eq!(
+            response.headers().get("allow").unwrap().as_deref(),
+            Some("HEAD, GET, OPTIONS")
+        );
     }
 }
