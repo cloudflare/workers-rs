@@ -91,10 +91,8 @@ worker-sys = { version = "0.9.0", path = "worker-sys", features = ["d1", "queue"
 
 [profile.release]
 # rustc supports two "optimize for size" levels: opt-level = "s" and "z".
-# "s" keeps loop vectorization and unrolling enabled while producing compact
-# binaries, whereas "z" disables those optimizations and can significantly
-# hurt runtime performance; prefer "s" by default and only use "z" when
-# strictly size-bound.
+# "s" trades some binary size for runtime speed compared with "z"; use "z"
+# only when strictly size-bound.
 # https://docs.rust-embedded.org/book/unsorted/speed-vs-size.html#optimize-for-size
 opt-level = "s"
 
