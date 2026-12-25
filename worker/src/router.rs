@@ -130,6 +130,7 @@ impl<'a, E: 'a, D: 'a> Router<'a, E, D> {
         delete, delete_async => &[Method::Delete];
         options, options_async => &[Method::Options];
         report, report_async => &[Method::Report];
+        query, query_async => &[Method::Query];
         on, on_async => &Method::all();
     }
 
@@ -201,15 +202,22 @@ impl<'a, E: 'a, D: 'a> Router<'a, E, D> {
             }
         }
 
-        for method in Method::all() {
-            if matches!(method, Method::Head | Method::Options | Method::Trace) {
-                continue;
-            }
-            if let Some(handlers) = handlers.get(&method) {
-                if handlers.at(&path).is_ok() {
-                    return Response::builder().error("Method Not Allowed", 405);
-                }
-            }
+        let allowed: Vec<_> = Method::all()
+            .into_iter()
+            .filter(|method| {
+                handlers
+                    .get(method)
+                    .is_some_and(|handlers| handlers.at(&path).is_ok())
+            })
+            .collect();
+        if allowed
+            .iter()
+            .any(|method| !matches!(method, Method::Head | Method::Options | Method::Trace))
+        {
+            let allow: Vec<_> = allowed.iter().map(Method::as_ref).collect();
+            return Response::builder()
+                .header("Allow", allow.join(", "))?
+                .error("Method Not Allowed", 405);
         }
 
         if let Ok(Match { value, params }) = or_else_any_method.at(&path) {

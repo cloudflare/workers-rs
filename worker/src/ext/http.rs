@@ -17,10 +17,12 @@ pub enum Method {
     Connect,
     Trace,
     Report,
+    /// A safe, idempotent request with content, defined by RFC 10008.
+    Query,
 }
 
 impl Method {
-    pub fn all() -> [Method; 10] {
+    pub fn all() -> [Method; 11] {
         [
             Method::Head,
             Method::Get,
@@ -32,6 +34,7 @@ impl Method {
             Method::Connect,
             Method::Trace,
             Method::Report,
+            Method::Query,
         ]
     }
 }
@@ -51,6 +54,7 @@ impl FromStr for Method {
             "CONNECT" => Method::Connect,
             "TRACE" => Method::Trace,
             "REPORT" => Method::Report,
+            "QUERY" => Method::Query,
             other => return Err(Error::Rust(format!("unknown HTTP method: {other}"))),
         })
     }
@@ -69,6 +73,7 @@ impl AsRef<str> for Method {
             Method::Connect => "CONNECT",
             Method::Trace => "TRACE",
             Method::Report => "REPORT",
+            Method::Query => "QUERY",
         }
     }
 }
