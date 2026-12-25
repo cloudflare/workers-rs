@@ -10,52 +10,39 @@ description = "A Rust SDK for writing Cloudflare Workers."
 readme = "../README.md"
 rust-version.workspace = true
 
-# See more keys and their definitions at https://doc.rust-lang.org/cargo/reference/manifest.html
-
 [package.metadata.docs.rs]
 all-features = true
+default-target = "wasm32-unknown-unknown"
+rustdoc-args = ["--cfg", "js_sys_unstable_apis"]
 
 [dependencies]
-async-trait.workspace = true
-axum = { version = "0.8", optional = true, default-features = false }
-bytes = "1.12"
-chrono-tz = { version = "0.10.4", optional = true, default-features = false }
-chrono.workspace = true
-futures-channel.workspace = true
+bytes = { version = "1.12", optional = true }
 futures-util.workspace = true
-http-body = "1"
-http.workspace = true
+http = { workspace = true, optional = true }
+http-body = { version = "1", optional = true }
 js-sys.workspace = true
 matchit = "0.7"
 pin-project = "1.2.0"
-serde_json.workspace = true
-serde_urlencoded = "0.7"
-serde-wasm-bindgen.workspace = true
-serde.workspace = true
-strum.workspace = true
-tokio = { version = "1.55", default-features = false }
-tokio-postgres = { version = "0.7", optional = true, default-features = false, features = [
-    "js",
-] }
-url = "2.5.9"
-wasm-bindgen-futures.workspace = true
+serde = { workspace = true, optional = true }
+serde_json = { workspace = true, optional = true }
+serde_urlencoded = { version = "0.7", optional = true }
+serde-wasm-bindgen = { workspace = true, optional = true }
+url = { version = "2.5.9", optional = true }
 wasm-bindgen.workspace = true
+wasm-bindgen-futures.workspace = true
 wasm-streams.workspace = true
-web-sys.workspace = true
+web-sys = { version = "0.3.107", features = ["ReadableStream"] }
 worker-macros.workspace = true
-worker-sys.workspace = true
+
+[target.'cfg(target_os = "emscripten")'.dependencies]
+tokio = { workspace = true, features = ["rt", "time"], optional = true }
 
 [features]
-queue = ["worker-macros/queue", "worker-sys/queue"]
-# Handlers run on a Tokio event loop driven by the host; `worker-build
-# --emscripten` only, which sees the feature and supplies the unstable cfgs
-# wasm-bindgen and Tokio gate it behind.
-experimental_tokio = ["worker-macros/experimental_tokio"]
-d1 = ["worker-sys/d1"]
-http = ["worker-macros/http"]
-axum = ["dep:axum"]
-timezone = ["dep:chrono-tz"]
+default = ["serde"]
+experimental_tokio = ["worker-macros/experimental_tokio", "dep:tokio"]
+serde = ["dep:serde", "dep:serde_json", "dep:serde_urlencoded", "dep:serde-wasm-bindgen"]
+url = ["dep:url"]
+http = ["dep:http", "dep:http-body", "dep:bytes"]
 
-[dev-dependencies]
-trybuild.workspace = true
-wasm-bindgen-test.workspace = true
+[lints.rust]
+unexpected_cfgs = { level = "warn", check-cfg = ["cfg(js_sys_unstable_apis)"] }

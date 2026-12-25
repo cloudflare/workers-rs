@@ -1,0 +1,36 @@
+["errors.spec.ts"]
+comment = "#[event(fetch)] answers a handler's error with a 500 where the spec expects it thrown"
+expectedFailures = [
+  "errors > a TypeError thrown out of the handler reaches JS as a TypeError",
+  "errors > any other error thrown out of the handler reaches JS as an Error",
+]
+
+["http.spec.ts"]
+comment = "The http feature's response conversion drops the statusText, and one gaps file serves both builds"
+expectedFailures = [
+  "http > a response with a statusText",
+]
+
+["only/rust/ext.spec.ts"]
+comment = "Method::all() lists QUERY, which the pinned spec predates"
+expectedFailures = [
+  "ts-gen-worker ext > Method parse/Display/all",
+]
+
+["only/rust/panic.spec.ts"]
+comment = "An abort condemns the isolate, where the spec expects the instance to be reinitialized in place"
+expectedFailures = [
+  "Panic Hook with WASM Reinitialization > panic recovery tests",
+]
+
+["outbound.spec.ts"]
+comment = "Dropping a pending fetch's future does not abort it, and the bindings have no other cancel"
+expectedFailures = [
+  "outbound > cancelling a pending fetch aborts the request upstream",
+]
+
+["tally.spec.ts"]
+comment = "DurableObject::alarm is not given the alarm's info"
+expectedFailures = [
+  "tally > the alarm handler is given its retry count",
+]

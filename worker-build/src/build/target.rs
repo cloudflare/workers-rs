@@ -498,6 +498,7 @@ pub fn cargo_build_wasm(
     // Cargo takes flags from only one source. Resolve that choice before adding ours.
     let config = cargo_config2::Config::load_with_cwd(std::path::absolute(path)?)?;
     let mut rustflags = config.rustflags(target)?.unwrap_or_default();
+    rustflags.push("--cfg=js_sys_unstable_apis");
     // workerd has always supported SIMD128, so vectorize by default. Flags that
     // already name it, such as an opt-out with `-Ctarget-feature=-simd128`, win.
     if emscripten.is_none() && !rustflags.flags.iter().any(|flag| flag.contains("simd128")) {
@@ -1167,6 +1168,7 @@ mod test {
             dir.join("lib.rs"),
             r#"#![allow(unexpected_cfgs)]
                #[cfg(not(project))] compile_error!("missing project flag");
+               #[cfg(not(js_sys_unstable_apis))] compile_error!("missing SDK flag");
                #[cfg(not(target_feature = "simd128"))] compile_error!("missing simd128");"#,
         )
         .unwrap();
