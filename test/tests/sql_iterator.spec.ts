@@ -271,4 +271,18 @@ describe("sql iterator durable object", () => {
       expect(text).toContain("[0, 1, 2, 3, 255, 254]");
     });
   });
+
+  test("cursor errors are returned as Err instead of thrown", async () => {
+    const resp = await mf.dispatchFetch(
+      `${mfUrl}sql-iterator/cursor-errors/cursor-errors`,
+    );
+    expect(resp.status).toBe(200);
+
+    const text = await resp.text();
+    expect(text).toMatch(/one\(\) on no rows: .*got no results/);
+    expect(text).toMatch(/one\(\) on many rows: .*got multiple results/);
+    expect(text).toMatch(/to_array\(\): .*integer overflow/);
+    expect(text).toMatch(/next\(\): .*integer overflow/);
+    expect(text).toContain("errors: [1, 1, 1]");
+  });
 });

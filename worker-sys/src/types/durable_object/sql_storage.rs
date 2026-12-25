@@ -35,16 +35,16 @@ extern "C" {
     pub type SqlStorageCursor;
 
     /// JavaScript `Iterator.next()` implementation.  Returns an object with `{ done, value }`.
-    #[wasm_bindgen(method, js_name = next)]
-    pub fn next(this: &SqlStorageCursor) -> Object;
+    #[wasm_bindgen(method, catch, js_name = next)]
+    pub fn next(this: &SqlStorageCursor) -> Result<Object, JsValue>;
 
     /// Convert the remaining rows into an array of objects.
-    #[wasm_bindgen(method, js_name = toArray)]
-    pub fn to_array(this: &SqlStorageCursor) -> Array;
+    #[wasm_bindgen(method, catch, js_name = toArray)]
+    pub fn to_array(this: &SqlStorageCursor) -> Result<Array, JsValue>;
 
     /// Returns the single row if exactly one row exists, otherwise throws.
-    #[wasm_bindgen(method)]
-    pub fn one(this: &SqlStorageCursor) -> JsValue;
+    #[wasm_bindgen(method, catch)]
+    pub fn one(this: &SqlStorageCursor) -> Result<JsValue, JsValue>;
 
     /// Returns an iterator where each row is an array rather than an object.
     #[wasm_bindgen(method)]
