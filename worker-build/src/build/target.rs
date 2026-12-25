@@ -371,6 +371,38 @@ pub struct MapUnit<'a> {
     /// `bin` for `--emscripten`, otherwise `cdylib`.
     pub kind: &'static str,
     pub name: &'a str,
+    pub debug: MapDebug,
+}
+
+/// The Cargo `debug` level a source map needs.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub enum MapDebug {
+    /// DWARF line tables, and an entry for every function so the map's scopes
+    /// define each one. With line tables alone, rustc describes only functions
+    /// that have calls inlined into them, and when Binaryen inlines into one
+    /// of the others, it gives the range no definition, which Chrome DevTools
+    /// hides.
+    Limited,
+    /// Full DWARF, the only level that describes variables, for
+    /// `source-map-variables`.
+    Full,
+}
+
+impl MapDebug {
+    fn value(self) -> &'static str {
+        match self {
+            MapDebug::Limited => "limited",
+            MapDebug::Full => "full",
+        }
+    }
+
+    /// The profile setting that needs this level.
+    fn setting(self) -> &'static str {
+        match self {
+            MapDebug::Limited => "source-map",
+            MapDebug::Full => "source-map-variables",
+        }
+    }
 }
 
 /// The `-Clink-arg`s that configure the emcc link.
@@ -390,9 +422,9 @@ fn emscripten_link_args(source_map: bool) -> Vec<String> {
 
 /// Run `cargo build` targetting `wasm32-unknown-unknown`, or
 /// `wasm32-unknown-emscripten` with emcc as the linker. For builds with a
-/// source map, which pass `map_unit`, raises the profile's debug level to
-/// `limited` if that unit's is lower, with a warning, and returns the unit's
-/// level as Cargo resolved it.
+/// source map, which pass `map_unit`, raises the profile's debug level to the
+/// one the unit's map needs if it is lower, with a warning, and returns the
+/// unit's level as Cargo resolved it.
 pub fn cargo_build_wasm(
     path: &Path,
     profile: BuildProfile,
@@ -542,14 +574,21 @@ pub fn cargo_build_wasm(
         let levels = read_levels(&cmd, &unit);
         let override_set =
             std::env::var_os(profile_env_var(&profile, "BUILD_OVERRIDE_DEBUG")).is_some();
-        let warning = levels
-            .as_ref()
-            .and_then(|levels| raise_warning(levels.wasm.as_ref()?));
-        if let Some(warning) = warning {
-            PBAR.warn(&warning);
-        }
-        cmd.envs(build_env(levels.as_ref(), &profile, override_set));
+        let env = build_env(levels.as_ref(), &profile, override_set, unit.debug);
         debuginfo = levels.and_then(|levels| levels.wasm);
+        if !env.is_empty() {
+            cmd.envs(env);
+            // A per-package `debug` for the unit wins over the profile's.
+            let kept = read_levels(&cmd, &unit)
+                .and_then(|levels| levels.wasm)
+                .is_some_and(|raised| raised_debug(&raised, unit.debug).is_some());
+            let warning = debuginfo
+                .as_ref()
+                .and_then(|from| raise_warning(from, &unit, kept));
+            if let Some(warning) = warning {
+                PBAR.warn(&warning);
+            }
+        }
     }
 
     utils::run(cmd, "cargo build").context("Compiling your crate to WebAssembly failed")?;
@@ -675,9 +714,10 @@ fn build_env(
     levels: Option<&Levels>,
     profile: &BuildProfile,
     override_set: bool,
+    needs: MapDebug,
 ) -> Vec<(String, &'static str)> {
     let Some((levels, debug)) = levels.and_then(|levels| {
-        let debug = raised_debug(levels.wasm.as_ref()?)?;
+        let debug = raised_debug(levels.wasm.as_ref()?, needs)?;
         Some((levels, debug))
     }) else {
         return Vec::new();
@@ -691,34 +731,42 @@ fn build_env(
     env
 }
 
-/// The `debug` to raise `debuginfo` to, if it is below the `limited` a source
-/// map needs: DWARF line tables, and an entry for every function so the map's
-/// scopes define each one. With line tables alone, rustc describes only
-/// functions that have calls inlined into them, and when Binaryen inlines into
-/// one of the others, it gives the range no definition, which Chrome DevTools
-/// hides. `--emscripten` builds are raised the same way.
-fn raised_debug(debuginfo: &ArtifactDebuginfo) -> Option<&'static str> {
-    match debuginfo {
-        ArtifactDebuginfo::None
-        | ArtifactDebuginfo::LineDirectivesOnly
-        | ArtifactDebuginfo::LineTablesOnly => Some("limited"),
-        _ => None,
+/// The `debug` to raise `debuginfo` to, if it is below the level the map
+/// `needs`. `--emscripten` builds are raised the same way.
+fn raised_debug(debuginfo: &ArtifactDebuginfo, needs: MapDebug) -> Option<&'static str> {
+    use ArtifactDebuginfo::*;
+    match (debuginfo, needs) {
+        (None | LineDirectivesOnly | LineTablesOnly, _) | (Limited, MapDebug::Full) => {
+            Some(needs.value())
+        }
+        _ => Option::None,
     }
 }
 
 /// The warning for a build whose `debug` worker-build raises for the source
 /// map, so that it isn't compiled at another level than the profile says
-/// without saying so, even at Cargo's default.
-fn raise_warning(debuginfo: &ArtifactDebuginfo) -> Option<String> {
-    let to = raised_debug(debuginfo)?;
+/// without saying so, even at Cargo's default. If the unit `kept` its level
+/// through the raise, a per-package `debug` set it, and the map is built from
+/// that.
+fn raise_warning(debuginfo: &ArtifactDebuginfo, unit: &MapUnit, kept: bool) -> Option<String> {
+    let to = raised_debug(debuginfo, unit.debug)?;
     let from = match debug_value(debuginfo)? {
         value if value.parse::<u8>().is_ok() => value.to_string(),
         value => format!("\"{value}\""),
     };
-    Some(format!(
-        "`source-map = true` needs `debug = \"{to}\"`, so worker-build raises the Cargo \
-         profile's `debug = {from}` to it for this build, dependencies included."
-    ))
+    let setting = unit.debug.setting();
+    Some(if kept {
+        format!(
+            "`{setting} = true` needs `debug = \"{to}\"`, but a per-package `debug = {from}` \
+             keeps `{}` below it. Set that to \"{to}\" as well.",
+            unit.name
+        )
+    } else {
+        format!(
+            "`{setting} = true` needs `debug = \"{to}\"`, so worker-build raises the Cargo \
+             profile's `debug = {from}` to it for this build, dependencies included."
+        )
+    })
 }
 
 /// `debuginfo` as a Cargo profile's `debug` value.
@@ -751,8 +799,8 @@ fn profile_env_var(profile: &BuildProfile, key: &str) -> String {
 mod test {
     use super::{
         build_env, debug_value, emscripten_link_args, levels, profile_env_var, raise_warning,
-        raised_debug, unit_graph_command, ArtifactDebuginfo, BuildProfile, Levels, MapUnit,
-        WASM32_EMSCRIPTEN, WASM32_UNKNOWN,
+        raised_debug, unit_graph_command, ArtifactDebuginfo, BuildProfile, Levels, MapDebug,
+        MapUnit, WASM32_EMSCRIPTEN, WASM32_UNKNOWN,
     };
     use crate::build::utils::TempDir;
     use std::path::Path;
@@ -791,30 +839,71 @@ mod test {
     #[test]
     fn test_raised_debug() {
         use ArtifactDebuginfo::*;
-        for (debuginfo, raised) in [
-            (None, Some("limited")),
-            (LineDirectivesOnly, Some("limited")),
-            (LineTablesOnly, Some("limited")),
-            (Limited, Option::None),
-            (Full, Option::None),
-            (UnknownInt(4), Option::None),
+        let (limited, full, no) = (Some("limited"), Some("full"), Option::None);
+        for (debuginfo, raised, with_variables) in [
+            (None, limited, full),
+            (LineDirectivesOnly, limited, full),
+            (LineTablesOnly, limited, full),
+            (Limited, no, full),
+            (Full, no, no),
+            (UnknownInt(4), no, no),
         ] {
-            assert_eq!(raised_debug(&debuginfo), raised, "{debuginfo}");
+            assert_eq!(
+                raised_debug(&debuginfo, MapDebug::Limited),
+                raised,
+                "{debuginfo}"
+            );
+            assert_eq!(
+                raised_debug(&debuginfo, MapDebug::Full),
+                with_variables,
+                "{debuginfo}"
+            );
         }
     }
 
     #[test]
     fn test_raise_warning() {
-        let warning = raise_warning(&ArtifactDebuginfo::None).unwrap();
+        let unit = |debug| MapUnit {
+            platform: WASM32_UNKNOWN,
+            kind: "cdylib",
+            name: "app",
+            debug,
+        };
+        let map = unit(MapDebug::Limited);
+        let warning = raise_warning(&ArtifactDebuginfo::None, &map, false).unwrap();
+        assert!(warning.contains("`source-map = true`"), "{warning}");
         assert!(warning.contains("`debug = \"limited\"`"), "{warning}");
         assert!(warning.contains("`debug = 0`"), "{warning}");
-        let warning = raise_warning(&ArtifactDebuginfo::LineTablesOnly).unwrap();
+        let warning = raise_warning(&ArtifactDebuginfo::LineTablesOnly, &map, false).unwrap();
         assert!(
             warning.contains("`debug = \"line-tables-only\"`"),
             "{warning}"
         );
+        // A map with variables needs `full`, and names the setting that does.
+        let variables = unit(MapDebug::Full);
+        let warning = raise_warning(&ArtifactDebuginfo::Limited, &variables, false).unwrap();
+        assert!(
+            warning.contains("`source-map-variables = true`"),
+            "{warning}"
+        );
+        assert!(warning.contains("`debug = \"full\"`"), "{warning}");
+        assert!(warning.contains("raises"), "{warning}");
+        // A per-package `debug` that the raise doesn't reach.
+        let warning = raise_warning(&ArtifactDebuginfo::Limited, &variables, true).unwrap();
+        assert!(
+            warning.contains("per-package `debug = 1` keeps `app`"),
+            "{warning}"
+        );
+        assert!(!warning.contains("raises"), "{warning}");
         // No warning without a raise.
-        assert_eq!(raise_warning(&ArtifactDebuginfo::Limited), None);
+        assert_eq!(
+            raise_warning(&ArtifactDebuginfo::Limited, &map, false),
+            None
+        );
+        assert_eq!(
+            raise_warning(&ArtifactDebuginfo::Full, &variables, false),
+            None
+        );
     }
 
     #[test]
@@ -851,26 +940,48 @@ mod test {
             build_env(
                 Some(&levels(ArtifactDebuginfo::None, none.clone())),
                 &release,
-                false
+                false,
+                MapDebug::Limited
             ),
             [raise(), host]
         );
         let directives = levels(ArtifactDebuginfo::LineDirectivesOnly, None);
-        assert_eq!(build_env(Some(&directives), &release, false), [raise()]);
+        assert_eq!(
+            build_env(Some(&directives), &release, false, MapDebug::Limited),
+            [raise()]
+        );
         // A build override the user set, or host units at several levels.
         let zero = levels(ArtifactDebuginfo::None, none);
-        assert_eq!(build_env(Some(&zero), &release, true), [raise()]);
+        assert_eq!(
+            build_env(Some(&zero), &release, true, MapDebug::Limited),
+            [raise()]
+        );
         let mixed = levels(ArtifactDebuginfo::None, None);
-        assert_eq!(build_env(Some(&mixed), &release, false), [raise()]);
+        assert_eq!(
+            build_env(Some(&mixed), &release, false, MapDebug::Limited),
+            [raise()]
+        );
         let line_tables = levels(ArtifactDebuginfo::LineTablesOnly, None);
-        assert_eq!(build_env(Some(&line_tables), &release, false), [raise()]);
+        assert_eq!(
+            build_env(Some(&line_tables), &release, false, MapDebug::Limited),
+            [raise()]
+        );
         for kept in [ArtifactDebuginfo::Limited, ArtifactDebuginfo::Full] {
             let levels = levels(kept, Some(ArtifactDebuginfo::None));
-            assert!(build_env(Some(&levels), &release, false).is_empty());
+            assert!(build_env(Some(&levels), &release, false, MapDebug::Limited).is_empty());
         }
+        // A dev map with variables needs full DWARF.
+        let full = ("CARGO_PROFILE_DEV_DEBUG".to_string(), "full");
+        let limited = levels(ArtifactDebuginfo::Limited, None);
+        assert_eq!(
+            build_env(Some(&limited), &BuildProfile::Dev, false, MapDebug::Full),
+            [full]
+        );
+        let kept = levels(ArtifactDebuginfo::Full, None);
+        assert!(build_env(Some(&kept), &BuildProfile::Dev, false, MapDebug::Full).is_empty());
         // The probe failed, or didn't report the bin.
-        assert!(build_env(None, &release, false).is_empty());
-        assert!(build_env(Some(&Levels::default()), &release, false).is_empty());
+        assert!(build_env(None, &release, false, MapDebug::Limited).is_empty());
+        assert!(build_env(Some(&Levels::default()), &release, false, MapDebug::Limited).is_empty());
     }
 
     #[test]
@@ -922,6 +1033,7 @@ mod test {
             platform: WASM32_EMSCRIPTEN,
             kind: "bin",
             name,
+            debug: MapDebug::Limited,
         }
     }
 
@@ -1023,6 +1135,7 @@ mod test {
             platform: WASM32_UNKNOWN,
             kind: "cdylib",
             name: "app",
+            debug: MapDebug::Limited,
         };
         assert_eq!(
             levels(&graph(1, &units), &app).unwrap(),
@@ -1111,6 +1224,7 @@ mod test {
             platform: WASM32_UNKNOWN,
             kind: "cdylib",
             name: "app",
+            debug: MapDebug::Limited,
         };
         // The levels of `unit` and of the `dep` it depends on.
         let levels = |unit: &MapUnit, profile: &str, env: Option<&str>, args: &[&str]| {
@@ -1147,6 +1261,7 @@ mod test {
                 platform: unit.platform,
                 kind: "lib",
                 name: "dep",
+                debug: MapDebug::Limited,
             };
             let level = |unit| levels(&output.stdout, unit).unwrap().wasm.unwrap();
             (level(unit), level(&dep))
@@ -1172,6 +1287,7 @@ mod test {
             for (env, expected) in [
                 ("line-tables-only", ArtifactDebuginfo::LineTablesOnly),
                 ("limited", ArtifactDebuginfo::Limited),
+                ("full", ArtifactDebuginfo::Full),
             ] {
                 assert_eq!(
                     levels(&unit, "debug = 0", Some(env), &[]),
