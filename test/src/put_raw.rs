@@ -3,7 +3,7 @@ use std::convert::TryFrom;
 use worker::{
     durable_object,
     js_sys::{self, Uint8Array},
-    wasm_bindgen::{self, JsValue},
+    wasm_bindgen::{self, JsCast, JsValue},
     DurableObject, Env, Request, Response, Result, State,
 };
 
@@ -69,6 +69,44 @@ impl PutRawTestObject {
             "Didn't store the second entry of a map with put_multiple"
         );
         storage.delete_multiple(vec!["map_one", "map_two"]).await?;
+
+        // Only the entries container becomes an object: each value is stored as `put` stores it.
+        let nested = HashMap::from([(1u32, "a".to_string())]);
+        storage.put("single", &nested).await?;
+        storage
+            .put_multiple(HashMap::from([("multiple", &nested)]))
+            .await?;
+        let stored = storage.get_multiple(vec!["single", "multiple"]).await?;
+        for key in ["single", "multiple"] {
+            assert!(
+                stored.get(&key.into()).is_instance_of::<js_sys::Map>(),
+                "Didn't store the map under '{key}' as a Map"
+            );
+        }
+        assert_eq!(
+            storage.get::<HashMap<u32, String>>("multiple").await?,
+            Some(nested),
+            "Didn't round-trip a map value stored with put_multiple"
+        );
+
+        storage
+            .transaction(
+                |txn| async move { txn.put_multiple(HashMap::from([("txn_one", 1)])).await },
+            )
+            .await?;
+        assert_eq!(
+            storage.get::<i32>("txn_one").await?,
+            Some(1),
+            "Didn't store the entry of a map with Transaction::put_multiple"
+        );
+
+        assert!(
+            storage.put_multiple(1).await.is_err(),
+            "Didn't reject entries that are neither a struct nor a map"
+        );
+        storage
+            .delete_multiple(vec!["single", "multiple", "txn_one"])
+            .await?;
 
         Ok(())
     }

@@ -417,16 +417,18 @@ impl From<DurableObjectState> for State {
     }
 }
 
-/// Serializes the argument of `put_multiple` into the plain object the runtime reads entries from.
-/// Maps have to become objects too: a JavaScript `Map` has no own enumerable properties, so the
-/// runtime would store nothing and report success.
-fn serialize_entries<T: Serialize>(values: &T) -> Result<JsValue> {
-    let serializer = serde_wasm_bindgen::Serializer::new().serialize_maps_as_objects(true);
-    let values = values.serialize(&serializer)?;
+/// Serializes the argument of `put_multiple` into the object the runtime reads entries from.
+/// A map serializes to a JavaScript `Map`, which has no own properties for the runtime to read,
+/// so its entries are moved to an object. Values are left as `put` serializes them.
+fn serialize_entries<T: Serialize>(values: &T) -> Result<Object> {
+    let values = serde_wasm_bindgen::to_value(values)?;
+    if values.is_instance_of::<Map>() {
+        return Ok(Object::from_entries(&values)?);
+    }
     if !values.is_object() {
         return Err("Must pass in a struct or map type".to_string().into());
     }
-    Ok(values)
+    Ok(values.unchecked_into())
 }
 
 /// Access a Durable Object's Storage API. Each method is implicitly wrapped inside a transaction,
@@ -524,8 +526,7 @@ impl Storage {
 
     /// Takes a serializable struct or map and stores each of its keys and values to storage.
     pub async fn put_multiple<T: Serialize>(&self, values: T) -> Result<()> {
-        let values = serialize_entries(&values)?;
-        self.put_multiple_raw(values.dyn_into().unwrap()).await
+        self.put_multiple_raw(serialize_entries(&values)?).await
     }
 
     /// Takes an object and stores each of its keys and values to storage.
@@ -807,7 +808,7 @@ impl Transaction {
     // Each key-value pair in the serialized object will be added to the storage
     pub async fn put_multiple<T: Serialize>(&self, values: T) -> Result<()> {
         let values = serialize_entries(&values)?;
-        JsFuture::from(self.inner.put_multiple(values)?)
+        JsFuture::from(self.inner.put_multiple(values.into())?)
             .await
             .map_err(Error::from)
             .map(|_| ())
