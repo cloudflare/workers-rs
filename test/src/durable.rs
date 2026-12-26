@@ -11,8 +11,8 @@ use worker::{
     durable_object,
     js_sys::{self, Uint8Array},
     wasm_bindgen::JsValue,
-    Delay, DurableObjectGetOptions, Env, Method, ObjectNamespace, Request, RequestInit, Response,
-    Result, State,
+    Delay, DurableObjectGetOptions, Env, ListOptions, Method, ObjectNamespace, Request,
+    RequestInit, Response, Result, State, Storage,
 };
 
 #[durable_object]
@@ -225,6 +225,43 @@ impl DurableObject for MyClass {
                         many.size()
                     ))
                 }
+                "/list-options" => {
+                    let storage = self.state.storage();
+                    for key in ["list_a", "list_b", "list_c", "list_d"] {
+                        storage.put(key, 1).await?;
+                    }
+
+                    let keys = |opts| list_keys(&storage, opts);
+
+                    let lines = [
+                        format!("all={}", keys(ListOptions::new()).await?),
+                        format!("start={}", keys(ListOptions::new().start("list_b")).await?),
+                        format!(
+                            "start_after={}",
+                            keys(ListOptions::new().start_after("list_b")).await?
+                        ),
+                        format!("end={}", keys(ListOptions::new().end("list_c")).await?),
+                        format!(
+                            "reverse_limit={}",
+                            keys(ListOptions::new().reverse(true).limit(2)).await?
+                        ),
+                        format!(
+                            "read_options={}",
+                            keys(
+                                ListOptions::new()
+                                    .start_after("list_c")
+                                    .allow_concurrency(true)
+                                    .no_cache(true)
+                            )
+                            .await?
+                        ),
+                    ];
+
+                    storage
+                        .delete_multiple(vec!["list_a", "list_b", "list_c", "list_d"])
+                        .await?;
+                    Response::ok(lines.join("\n"))
+                }
                 "/transaction" => {
                     Response::error("transactional storage API is still unstable", 501)
                 }
@@ -378,6 +415,30 @@ pub async fn handle_get_options(
     let namespace = env.durable_object("MY_CLASS")?;
     let stub = namespace.id_from_name("get-options")?.get_stub()?;
     stub.fetch_with_str("https://fake-host/get-options").await
+}
+
+/// Lists the `list_` keys of `storage` with `opts`, joined with commas.
+async fn list_keys(storage: &Storage, opts: ListOptions<'_>) -> Result<String> {
+    let map = storage.list_with_options(opts.prefix("list_")).await?;
+    let mut keys = vec![];
+    for key in map.keys() {
+        keys.push(
+            key?.as_string()
+                .ok_or_else(|| "Key wasn't a string".to_string())?,
+        );
+    }
+    Ok(keys.join(","))
+}
+
+#[worker::send]
+pub async fn handle_list_options(
+    _req: Request,
+    env: Env,
+    _data: crate::SomeSharedData,
+) -> Result<Response> {
+    let namespace = env.durable_object("MY_CLASS")?;
+    let stub = namespace.id_from_name("list-options")?.get_stub()?;
+    stub.fetch_with_str("https://fake-host/list-options").await
 }
 
 #[worker::send]
