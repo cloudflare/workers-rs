@@ -1,8 +1,9 @@
-use js_sys::{Uint8Array, WeakSet};
-use wasm_bindgen::{JsCast, JsStringLike};
+use js_sys::Uint8Array;
+use wasm_bindgen::prelude::wasm_bindgen;
+use wasm_bindgen::JsStringLike;
 
 use crate::{
-    Cors, Error, Headers, HeadersInit, ReadableStream, Response, ResponseInit, ResponseInitBuilder,
+    Cors, Error, Headers, JsException, ReadableStream, Response, ResponseInit, ResponseInitBuilder,
     Result, WebSocket,
 };
 
@@ -32,62 +33,64 @@ impl Response {
     }
 }
 
-/// `headers` may hold any `HeadersInit`; `new Headers(init)` normalizes all forms.
-fn headers_of(init: &ResponseInit) -> Result<Headers> {
-    Ok(match init.headers() {
-        Some(HeadersInit::Headers(headers)) => Headers::new_with_headers(&headers)?,
-        Some(HeadersInit::Record(record)) => Headers::new_with_record(&record)?,
-        Some(HeadersInit::JsValue(pairs)) => Headers::new_with_headers(pairs.unchecked_ref())?,
-        None => Headers::default(),
-    })
+// The builder's header edits run as one call into JS: done from Rust, each
+// `Headers` operation and `ResponseInit` field access is a Wasm-to-JS call apiece.
+//
+// `ownHeaders` returns the builder's own `Headers`, made on the first edit. Any
+// other `Headers` may be immutable or shared with the caller, so it is copied,
+// and every other `HeadersInit` form goes through `new Headers(init)`.
+#[wasm_bindgen(
+    inline_js = "
+const owned = new WeakSet();
+export function ownHeaders(init) {
+  const headers = init.headers;
+  if (owned.has(headers)) return headers;
+  const own = headers == null ? new Headers() : new Headers(headers);
+  owned.add(own);
+  init.headers = own;
+  return own;
 }
+export function setHeader(init, name, value) {
+  ownHeaders(init).set(name, value);
+}
+",
+    experimental_generic_mono
+)]
+extern "C" {
+    #[wasm_bindgen(catch, js_name = ownHeaders)]
+    fn own_headers(init: &ResponseInit) -> std::result::Result<Headers, JsException>;
 
-thread_local! {
-    static OWNED_HEADERS: WeakSet<Headers> = WeakSet::new();
+    #[wasm_bindgen(catch, js_name = setHeader)]
+    fn set_header(
+        init: &ResponseInit,
+        name: impl JsStringLike,
+        value: impl JsStringLike,
+    ) -> std::result::Result<(), JsException>;
 }
 
 impl ResponseInitBuilder {
-    /// Hands the headers set so far to `edit` as a `Headers` and resumes the chain.
-    /// Only a `Headers` an earlier edit created is edited in place: any other may be
-    /// immutable or shared with the caller, so it is copied first.
-    fn edit_headers(self, edit: impl FnOnce(&Headers) -> Result<()>) -> Result<Self> {
-        let init = self.build();
-        match init.headers() {
-            Some(HeadersInit::Headers(headers))
-                if OWNED_HEADERS.with(|owned| owned.has(&headers)) =>
-            {
-                edit(&headers)?;
-            }
-            _ => {
-                let headers = headers_of(&init)?;
-                edit(&headers)?;
-                OWNED_HEADERS.with(|owned| owned.add(&headers));
-                init.set_headers_with_headers(&headers);
-            }
-        }
-        Ok(init.into())
-    }
-
     /// Sets `content-type` unless one was already provided.
     pub(crate) fn with_content_type(self, content_type: &str) -> Result<ResponseInit> {
-        Ok(self
-            .edit_headers(|headers| {
-                if !headers.has("content-type")? {
-                    headers.set("content-type", content_type)?;
-                }
-                Ok(())
-            })?
-            .build())
+        let init = self.build();
+        let headers = own_headers(&init)?;
+        if !headers.has("content-type")? {
+            headers.set("content-type", content_type)?;
+        }
+        Ok(init)
     }
 
     /// Sets one header, keeping those set before.
     pub fn header(self, name: impl JsStringLike, value: impl JsStringLike) -> Result<Self> {
-        self.edit_headers(|headers| Ok(headers.set(name, value)?))
+        let init = self.build();
+        set_header(&init, name, value)?;
+        Ok(init.into())
     }
 
     /// Applies `cors` to the headers set so far.
     pub fn cors(self, cors: &Cors) -> Result<Self> {
-        self.edit_headers(|headers| cors.apply_headers(headers))
+        let init = self.build();
+        cors.apply_headers(&own_headers(&init)?)?;
+        Ok(init.into())
     }
 
     /// A text body with `content-type: text/plain; charset=utf-8`.
