@@ -1,4 +1,6 @@
-use crate::{Headers, Method, Response, Result};
+#[cfg(not(feature = "io-core"))]
+use crate::Response;
+use crate::{Headers, Method, Result};
 
 /// CORS response headers, applied to a `Headers` or a built `Response`. The default
 /// configuration sets nothing.
@@ -85,6 +87,7 @@ fn join<S: AsRef<str>>(values: &[S]) -> String {
         .join(",")
 }
 
+#[cfg(not(feature = "io-core"))]
 impl Response {
     /// Applies `cors` to this response's headers. Fails on an immutable headers guard,
     /// such as a response received from `fetch`.

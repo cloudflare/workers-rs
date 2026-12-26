@@ -104,6 +104,7 @@ impl Request {
     }
 
     /// The path component of the request URL; `/` if the URL does not parse.
+    #[cfg(not(feature = "io-core"))]
     pub fn path(&self) -> String {
         self.parsed_url()
             .map(|url| url.pathname())

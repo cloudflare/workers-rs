@@ -10,6 +10,9 @@
 //! crate is empty on the host, so workspace-wide host checks skip it, and an error on wasm32.
 #![cfg(any(js_sys_unstable_apis, target_arch = "wasm32"))]
 
+#[cfg(all(feature = "io-core", feature = "http"))]
+compile_error!("the `io-core` and `http` features cannot be used together yet");
+
 #[cfg(not(js_sys_unstable_apis))]
 compile_error!("worker needs `--cfg js_sys_unstable_apis` in RUSTFLAGS (see README.md)");
 
@@ -21,6 +24,8 @@ mod entrypoint;
 mod error;
 mod ext;
 mod init;
+#[cfg(feature = "io-core")]
+mod io_core;
 mod router;
 pub mod send;
 pub mod signal;
@@ -36,6 +41,10 @@ pub use durable::DurableObject;
 pub use entrypoint::WorkerEntrypoint;
 pub use error::{Error, Result};
 pub use ext::*;
+#[cfg(feature = "io-core")]
+pub use io_core::{
+    HeaderEntry, HeaderStr, Headers, Request, Response, ResponseInit, ResponseInitBuilder,
+};
 pub use router::{RouteContext, RouteParams, Router};
 pub use worker_macros::{durable_object, entrypoint, event, send};
 
@@ -78,8 +87,34 @@ pub mod __macro {
         res.into()
     }
 
-    /// Registers a fetch handler with a native request path when the SDK has one: `$inner`
-    /// is an `async fn(Request, Env, Ctx) -> Response`.
+    #[cfg(feature = "io-core")]
+    pub use crate::io_core::serve as io_core_serve;
+
+    /// Registers a fetch handler with the io-core: `$inner` is an
+    /// `async fn(Request, Env, Ctx) -> Response`.
+    #[cfg(feature = "io-core")]
+    #[macro_export]
+    #[doc(hidden)]
+    macro_rules! __io_core_fetch {
+        ($inner:ident, $env:ty, $ctx:ty) => {
+            #[$crate::wasm_bindgen::prelude::wasm_bindgen(
+                start,
+                private,
+                wasm_bindgen = $crate::wasm_bindgen
+            )]
+            fn __worker_io_core_start() {
+                $crate::__macro::io_core_serve(::std::boxed::Box::new(|req, env, ctx| {
+                    ::std::boxed::Box::pin($inner(
+                        req,
+                        $crate::wasm_bindgen::JsCast::unchecked_into::<$env>(env),
+                        $crate::wasm_bindgen::JsCast::unchecked_into::<$ctx>(ctx),
+                    ))
+                }));
+            }
+        };
+    }
+
+    #[cfg(not(feature = "io-core"))]
     #[macro_export]
     #[doc(hidden)]
     macro_rules! __io_core_fetch {

@@ -43,6 +43,9 @@ experimental_tokio = ["worker-macros/experimental_tokio", "dep:tokio"]
 serde = ["dep:serde", "dep:serde_json", "dep:serde_urlencoded", "dep:serde-wasm-bindgen"]
 url = ["dep:url"]
 http = ["dep:http", "dep:http-body", "dep:bytes"]
+# Request, Response, Headers and bodies over workerd's native Wasm I/O core when the
+# runtime offers it (`wasmIo` in `cloudflare:workers`), with JS objects made on demand.
+io-core = []
 
 [lints.rust]
 unexpected_cfgs = { level = "warn", check-cfg = ["cfg(js_sys_unstable_apis)"] }

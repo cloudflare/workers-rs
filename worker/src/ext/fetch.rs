@@ -16,8 +16,12 @@ pub enum Fetch {
 impl Fetch {
     pub async fn send(&self) -> Result<Response> {
         match self {
-            Fetch::Url(url) => fetch_with_str(url).await,
-            Fetch::Request(req) => fetch_with_request::<wasm_bindgen::JsValue>(req.upcast()).await,
+            Fetch::Url(url) => fetch_with_str(url).await.map(Into::into),
+            Fetch::Request(req) => {
+                fetch_with_request::<wasm_bindgen::JsValue>(js_request(req).upcast())
+                    .await
+                    .map(Into::into)
+            }
         }
     }
 
@@ -26,12 +30,25 @@ impl Fetch {
             .signal(signal)
             .build();
         match self {
-            Fetch::Url(url) => fetch_with_str_and_init(url, &init).await,
-            Fetch::Request(req) => {
-                fetch_with_request_and_init::<wasm_bindgen::JsValue>(req.upcast(), &init).await
-            }
+            Fetch::Url(url) => fetch_with_str_and_init(url, &init).await.map(Into::into),
+            Fetch::Request(req) => fetch_with_request_and_init::<wasm_bindgen::JsValue>(
+                js_request(req).upcast(),
+                &init,
+            )
+            .await
+            .map(Into::into),
         }
     }
+}
+
+#[cfg(feature = "io-core")]
+fn js_request(req: &Request) -> &crate::bindings::Request {
+    req.as_js()
+}
+
+#[cfg(not(feature = "io-core"))]
+fn js_request(req: &Request) -> &Request {
+    req
 }
 
 impl From<String> for Fetch {

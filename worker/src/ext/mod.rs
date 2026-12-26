@@ -14,6 +14,7 @@ mod http;
 #[cfg(feature = "http")]
 mod interop;
 mod kv;
+#[cfg(not(feature = "io-core"))]
 mod response;
 #[cfg(feature = "serde")]
 mod serde;

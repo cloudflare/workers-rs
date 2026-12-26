@@ -4,9 +4,10 @@ use serde::Serialize;
 use js_sys::{JsString, Map, Object};
 use wasm_bindgen::{JsCast, JsValue};
 
+#[cfg(not(feature = "io-core"))]
+use crate::ResponseInitBuilder;
 use crate::{
-    DurableObjectGetOptions, DurableObjectStorage, Error, Message, Request, Response,
-    ResponseInitBuilder, Result,
+    DurableObjectGetOptions, DurableObjectStorage, Error, Message, Request, Response, Result,
 };
 
 impl Request {
@@ -23,6 +24,7 @@ impl Response {
     }
 }
 
+#[cfg(not(feature = "io-core"))]
 impl ResponseInitBuilder {
     /// A body of `value` as `serde_json` writes it, defaulting to
     /// `content-type: application/json` as `Response.json()` does.

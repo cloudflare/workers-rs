@@ -7,10 +7,9 @@ use js_sys::Uint8Array;
 use wasm_bindgen::{JsCast, JsValue};
 use wasm_bindgen_futures::JsFuture;
 
-use crate::{
-    Error, ReadableStream, ReadableStreamDefaultReader, ReadableStreamReadResult, Request,
-    Response, ResponseInitBuilder, Result,
-};
+use crate::{Error, ReadableStream, ReadableStreamDefaultReader, ReadableStreamReadResult, Result};
+#[cfg(not(feature = "io-core"))]
+use crate::{Request, Response, ResponseInitBuilder};
 
 /// A `ReadableStream` of bytes as a Rust `Stream` of chunks; also the body type of
 /// `http::Request`/`http::Response` under the `http` feature, where a request without a
@@ -23,6 +22,8 @@ use crate::{
 /// consumer can continue from the chunks not yet read.
 #[derive(Debug)]
 pub struct ByteStream {
+    #[cfg(feature = "io-core")]
+    native: Option<NativeSource>,
     raw: Option<ReadableStream<Uint8Array>>,
     reader: Option<ReadableStreamDefaultReader<Uint8Array>>,
     pending: Option<JsFuture<ReadableStreamReadResult<Uint8Array>, Error>>,
@@ -37,6 +38,8 @@ impl ByteStream {
     /// A stream that is already at its end.
     pub fn empty() -> Self {
         Self {
+            #[cfg(feature = "io-core")]
+            native: None,
             raw: None,
             reader: None,
             pending: None,
@@ -47,6 +50,12 @@ impl ByteStream {
     /// Back to the JS `ReadableStream` this was made from, releasing the reader's lock;
     /// `None` for the empty stream.
     pub fn into_inner(mut self) -> Option<ReadableStream<Uint8Array>> {
+        #[cfg(feature = "io-core")]
+        match self.native.take() {
+            Some(NativeSource::Fd(fd)) => return Some(crate::io_core::readable(fd)),
+            Some(NativeSource::Stream(stream)) => return Some(readable_stream_from(stream)),
+            None => {}
+        }
         self.pending = None;
         if let Some(reader) = self.reader.take() {
             let _ = reader.release_lock();
@@ -58,6 +67,8 @@ impl ByteStream {
 impl From<ReadableStream<Uint8Array>> for ByteStream {
     fn from(stream: ReadableStream<Uint8Array>) -> Self {
         Self {
+            #[cfg(feature = "io-core")]
+            native: None,
             raw: Some(stream),
             reader: None,
             pending: None,
@@ -75,6 +86,10 @@ impl From<ReadableStream> for ByteStream {
 
 impl Drop for ByteStream {
     fn drop(&mut self) {
+        #[cfg(feature = "io-core")]
+        if let Some(NativeSource::Fd(fd)) = self.native.take() {
+            crate::io_core::close(fd);
+        }
         if let Some(reader) = self.reader.take() {
             wasm_bindgen_futures::spawn_local(async move {
                 let _ = reader.cancel().await;
@@ -121,6 +136,16 @@ impl Stream for ByteStream {
         let this = self.get_mut();
         if this.done {
             return Poll::Ready(None);
+        }
+        #[cfg(feature = "io-core")]
+        if let Some(native) = this.native.as_mut() {
+            let stream = native.stream();
+            let item = futures_util::ready!(stream.as_mut().poll_next(cx));
+            if !matches!(item, Some(Ok(_))) {
+                this.done = true;
+                this.native = None;
+            }
+            return Poll::Ready(item);
         }
         let item = match futures_util::ready!(this.poll_read(cx)) {
             Ok(Some(chunk)) => Some(Ok(chunk)),
@@ -173,6 +198,70 @@ where
         .unchecked_into()
 }
 
+/// A body read through the io-core: a descriptor not yet read, or a Rust stream.
+#[cfg(feature = "io-core")]
+enum NativeSource {
+    Fd(u32),
+    Stream(crate::io_core::BodyStream),
+}
+
+#[cfg(feature = "io-core")]
+impl std::fmt::Debug for NativeSource {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        match self {
+            NativeSource::Fd(fd) => write!(f, "Fd({fd})"),
+            NativeSource::Stream(_) => f.write_str("Stream"),
+        }
+    }
+}
+
+#[cfg(feature = "io-core")]
+impl NativeSource {
+    fn stream(&mut self) -> &mut crate::io_core::BodyStream {
+        if let NativeSource::Fd(fd) = *self {
+            *self = NativeSource::Stream(crate::io_core::fd_stream(fd));
+        }
+        match self {
+            NativeSource::Stream(stream) => stream,
+            NativeSource::Fd(_) => unreachable!(),
+        }
+    }
+}
+
+#[cfg(feature = "io-core")]
+impl ByteStream {
+    pub(crate) fn from_fd(fd: u32) -> Self {
+        Self::from_native(NativeSource::Fd(fd))
+    }
+
+    pub(crate) fn from_rust(stream: crate::io_core::BodyStream) -> Self {
+        Self::from_native(NativeSource::Stream(stream))
+    }
+
+    /// The descriptor of a native body not yet read, taken so the runtime can pump it.
+    pub(crate) fn take_fd(&mut self) -> Option<u32> {
+        match self.native {
+            Some(NativeSource::Fd(fd)) => {
+                self.native = None;
+                self.done = true;
+                Some(fd)
+            }
+            _ => None,
+        }
+    }
+
+    fn from_native(native: NativeSource) -> Self {
+        Self {
+            native: Some(native),
+            raw: None,
+            reader: None,
+            pending: None,
+            done: false,
+        }
+    }
+}
+
+#[cfg(not(feature = "io-core"))]
 impl Request {
     /// The body as a byte stream, if there is one.
     pub fn bytes_stream(&self) -> Option<ByteStream> {
@@ -180,6 +269,7 @@ impl Request {
     }
 }
 
+#[cfg(not(feature = "io-core"))]
 impl Response {
     /// The body as a byte stream, if there is one.
     pub fn bytes_stream(&self) -> Option<ByteStream> {
@@ -187,6 +277,7 @@ impl Response {
     }
 }
 
+#[cfg(not(feature = "io-core"))]
 impl ResponseInitBuilder {
     /// A response whose body is streamed from a Rust `Stream` of byte chunks.
     pub fn from_stream<S>(self, stream: S) -> Result<Response>

@@ -22,3 +22,10 @@ impl IntoResponse for Response {
         Ok(self)
     }
 }
+
+#[cfg(feature = "io-core")]
+impl IntoResponse for crate::bindings::Response {
+    fn into_response(self) -> Result<Response> {
+        Ok(self.into())
+    }
+}
