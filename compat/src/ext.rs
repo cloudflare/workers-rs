@@ -2,8 +2,9 @@
 //! The suite's own `fetch` export is `respond_with_errors`, so the
 //! default error policy is only exercised through `__macro::error_response`.
 
-use std::cell::RefCell;
+use std::cell::{Cell, RefCell};
 use std::collections::HashMap;
+use std::rc::Rc;
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::time::Duration;
 
@@ -34,6 +35,37 @@ struct Body {
 struct Query {
     name: String,
     n: u32,
+}
+
+/// Sets its flag when dropped.
+struct DropFlag(Rc<Cell<bool>>);
+
+impl Drop for DropFlag {
+    fn drop(&mut self) {
+        self.0.set(true);
+    }
+}
+
+#[derive(Deserialize)]
+struct StreamQuery {
+    len: Option<usize>,
+    chunk: usize,
+    fail_at: Option<usize>,
+}
+
+/// `body` as a stream of `chunk`-byte pieces; an error replaces the piece at `fail_at`.
+fn stream_of(
+    body: Vec<u8>,
+    chunk: usize,
+    fail_at: Option<usize>,
+) -> impl futures_util::Stream<Item = Result<Vec<u8>>> {
+    let pieces: Vec<_> = body.chunks(chunk.max(1)).map(<[u8]>::to_vec).collect();
+    futures_util::stream::iter(pieces.into_iter().enumerate().map(
+        move |(i, piece)| match fail_at {
+            Some(at) if i * chunk >= at => Err(Error::from(format!("failed at {}", i * chunk))),
+            _ => Ok(piece),
+        },
+    ))
 }
 
 #[event(start)]
@@ -259,6 +291,84 @@ pub async fn handle(
             Response::builder()
                 .headers_with_headers(&headers)
                 .from_stream(out)
+        }
+
+        // The request body re-cut into chunks of `chunk` bytes and streamed back.
+        ("POST", ["stream-echo"]) => {
+            let query: StreamQuery = req.query()?;
+            let mut stream = req.bytes_stream().unwrap_or_else(ByteStream::empty);
+            let mut body = Vec::new();
+            while let Some(chunk) = stream.next().await {
+                body.extend_from_slice(&chunk?);
+            }
+            Response::builder().from_stream(stream_of(body, query.chunk, None))
+        }
+
+        // `len` bytes of `i % 251` in chunks of `chunk` bytes, failing after `fail_at`.
+        ("GET", ["stream-gen"]) => {
+            let query: StreamQuery = req.query()?;
+            let body = (0..query.len.unwrap_or(0))
+                .map(|i| (i % 251) as u8)
+                .collect();
+            Response::builder().from_stream(stream_of(body, query.chunk, query.fail_at))
+        }
+
+        // An unread request body passed on with from_stream.
+        ("POST", ["stream-pass"]) => {
+            Response::builder().from_stream(req.bytes_stream().unwrap_or_else(ByteStream::empty))
+        }
+
+        // Two chunks 300 ms apart, read back from the JS stream: the reader gets the
+        // first before the second is made.
+        ("GET", ["stream-slow"]) => {
+            let chunks = futures_util::stream::iter([b"first".to_vec(), b"second".to_vec()])
+                .enumerate()
+                .then(|(i, chunk)| async move {
+                    if i > 0 {
+                        Delay::from(Duration::from_millis(300)).await;
+                    }
+                    Ok::<_, Error>(chunk)
+                });
+            let body = Response::builder()
+                .from_stream(chunks)?
+                .body()
+                .ok_or_else(|| Error::from("no body"))?;
+            let start = js_sys::Date::now();
+            let mut stream = ByteStream::from(body);
+            let mut out = Vec::new();
+            while let Some(chunk) = stream.next().await {
+                let chunk = String::from_utf8_lossy(&chunk?).into_owned();
+                out.push(format!("{chunk}@{}", js_sys::Date::now() - start));
+            }
+            Response::builder().ok(out.join(" "))
+        }
+
+        // An endless stream read for one chunk, then cancelled: how many chunks it made,
+        // and whether it was dropped.
+        ("GET", ["stream-cancel"]) => {
+            let made = Rc::new(Cell::new(0));
+            let dropped = Rc::new(Cell::new(false));
+            let guard = DropFlag(dropped.clone());
+            let counter = made.clone();
+            let endless = futures_util::stream::repeat_with(move || {
+                let _ = &guard;
+                counter.set(counter.get() + 1);
+                Ok::<_, Error>(vec![b'x'; 1024])
+            });
+            let body = Response::builder()
+                .from_stream(endless)?
+                .body()
+                .ok_or_else(|| Error::from("no body"))?;
+            let mut stream = ByteStream::from(body);
+            let first = stream.next().await.transpose()?.unwrap_or_default().len();
+            Delay::from(Duration::from_millis(5)).await;
+            let before_cancel = made.get();
+            drop(stream);
+            Delay::from(Duration::from_millis(5)).await;
+            Response::builder().ok(format!(
+                "first={first} made={before_cancel} dropped={}",
+                dropped.get()
+            ))
         }
 
         ("GET", ["bytes"]) => {
