@@ -4,6 +4,7 @@ use serde::Serialize;
 use js_sys::{JsString, Map, Object};
 use wasm_bindgen::{JsCast, JsValue};
 
+use super::response::ContentType;
 use crate::{
     DurableObjectGetOptions, DurableObjectStorage, Error, Message, Request, Response,
     ResponseInitBuilder, Result,
@@ -28,8 +29,7 @@ impl ResponseInitBuilder {
     /// `content-type: application/json` as `Response.json()` does.
     pub fn from_json<T: Serialize + ?Sized>(self, value: &T) -> Result<Response> {
         let body = serde_json::to_string(value)?;
-        let init = self.with_content_type("application/json")?;
-        Ok(Response::new_with_str_and_init(body, &init)?)
+        self.text_with_type(body, ContentType::Json)
     }
 }
 
