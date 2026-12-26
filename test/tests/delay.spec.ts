@@ -17,7 +17,7 @@ describe.each(instances)("Delay with $name", ({ mf, url }) => {
     expect(Date.now() - start).toBeGreaterThanOrEqual(100);
   });
 
-  test("dropping a pending delay does not error", async () => {
+  test("a 30-day delay stays pending and can be dropped", async () => {
     const resp = await mf.dispatchFetch(`${url}delay-race`);
     expect(resp.status).toBe(200);
     expect(await resp.text()).toBe("short");
