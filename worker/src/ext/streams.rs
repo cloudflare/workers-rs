@@ -1,3 +1,4 @@
+use std::any::Any;
 use std::future::{poll_fn, Future};
 use std::pin::{pin, Pin};
 use std::task::{Context, Poll};
@@ -85,6 +86,14 @@ impl ByteStream {
             reader.release_lock();
         }
         self.raw.take()
+    }
+
+    /// The JS stream if nothing was read from it yet, else the stream itself.
+    fn into_unread(mut self) -> std::result::Result<ReadableStream<Uint8Array>, Self> {
+        match (&self.reader, self.done) {
+            (None, false) => Ok(self.raw.take().expect("a stream not at its end has one")),
+            _ => Err(self),
+        }
     }
 }
 
@@ -218,14 +227,25 @@ const WRITE_CHUNK: usize = 64 * 1024;
 /// Chunks the Rust stream has ready at once are gathered into writes of up to 64 KiB;
 /// a chunk that is not ready yet never holds back what is already gathered. Each write
 /// is awaited before the next, so the Rust stream is polled no faster than the reader
-/// reads. When the reader cancels, the Rust stream is dropped.
+/// reads. When the reader cancels, the Rust stream is dropped. An unread [`ByteStream`]
+/// is not read in Rust at all: its JS stream is piped into the `IdentityTransformStream`,
+/// which the platform does on its own, and for less than passing that stream on as is.
 pub fn readable_stream_from<S>(stream: S) -> ReadableStream<Uint8Array>
 where
     S: TryStream + 'static,
     S::Ok: Into<Vec<u8>>,
     S::Error: Into<Error>,
 {
-    let stream = stream
+    let mut slot = Some(stream);
+    if let Some(bytes) = (&mut slot as &mut dyn Any).downcast_mut::<Option<ByteStream>>() {
+        match bytes.take().map(ByteStream::into_unread) {
+            Some(Ok(raw)) => return piped(raw),
+            Some(Err(polled)) => *bytes = Some(polled),
+            None => {}
+        }
+    }
+    let stream = slot
+        .expect("only taken when returned")
         .into_stream()
         .map(|chunk| chunk.map(Into::into).map_err(Into::into));
     // Neither can fail on the Workers runtime: the class is a global there, and a new
@@ -236,6 +256,17 @@ where
         .get_writer()
         .expect("a new stream is unlocked");
     wasm_bindgen_futures::spawn_local(write_all(stream, writer));
+    identity.readable().unchecked_into()
+}
+
+/// `raw` piped into a new `IdentityTransformStream`, whose readable side is returned.
+fn piped(raw: ReadableStream<Uint8Array>) -> ReadableStream<Uint8Array> {
+    let identity = IdentityTransformStream::new().expect("IdentityTransformStream exists");
+    let done = raw.pipe_to(identity.writable().unchecked_ref());
+    // The pipe's errors reach the reader through the stream; this only handles the promise.
+    wasm_bindgen_futures::spawn_local(async move {
+        let _ = JsFuture::from(done).await;
+    });
     identity.readable().unchecked_into()
 }
 
