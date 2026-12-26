@@ -1,8 +1,9 @@
-use js_sys::{Uint8Array, WeakSet};
-use wasm_bindgen::{JsCast, JsStringLike};
+use js_sys::Uint8Array;
+use wasm_bindgen::prelude::wasm_bindgen;
+use wasm_bindgen::JsStringLike;
 
 use crate::{
-    Cors, Error, Headers, HeadersInit, ReadableStream, Response, ResponseInit, ResponseInitBuilder,
+    Cors, Error, Headers, JsException, ReadableStream, Response, ResponseInit, ResponseInitBuilder,
     Result, WebSocket,
 };
 
@@ -32,83 +33,149 @@ impl Response {
     }
 }
 
-/// `headers` may hold any `HeadersInit`; `new Headers(init)` normalizes all forms.
-fn headers_of(init: &ResponseInit) -> Result<Headers> {
-    Ok(match init.headers() {
-        Some(HeadersInit::Headers(headers)) => Headers::new_with_headers(&headers)?,
-        Some(HeadersInit::Record(record)) => Headers::new_with_record(&record)?,
-        Some(HeadersInit::JsValue(pairs)) => Headers::new_with_headers(pairs.unchecked_ref())?,
-        None => Headers::default(),
-    })
+// The builder's header edits and its text and byte constructors each run as one
+// call into JS: done from Rust, each `Headers` operation, the `ResponseInit`
+// field accesses and the constructor are a Wasm-to-JS call apiece.
+//
+// `ownHeaders` returns the builder's own `Headers`, made on the first edit. Any
+// other `Headers` may be immutable or shared with the caller, so it is copied,
+// and every other `HeadersInit` form goes through `new Headers(init)`.
+//
+// `withContentType` sets `content-type` unless one was provided. The builder is
+// consumed by the constructor that calls it, so when it has no headers, a
+// record carries the one header instead of a `Headers`.
+#[wasm_bindgen(
+    inline_js = "
+const owned = new WeakSet();
+const contentTypes = [
+  'text/plain; charset=utf-8',
+  'text/html; charset=utf-8',
+  'application/json',
+  'application/octet-stream',
+];
+export function ownHeaders(init) {
+  const headers = init.headers;
+  if (owned.has(headers)) return headers;
+  const own = headers == null ? new Headers() : new Headers(headers);
+  owned.add(own);
+  init.headers = own;
+  return own;
+}
+export function setHeader(init, name, value) {
+  ownHeaders(init).set(name, value);
+}
+function withContentType(init, type) {
+  const headers = init.headers;
+  if (headers == null) {
+    init.headers = { 'content-type': contentTypes[type] };
+    return init;
+  }
+  const own = owned.has(headers) ? headers : new Headers(headers);
+  if (!own.has('content-type')) own.set('content-type', contentTypes[type]);
+  if (own !== headers) init.headers = own;
+  return init;
+}
+export function textResponse(init, body, type) {
+  return new Response(body, withContentType(init, type));
+}
+export function bytesResponse(init, bytes, type) {
+  const body = new Uint8Array(bytes);
+  return new Response(body, withContentType(init, type));
+}
+export function statusResponse(init, body, status) {
+  init.status = status;
+  return new Response(body, init);
+}
+",
+    experimental_generic_mono
+)]
+extern "C" {
+    #[wasm_bindgen(catch, js_name = ownHeaders)]
+    fn own_headers(init: &ResponseInit) -> std::result::Result<Headers, JsException>;
+
+    #[wasm_bindgen(catch, js_name = setHeader)]
+    fn set_header(
+        init: &ResponseInit,
+        name: impl JsStringLike,
+        value: impl JsStringLike,
+    ) -> std::result::Result<(), JsException>;
+
+    #[wasm_bindgen(catch, js_name = textResponse)]
+    fn text_response(
+        init: &ResponseInit,
+        body: impl JsStringLike,
+        content_type: u32,
+    ) -> std::result::Result<Response, JsException>;
+
+    // `bytes` is a view of wasm memory, which can move before the body is read,
+    // so the JS side copies it.
+    #[wasm_bindgen(catch, js_name = bytesResponse)]
+    fn bytes_response(
+        init: &ResponseInit,
+        bytes: &[u8],
+        content_type: u32,
+    ) -> std::result::Result<Response, JsException>;
+
+    #[wasm_bindgen(catch, js_name = statusResponse)]
+    fn status_response(
+        init: &ResponseInit,
+        body: impl JsStringLike,
+        status: u16,
+    ) -> std::result::Result<Response, JsException>;
 }
 
-thread_local! {
-    static OWNED_HEADERS: WeakSet<Headers> = WeakSet::new();
+/// The default `content-type` of a builder constructor, as an index into the
+/// snippet's `contentTypes`.
+#[derive(Clone, Copy)]
+#[repr(u32)]
+pub(crate) enum ContentType {
+    Text = 0,
+    Html = 1,
+    #[cfg(feature = "serde")]
+    Json = 2,
+    Bytes = 3,
 }
 
 impl ResponseInitBuilder {
-    /// Hands the headers set so far to `edit` as a `Headers` and resumes the chain.
-    /// Only a `Headers` an earlier edit created is edited in place: any other may be
-    /// immutable or shared with the caller, so it is copied first.
-    fn edit_headers(self, edit: impl FnOnce(&Headers) -> Result<()>) -> Result<Self> {
-        let init = self.build();
-        match init.headers() {
-            Some(HeadersInit::Headers(headers))
-                if OWNED_HEADERS.with(|owned| owned.has(&headers)) =>
-            {
-                edit(&headers)?;
-            }
-            _ => {
-                let headers = headers_of(&init)?;
-                edit(&headers)?;
-                OWNED_HEADERS.with(|owned| owned.add(&headers));
-                init.set_headers_with_headers(&headers);
-            }
-        }
-        Ok(init.into())
-    }
-
-    /// Sets `content-type` unless one was already provided.
-    pub(crate) fn with_content_type(self, content_type: &str) -> Result<ResponseInit> {
-        Ok(self
-            .edit_headers(|headers| {
-                if !headers.has("content-type")? {
-                    headers.set("content-type", content_type)?;
-                }
-                Ok(())
-            })?
-            .build())
+    /// A response with `body`, setting `content_type` unless one was provided.
+    pub(crate) fn text_with_type(
+        self,
+        body: impl JsStringLike,
+        content_type: ContentType,
+    ) -> Result<Response> {
+        Ok(text_response(&self.build(), body, content_type as u32)?)
     }
 
     /// Sets one header, keeping those set before.
     pub fn header(self, name: impl JsStringLike, value: impl JsStringLike) -> Result<Self> {
-        self.edit_headers(|headers| Ok(headers.set(name, value)?))
+        let init = self.build();
+        set_header(&init, name, value)?;
+        Ok(init.into())
     }
 
     /// Applies `cors` to the headers set so far.
     pub fn cors(self, cors: &Cors) -> Result<Self> {
-        self.edit_headers(|headers| cors.apply_headers(headers))
+        let init = self.build();
+        cors.apply_headers(&own_headers(&init)?)?;
+        Ok(init.into())
     }
 
     /// A text body with `content-type: text/plain; charset=utf-8`.
     pub fn ok(self, body: impl JsStringLike) -> Result<Response> {
-        let init = self.with_content_type("text/plain; charset=utf-8")?;
-        Ok(Response::new_with_str_and_init(body, &init)?)
+        self.text_with_type(body, ContentType::Text)
     }
 
     /// A text body with `content-type: text/html; charset=utf-8`.
     pub fn from_html(self, html: impl JsStringLike) -> Result<Response> {
-        let init = self.with_content_type("text/html; charset=utf-8")?;
-        Ok(Response::new_with_str_and_init(html, &init)?)
+        self.text_with_type(html, ContentType::Html)
     }
 
     /// A body of raw bytes, defaulting to `application/octet-stream`.
     pub fn from_bytes(self, bytes: impl AsRef<[u8]>) -> Result<Response> {
-        let init = self.with_content_type("application/octet-stream")?;
-        // Copied: a view would alias wasm memory, which can move before the body is read.
-        Ok(Response::new_with_buffer_and_init(
-            Uint8Array::from(bytes.as_ref()),
-            &init,
+        Ok(bytes_response(
+            &self.build(),
+            bytes.as_ref(),
+            ContentType::Bytes as u32,
         )?)
     }
 
@@ -144,9 +211,6 @@ impl ResponseInitBuilder {
                 "error status codes must be in the 400-599 range, got {status}"
             )));
         }
-        Ok(Response::new_with_str_and_init(
-            msg,
-            &self.status(status).build(),
-        )?)
+        Ok(status_response(&self.build(), msg, status)?)
     }
 }
