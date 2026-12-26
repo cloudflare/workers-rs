@@ -250,13 +250,61 @@ impl From<D1DatabaseSessionSys> for D1DatabaseSession {
 pub enum D1Type<'a> {
     Null,
     Real(f64),
-    // I believe JS always casts to float. Documentation states it can accept up to 53 bits of signed precision
-    // so I went with i32 here. https://developer.mozilla.org/en-US/docs/Web/JavaScript/Data_structures#number_type
-    // D1 does not support `BigInt`
+    // D1 numbers use JavaScript's number representation. `Integer` preserves
+    // the original i32 API; use `Integer64` or `try_from_i64` for timestamps
+    // and other values outside the i32 range. D1 does not support `BigInt`.
     Integer(i32),
+    /// A 64-bit integer. Values outside JavaScript's safe integer range can
+    /// lose precision when converted, so prefer [`D1Type::try_from_i64`] for
+    /// untrusted or arbitrary `i64` values.
+    Integer64(i64),
     Text(&'a str),
     Boolean(bool),
     Blob(&'a [u8]),
+}
+
+impl D1Type<'_> {
+    /// Creates an [`D1Type::Integer64`] after checking that the value is
+    /// within JavaScript's safe integer range (±2^53 - 1).
+    pub fn try_from_i64(value: i64) -> Result<Self> {
+        const MIN_SAFE_INTEGER: i64 = -9_007_199_254_740_991;
+        const MAX_SAFE_INTEGER: i64 = 9_007_199_254_740_991;
+
+        if (MIN_SAFE_INTEGER..=MAX_SAFE_INTEGER).contains(&value) {
+            Ok(Self::Integer64(value))
+        } else {
+            Err(crate::Error::from(
+                "Value outside JavaScript safe integer range",
+            ))
+        }
+    }
+}
+
+#[cfg(test)]
+mod integer_tests {
+    use super::D1Type;
+
+    #[test]
+    fn try_from_i64_accepts_safe_values() {
+        for value in [0, -1, 2_147_483_648, -2_147_483_649, 1_732_000_000_000] {
+            match D1Type::try_from_i64(value) {
+                Ok(D1Type::Integer64(actual)) => assert_eq!(actual, value),
+                _ => panic!("expected Integer64 for {value}"),
+            }
+        }
+    }
+
+    #[test]
+    fn try_from_i64_rejects_unsafe_values() {
+        for value in [
+            -9_007_199_254_740_992,
+            9_007_199_254_740_992,
+            i64::MIN,
+            i64::MAX,
+        ] {
+            assert!(D1Type::try_from_i64(value).is_err(), "{value}");
+        }
+    }
 }
 
 /// A pre-computed argument for `bind_refs`.
@@ -285,6 +333,7 @@ impl<'a> From<&'a D1Type<'a>> for JsValue {
             D1Type::Null => JsValue::null(),
             D1Type::Real(f) => JsValue::from_f64(f),
             D1Type::Integer(i) => JsValue::from_f64(i as f64),
+            D1Type::Integer64(i) => JsValue::from_f64(i as f64),
             D1Type::Text(s) => JsValue::from_str(s),
             D1Type::Boolean(b) => JsValue::from_bool(b),
             D1Type::Blob(a) => serde_wasm_bindgen::to_value(a).unwrap(),
