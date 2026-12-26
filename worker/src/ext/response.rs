@@ -100,6 +100,10 @@ export function bytesResponse(init, bytes, type) {
   const body = new Uint8Array(bytes);
   return new Response(body, withContentType(init, type));
 }
+export function statusResponse(init, body, status) {
+  init.status = status;
+  return new Response(body, init);
+}
 ",
     experimental_generic_mono
 )]
@@ -137,6 +141,13 @@ extern "C" {
         init: &ResponseInit,
         bytes: &[u8],
         content_type: u32,
+    ) -> std::result::Result<Response, JsException>;
+
+    #[wasm_bindgen(catch, js_name = statusResponse)]
+    fn status_response(
+        init: &ResponseInit,
+        body: impl JsStringLike,
+        status: u16,
     ) -> std::result::Result<Response, JsException>;
 }
 
@@ -236,9 +247,6 @@ impl ResponseInitBuilder {
                 "error status codes must be in the 400-599 range, got {status}"
             )));
         }
-        Ok(Response::new_with_str_and_init(
-            msg,
-            &self.status(status).build(),
-        )?)
+        Ok(status_response(&self.build(), msg, status)?)
     }
 }
