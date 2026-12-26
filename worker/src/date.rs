@@ -21,7 +21,7 @@ pub struct Date {
 
 impl PartialEq for Date {
     fn eq(&self, other: &Self) -> bool {
-        self.js_date.as_f64() == other.js_date.as_f64()
+        self.js_date.get_time() == other.js_date.get_time()
     }
 }
 
@@ -103,5 +103,19 @@ impl From<Date> for JsDate {
 impl From<JsDate> for Date {
     fn from(js_date: JsDate) -> Self {
         Self { js_date }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use wasm_bindgen_test::wasm_bindgen_test;
+
+    #[wasm_bindgen_test]
+    fn eq_compares_the_time() {
+        let date = Date::new(DateInit::Millis(1_630_611_511_000));
+        let same = Date::new(DateInit::String("Thu, 02 Sep 2021 19:38:31 GMT".into()));
+        assert_eq!(date, same);
+        assert_ne!(date, Date::new(DateInit::Millis(1_630_611_511_001)));
     }
 }

@@ -5,8 +5,8 @@ use std::{
     sync::atomic::{AtomicBool, Ordering},
 };
 use worker::{
-    Bucket, Conditional, Data, Date, Env, FixedLengthStream, HttpMetadata, Include, Range, Request,
-    Response, Result,
+    Bucket, Conditional, Data, Date, DateInit, Env, FixedLengthStream, HttpMetadata, Include,
+    Range, Request, Response, Result,
 };
 
 use crate::SomeSharedData;
@@ -324,7 +324,7 @@ fn dummy_properties() -> (HttpMetadata, HashMap<String, String>) {
         content_disposition: Some("inline".into()),
         content_encoding: Some("gzip".into()),
         cache_control: Some("immutable".into()),
-        cache_expiry: Some(Date::now()),
+        cache_expiry: Some(DateInit::Millis(1_630_611_511_000).into()),
     };
     let custom_metadata = {
         let mut map = HashMap::new();
