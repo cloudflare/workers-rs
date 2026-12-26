@@ -35,6 +35,9 @@ extern "C" {
 /// // Waits a second
 /// Delay::from(duration).await;
 /// ```
+///
+/// Durations over `i32::MAX` milliseconds (about 24.8 days), the longest `setTimeout` supports,
+/// are shortened to that.
 #[derive(Debug)]
 #[pin_project::pin_project(PinnedDrop)]
 pub struct Delay {
@@ -66,7 +69,7 @@ impl Future for Delay {
                 // Then get that closure back and pass it to setTimeout so we can get woken up later.
                 let handle = set_timeout(
                     callback_ref.as_ref().unchecked_ref::<js_sys::Function>(),
-                    this.inner.as_millis() as i32,
+                    i32::try_from(this.inner.as_millis()).unwrap_or(i32::MAX),
                 );
                 *this.timeout_handle = Some(handle);
             }
