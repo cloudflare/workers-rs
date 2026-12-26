@@ -22,7 +22,6 @@ wasm-bindgen = "0.2.130"
 wasm-bindgen-cli-support = "0.2.130"
 wasm-bindgen-futures = "0.4.80"
 wasm-bindgen-macro-support = "0.2.130"
-wasm-streams = "=0.7.0"
 worker-codegen = { path = "worker-codegen", version = "0.2.0" }
 worker-macros = { path = "worker-macros", version = "0.10.0" }
 
@@ -43,8 +42,6 @@ wasm-bindgen-cli-support = { path = "wasm-bindgen/crates/cli-support" }
 wasm-bindgen-macro-support = { path = "wasm-bindgen/crates/macro-support" }
 wasm-bindgen-futures = { path = "wasm-bindgen/crates/futures" }
 js-sys = { path = "wasm-bindgen/crates/js-sys" }
-web-sys = { path = "wasm-bindgen/crates/web-sys" }
 tokio = { git = "https://github.com/guybedford/tokio", tag = "1.54.1-cf.emscripten" }
-# These copies also compile with js_sys_unstable_apis.
+# This copy also compiles with js_sys_unstable_apis.
 serde-wasm-bindgen = { path = "vendor-patches/serde-wasm-bindgen" }
-wasm-streams = { path = "vendor-patches/wasm-streams" }

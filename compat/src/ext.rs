@@ -763,10 +763,17 @@ pub async fn handle(
 
             // After a partial read, into_inner still returns the same object (now disturbed,
             // so the platform refuses it as a body, but a streams consumer can continue it).
-            let partial = Response::builder().from_stream(futures_util::stream::iter([
-                Ok::<_, Error>(b"one".to_vec()),
-                Ok(b"two".to_vec()),
-            ]))?;
+            // "two" comes after a timer, so it is not gathered into the write of "one".
+            let partial = Response::builder().from_stream(
+                futures_util::stream::iter([b"one".to_vec(), b"two".to_vec()])
+                    .enumerate()
+                    .then(|(i, chunk)| async move {
+                        if i > 0 {
+                            Delay::from(Duration::from_millis(1)).await;
+                        }
+                        Ok::<_, Error>(chunk)
+                    }),
+            )?;
             let partial_body: ReadableStream<js_sys::Uint8Array> = partial
                 .body()
                 .ok_or_else(|| Error::from("no body"))?
