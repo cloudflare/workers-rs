@@ -145,12 +145,16 @@ pub fn expand(attr: TokenStream, item: TokenStream) -> Result<TokenStream> {
                 #export_fetch
                 pub async fn fetch(
                     &self,
-                    req: ::worker::Request,
-                ) -> ::core::result::Result<::worker::Response, JsValue> {
+                    req: ::worker::__macro::JsRequest,
+                ) -> ::core::result::Result<::worker::__macro::JsResponse, JsValue> {
                     ::std::panic::AssertUnwindSafe(async move {
-                        <Self as ::worker::DurableObject>::fetch(self, req)
-                            .await
-                            .map_err(JsValue::from)
+                        <Self as ::worker::DurableObject>::fetch(
+                            self,
+                            ::worker::__macro::request_from_js(req),
+                        )
+                        .await
+                        .map(::worker::__macro::response_to_js)
+                        .map_err(JsValue::from)
                     })
                     .await
                 }

@@ -66,6 +66,28 @@ pub mod __macro {
     pub use crate::init::init;
     use crate::Response;
 
+    /// The request and response types the `#[event(fetch)]` export passes to and from JS.
+    pub type JsRequest = crate::bindings::Request;
+    pub type JsResponse = crate::bindings::Response;
+
+    pub fn request_from_js(req: JsRequest) -> crate::Request {
+        req.into()
+    }
+
+    pub fn response_to_js(res: Response) -> JsResponse {
+        res.into()
+    }
+
+    /// Registers a fetch handler with a native request path when the SDK has one: `$inner`
+    /// is an `async fn(Request, Env, Ctx) -> Response`.
+    #[macro_export]
+    #[doc(hidden)]
+    macro_rules! __io_core_fetch {
+        ($inner:ident, $env:ty, $ctx:ty) => {};
+    }
+
+    pub use crate::__io_core_fetch as io_core_fetch;
+
     /// Logs the handler error and builds the 500 response; `respond_with_errors`
     /// passes the error's `Display` text for the body.
     pub fn error_response(err: JsValue, message: Option<String>) -> Response {

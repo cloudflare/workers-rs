@@ -136,8 +136,13 @@ pub fn expand(attr: TokenStream, item: TokenStream) -> Result<TokenStream> {
     }
     let args: Vec<Ident> = (0..3).map(|i| format_ident!("arg{i}")).collect();
     let mut types = types;
+    // The handler body runs on `::worker::Request`; the JS export receives the platform
+    // `Request` and converts, and with the `io-core` feature the same body also serves
+    // requests that never become JS objects.
+    let inner = format_ident!("__worker_{}_inner", kind.js_name());
+    let user_types = types.clone();
     if kind == Kind::Fetch {
-        types[0] = syn::parse_quote!(::worker::Request);
+        types[0] = syn::parse_quote!(::worker::__macro::JsRequest);
     }
     let js_name = kind.js_name();
     let wrapper = format_ident!("__worker_{js_name}");
@@ -158,18 +163,11 @@ pub fn expand(attr: TokenStream, item: TokenStream) -> Result<TokenStream> {
     };
     let (output, body) = match kind {
         Kind::Fetch => (
-            quote! { ::worker::Response },
+            quote! { ::worker::__macro::JsResponse },
             quote! {
-                match ::worker::FromRequest::from_request(arg0) {
-                    Ok(req) => match #name(req, arg1, arg2).await {
-                        Ok(res) => match ::worker::IntoResponse::into_response(res) {
-                            Ok(res) => res,
-                            #failed
-                        },
-                        #failed
-                    },
-                    #failed
-                }
+                ::worker::__macro::response_to_js(
+                    #inner(::worker::__macro::request_from_js(arg0), arg1, arg2).await,
+                )
             },
         ),
         Kind::Scheduled => (quote! { () }, quote! { #name(#(#args),*).await }),
@@ -182,6 +180,30 @@ pub fn expand(attr: TokenStream, item: TokenStream) -> Result<TokenStream> {
             },
         ),
         Kind::Start => unreachable!(),
+    };
+    let fetch_inner = if kind == Kind::Fetch {
+        let env_ty = &user_types[1];
+        let ctx_ty = &user_types[2];
+        let handler_body = quote! {
+            match ::worker::FromRequest::from_request(arg0) {
+                Ok(req) => match #name(req, arg1, arg2).await {
+                    Ok(res) => match ::worker::IntoResponse::into_response(res) {
+                        Ok(res) => res,
+                        #failed
+                    },
+                    #failed
+                },
+                #failed
+            }
+        };
+        quote! {
+            async fn #inner(arg0: ::worker::Request, arg1: #env_ty, arg2: #ctx_ty) -> ::worker::Response {
+                ::std::panic::AssertUnwindSafe(async move { #handler_body }).await
+            }
+            ::worker::__macro::io_core_fetch!(#inner, #env_ty, #ctx_ty);
+        }
+    } else {
+        quote! {}
     };
 
     let export = async_export::attribute(
@@ -199,6 +221,7 @@ pub fn expand(attr: TokenStream, item: TokenStream) -> Result<TokenStream> {
         #func
 
         const _: () = {
+            #fetch_inner
             #export
             pub async fn #wrapper(#(#args: #types),*) -> #output {
                 ::std::panic::AssertUnwindSafe(async move { #body }).await
