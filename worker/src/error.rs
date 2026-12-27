@@ -60,6 +60,30 @@ impl From<core::convert::Infallible> for Error {
     }
 }
 
+impl From<js_sys::Error> for Error {
+    fn from(error: js_sys::Error) -> Self {
+        Error::from(JsValue::from(error))
+    }
+}
+
+impl From<std::io::Error> for Error {
+    fn from(error: std::io::Error) -> Self {
+        Error::Rust(error.to_string())
+    }
+}
+
+impl From<core::str::Utf8Error> for Error {
+    fn from(error: core::str::Utf8Error) -> Self {
+        Error::Rust(error.to_string())
+    }
+}
+
+impl From<std::string::FromUtf8Error> for Error {
+    fn from(error: std::string::FromUtf8Error) -> Self {
+        Error::Rust(error.to_string())
+    }
+}
+
 impl From<&str> for Error {
     fn from(message: &str) -> Self {
         Error::Rust(message.to_string())
