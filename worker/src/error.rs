@@ -53,6 +53,13 @@ impl From<String> for Error {
     }
 }
 
+// Lets `?` pass through a `Result<T, Infallible>`, such as an axum `Router::call`.
+impl From<core::convert::Infallible> for Error {
+    fn from(never: core::convert::Infallible) -> Self {
+        match never {}
+    }
+}
+
 impl From<&str> for Error {
     fn from(message: &str) -> Self {
         Error::Rust(message.to_string())
