@@ -1,0 +1,17 @@
+name = "rpc-caller"
+main = "build/index.js"
+compatibility_date = "2026-11-01"
+
+[[services]]
+binding = "GREETER"
+service = "rpc-callee"
+entrypoint = "Greeter"
+
+[[services]]
+binding = "CALLEE"
+service = "rpc-callee"
+
+[[durable_objects.bindings]]
+name = "TALLY"
+class_name = "Tally"
+script_name = "rpc-callee"
