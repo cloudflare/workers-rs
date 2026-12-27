@@ -61,6 +61,7 @@ pub struct FixedLengthStream {
     length: u64,
     #[pin]
     bytes_read: u64,
+    done: bool,
     #[pin]
     inner: Pin<Box<dyn Stream<Item = Result<Vec<u8>>> + 'static>>,
 }
@@ -79,6 +80,7 @@ impl FixedLengthStream {
         Self {
             length,
             bytes_read: 0,
+            done: false,
             inner: Box::pin(stream),
         }
     }
@@ -89,6 +91,9 @@ impl Stream for FixedLengthStream {
 
     fn poll_next(self: Pin<&mut Self>, cx: &mut Context<'_>) -> Poll<Option<Self::Item>> {
         let mut this = self.project();
+        if *this.done {
+            return Poll::Ready(None);
+        }
         let item = if let Some(res) = futures_util::ready!(this.inner.poll_next(cx)) {
             let chunk = match res {
                 Ok(chunk) => chunk,
@@ -98,6 +103,7 @@ impl Stream for FixedLengthStream {
             *this.bytes_read += chunk.len() as u64;
 
             if *this.bytes_read > *this.length {
+                *this.done = true;
                 let err = Error::from(format!(
                     "fixed length stream had different length than expected (expected {}, got {})",
                     *this.length, *this.bytes_read,
@@ -107,6 +113,7 @@ impl Stream for FixedLengthStream {
                 Some(Ok(chunk))
             }
         } else if *this.bytes_read != *this.length {
+            *this.done = true;
             let err = Error::from(format!(
                 "fixed length stream had different length than expected (expected {}, got {})",
                 *this.length, *this.bytes_read,
@@ -145,5 +152,41 @@ impl From<FixedLengthStream> for FixedLengthStreamSys {
         let _ = stream.pipe_to(&raw.writable());
 
         raw
+    }
+}
+
+#[cfg(all(test, target_arch = "wasm32"))]
+mod tests {
+    use super::*;
+    use futures_util::{stream, StreamExt};
+    use wasm_bindgen_test::wasm_bindgen_test;
+
+    async fn items(chunks: Vec<Result<Vec<u8>>>, length: u64) -> Vec<bool> {
+        FixedLengthStream::wrap(stream::iter(chunks), length)
+            .map(|item| item.is_ok())
+            .take(5)
+            .collect()
+            .await
+    }
+
+    #[wasm_bindgen_test]
+    async fn a_short_stream_ends_after_its_error() {
+        assert_eq!(items(vec![Ok(vec![0; 2])], 4).await, [true, false]);
+    }
+
+    #[wasm_bindgen_test]
+    async fn a_long_stream_ends_after_its_error() {
+        assert_eq!(
+            items(vec![Ok(vec![0; 4]), Ok(vec![0; 4])], 2).await,
+            [false]
+        );
+    }
+
+    #[wasm_bindgen_test]
+    async fn a_matching_stream_yields_its_chunks() {
+        assert_eq!(
+            items(vec![Ok(vec![0; 2]), Ok(vec![0; 2])], 4).await,
+            [true, true]
+        );
     }
 }
