@@ -95,8 +95,11 @@ fn expand_struct(struct_name: &Ident, sys_name: &Ident) -> anyhow::Result<syn::I
 fn expand_from_impl(struct_name: &Ident, from_type: &syn::Type) -> anyhow::Result<syn::ItemImpl> {
     let impl_raw = quote!(
         impl From<#from_type> for #struct_name {
-            fn from(fetcher: #from_type) -> Self {
-                Self(::worker::send::SendWrapper::new(fetcher.into_rpc()))
+            fn from(stub: #from_type) -> Self {
+                // A service binding or Durable Object stub is the RPC target itself.
+                Self(::worker::send::SendWrapper::new(
+                    ::worker::wasm_bindgen::JsCast::unchecked_into(stub),
+                ))
             }
         }
     );
@@ -224,14 +227,14 @@ fn expand_wit(path: &str) -> anyhow::Result<syn::File> {
             &interface_name,
             &struct_name,
         )?));
-        // From Impl for Fetcher and Stub
+        // From Impl for Fetcher and DurableObjectStub
         items.push(syn::Item::Impl(expand_from_impl(
             &struct_name,
             &syn::parse_str("::worker::Fetcher")?,
         )?));
         items.push(syn::Item::Impl(expand_from_impl(
             &struct_name,
-            &syn::parse_str("::worker::Stub")?,
+            &syn::parse_str("::worker::DurableObjectStub")?,
         )?));
     }
 
