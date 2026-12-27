@@ -87,3 +87,7 @@ jobs:
       # starts the bundle's own entry as the main module, as wrangler does.
       - run: bash compat/build.sh "$PWD/node_modules/@cloudflare/workers-compat/app" "$RUNNER_TEMP/emscripten" --emscripten
       - run: node .github/check-emscripten-entry.mjs "$RUNNER_TEMP/emscripten"
+      # The workspace release profile sets `lto = true`, which the signal
+      # global has to survive.
+      - run: bash compat/build.sh "$PWD/node_modules/@cloudflare/workers-compat/app" "$RUNNER_TEMP/emscripten-release" --emscripten --release
+      - run: node .github/check-emscripten-entry.mjs "$RUNNER_TEMP/emscripten-release"
