@@ -188,42 +188,31 @@ impl From<&CfProperties> for JsValue {
             ),
         );
 
-        set_prop(
-            &obj,
-            &JsValue::from("cacheKey"),
-            &JsValue::from(
-                props
-                    .cache_key
-                    .clone()
-                    .unwrap_or(defaults.cache_key.unwrap_or_default()),
-            ),
-        );
+        // The runtime acts on these whenever they are present, even when empty or
+        // zero, so only send the ones that were set.
+        if let Some(cache_key) = &props.cache_key {
+            set_prop(
+                &obj,
+                &JsValue::from("cacheKey"),
+                &JsValue::from(cache_key.as_str()),
+            );
+        }
 
-        set_prop(
-            &obj,
-            &JsValue::from("cacheTtl"),
-            &JsValue::from(
-                props
-                    .cache_ttl
-                    .unwrap_or(defaults.cache_ttl.unwrap_or_default()),
-            ),
-        );
+        if let Some(cache_ttl) = props.cache_ttl {
+            set_prop(&obj, &JsValue::from("cacheTtl"), &JsValue::from(cache_ttl));
+        }
 
-        let ttl_status_map = props
-            .cache_ttl_by_status
-            .clone()
-            .unwrap_or(defaults.cache_ttl_by_status.unwrap_or_default());
-        set_prop(
-            &obj,
-            &JsValue::from("cacheTtlByStatus"),
-            &ttl_status_map.serialize(&serializer).unwrap_or_default(),
-        );
+        if let Some(ttl_status_map) = &props.cache_ttl_by_status {
+            set_prop(
+                &obj,
+                &JsValue::from("cacheTtlByStatus"),
+                &ttl_status_map.serialize(&serializer).unwrap_or_default(),
+            );
+        }
 
-        set_prop(
-            &obj,
-            &JsValue::from("minify"),
-            &JsValue::from(props.minify.unwrap_or(defaults.minify.unwrap_or_default())),
-        );
+        if let Some(minify) = props.minify {
+            set_prop(&obj, &JsValue::from("minify"), &JsValue::from(minify));
+        }
 
         set_prop(
             &obj,
@@ -231,23 +220,21 @@ impl From<&CfProperties> for JsValue {
             &JsValue::from(props.mirage.unwrap_or(defaults.mirage.unwrap_or_default())),
         );
 
-        let polish_val = props.polish.unwrap_or(defaults.polish.unwrap_or_default());
-        set_prop(
-            &obj,
-            &JsValue::from("polish"),
-            &serde_wasm_bindgen::to_value(&polish_val).unwrap(),
-        );
+        if let Some(polish) = props.polish {
+            set_prop(
+                &obj,
+                &JsValue::from("polish"),
+                &serde_wasm_bindgen::to_value(&polish).unwrap(),
+            );
+        }
 
-        set_prop(
-            &obj,
-            &JsValue::from("resolveOverride"),
-            &JsValue::from(
-                props
-                    .resolve_override
-                    .clone()
-                    .unwrap_or(defaults.resolve_override.unwrap_or_default()),
-            ),
-        );
+        if let Some(resolve_override) = &props.resolve_override {
+            set_prop(
+                &obj,
+                &JsValue::from("resolveOverride"),
+                &JsValue::from(resolve_override.as_str()),
+            );
+        }
 
         set_prop(
             &obj,
@@ -598,4 +585,53 @@ fn request_init_no_invalid_options() {
     let js_init: web_sys::RequestInit = (&init).into();
 
     let _ = web_sys::Request::new_with_str_and_init("https://httpbin.org/post", &js_init).unwrap();
+}
+
+#[cfg(all(test, target_arch = "wasm32"))]
+mod cf_properties_tests {
+    use super::*;
+    use wasm_bindgen_test::wasm_bindgen_test;
+
+    fn has(cf: &JsValue, key: &str) -> bool {
+        js_sys::Reflect::has(cf, &JsValue::from(key)).unwrap()
+    }
+
+    #[wasm_bindgen_test]
+    fn unset_properties_are_not_sent() {
+        let cf = JsValue::from(&CfProperties {
+            cache_everything: Some(true),
+            ..Default::default()
+        });
+
+        for key in [
+            "cacheKey",
+            "cacheTtl",
+            "cacheTtlByStatus",
+            "minify",
+            "polish",
+            "resolveOverride",
+        ] {
+            assert!(!has(&cf, key), "{key} was not set, but is sent");
+        }
+    }
+
+    #[wasm_bindgen_test]
+    fn set_properties_are_sent_including_zero() {
+        let cf = JsValue::from(&CfProperties {
+            cache_key: Some("key".into()),
+            cache_ttl: Some(0),
+            polish: Some(PolishConfig::Off),
+            resolve_override: Some("example.com".into()),
+            ..Default::default()
+        });
+        let get = |key: &str| js_sys::Reflect::get(&cf, &JsValue::from(key)).unwrap();
+
+        assert_eq!(get("cacheKey").as_string().as_deref(), Some("key"));
+        assert_eq!(get("cacheTtl").as_f64(), Some(0.0));
+        assert_eq!(get("polish").as_string().as_deref(), Some("off"));
+        assert_eq!(
+            get("resolveOverride").as_string().as_deref(),
+            Some("example.com")
+        );
+    }
 }
