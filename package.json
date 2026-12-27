@@ -19,7 +19,7 @@
     "build": "cargo build --locked --target wasm32-unknown-unknown -p worker",
     "generate": "bash generate.sh",
     "docs": "bash docs/build.sh",
-    "test-docs": "RUSTDOCFLAGS='--cfg js_sys_unstable_apis' cargo test --locked --doc -p worker --target wasm32-unknown-unknown -- docs:: src/lib.rs",
+    "test-docs": "RUSTDOCFLAGS='--cfg js_sys_unstable_apis' cargo test --locked --doc -p worker --target wasm32-unknown-unknown --features http,url -- docs:: src/lib.rs",
     "test": "workers-compat run .",
     "test-http": "workers-compat run . --features http",
     "test-panic-unwind": "workers-compat run . --panic-unwind",

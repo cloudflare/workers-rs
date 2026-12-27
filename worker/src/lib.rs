@@ -12,8 +12,9 @@
 //! API is exposed as Rust bindings generated from
 //! [`@cloudflare/workers-types`](https://www.npmjs.com/package/@cloudflare/workers-types),
 //! for a selected set of the APIs it declares. Not every API is covered yet:
-//! there is no Workers AI binding, for example. On top of the bindings the
-//! crate adds Rust helpers: the [`event`], [`durable_object`] and
+//! there is no Workers AI binding, for example, and [`docs::migration`] lists
+//! the gaps with workarounds. On top of the bindings the crate adds Rust
+//! helpers: the [`event`], [`durable_object`] and
 //! [`entrypoint`] macros, [`Router`], [`Response::builder`] shortcuts, serde
 //! support and the [`Error`] type.
 //!
@@ -111,6 +112,7 @@
 //!
 //! - [`docs::getting_started`]: a new project, local development, bindings,
 //!   deploying, targets and debugging.
+//! - [`docs::migration`]: upgrading from `worker` 0.9 or 0.10.
 //! - [`docs::streaming`]: streaming request and response bodies.
 //! - [`docs::upcoming`]: features that are not in this release yet.
 
