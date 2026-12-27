@@ -9,7 +9,6 @@ use std::result::Result as StdResult;
 use js_sys::futures::JsFuture;
 use js_sys::Array;
 use js_sys::ArrayBuffer;
-use js_sys::JsString;
 use js_sys::Uint8Array;
 use serde::Deserialize;
 use wasm_bindgen::{JsCast, JsValue};
@@ -593,8 +592,13 @@ impl std::fmt::Debug for D1Error {
 impl Display for D1Error {
     fn fmt(&self, f: &mut Formatter<'_>) -> std::fmt::Result {
         let cause = self.inner.cause();
-        let cause = JsString::from(cause);
-        write!(f, "{cause}")
+        if let Some(cause) = cause.dyn_ref::<js_sys::Error>() {
+            write!(f, "{}", cause.message())
+        } else if let Some(cause) = cause.as_string() {
+            f.write_str(&cause)
+        } else {
+            write!(f, "{}", self.inner.message())
+        }
     }
 }
 
@@ -657,5 +661,33 @@ mod into_future_check {
     #[allow(dead_code)]
     fn _check() {
         _assert_into_future::<D1PreparedStatement>();
+    }
+}
+
+#[cfg(all(test, target_arch = "wasm32"))]
+mod error_tests {
+    use super::D1Error;
+    use wasm_bindgen_test::wasm_bindgen_test;
+
+    #[wasm_bindgen_test]
+    fn display_prints_the_cause() {
+        // The shape the runtime throws: a `D1_ERROR` whose cause is an `Error`.
+        let inner = js_sys::Error::new("D1_ERROR: no such table: t: SQLITE_ERROR");
+        inner.set_cause(&js_sys::Error::new("no such table: t: SQLITE_ERROR"));
+
+        assert_eq!(
+            D1Error { inner }.to_string(),
+            "no such table: t: SQLITE_ERROR"
+        );
+    }
+
+    #[wasm_bindgen_test]
+    fn display_without_a_cause_prints_the_message() {
+        let inner = js_sys::Error::new("D1_ERROR: something went wrong");
+
+        assert_eq!(
+            D1Error { inner }.to_string(),
+            "D1_ERROR: something went wrong"
+        );
     }
 }

@@ -223,6 +223,7 @@ pub async fn error(_req: Request, env: Env, _data: SomeSharedData) -> Result<Res
             error.cause(),
             "Error in line 1: THIS IS NOT VALID SQL: near \"THIS\": syntax error at offset 0: SQLITE_ERROR"
         );
+        assert_eq!(error.to_string(), error.cause());
     } else {
         panic!("expected D1 error");
     }
