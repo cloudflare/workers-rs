@@ -22,6 +22,8 @@ mod error;
 mod ext;
 mod init;
 mod router;
+
+pub mod docs;
 pub mod send;
 pub mod signal;
 
