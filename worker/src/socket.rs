@@ -257,7 +257,10 @@ impl AsyncRead for Socket {
                             handle_data(buf, data)
                         }
                     }
-                    Err(e) => (Reading::None, Poll::Ready(Err(js_value_to_std_io_error(e)))),
+                    Err(e) => {
+                        reader.release_lock();
+                        (Reading::None, Poll::Ready(Err(js_value_to_std_io_error(e))))
+                    }
                 },
             }
         }
@@ -848,5 +851,43 @@ mod tests {
         assert!(matches!(reading, Reading::None));
         assert_eq!(buf.remaining(), 16);
         assert_eq!(buf.filled().len(), 16);
+    }
+}
+
+#[cfg(all(test, target_arch = "wasm32"))]
+mod read_tests {
+    use super::*;
+    use futures_util::future::poll_fn;
+    use wasm_bindgen::prelude::*;
+    use wasm_bindgen_test::wasm_bindgen_test;
+
+    #[wasm_bindgen(inline_js = "
+        export function erroredSocket() {
+            return {
+                readable: new ReadableStream({
+                    start(c) { c.error(new Error('connection reset')); }
+                }),
+                writable: new WritableStream(),
+                close() { return Promise.resolve(); }
+            };
+        }
+    ")]
+    extern "C" {
+        #[wasm_bindgen(js_name = erroredSocket)]
+        fn errored_socket() -> JsValue;
+    }
+
+    #[wasm_bindgen_test]
+    async fn read_after_an_error_returns_the_error_again() {
+        let mut socket = Socket::new(errored_socket().unchecked_into());
+
+        for _ in 0..2 {
+            let mut bytes = [0; 8];
+            let mut buf = ReadBuf::new(&mut bytes);
+            let error = poll_fn(|cx| Pin::new(&mut socket).poll_read(cx, &mut buf))
+                .await
+                .unwrap_err();
+            assert!(error.to_string().contains("connection reset"), "{error}");
+        }
     }
 }
