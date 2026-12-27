@@ -1,7 +1,9 @@
 use crate::async_export::async_export_mod;
 use proc_macro::TokenStream;
 use quote::{format_ident, quote};
-use syn::{parse_macro_input, punctuated::Punctuated, token::Comma, Ident, ItemFn, Meta};
+use syn::{
+    parse_macro_input, punctuated::Punctuated, token::Comma, Ident, ItemFn, Meta, ReturnType, Type,
+};
 
 #[derive(strum::EnumString, strum::Display)]
 #[strum(serialize_all = "snake_case")]
@@ -179,6 +181,30 @@ pub fn expand_macro(attr: TokenStream, item: TokenStream) -> TokenStream {
             // rename the original attributed fn
             input_fn.sig.ident = input_fn_ident.clone();
 
+            let call = quote! {
+                #input_fn_ident(::worker::ScheduledEvent::from(event), env, ::worker::ScheduleContext::from(ctx)).await
+            };
+            let returns_unit = match &input_fn.sig.output {
+                ReturnType::Default => true,
+                ReturnType::Type(_, ty) => {
+                    matches!(&**ty, Type::Tuple(tuple) if tuple.elems.is_empty())
+                }
+            };
+            let call = if returns_unit {
+                quote! {
+                    #call;
+                    Ok(::worker::wasm_bindgen::JsValue::UNDEFINED)
+                }
+            } else {
+                quote! {
+                    // A failed run rejects, so the runtime records it as failed.
+                    match #call {
+                        Ok(_) => Ok(::worker::wasm_bindgen::JsValue::UNDEFINED),
+                        Err(e) => Err(#rejection),
+                    }
+                }
+            };
+
             let glue = async_export_mod(
                 &format_ident!("_worker_scheduled"),
                 quote! {
@@ -190,8 +216,7 @@ pub fn expand_macro(attr: TokenStream, item: TokenStream) -> TokenStream {
                 },
                 quote! {
                     // call the original fn
-                    #input_fn_ident(::worker::ScheduledEvent::from(event), env, ::worker::ScheduleContext::from(ctx)).await;
-                    Ok(::worker::wasm_bindgen::JsValue::UNDEFINED)
+                    #call
                 },
             );
 
