@@ -1,0 +1,18 @@
+[package]
+name = "compile-hints"
+version = "0.1.0"
+edition = "2021"
+
+[package.metadata.release]
+release = false
+
+[lib]
+crate-type = ["cdylib"]
+
+[dependencies]
+http = { workspace = true }
+serde = { workspace = true }
+serde_json = { workspace = true }
+url = "2"
+wasm-bindgen = { workspace = true }
+worker = { path = "../../worker", features = ["http", "url"] }
