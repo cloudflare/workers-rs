@@ -227,6 +227,22 @@ jobs:
           done
           stop emscripten-incoming-tcp
 
+      # Fat LTO internalizes symbols that an executable does not export, so
+      # check that the runtime still finds the CPU-limit signal.
+      - name: Signal under LTO
+        run: |
+          (cd examples/emscripten && CARGO_PROFILE_RELEASE_LTO=true WASM_BINDGEN_BIN=../../wasm-bindgen/target/debug/wasm-bindgen ../../target/debug/worker-build --emscripten --release)
+          (cd examples/emscripten && npx -y wrangler@4 dev -c wrangler.ci.toml --port 8787 > wrangler.log 2>&1 &)
+          for i in $(seq 1 30); do
+            grep -q 'Ready on' examples/emscripten/wrangler.log && break
+            sleep 1
+          done
+          sleep 1
+          signal=$(curl -sf http://localhost:8787/signal || true)
+          pkill -f wrangler-dist || true; sleep 1
+          cat examples/emscripten/wrangler.log
+          test "$signal" = true
+
       # An abort condemns the isolate, so the next request is served by a new
       # one instead of hanging on the aborted instance.
       - name: Abort condemns the isolate (tokio)
