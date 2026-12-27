@@ -55,27 +55,38 @@ impl Cors {
     }
 
     pub fn apply_headers(&self, headers: &Headers) -> Result<()> {
-        if self.credentials {
-            headers.set("Access-Control-Allow-Credentials", "true")?;
-        }
-        if let Some(max_age) = self.max_age {
-            headers.set("Access-Control-Max-Age", max_age.to_string())?;
-        }
-        if !self.origins.is_empty() {
-            headers.set("Access-Control-Allow-Origin", join(&self.origins))?;
-        }
-        if !self.methods.is_empty() {
-            headers.set("Access-Control-Allow-Methods", join(&self.methods))?;
-        }
-        if !self.allowed_headers.is_empty() {
-            headers.set("Access-Control-Allow-Headers", join(&self.allowed_headers))?;
-        }
-        if !self.exposed_headers.is_empty() {
-            headers.set("Access-Control-Expose-Headers", join(&self.exposed_headers))?;
+        for (name, value) in CORS_HEADERS.into_iter().zip(self.header_values()) {
+            if let Some(value) = value {
+                headers.set(name, value)?;
+            }
         }
         Ok(())
     }
+
+    /// The value of each of [`CORS_HEADERS`] that this sets, in that order.
+    pub(crate) fn header_values(&self) -> [Option<String>; 6] {
+        let list = |values: &[_]| (!values.is_empty()).then(|| join(values));
+        [
+            self.credentials.then(|| "true".to_owned()),
+            self.max_age.map(|max_age| max_age.to_string()),
+            list(&self.origins),
+            (!self.methods.is_empty()).then(|| join(&self.methods)),
+            list(&self.allowed_headers),
+            list(&self.exposed_headers),
+        ]
+    }
 }
+
+/// The headers [`Cors`] sets, in the order it sets them; the builder's `cors` snippet in
+/// `response.rs` lists them too.
+const CORS_HEADERS: [&str; 6] = [
+    "Access-Control-Allow-Credentials",
+    "Access-Control-Max-Age",
+    "Access-Control-Allow-Origin",
+    "Access-Control-Allow-Methods",
+    "Access-Control-Allow-Headers",
+    "Access-Control-Expose-Headers",
+];
 
 fn join<S: AsRef<str>>(values: &[S]) -> String {
     values
