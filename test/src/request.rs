@@ -271,6 +271,49 @@ pub async fn handle_delay_race(
     Response::ok(winner)
 }
 
+/// Awaits `delay` with a backstop: "hung" means the delay never woke the task. The backstop
+/// is polled first, so a delay that completed without waking the task still loses.
+async fn await_or_hang(delay: Delay) -> &'static str {
+    let backstop = Delay::from(Duration::from_millis(1000));
+    match futures_util::future::select(backstop, delay).await {
+        futures_util::future::Either::Left(_) => "hung",
+        futures_util::future::Either::Right(_) => "woken",
+    }
+}
+
+/// Polls a delay first with a no-op waker, then awaits it with the task's own waker.
+#[worker::send]
+pub async fn handle_delay_noop_waker(
+    _req: Request,
+    _env: Env,
+    _data: SomeSharedData,
+) -> Result<Response> {
+    let mut delay = Delay::from(Duration::from_millis(50));
+    assert!(futures_util::FutureExt::now_or_never(&mut delay).is_none());
+    Response::ok(await_or_hang(delay).await)
+}
+
+/// Loses a race in a spawned task, then is awaited by the handler's task.
+#[worker::send]
+pub async fn handle_delay_moved_task(
+    _req: Request,
+    _env: Env,
+    _data: SomeSharedData,
+) -> Result<Response> {
+    let (tx, rx) = futures_channel::oneshot::channel();
+    worker::js_sys::futures::spawn_local(async move {
+        let long = Delay::from(Duration::from_millis(100));
+        let short = Delay::from(Duration::from_millis(1));
+        if let futures_util::future::Either::Right((_, long)) =
+            futures_util::future::select(long, short).await
+        {
+            let _ = tx.send(long);
+        }
+    });
+    let delay = rx.await.expect("the short delay wins the race");
+    Response::ok(await_or_hang(delay).await)
+}
+
 pub async fn handle_custom_response_body(
     _req: Request,
     _env: Env,

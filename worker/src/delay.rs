@@ -3,7 +3,7 @@ use std::{
     future::Future,
     pin::Pin,
     rc::Rc,
-    task::{Context, Poll},
+    task::{Context, Poll, Waker},
     time::Duration,
 };
 
@@ -41,7 +41,24 @@ pub struct Delay {
     inner: Duration,
     closure: Option<Closure<dyn FnMut()>>,
     timeout_handle: Option<JsValue>,
-    awoken: Rc<Cell<bool>>,
+    state: Rc<State>,
+}
+
+/// State shared between a [Delay] and its timer callback.
+#[derive(Default)]
+struct State {
+    awoken: Cell<bool>,
+    // The waker from the latest poll. A future may be polled with a different waker each
+    // time, and only the latest one is guaranteed to make progress.
+    waker: Cell<Option<Waker>>,
+}
+
+impl std::fmt::Debug for State {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("State")
+            .field("awoken", &self.awoken.get())
+            .finish_non_exhaustive()
+    }
 }
 
 impl Future for Delay {
@@ -50,31 +67,38 @@ impl Future for Delay {
     fn poll(self: Pin<&mut Self>, cx: &mut Context<'_>) -> Poll<Self::Output> {
         let this = self.project();
 
-        if !this.awoken.get() {
-            if this.closure.is_none() {
-                let awoken = this.awoken.clone();
-                let callback_ref = this.closure.get_or_insert_with(move || {
-                    let waker = cx.waker().clone();
-                    let wake = Box::new(move || {
-                        waker.wake_by_ref();
-                        awoken.set(true);
-                    });
+        if this.state.awoken.get() {
+            return Poll::Ready(());
+        }
 
-                    Closure::wrap_assert_unwind_safe(wake as _)
+        let waker = match this.state.waker.take() {
+            Some(waker) if waker.will_wake(cx.waker()) => waker,
+            _ => cx.waker().clone(),
+        };
+        this.state.waker.set(Some(waker));
+
+        if this.closure.is_none() {
+            let state = this.state.clone();
+            let callback_ref = this.closure.get_or_insert_with(move || {
+                let wake = Box::new(move || {
+                    state.awoken.set(true);
+                    if let Some(waker) = state.waker.take() {
+                        waker.wake();
+                    }
                 });
 
-                // Then get that closure back and pass it to setTimeout so we can get woken up later.
-                let handle = set_timeout(
-                    callback_ref.as_ref().unchecked_ref::<js_sys::Function>(),
-                    this.inner.as_millis() as i32,
-                );
-                *this.timeout_handle = Some(handle);
-            }
+                Closure::wrap_assert_unwind_safe(wake as _)
+            });
 
-            Poll::Pending
-        } else {
-            Poll::Ready(())
+            // Then get that closure back and pass it to setTimeout so we can get woken up later.
+            let handle = set_timeout(
+                callback_ref.as_ref().unchecked_ref::<js_sys::Function>(),
+                this.inner.as_millis() as i32,
+            );
+            *this.timeout_handle = Some(handle);
         }
+
+        Poll::Pending
     }
 }
 
@@ -84,7 +108,7 @@ impl From<Duration> for Delay {
             inner,
             closure: None,
             timeout_handle: None,
-            awoken: Rc::new(Cell::default()),
+            state: Rc::default(),
         }
     }
 }
@@ -98,7 +122,7 @@ impl PinnedDrop for Delay {
         let this = self.project();
 
         // If we've already completed the future we don't need to clear the timeout.
-        if this.awoken.get() {
+        if this.state.awoken.get() {
             return;
         }
 

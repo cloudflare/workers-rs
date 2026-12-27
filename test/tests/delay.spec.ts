@@ -22,4 +22,14 @@ describe.each(instances)("Delay with $name", ({ mf, url }) => {
     expect(resp.status).toBe(200);
     expect(await resp.text()).toBe("short");
   });
+
+  test("wakes the waker of the latest poll after a no-op waker", async () => {
+    const resp = await mf.dispatchFetch(`${url}delay-noop-waker`);
+    expect(await resp.text()).toBe("woken");
+  });
+
+  test("wakes the task it was moved to after losing a race", async () => {
+    const resp = await mf.dispatchFetch(`${url}delay-moved-task`);
+    expect(await resp.text()).toBe("woken");
+  });
 });
