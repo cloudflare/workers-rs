@@ -321,9 +321,9 @@ impl From<std::io::Error> for Error {
 impl Error {
     /// Build a `JsValue` representation of this error without consuming it.
     ///
-    /// For variants holding a stored `JsValue` (`UnknownJsError`, `Internal`),
-    /// this clones the original — cheap, since `JsValue::clone` is a refcount
-    /// bump on the V8 anchor table. Other variants reconstruct a fresh
+    /// For variants holding a stored `JsValue` (`UnknownJsError`, `Internal`,
+    /// `D1`), this clones the original — cheap, since `JsValue::clone` is a
+    /// refcount bump on the V8 anchor table. Other variants reconstruct a fresh
     /// `js_sys::Error` with the same code/message as the consuming
     /// `From<Error> for JsValue` impl.
     pub fn to_js_value(&self) -> JsValue {
@@ -331,6 +331,8 @@ impl Error {
             // Stored originals: clone the underlying handle.
             Error::UnknownJsError { original, .. } => original.clone(),
             Error::Internal(v) => v.clone(),
+            #[cfg(feature = "d1")]
+            Error::D1(e) => AsRef::<JsValue>::as_ref(e).clone(),
             // Bare string — matches what JS originally threw.
             Error::JsError(s) => JsValue::from_str(s),
             // Coded variants: reconstruct a js_sys::Error with the canonical code.

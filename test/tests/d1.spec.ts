@@ -74,7 +74,9 @@ describe("d1", () => {
 
   test("all error", async () => {
     const resp = await mf.dispatchFetch(`${mfUrl}d1/all_error`);
-    expect(await resp.text()).toBe("ok");
+    expect(await resp.text()).toBe(
+      "D1_ERROR: no such table: table_that_does_not_exist: SQLITE_ERROR"
+    );
     expect(resp.status).toBe(200);
   });
 

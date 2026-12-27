@@ -1,10 +1,10 @@
 use crate::SomeSharedData;
 use crate::{
-    js_sys::{Object, Reflect},
+    js_sys::{self, Object, Reflect},
     wasm_bindgen,
 };
 use serde::Deserialize;
-use wasm_bindgen::JsValue;
+use wasm_bindgen::{JsCast, JsValue};
 use worker::{
     D1PreparedArgument, D1SessionConstraint, D1Type, Env, Error, Request, Response, Result,
 };
@@ -240,7 +240,11 @@ pub async fn all_error(_req: Request, env: Env, _data: SomeSharedData) -> Result
         .expect_err("did not get error");
 
     match error {
-        Error::D1(_) => Response::ok("ok"),
+        // Return the message a JavaScript caller sees once the error is converted.
+        Error::D1(_) => {
+            let js_error: js_sys::Error = error.to_js_value().dyn_into()?;
+            Response::ok(String::from(js_error.message()))
+        }
         other => Response::ok(format!("expected D1 error, got: {other}")),
     }
 }
