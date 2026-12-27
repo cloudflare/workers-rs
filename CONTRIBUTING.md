@@ -22,3 +22,12 @@ The bindings need js-sys's unstable API (`--cfg js_sys_unstable_apis`).
 Without it the `worker` crate is empty on the host, so workspace-wide host
 checks skip it, and it is a compile error on wasm32.
 
+## Docs
+
+The crate's front page is the `//!` comment in `worker/src/lib.rs`. The guides
+are Markdown files in `worker/docs/`, included as modules of `worker::docs`.
+Their Rust examples are doctests, which `npm run test-docs` builds for wasm32.
+Its filter skips the generated bindings, some of whose doc comments are not
+valid doctests. Mark examples `no_run`: they compile but can't run outside the
+Workers runtime. See [`docs/README.md`](docs/README.md) to build and serve the
+site.
