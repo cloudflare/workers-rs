@@ -274,6 +274,80 @@ fn write_config(path: &Path, emsdk: &Path) -> Result<()> {
     Ok(())
 }
 
+/// The bundle's entry module, which re-exports the Worker from emcc's glue
+/// (`index_bg.js`) by name.
+///
+/// The glue exports the Worker's handlers as `_default` and its classes and
+/// functions under their own names. Beside them it exports the Wasm module's
+/// exports, which emcc names with a leading underscore, among them the
+/// `__instance_signal` and `__instance_terminated` globals as numbers (the
+/// runtime reads those from the instance, not the module). workerd treats
+/// every export of the main module as a handler or class and refuses to start
+/// on anything else, so the entry leaves out every name starting with `_`.
+pub fn entry_module(glue: &str) -> String {
+    let mut names: Vec<&str> = glue_exports(glue)
+        .filter(|name| !name.starts_with('_'))
+        .collect();
+    names.sort_unstable();
+    names.dedup();
+    if glue_exports(glue).any(|name| name == "_default") {
+        names.insert(0, "_default as default");
+    }
+    format!(
+        "// The entry of the emscripten bundle. emcc's module initializes itself on\n\
+         // import and exports the handlers as `_default`, beside the classes.\n\
+         export {{ {} }} from \"./index_bg.js\";\n",
+        names.join(", ")
+    )
+}
+
+/// The names a module exports through `export` declarations and
+/// `export { ... }` lists, whether one declaration per line or minified.
+fn glue_exports(js: &str) -> impl Iterator<Item = &str> {
+    js.match_indices("export")
+        .filter(move |(i, _)| {
+            js[..*i]
+                .chars()
+                .next_back()
+                .is_none_or(|c| c.is_whitespace() || c == ';' || c == '}')
+        })
+        .flat_map(move |(i, _)| exported_names(js[i + "export".len()..].trim_start()))
+}
+
+/// The names one `export` exports, given the text after the keyword.
+fn exported_names(rest: &str) -> Vec<&str> {
+    const DECLARATIONS: &[&str] = &[
+        "var ",
+        "let ",
+        "const ",
+        "class ",
+        "function* ",
+        "function ",
+    ];
+    if let Some(list) = rest.strip_prefix('{') {
+        let list = list.split('}').next().unwrap_or_default();
+        return list
+            .split(',')
+            .filter_map(|item| item.split(" as ").last())
+            .map(str::trim)
+            .filter(|name| !name.is_empty())
+            .collect();
+    }
+    let rest = rest.strip_prefix("async ").unwrap_or(rest);
+    let Some(decl) = DECLARATIONS.iter().find_map(|kw| rest.strip_prefix(kw)) else {
+        return Vec::new();
+    };
+    let decl = decl.trim_start();
+    let end = decl
+        .find(|c: char| !(c.is_alphanumeric() || c == '_' || c == '$'))
+        .unwrap_or(decl.len());
+    if end == 0 {
+        Vec::new()
+    } else {
+        vec![&decl[..end]]
+    }
+}
+
 fn emsdk_node(emsdk: &Path) -> Option<PathBuf> {
     fs::read_dir(emsdk.join("node"))
         .ok()?
@@ -285,6 +359,33 @@ fn emsdk_node(emsdk: &Path) -> Option<PathBuf> {
 #[cfg(test)]
 mod test {
     use super::*;
+
+    #[test]
+    fn entry_module_exports_only_the_worker() {
+        // Shaped like emcc's glue for a Worker with a Durable Object.
+        let glue = "var wasmExports;\n\
+                    \x20 export var Counter = class Counter {\n\
+                    \x20 export var _default = {\n\
+                    export function greet(name) {\n\
+                    export async function later() {\n\
+                    export { renamed_impl as Renamed };\n\
+                    // nothing to export here\n\
+                    export { _emscripten_stack_get_base, ___instance_signal, ___instance_terminated };\n";
+        assert_eq!(
+            entry_module(glue).lines().last().unwrap(),
+            "export { _default as default, Counter, Renamed, greet, later } from \"./index_bg.js\";"
+        );
+    }
+
+    #[test]
+    fn entry_module_reads_minified_glue() {
+        let glue = "var a=1;export var Counter=class Counter{};export var _default={};\
+                    export{_emscripten_stack_get_base,___instance_signal};";
+        assert_eq!(
+            entry_module(glue).lines().last().unwrap(),
+            "export { _default as default, Counter } from \"./index_bg.js\";"
+        );
+    }
 
     #[test]
     fn embedded_patches_parse() {
