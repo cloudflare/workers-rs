@@ -57,3 +57,33 @@ jobs:
           printf '\n[package.metadata.wasm-pack.profile.dev]\nsource-map = true\nsource-map-variables = true\n' >> compat/module/Cargo.toml
           bash compat/build.sh "$PWD/node_modules/@cloudflare/workers-compat/app" "$RUNNER_TEMP/source-map-dev"
           node .github/check-source-map.mjs "$RUNNER_TEMP/source-map-dev/index_bg.wasm" "$RUNNER_TEMP/source-map-dev/index_bg.wasm.map" compat/src/lib.rs dev
+
+  emscripten-entry:
+    name: Emscripten entry
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: true
+      - run: rustup toolchain install && rustup target add wasm32-unknown-emscripten
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 26
+          cache: npm
+      - uses: actions/cache@v4
+        with:
+          path: |
+            ~/.cargo/registry
+            ~/.cargo/git
+            target
+            wasm-bindgen/target
+          key: ${{ runner.os }}-emscripten-${{ hashFiles('rust-toolchain.toml', 'Cargo.lock', 'wasm-bindgen/Cargo.toml') }}
+      - uses: actions/cache@v4
+        with:
+          path: ~/.cache/worker-build/emsdk-*
+          key: ${{ runner.os }}-emsdk-${{ hashFiles('worker-build/src/versions.rs') }}
+      - run: npm ci
+      # The compat suite wraps the bundle in an entry of its own, so this
+      # starts the bundle's own entry as the main module, as wrangler does.
+      - run: bash compat/build.sh "$PWD/node_modules/@cloudflare/workers-compat/app" "$RUNNER_TEMP/emscripten" --emscripten
+      - run: node .github/check-emscripten-entry.mjs "$RUNNER_TEMP/emscripten"
