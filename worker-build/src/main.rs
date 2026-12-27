@@ -100,9 +100,10 @@ pub fn main() -> Result<()> {
             staging_dir.join("index.js"),
             staging_dir.join("index_bg.js"),
         )?;
+        let glue = fs::read_to_string(staging_dir.join("index_bg.js"))?;
         fs::write(
             staging_dir.join("index.js"),
-            include_str!("shim-emscripten.js"),
+            emscripten::entry_module(&glue),
         )?;
     }
     update_package_json(&staging_dir)?;
