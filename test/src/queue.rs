@@ -7,7 +7,10 @@ use uuid::Uuid;
 use super::{
     SomeSharedData, GLOBAL_MAP_QUEUE_STATE, GLOBAL_QUEUE_METADATA_STATE, GLOBAL_QUEUE_STATE,
 };
-use worker::{event, Context, Env, Message, MessageBatch, MessageExt, Request, Response, Result};
+use worker::{
+    event, wasm_bindgen::JsCast, Context, Env, Message, MessageBatch, MessageExt, Request,
+    Response, Result,
+};
 #[derive(Serialize, Debug, Clone, Deserialize)]
 pub struct QueueBody {
     pub id: Uuid,
@@ -106,6 +109,7 @@ pub async fn handle_queue_send(req: Request, env: Env, _data: SomeSharedData) ->
         Ok(queue) => queue,
         Err(err) => return Response::error(format!("Failed to get queue: {err:?}"), 500),
     };
+    assert!(worker::wasm_bindgen::JsValue::from(my_queue.clone()).has_type::<worker::Queue>());
     match my_queue
         .send(&QueueBody {
             id,

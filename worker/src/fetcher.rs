@@ -1,4 +1,7 @@
-use crate::{env::EnvBinding, RequestInit, Result};
+use crate::{
+    env::{has_constructor_name, EnvBinding},
+    RequestInit, Result,
+};
 use js_sys::futures::JsFuture;
 use std::convert::TryInto;
 use wasm_bindgen::{JsCast, JsValue};
@@ -94,7 +97,7 @@ impl EnvBinding for Fetcher {
 
 impl JsCast for Fetcher {
     fn instanceof(val: &wasm_bindgen::JsValue) -> bool {
-        val.is_instance_of::<Fetcher>()
+        has_constructor_name(val, Self::TYPE_NAME)
     }
 
     fn unchecked_from_js(val: wasm_bindgen::JsValue) -> Self {

@@ -1,3 +1,4 @@
+use crate::env::has_constructor_name;
 use crate::EnvBinding;
 use crate::Result;
 use js_sys::Object;
@@ -25,7 +26,7 @@ impl EnvBinding for AnalyticsEngineDataset {
 
 impl JsCast for AnalyticsEngineDataset {
     fn instanceof(val: &JsValue) -> bool {
-        val.is_instance_of::<AnalyticsEngineDataset>()
+        has_constructor_name(val, Self::TYPE_NAME)
     }
 
     fn unchecked_from_js(val: JsValue) -> Self {
