@@ -5,8 +5,8 @@ use js_sys::{JsString, Map, Object};
 use wasm_bindgen::{JsCast, JsValue};
 
 use crate::{
-    DurableObjectGetOptions, DurableObjectStorage, Error, Message, Request, Response,
-    ResponseInitBuilder, Result,
+    DurableObjectGetOptions, DurableObjectStorage, Error, Message, MessageSendRequest, Queue,
+    QueueSendBatchResponse, QueueSendResponse, Request, Response, ResponseInitBuilder, Result,
 };
 
 impl Request {
@@ -37,6 +37,33 @@ impl Message {
     /// Deserializes the message body.
     pub fn body_into<T: DeserializeOwned>(&self) -> Result<T> {
         Ok(serde_wasm_bindgen::from_value(self.body())?)
+    }
+}
+
+impl Queue {
+    /// `queue.send(body)` with `body` serialized in JSON shapes: maps become plain
+    /// objects, as the default `json` content type needs. `serde_wasm_bindgen::to_value`
+    /// turns maps (a `HashMap`, a `serde_json::Value` object) into `Map`s, which reach
+    /// the consumer as empty objects.
+    pub async fn send_serialized<T: Serialize + ?Sized>(
+        &self,
+        body: &T,
+    ) -> Result<QueueSendResponse> {
+        let body = body.serialize(&serde_wasm_bindgen::Serializer::json_compatible())?;
+        self.send(body).await
+    }
+
+    /// `queue.sendBatch()` of `bodies`, each serialized as [`send_serialized`](Self::send_serialized) does.
+    pub async fn send_batch_serialized<'a, T: Serialize + 'a>(
+        &self,
+        bodies: impl IntoIterator<Item = &'a T>,
+    ) -> Result<QueueSendBatchResponse> {
+        let serializer = serde_wasm_bindgen::Serializer::json_compatible();
+        let batch = js_sys::Array::<MessageSendRequest>::new_typed();
+        for body in bodies {
+            batch.push(&MessageSendRequest::new(body.serialize(&serializer)?));
+        }
+        self.send_batch(&batch).await
     }
 }
 
