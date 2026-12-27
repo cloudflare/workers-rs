@@ -39,7 +39,9 @@
 //!
 //! The methods of an `#[entrypoint]` impl, and the `#[wasm_bindgen]` methods of
 //! a `#[durable_object]` struct, are its RPC methods. Arguments and results
-//! are what wasm-bindgen converts, plus [`Serde<T>`] for serde types.
+//! are what wasm-bindgen converts, plus [`Serde<T>`] for serde types. An object
+//! passed by reference is an [`RpcTarget`] made from any `#[wasm_bindgen]`
+//! struct.
 
 use std::future::{Future, IntoFuture};
 #[cfg(feature = "serde")]
@@ -70,6 +72,52 @@ extern "C" {
 }
 
 #[wasm_bindgen(inline_js = r#"
+import { RpcTarget } from "cloudflare:workers";
+
+// The runtime passes by reference only instances constructed as an RpcTarget,
+// so each struct's class gets a subclass of RpcTarget forwarding to it.
+const inner = new WeakMap();
+const classes = new WeakMap();
+
+function classFor(proto) {
+  let cls = classes.get(proto);
+  if (cls) return cls;
+  cls = class extends RpcTarget {};
+  for (let p = proto; p && p !== Object.prototype; p = Object.getPrototypeOf(p)) {
+    for (const name of Object.getOwnPropertyNames(p)) {
+      if (name === "constructor" || name === "free" || name.startsWith("__")) continue;
+      if (Object.hasOwn(cls.prototype, name)) continue;
+      const d = Object.getOwnPropertyDescriptor(p, name);
+      if (typeof d.value === "function") {
+        Object.defineProperty(cls.prototype, name, {
+          value(...args) { return inner.get(this)[name](...args); },
+          writable: true,
+          configurable: true,
+        });
+      } else if (d.get) {
+        Object.defineProperty(cls.prototype, name, {
+          get() { return inner.get(this)[name]; },
+          configurable: true,
+        });
+      }
+    }
+  }
+  // The runtime disposes a target once no stub of it is left.
+  cls.prototype[Symbol.dispose] = function () {
+    const value = inner.get(this);
+    inner.delete(this);
+    value?.free?.();
+  };
+  classes.set(proto, cls);
+  return cls;
+}
+
+export function rpcTarget(value) {
+  const target = new (classFor(Object.getPrototypeOf(value)))();
+  inner.set(target, value);
+  return target;
+}
+
 export function rpcDispose(target) {
   const dispose = target?.[Symbol.dispose];
   if (typeof dispose === "function") dispose.call(target);
@@ -89,10 +137,42 @@ export function rpcFailed(error) {
 }
 "#)]
 extern "C" {
+    #[wasm_bindgen(js_name = rpcTarget)]
+    fn rpc_target(value: JsValue) -> RpcTarget;
     #[wasm_bindgen(js_name = rpcDispose)]
     fn rpc_dispose(target: &JsValue);
     #[wasm_bindgen(js_name = rpcFailed)]
     fn rpc_failed(error: &JsValue) -> JsValue;
+}
+
+#[wasm_bindgen(module = "cloudflare:workers")]
+extern "C" {
+    /// An object the runtime passes by reference: the receiver gets a stub, and
+    /// its calls run on this object, in this Worker.
+    #[wasm_bindgen(extends = js_sys::Object)]
+    #[derive(Debug, Clone, PartialEq, Eq)]
+    pub type RpcTarget;
+}
+
+impl RpcTarget {
+    /// Moves a `#[wasm_bindgen]` struct into a new `RpcTarget` whose methods
+    /// and getters are the struct's. The struct is freed when the runtime
+    /// disposes the target, once no stub of it is left.
+    ///
+    /// ```ignore
+    /// #[wasm_bindgen]
+    /// pub struct Counter { value: Cell<f64> }
+    ///
+    /// #[wasm_bindgen]
+    /// impl Counter {
+    ///     pub fn increment(&self, by: f64) -> f64 { ... }
+    /// }
+    ///
+    /// let target = RpcTarget::new(Counter { value: Cell::new(0.0) });
+    /// ```
+    pub fn new(value: impl Into<JsValue>) -> Self {
+        rpc_target(value.into())
+    }
 }
 
 /// The arguments of a call by name: `()`, a tuple of up to eight values that
