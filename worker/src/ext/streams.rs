@@ -1,17 +1,22 @@
 use std::any::Any;
+use std::cell::RefCell;
 use std::future::{poll_fn, Future};
+use std::panic::AssertUnwindSafe;
 use std::pin::{pin, Pin};
+use std::rc::Rc;
 use std::task::{Context, Poll};
 
 use futures_util::{Stream, StreamExt, TryStream, TryStreamExt};
 use js_sys::{ArrayBuffer, Uint8Array};
+use wasm_bindgen::closure::Closure;
+use wasm_bindgen::prelude::wasm_bindgen;
 use wasm_bindgen::{JsCast, JsValue};
-use wasm_bindgen_futures::JsFuture;
+use wasm_bindgen_futures::{future_to_promise, JsFuture};
 
 use crate::{
     Error, IdentityTransformStream, ReadableStream, ReadableStreamByobReader,
-    ReadableStreamDefaultReader, ReadableStreamReadResult, Request, Response, ResponseInitBuilder,
-    Result, WritableStreamDefaultWriter,
+    ReadableStreamDefaultController, ReadableStreamDefaultReader, ReadableStreamReadResult,
+    Request, Response, ResponseInitBuilder, Result, WritableStreamDefaultWriter,
 };
 
 /// A `ReadableStream` of bytes as a Rust `Stream` of chunks; also the body type of
@@ -227,7 +232,10 @@ const WRITE_CHUNK: usize = 64 * 1024;
 /// Chunks the Rust stream has ready at once are gathered into writes of up to 64 KiB;
 /// a chunk that is not ready yet never holds back what is already gathered. Each write
 /// is awaited before the next, so the producer can run about one 64 KiB write ahead of
-/// the reader. When the reader cancels, the Rust stream is dropped. An unread
+/// the reader. When the reader cancels, the Rust stream is dropped at its next write:
+/// the platform does not tell the writing side of a cancel while no write is pending, so
+/// a stream that is waiting for its next chunk is only dropped once it yields one. Use
+/// [`live_readable_stream_from`] for a stream that can wait indefinitely. An unread
 /// [`ByteStream`] whose JS stream is not locked is not read in Rust at all: its JS
 /// stream is piped into the `IdentityTransformStream`, which the platform does on its
 /// own, and for less than passing that stream on as is.
@@ -355,6 +363,105 @@ async fn write_all(
     }
 }
 
+/// Turns a Rust byte stream into a JS `ReadableStream` that a reader's cancel drops at once,
+/// for streams that can wait indefinitely between chunks, such as event streams and long
+/// polls.
+///
+/// [`readable_stream_from`] only notices a cancel at its next write, so such a stream, and
+/// whatever it holds, would stay alive until it yields again. This stream's underlying
+/// source drops the Rust stream from its `cancel` callback instead. It pulls one chunk per
+/// read and copies each into a new `Uint8Array`, which costs more per chunk than
+/// [`readable_stream_from`] for a body that is read in bulk.
+pub fn live_readable_stream_from<S>(stream: S) -> ReadableStream<Uint8Array>
+where
+    S: TryStream + 'static,
+    S::Ok: Into<Vec<u8>>,
+    S::Error: Into<Error>,
+{
+    let stream: LiveStream = Box::pin(
+        stream
+            .into_stream()
+            .map(|chunk| chunk.map(Into::into).map_err(Into::into)),
+    );
+    let slot = Rc::new(RefCell::new(Some(stream)));
+    // Called with the controller for `pull`, and with `undefined` for `cancel`.
+    let source = Closure::<dyn FnMut(JsValue) -> JsValue>::wrap_assert_unwind_safe(Box::new(
+        move |controller: JsValue| {
+            if controller.is_undefined() {
+                cancel_live(&slot);
+                return JsValue::UNDEFINED;
+            }
+            let pull = pull_live(slot.clone(), controller.unchecked_into());
+            future_to_promise(AssertUnwindSafe(pull)).into()
+        },
+    ));
+    // The JS stream holds the closure from here; its memory is freed when the stream is
+    // collected.
+    live_stream(&source.into_js_value())
+}
+
+/// The Rust stream behind [`live_readable_stream_from`]; `None` once it ended or was dropped.
+type LiveStream = Pin<Box<dyn Stream<Item = Result<Vec<u8>>>>>;
+
+/// Drops the Rust stream when the reader cancels.
+fn cancel_live(slot: &Rc<RefCell<Option<LiveStream>>>) {
+    // The stream is only borrowed while it is polled, which a cancel does not interrupt; if
+    // one ever does, the stream is dropped once the poll has returned.
+    match slot.try_borrow_mut() {
+        Ok(mut stream) => drop(stream.take()),
+        Err(_) => {
+            let slot = slot.clone();
+            wasm_bindgen_futures::spawn_local(async move { drop(slot.borrow_mut().take()) });
+        }
+    }
+}
+
+/// Enqueues the next non-empty chunk, or closes or errors the stream at its end.
+async fn pull_live(
+    slot: Rc<RefCell<Option<LiveStream>>>,
+    controller: ReadableStreamDefaultController<Uint8Array>,
+) -> std::result::Result<JsValue, JsValue> {
+    loop {
+        // Borrowed only during each poll, so a cancel in between can drop the stream.
+        let next = poll_fn(|cx| match slot.borrow_mut().as_mut() {
+            Some(stream) => stream.as_mut().poll_next(cx).map(Some),
+            None => Poll::Ready(None),
+        })
+        .await;
+        match next {
+            // Cancelled while waiting: the reader is gone, so there is nothing to tell it.
+            None => {}
+            // An empty chunk would end the pull without satisfying the read.
+            Some(Some(Ok(chunk))) if chunk.is_empty() => continue,
+            Some(Some(Ok(chunk))) => {
+                let _ = controller.enqueue_with_chunk(Uint8Array::from(chunk.as_slice()));
+            }
+            Some(Some(Err(e))) => {
+                slot.borrow_mut().take();
+                let _ = controller.error(&JsValue::from(e));
+            }
+            Some(None) => {
+                slot.borrow_mut().take();
+                let _ = controller.close();
+            }
+        }
+        return Ok(JsValue::UNDEFINED);
+    }
+}
+
+#[wasm_bindgen(inline_js = "
+export function liveStream(source) {
+  return new ReadableStream(
+    { pull: (controller) => source(controller), cancel: () => source(undefined) },
+    { highWaterMark: 0 },
+  );
+}
+")]
+extern "C" {
+    #[wasm_bindgen(js_name = liveStream)]
+    fn live_stream(source: &JsValue) -> ReadableStream<Uint8Array>;
+}
+
 /// Writes `bytes` and waits for the write to finish; an error means the reader is gone.
 async fn write(writer: &WritableStreamDefaultWriter, bytes: &[u8]) -> Result<()> {
     // SAFETY: the view is handed to `write()` before anything can allocate (and so grow
@@ -379,7 +486,13 @@ impl Response {
 }
 
 impl ResponseInitBuilder {
-    /// A response whose body is streamed from a Rust `Stream` of byte chunks.
+    /// A response whose body is streamed from a Rust `Stream` of byte chunks, through
+    /// [`readable_stream_from`].
+    ///
+    /// When the reader cancels (such as a client that disconnects), the stream is dropped
+    /// at its next write. A stream that can wait indefinitely for its next chunk, such as
+    /// an event stream or a long poll, should use [`from_live_stream`](Self::from_live_stream),
+    /// or it and whatever it holds stay alive until it yields again, which may be never.
     pub fn from_stream<S>(self, stream: S) -> Result<Response>
     where
         S: TryStream + 'static,
@@ -388,6 +501,21 @@ impl ResponseInitBuilder {
     {
         Ok(Response::new_with_readable_stream_and_init(
             Some(&readable_stream_from(stream)),
+            &self.build(),
+        )?)
+    }
+
+    /// A response whose body is streamed from a Rust `Stream` of byte chunks that can wait
+    /// indefinitely between chunks, through [`live_readable_stream_from`]: when the reader
+    /// cancels, the stream is dropped at once.
+    pub fn from_live_stream<S>(self, stream: S) -> Result<Response>
+    where
+        S: TryStream + 'static,
+        S::Ok: Into<Vec<u8>>,
+        S::Error: Into<Error>,
+    {
+        Ok(Response::new_with_readable_stream_and_init(
+            Some(&live_readable_stream_from(stream)),
             &self.build(),
         )?)
     }

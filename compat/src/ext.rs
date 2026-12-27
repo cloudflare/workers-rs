@@ -51,6 +51,9 @@ struct StreamQuery {
     len: Option<usize>,
     chunk: usize,
     fail_at: Option<usize>,
+    /// Through `from_live_stream` instead of `from_stream`.
+    #[serde(default)]
+    live: bool,
 }
 
 /// `body` as a stream of `chunk`-byte pieces; an error replaces the piece at `fail_at`.
@@ -310,7 +313,12 @@ pub async fn handle(
             let body = (0..query.len.unwrap_or(0))
                 .map(|i| (i % 251) as u8)
                 .collect();
-            Response::builder().from_stream(stream_of(body, query.chunk, query.fail_at))
+            let stream = stream_of(body, query.chunk, query.fail_at);
+            if query.live {
+                Response::builder().from_live_stream(stream)
+            } else {
+                Response::builder().from_stream(stream)
+            }
         }
 
         // An unread request body passed on with from_stream.
@@ -369,6 +377,43 @@ pub async fn handle(
                 "first={first} made={before_cancel} dropped={}",
                 dropped.get()
             ))
+        }
+
+        // A stream that stays pending after its first chunk, read for that chunk, then
+        // cancelled: whether it was dropped within 100 ms, through `from_live_stream` with
+        // `?live=true`, else `from_stream`.
+        ("GET", ["stream-cancel-idle"]) => {
+            #[derive(Deserialize)]
+            struct Query {
+                #[serde(default)]
+                live: bool,
+            }
+            let live = req.query::<Query>()?.live;
+            let dropped = Rc::new(Cell::new(false));
+            let guard = DropFlag(dropped.clone());
+            let idle = futures_util::stream::once(async { Ok::<_, Error>(b"first".to_vec()) })
+                .chain(futures_util::stream::pending())
+                .map(move |chunk| {
+                    let _ = &guard;
+                    chunk
+                });
+            let builder = Response::builder();
+            let response = if live {
+                builder.from_live_stream(idle)?
+            } else {
+                builder.from_stream(idle)?
+            };
+            let body = response.body().ok_or_else(|| Error::from("no body"))?;
+            let mut stream = ByteStream::from(body);
+            let first = stream.next().await.transpose()?.unwrap_or_default().len();
+            drop(stream);
+            for _ in 0..20 {
+                if dropped.get() {
+                    break;
+                }
+                Delay::from(Duration::from_millis(5)).await;
+            }
+            Response::builder().ok(format!("first={first} dropped={}", dropped.get()))
         }
 
         // The request body, locked to a reader, passed on with from_stream: what reading

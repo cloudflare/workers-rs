@@ -31,4 +31,4 @@ pub use http::Method;
 #[cfg(feature = "http")]
 pub use interop::{HttpRequest, HttpResponse};
 pub use kv::{KvGetBuilder, KvGetBulkBuilder, KvListBuilder, KvPutBuilder, ToRawKvValue};
-pub use streams::{readable_stream_from, ByteStream};
+pub use streams::{live_readable_stream_from, readable_stream_from, ByteStream};
