@@ -1,7 +1,10 @@
 use super::SomeSharedData;
 #[cfg(feature = "http")]
 use std::convert::TryInto;
-use worker::{Env, Method, Request, RequestInit, Response, Result};
+use worker::{
+    wasm_bindgen::{JsCast, JsValue},
+    Env, Fetcher, Method, Request, RequestInit, Response, Result,
+};
 
 #[worker::send]
 pub async fn handle_remote_by_request(
@@ -28,6 +31,7 @@ pub async fn handle_remote_by_path(
     _data: SomeSharedData,
 ) -> Result<Response> {
     let fetcher = env.service("remote")?;
+    assert!(JsValue::from(fetcher.clone()).is_instance_of::<Fetcher>());
     let mut init = RequestInit::new();
     init.with_method(Method::Post);
     let response = fetcher.fetch(req.url()?.to_string(), Some(init)).await?;

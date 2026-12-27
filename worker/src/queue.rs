@@ -3,7 +3,10 @@ use std::{
     marker::PhantomData,
 };
 
-use crate::{env::EnvBinding, Date, Error, Result};
+use crate::{
+    env::{has_constructor_name, EnvBinding},
+    Date, Error, Result,
+};
 use js_sys::futures::JsFuture;
 use js_sys::Array;
 use serde::{de::DeserializeOwned, Serialize};
@@ -332,7 +335,7 @@ impl EnvBinding for Queue {
 
 impl JsCast for Queue {
     fn instanceof(val: &JsValue) -> bool {
-        val.is_instance_of::<Queue>()
+        has_constructor_name(val, Self::TYPE_NAME)
     }
 
     fn unchecked_from_js(val: JsValue) -> Self {

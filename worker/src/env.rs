@@ -140,6 +140,12 @@ impl Env {
     }
 }
 
+/// Bindings have no global class to `instanceof` against, so they are told apart by name.
+pub(crate) fn has_constructor_name(val: &JsValue, name: &str) -> bool {
+    val.dyn_ref::<Object>()
+        .is_some_and(|obj| obj.constructor().name() == name)
+}
+
 pub trait EnvBinding: Sized + JsCast {
     const TYPE_NAME: &'static str;
 
@@ -244,3 +250,30 @@ impl AsRef<JsValue> for JsValueWrapper {
 pub use StringBinding as Secret;
 /// A string value representing a binding to an environment variable in a Worker.
 pub type Var = StringBinding;
+
+#[cfg(all(test, target_arch = "wasm32"))]
+mod tests {
+    use super::*;
+    use wasm_bindgen_test::wasm_bindgen_test;
+
+    fn instance_of_class(name: &str) -> JsValue {
+        js_sys::Function::new_no_args(&format!("class {name} {{}}; return new {name}();"))
+            .call0(&JsValue::NULL)
+            .unwrap()
+    }
+
+    fn check_type<T: EnvBinding>() {
+        assert!(instance_of_class(T::TYPE_NAME).is_instance_of::<T>());
+        assert!(!instance_of_class("Other").is_instance_of::<T>());
+        assert!(!Object::new().is_instance_of::<T>());
+        assert!(!JsValue::NULL.is_instance_of::<T>());
+    }
+
+    #[wasm_bindgen_test]
+    fn binding_type_checks_terminate() {
+        check_type::<Fetcher>();
+        check_type::<AnalyticsEngineDataset>();
+        #[cfg(feature = "queue")]
+        check_type::<Queue>();
+    }
+}
