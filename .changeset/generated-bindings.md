@@ -14,4 +14,6 @@ Replace `#[event(connect(tcp))]` and `#[event(connect(udp))]` with one `#[event(
 
 A `#[durable_object]` class derives from `DurableObject` and a `#[entrypoint]` struct is exported as a class deriving from `WorkerEntrypoint`, so a stub or service binding calls their `#[wasm_bindgen]` methods over RPC. The default export is an object of `#[event(...)]` handlers or, with `#[entrypoint(default)]`, a class whose methods are the handlers and the RPC methods, so RPC methods move from free `#[wasm_bindgen]` functions to an `#[entrypoint]` class.
 
+`Queue::send_serialized` and `send_batch_serialized` send serde values, as 0.9's `Queue::send` did. To pass a serde value to another method that takes a JS value, such as `Response::json`, convert it with `worker::to_js_value`: `serde_wasm_bindgen::to_value` turns maps into `Map`s, which JSON-encode as `{}`.
+
 The current compatibility gaps affect alarm retry metadata, cancellation when dropping a pending fetch and `statusText` in `http` conversions. Fetch handler errors produce a 500 response. Panics are logged with `console.error` by default; set a panic hook in `#[event(start)]` to replace that.
