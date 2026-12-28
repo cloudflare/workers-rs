@@ -361,8 +361,7 @@ impl KvPutBuilder {
     /// Metadata stored beside the value, as JSON-compatible data.
     #[cfg(feature = "serde")]
     pub fn metadata<T: serde::Serialize>(self, metadata: T) -> Result<Self> {
-        let value = metadata.serialize(&serde_wasm_bindgen::Serializer::json_compatible())?;
-        self.options.set_metadata(&value);
+        self.options.set_metadata(&crate::to_js_value(&metadata)?);
         Ok(self)
     }
 

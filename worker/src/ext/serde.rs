@@ -5,9 +5,22 @@ use js_sys::{JsString, Map, Object};
 use wasm_bindgen::{JsCast, JsValue};
 
 use crate::{
-    DurableObjectGetOptions, DurableObjectStorage, Error, Message, Request, Response,
-    ResponseInitBuilder, Result,
+    DurableObjectGetOptions, DurableObjectStorage, Error, Message, MessageSendRequest, Queue,
+    QueueSendBatchResponse, QueueSendResponse, Request, Response, ResponseInitBuilder, Result,
 };
+
+/// Serializes `value` into a JS value in the shapes JSON has: maps (a `HashMap`, a
+/// `serde_json::Value` object) become plain objects, and missing values become `null`.
+/// `serde_wasm_bindgen::to_value` turns maps into `Map`s instead, and `JSON.stringify`
+/// writes a `Map` as `{}`, so a `Response.json()` body or a queue message made from one
+/// arrives empty.
+///
+/// ```ignore
+/// let response = Response::json(&worker::to_js_value(&serde_json::json!({ "n": 1 }))?)?;
+/// ```
+pub fn to_js_value<T: Serialize + ?Sized>(value: &T) -> Result<JsValue> {
+    Ok(value.serialize(&serde_wasm_bindgen::Serializer::json_compatible())?)
+}
 
 impl Request {
     /// Reads the body as JSON into `T`.
@@ -37,6 +50,29 @@ impl Message {
     /// Deserializes the message body.
     pub fn body_into<T: DeserializeOwned>(&self) -> Result<T> {
         Ok(serde_wasm_bindgen::from_value(self.body())?)
+    }
+}
+
+impl Queue {
+    /// `queue.send(body)` with `body` serialized by [`to_js_value`], so maps become plain
+    /// objects, as the default `json` content type needs.
+    pub async fn send_serialized<T: Serialize + ?Sized>(
+        &self,
+        body: &T,
+    ) -> Result<QueueSendResponse> {
+        self.send(to_js_value(body)?).await
+    }
+
+    /// `queue.sendBatch()` of `bodies`, each serialized as [`send_serialized`](Self::send_serialized) does.
+    pub async fn send_batch_serialized<'a, T: Serialize + 'a>(
+        &self,
+        bodies: impl IntoIterator<Item = &'a T>,
+    ) -> Result<QueueSendBatchResponse> {
+        let batch = js_sys::Array::<MessageSendRequest>::new_typed();
+        for body in bodies {
+            batch.push(&MessageSendRequest::new(to_js_value(body)?));
+        }
+        self.send_batch(&batch).await
     }
 }
 

@@ -21,6 +21,8 @@ mod storage;
 mod streams;
 mod websocket;
 
+#[cfg(feature = "serde")]
+pub use self::serde::to_js_value;
 pub use cors::Cors;
 pub use date::{DateExt, DateInit};
 pub use delay::Delay;
