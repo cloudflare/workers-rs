@@ -4,6 +4,8 @@
 mod console;
 mod context;
 mod cors;
+#[cfg(feature = "serde")]
+mod d1;
 mod date;
 mod delay;
 mod env;

@@ -8,7 +8,7 @@
 
 In a SQLite-backed Durable Object, `Storage::transaction_sync` is now `DurableObjectStorage::try_transaction_sync`, and `put_multiple` is `put_entries_serialized`.
 
-Queue and D1 bindings are available without feature flags. Remove `queue`, `d1`, `axum` and `timezone` from your `worker` dependency. The `http` feature enables conversions for `HttpRequest` and `HttpResponse`. The SDK no longer propagates spans through `worker::observability`.
+Queue and D1 bindings are available without feature flags. `D1Result::results::<T>()` and the typed `first` and `raw` of `D1PreparedStatement` are now `results_into`, `first_into` and `raw_into`. Remove `queue`, `d1`, `axum` and `timezone` from your `worker` dependency. The `http` feature enables conversions for `HttpRequest` and `HttpResponse`. The SDK no longer propagates spans through `worker::observability`.
 
 Replace `#[event(connect(tcp))]` and `#[event(connect(udp))]` with one `#[event(connect)]` handler. `#[durable_object(connect)]` and `DurableObject::connect` are no longer available. Call `socket.close().await?` to close a socket explicitly; dropping the generated handle does not close it.
 
