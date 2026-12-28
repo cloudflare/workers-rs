@@ -1,6 +1,5 @@
 use crate::{Env, SomeSharedData};
 use js_sys::Object;
-use serde::de::DeserializeOwned;
 use serde::{Deserialize, Serialize};
 use wasm_bindgen::prelude::*;
 use worker::*;
@@ -40,39 +39,6 @@ fn bind_refs(stmt: &D1PreparedStatement, args: &[&D1Type<'_>]) -> Result<D1Prepa
     stmt.bind(&bindings)
 }
 
-/// `worker::D1Result::results::<T>()`.
-fn results<T: DeserializeOwned>(result: &D1Result) -> Result<Vec<T>> {
-    result
-        .results()
-        .into_iter()
-        .map(|row| Ok(serde_wasm_bindgen::from_value(row)?))
-        .collect()
-}
-
-/// `worker::D1PreparedStatement::first::<T>(col)`.
-async fn first<T: DeserializeOwned>(
-    stmt: &D1PreparedStatement,
-    col_name: Option<&str>,
-) -> Result<Option<T>> {
-    let value = match col_name {
-        Some(col) => {
-            stmt.first_with_col_name_typed::<wasm_bindgen::JsValue>(col)
-                .await?
-        }
-        None => stmt.first_typed::<wasm_bindgen::JsValue>().await?,
-    };
-    Ok(value.map(serde_wasm_bindgen::from_value).transpose()?)
-}
-
-/// `worker::D1PreparedStatement::raw::<T>()`.
-async fn raw<T: DeserializeOwned>(stmt: &D1PreparedStatement) -> Result<Vec<Vec<T>>> {
-    stmt.raw()
-        .await?
-        .into_iter()
-        .map(|row| Ok(serde_wasm_bindgen::from_value(row.into())?))
-        .collect()
-}
-
 /// `worker::D1Error::cause()`: D1 wraps the SQLite error as the JS `cause`.
 fn d1_cause(e: &Error) -> String {
     let Error::Js(e) = e else {
@@ -104,7 +70,7 @@ pub async fn prepared_statement(
 
     // All rows
     let all = stmt.all().await?;
-    let people = results::<Person>(&all)?;
+    let people = all.results_into::<Person>()?;
 
     assert!(all.success());
     assert_eq!(people.len(), 1);
@@ -113,16 +79,16 @@ pub async fn prepared_statement(
     assert_eq!(people[0].id, 6);
 
     // All columns of the first rows
-    let person = first::<Person>(&stmt, None).await?.unwrap();
+    let person = stmt.first_into::<Person>(None).await?.unwrap();
     assert_eq!(person.name, "Ryan Upton");
     assert_eq!(person.age, 21);
 
     // The name of the first row
-    let name = first::<String>(&stmt, Some("name")).await?.unwrap();
+    let name = stmt.first_into::<String>(Some("name")).await?.unwrap();
     assert_eq!(name, "Ryan Upton");
 
     // All of the rows as column arrays of raw JSON values.
-    let rows = raw::<serde_json::Value>(&stmt).await?;
+    let rows = stmt.raw_into::<serde_json::Value>().await?;
     assert_eq!(rows.len(), 1);
     let columns = &rows[0];
 
@@ -131,13 +97,13 @@ pub async fn prepared_statement(
     assert_eq!(columns[2].as_u64(), Some(21));
 
     let stmt_2 = bind_refs(&unbound_stmt, &[&D1Type::Text("John Smith")])?;
-    let person = first::<Person>(&stmt_2, None).await?.unwrap();
+    let person = stmt_2.first_into::<Person>(None).await?.unwrap();
     assert_eq!(person.name, "John Smith");
     assert_eq!(person.age, 92);
 
     let prepared_argument = D1Type::Text("Dorian Fischer");
     let stmt_3 = bind_refs(&unbound_stmt, &[&prepared_argument])?;
-    let person = first::<Person>(&stmt_3, None).await?.unwrap();
+    let person = stmt_3.first_into::<Person>(None).await?.unwrap();
     assert_eq!(person.name, "Dorian Fischer");
     assert_eq!(person.age, 19);
 
@@ -154,13 +120,13 @@ pub async fn batch(_req: Request, env: Env, _data: SomeSharedData) -> Result<Res
         .await?
         .into_iter();
 
-    let first_results = results::<Person>(&results_iter.next().unwrap())?;
+    let first_results = results_iter.next().unwrap().results_into::<Person>()?;
     assert_eq!(first_results.len(), 3);
     assert_eq!(first_results[0].id, 1);
     assert_eq!(first_results[1].id, 2);
     assert_eq!(first_results[2].id, 3);
 
-    let second_results = results::<Person>(&results_iter.next().unwrap())?;
+    let second_results = results_iter.next().unwrap().results_into::<Person>()?;
     assert_eq!(second_results.len(), 2);
     assert_eq!(second_results[0].id, 5);
     assert_eq!(second_results[1].id, 6);
@@ -182,7 +148,7 @@ pub async fn session_prepare_and_batch(
         &session.prepare("SELECT * FROM people WHERE id = ?"),
         &[&D1Type::Integer(6)],
     )?;
-    let person = first::<Person>(&stmt, None).await?.unwrap();
+    let person = stmt.first_into::<Person>(None).await?.unwrap();
     assert_eq!(person.id, 6);
     assert_eq!(person.name, "Ryan Upton");
     assert_eq!(person.age, 21);
@@ -197,12 +163,12 @@ pub async fn session_prepare_and_batch(
         .await?
         .into_iter();
 
-    let first_results = results::<Person>(&results_iter.next().unwrap())?;
+    let first_results = results_iter.next().unwrap().results_into::<Person>()?;
     assert_eq!(first_results.len(), 2);
     assert_eq!(first_results[0].id, 1);
     assert_eq!(first_results[1].id, 2);
 
-    let second_results = results::<Person>(&results_iter.next().unwrap())?;
+    let second_results = results_iter.next().unwrap().results_into::<Person>()?;
     assert_eq!(second_results.len(), 1);
     assert_eq!(second_results[0].id, 6);
 
@@ -222,7 +188,7 @@ pub async fn session_bookmark_roundtrip(
         &session.prepare("SELECT * FROM people WHERE id = ?"),
         &[&D1Type::Integer(1)],
     )?;
-    let person = first::<Person>(&stmt, None).await?.unwrap();
+    let person = stmt.first_into::<Person>(None).await?.unwrap();
     assert_eq!(person.id, 1);
 
     let bookmark = session.get_bookmark();
@@ -234,7 +200,7 @@ pub async fn session_bookmark_roundtrip(
             &resumed_session.prepare("SELECT * FROM people WHERE id = ?"),
             &[&D1Type::Integer(4)],
         )?;
-        let person = first::<Person>(&stmt, None).await?.unwrap();
+        let person = stmt.first_into::<Person>(None).await?.unwrap();
         assert_eq!(person.name, "John Smith");
     } else {
         // Some local runtimes may not materialize bookmarks for simple reads.
@@ -244,7 +210,7 @@ pub async fn session_bookmark_roundtrip(
             &fallback_session.prepare("SELECT * FROM people WHERE id = ?"),
             &[&D1Type::Integer(4)],
         )?;
-        let person = first::<Person>(&stmt, None).await?.unwrap();
+        let person = stmt.first_into::<Person>(None).await?.unwrap();
         assert_eq!(person.name, "John Smith");
     }
 
@@ -382,7 +348,7 @@ pub async fn insert_and_retrieve_optional_none(
     query_stmt.run().await?;
 
     let stmt = query::<()>(&db, "SELECT * FROM nullable_people WHERE id = 3", &[])?;
-    let person = first::<NullablePerson>(&stmt, None).await?.unwrap();
+    let person = stmt.first_into::<NullablePerson>(None).await?.unwrap();
     assert_eq!(person.id, 3);
     assert_eq!(person.name, None);
     assert_eq!(person.age, None);
@@ -408,7 +374,7 @@ pub async fn insert_and_retrieve_optional_some(
     query_stmt.run().await?;
 
     let stmt = query::<()>(&db, "SELECT * FROM nullable_people WHERE id = 4", &[])?;
-    let person = first::<NullablePerson>(&stmt, None).await?.unwrap();
+    let person = stmt.first_into::<NullablePerson>(None).await?.unwrap();
     assert_eq!(person.id, 4);
     assert_eq!(person.name, Some("Dude".to_string()));
     assert_eq!(person.age, Some(12));
@@ -424,7 +390,7 @@ pub async fn retrieve_optional_none(
     let db = env.db();
 
     let stmt = query::<()>(&db, "SELECT * FROM nullable_people WHERE id = 1", &[])?;
-    let person = first::<NullablePerson>(&stmt, None).await?.unwrap();
+    let person = stmt.first_into::<NullablePerson>(None).await?.unwrap();
     assert_eq!(person.id, 1);
     assert_eq!(person.name, None);
     assert_eq!(person.age, None);
@@ -440,7 +406,7 @@ pub async fn retrieve_optional_some(
     let db = env.db();
 
     let stmt = query::<()>(&db, "SELECT * FROM nullable_people WHERE id = 2", &[])?;
-    let person = first::<NullablePerson>(&stmt, None).await?.unwrap();
+    let person = stmt.first_into::<NullablePerson>(None).await?.unwrap();
     assert_eq!(person.id, 2);
     assert_eq!(person.name, Some("Wynne Ogley".to_string()));
     assert_eq!(person.age, Some(67));
@@ -456,7 +422,7 @@ pub async fn retrive_first_none(
     let db = env.db();
 
     let stmt = query::<()>(&db, "SELECT * FROM nullable_people WHERE id = 9999", &[])?;
-    assert!(first::<NullablePerson>(&stmt, None).await?.is_none());
+    assert!(stmt.first_into::<NullablePerson>(None).await?.is_none());
 
     Response::builder().ok("ok")
 }
@@ -468,8 +434,10 @@ pub async fn deserialize_with_type_mismatch(
 ) -> Result<Response> {
     let db = env.db();
 
-    let error =
-        results::<NullablePerson>(&query::<()>(&db, "SELECT 'hello' AS id", &[])?.run().await?);
+    let error = query::<()>(&db, "SELECT 'hello' AS id", &[])?
+        .run()
+        .await?
+        .results_into::<NullablePerson>();
 
     if let Err(error) = error {
         assert_eq!(
