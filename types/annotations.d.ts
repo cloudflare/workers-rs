@@ -238,6 +238,11 @@ interface QueueRetryOptions {
   delaySeconds?: number;
 }
 
+interface Message<Body = unknown> {
+  /** @tw-abi u32 */
+  readonly attempts: number;
+}
+
 /** {@string copy} */
 interface SocketAddress {
   /** @tw-abi u16 */
