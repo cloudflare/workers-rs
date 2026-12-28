@@ -1,6 +1,7 @@
 mod async_export;
 mod durable_object;
 mod event;
+mod pre_init;
 mod send;
 
 use proc_macro::TokenStream;
@@ -120,6 +121,52 @@ pub fn durable_object(attr: TokenStream, item: TokenStream) -> TokenStream {
 #[proc_macro_attribute]
 pub fn event(attr: TokenStream, item: TokenStream) -> TokenStream {
     event::expand_macro(attr, item)
+}
+
+/// Build a static, or run a function, before the worker's first event: lookup
+/// tables, compiled regexes, parsed configuration.
+///
+/// `worker-build` runs this work at build time and stores the memory it
+/// leaves in the Wasm module, so every instance starts with it done. When it
+/// can't (pre-initialization turned off with `WORKER_BUILD_PRE_INIT=0`, or
+/// Node not found), the work runs when the module is instantiated, before
+/// anything else.
+///
+/// On a static, the value is built by the initializer expression:
+///
+/// ```rust,ignore
+/// #[pre_init]
+/// static ROUTES: RegexSet = RegexSet::new(PATTERNS).unwrap();
+/// ```
+///
+/// `ROUTES` is a [`worker::PreInit`] that derefs to the `RegexSet`. Reading
+/// it has no "build it now" fallback, unlike `LazyLock`, so a snapshotted
+/// module doesn't keep the initializer or the code only it uses (here, the
+/// regex compiler). An initializer that needs another `#[pre_init]` static
+/// calls `.init()` on it, since the statics are built in no particular order.
+///
+/// On a function, the function runs once, after the statics:
+///
+/// ```rust,ignore
+/// static ROUTES: LazyLock<RegexSet> = LazyLock::new(|| RegexSet::new(PATTERNS).unwrap());
+///
+/// #[pre_init]
+/// fn init() {
+///     LazyLock::force(&ROUTES);
+/// }
+/// ```
+///
+/// A `LazyLock` read on the request path keeps its initializer in the module,
+/// so prefer the static form when module size matters.
+///
+/// Either way the work may only run Rust code: no JavaScript calls
+/// (`console_log!`, `Date`, randomness, bindings, `js_sys`/`web_sys`) and no
+/// panics. The build fails when it makes one.
+#[proc_macro_attribute]
+pub fn pre_init(attr: TokenStream, item: TokenStream) -> TokenStream {
+    pre_init::expand_macro(attr.into(), item.into())
+        .unwrap_or_else(syn::Error::into_compile_error)
+        .into()
 }
 
 #[proc_macro_attribute]

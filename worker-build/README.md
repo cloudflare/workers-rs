@@ -37,6 +37,71 @@ wasm-opt = ["-O"]
 Use this instead of `strip = true` in the Cargo profile, which makes the linker drop every custom
 section that later steps and tools rely on.
 
+## Pre-initialization (`#[worker::pre_init]`)
+
+Work a worker does before it can serve, such as compiling regexes, parsing an embedded
+configuration or building a lookup table into statics, can run at build time instead of on the
+first request. Mark a static with `#[worker::pre_init]`:
+
+```rust
+#[worker::pre_init]
+static RULES: RegexSet = RegexSet::new(PATTERNS).unwrap();
+```
+
+or a function:
+
+```rust
+static RULES: LazyLock<RegexSet> = LazyLock::new(|| RegexSet::new(PATTERNS).unwrap());
+
+#[worker::pre_init]
+fn init() {
+    LazyLock::force(&RULES);
+}
+```
+
+wasm-bindgen makes this work the first step of the module's start sequence, before the
+`#[wasm_bindgen(start)]` functions: the statics, then the function, once per instance. When Node
+(22 or later; 22.15 for `--emscripten`) is found, it runs them at build time instead and writes the memory they leave into
+the module's data segments, so each instance starts with the work done. The module grows by the
+memory left in use, including freed allocations the allocator keeps.
+
+After the snapshot nothing calls the initializers, so they are dropped along with the code only
+they use, unless the request path can still reach them. A `#[worker::pre_init]` static has no path
+back to its initializer; a `LazyLock` does, since every read checks whether it's built yet, so the
+regex compiler or parser it used stays in the module. On the example worker the static form keeps
+the module the size of a build without pre-initialization; the `LazyLock` form grows it by a third.
+
+The work may only run Rust code. A call into JavaScript (`console_log!`, `Date`, randomness,
+`js_sys`/`web_sys`, bindings) fails the build, or traps when the module starts if the build ran
+without the snapshot. A panic fails the build, and so does leaving a mutable global or the size of
+a table changed: the snapshot only keeps the memory. Without Node, or with `WORKER_BUILD_PRE_INIT=0`,
+it runs when the module is instantiated. `WORKER_BUILD_PRE_INIT=1` fails the build when
+the snapshot can't be taken. It needs a wasm-bindgen with `--experimental-pre-init-snapshot`.
+
+### With `--emscripten`
+
+Emscripten builds run the work from the glue's init callback, once the module is instantiated
+and before Emscripten sets up its file system and runs the static constructors. The snapshot
+loads the module with its own Emscripten JS glue in Node (22.15 or later), runs the work there,
+and stops the glue afterwards; wasm-bindgen then writes the memory it left into the module. The glue answers the calls the C library makes into it, such as
+growing the heap or reading the clock. The work runs twice, with different clocks, time zone and
+working directory, and the build fails if anything it left differs between the runs, naming the
+call that answered differently: a snapshot would otherwise keep the build machine's time or
+environment for every instance.
+
+Random numbers are the exception. Rust's `HashMap`s seed themselves from them, and so does the
+`regex` crate's compiler, so both runs draw the same ones, from a hash of the module, and the
+snapshot keeps them. Every instance starts with the same hash keys, as every
+`wasm32-unknown-unknown` build does, and the same module always gives the same snapshot. Don't
+make secrets in pre-initialization.
+
+Node is required: a Worker can't draw random numbers outside a handler, so without the snapshot
+most of this work would abort the module when it starts. When Node isn't found the build fails
+and says so. `WORKER_BUILD_PRE_INIT=0` builds without the snapshot anyway: the work then runs when
+the module is instantiated, which only works if it draws no random numbers. A call into
+JavaScript fails the build, or aborts the module when it starts without the snapshot, naming the
+static or function that made it.
+
 ## Wasm source maps
 
 A build can write a source map of its Wasm module to `build/index_bg.wasm.map`, mapping offsets in
@@ -89,6 +154,10 @@ You can override the default binary lookup/download behavior by setting these en
 - **`WASM_BINDGEN_BIN`**: Path to a custom `wasm-bindgen` binary. When set, worker-build will use this binary instead of downloading or looking for a globally installed version.
 
 - **`WASM_OPT_BIN`**: Path to a custom `wasm-opt` binary. When set, worker-build will use this binary instead of downloading one.
+
+- **`NODE_BIN`**: Path to the `node` binary (22 or later, 22.15 for `--emscripten`) that runs `#[worker::pre_init]` functions at build time.
+
+- **`WORKER_BUILD_PRE_INIT`**: `0` runs `#[worker::pre_init]` functions at instantiation; `1` fails the build when they can't run at build time.
 
 - **`EMSCRIPTEN`**: Under `--emscripten`, an emscripten frontend checkout (the directory holding
   `emcc`), used as-is without patching.

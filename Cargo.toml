@@ -13,6 +13,7 @@ exclude = [
     "examples/coredump",
     "examples/axum",
     "examples/emscripten",
+    "examples/emscripten-pre-init",
     "examples/emscripten-tokio",
     "examples/emscripten-tcp",
     "examples/emscripten-incoming-tcp",
@@ -114,3 +115,12 @@ opt-level = "s"
 
 # These are local patches we use to test against local wasm bindgen
 # We always align on the exact stable wasm bindgen version for releases
+
+[patch.crates-io]
+wasm-bindgen = { path = "wasm-bindgen" }
+wasm-bindgen-cli-support = { path = "wasm-bindgen/crates/cli-support" }
+wasm-bindgen-macro-support = { path = "wasm-bindgen/crates/macro-support" }
+wasm-bindgen-futures = { path = "wasm-bindgen/crates/futures" }
+js-sys = { path = "wasm-bindgen/crates/js-sys" }
+web-sys = { path = "wasm-bindgen/crates/web-sys" }
+wasm-bindgen-test = { path = "wasm-bindgen/crates/test" }

@@ -31,6 +31,7 @@ strsim = "0.11.1"
 tar = "0.4"
 toml = "1.2.3"
 ureq = { version = "3.6", features = ["gzip", "json", "native-tls"] }
+wasmparser = "0.245"
 which = "8.0.7"
 worker-codegen.workspace = true
 

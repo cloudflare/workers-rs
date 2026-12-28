@@ -520,6 +520,9 @@ pub fn cargo_build_wasm(
         rustflags
             .flags
             .extend(emscripten_link_args(em.source_map, &em.toolchain.pre_js));
+        if crate::pre_init::emscripten_snapshot_glue() {
+            cmd.env("WASM_BINDGEN_PRE_INIT_SNAPSHOT", "1");
+        }
         cmd.env(
             "CARGO_TARGET_WASM32_UNKNOWN_EMSCRIPTEN_LINKER",
             em.toolchain.emcc(),

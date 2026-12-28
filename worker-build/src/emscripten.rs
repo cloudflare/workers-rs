@@ -89,6 +89,8 @@ pub struct Toolchain {
     pub em_config: PathBuf,
     /// `--pre-js` restoring the abort hook that `-sAUTO_INIT` drops.
     pub pre_js: PathBuf,
+    /// Directory containing the Binaryen tools emcc runs.
+    pub binaryen_bin: PathBuf,
 }
 
 impl Toolchain {
@@ -148,6 +150,7 @@ pub fn provision() -> Result<Toolchain> {
         emscripten_dir,
         em_config,
         pre_js,
+        binaryen_bin: emsdk.join("upstream/bin"),
     })
 }
 

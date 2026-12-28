@@ -178,7 +178,7 @@ pub use wasm_bindgen_futures;
 pub use web_sys;
 
 pub use cf::{Cf, CfResponseProperties, TlsClientAuth};
-pub use worker_macros::{consume, durable_object, event, send};
+pub use worker_macros::{consume, durable_object, event, pre_init, send};
 #[doc(hidden)]
 pub use worker_sys;
 pub use worker_sys::{console_debug, console_error, console_log, console_warn};
@@ -211,6 +211,11 @@ pub use crate::headers::Headers;
 pub use crate::http::Method;
 pub use crate::hyperdrive::*;
 pub use crate::kv::{KvError, KvStore};
+#[doc(hidden)]
+pub use crate::pre_init::section_entry as __pre_init_section_entry;
+pub use crate::pre_init::PreInit;
+#[doc(hidden)]
+pub use crate::pre_init::PreInitValue;
 #[cfg(feature = "queue")]
 pub use crate::queue::*;
 pub use crate::r2::*;
@@ -250,6 +255,7 @@ mod context;
 mod cors;
 pub mod crypto;
 mod init;
+mod pre_init;
 // Require pub module for macro export
 #[cfg(feature = "d1")]
 /// **Requires** `d1` feature.
