@@ -85,6 +85,10 @@ This currently does a few things:
 The end result is being able to use frameworks like `axum` directly (see [example](./examples/axum)): 
 
 ```rust
+use axum::{routing::get, Router};
+use tower_service::Service;
+use worker::*;
+
 pub async fn root() -> &'static str {
     "Hello Axum!"
 }
@@ -543,10 +547,9 @@ use std::cell::Cell;
 use std::panic::AssertUnwindSafe;
 use wasm_bindgen::prelude::*;
 
-let counter = Cell::new(0u32);
-let counter_ref = AssertUnwindSafe(&counter);
-let closure = Closure::new(move || {
-    counter_ref.set(counter_ref.get() + 1);
+let counter = AssertUnwindSafe(Cell::new(0u32));
+let closure: Closure<dyn Fn()> = Closure::new(move || {
+    counter.set(counter.get() + 1);
 });
 ```
 
@@ -633,9 +636,10 @@ worker = { version = "x.y.z", features = ["d1"] }
 
 ### Example usage
 ```rust
+use serde::{Deserialize, Serialize};
 use worker::*;
 
-#[derive(Deserialize)]
+#[derive(Deserialize, Serialize)]
 struct Thing {
 	thing_id: String,
 	desc: String,
@@ -646,10 +650,12 @@ struct Thing {
 pub async fn main(request: Request, env: Env, _ctx: Context) -> Result<Response> {
 	Router::new()
 		.get_async("/:id", |_, ctx| async move {
-			let id = ctx.param("id").unwrap()?;
+			let Some(id) = ctx.param("id") else {
+				return Response::error("Bad Request", 400);
+			};
 			let d1 = ctx.env.d1("things-db")?;
 			let statement = d1.prepare("SELECT * FROM things WHERE thing_id = ?1");
-			let query = statement.bind(&[id])?;
+			let query = statement.bind(&[id.into()])?;
 			let result = query.first::<Thing>(None).await?;
 			match result {
 				Some(thing) => Response::from_json(&thing),
