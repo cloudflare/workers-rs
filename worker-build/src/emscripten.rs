@@ -1,30 +1,21 @@
 //! Emscripten toolchain provisioning for `--emscripten` builds.
 //!
-//! A pinned emsdk release is installed under the worker-build cache directory
-//! and the patches in `worker-build/patches/emscripten/` are applied to its
-//! frontend. Patches are backports the Rust link depends on that the pinned
-//! release does not yet contain; each is dropped when the pin moves past it.
+//! A pinned Emscripten build is installed under the worker-build cache
+//! directory and any patches in `worker-build/patches/emscripten/` are applied
+//! to its frontend. Patches are backports the Rust link depends on that the
+//! pin does not yet contain; each is dropped when the pin moves past it.
 
 use crate::binary::{cache_root, download};
 use crate::build::PBAR;
 use crate::emoji::{CONFIG, DOWN_ARROW};
-use crate::versions::CUR_EMSCRIPTEN_VERSION;
+use crate::versions::{CUR_EMSCRIPTEN_VERSION, CUR_EMSDK_VERSION};
 use anyhow::{anyhow, bail, Context, Result};
 use std::env;
 use std::fs;
 use std::path::{Path, PathBuf};
 use std::process::Command;
 
-const PATCHES: &[(&str, &str)] = &[
-    (
-        "epoll-listener-microtask.patch",
-        include_str!("../patches/emscripten/epoll-listener-microtask.patch"),
-    ),
-    (
-        "noderawsockets-dns.patch",
-        include_str!("../patches/emscripten/noderawsockets-dns.patch"),
-    ),
-];
+const PATCHES: &[(&str, &str)] = &[];
 
 const STAMP: &str = ".worker-build-patches";
 
@@ -64,10 +55,31 @@ pub const LINK_ARGS: &[&str] = &[
     // emcc strips the producers section by default; keep the language and
     // processed-by entries the toolchain records in it.
     "-sEMIT_PRODUCERS_SECTION=1",
+    // The runtime finds the CPU-limit signal and termination flag through these
+    // exported globals. emcc exports only functions, so name them for wasm-ld.
+    // Nothing reads `__instance_terminated` on Emscripten yet (wasm-bindgen's
+    // catch handler skips it there); it is exported to match other targets.
+    "-Wl,--export-if-defined=__instance_signal",
+    "-Wl,--export-if-defined=__instance_terminated",
+    // Optimized links otherwise put static data below the stack, where a
+    // stack overflow overwrites it, the abort handler included, before it
+    // traps. Below the stack is only the end of memory.
+    "-Wl,--stack-first",
+    // The abort hook resets the stack pointer with these after an overflow.
+    "-Wl,--export=_emscripten_stack_restore",
+    "-Wl,--export=emscripten_stack_get_base",
+    // The runtime looks those globals up by export name, so the names must
+    // survive the link. Optimized links (-O2 and up, including -Os/-Oz) minify
+    // export names; linking emcc's exports library tells emcc that exports are
+    // looked up by name at runtime, which turns that minification off (for
+    // import names too). Its one function is only included when called.
+    "-lexports.js",
     // Leave the glue unminified, so the source map of the bundled Worker
     // points at its real lines instead of one minified line.
     "--minify=0",
 ];
+
+const PRE_JS: &str = include_str!("js/emscripten-pre.js");
 
 pub const EMCC_CFLAGS: &[&str] = &["-fwasm-exceptions", "-sWASM_LEGACY_EXCEPTIONS=0"];
 
@@ -75,6 +87,8 @@ pub struct Toolchain {
     /// Directory containing `emcc`.
     pub emscripten_dir: PathBuf,
     pub em_config: PathBuf,
+    /// `--pre-js` restoring the abort hook that `-sAUTO_INIT` drops.
+    pub pre_js: PathBuf,
 }
 
 impl Toolchain {
@@ -120,13 +134,24 @@ pub fn provision() -> Result<Toolchain> {
     let em_config = cache_root()?.join(format!("emscripten-{CUR_EMSCRIPTEN_VERSION}.config"));
     write_config(&em_config, &emsdk)?;
 
+    // Named by content: the path is in RUSTFLAGS, so a change rebuilds.
+    let pre_js = cache_root()?.join(format!(
+        "emscripten-pre-{:016x}.js",
+        fnv1a(PRE_JS.as_bytes())
+    ));
+    if fs::read_to_string(&pre_js).ok().as_deref() != Some(PRE_JS) {
+        fs::write(&pre_js, PRE_JS)
+            .with_context(|| format!("Failed to write {}", pre_js.display()))?;
+    }
+
     Ok(Toolchain {
         emscripten_dir,
         em_config,
+        pre_js,
     })
 }
 
-/// Install the pinned emsdk release into the cache, patching its frontend when
+/// Install the pinned Emscripten build into the cache, patching its frontend when
 /// it is the one that will be used.
 fn provision_emsdk(patch_frontend: bool) -> Result<PathBuf> {
     let dir = cache_root()?.join(format!("emsdk-{CUR_EMSCRIPTEN_VERSION}"));
@@ -151,11 +176,11 @@ fn provision_emsdk(patch_frontend: bool) -> Result<PathBuf> {
     fs::create_dir_all(&dir)?;
 
     PBAR.info(&format!(
-        "{DOWN_ARROW}Downloading Emscripten SDK {CUR_EMSCRIPTEN_VERSION}..."
+        "{DOWN_ARROW}Downloading Emscripten SDK {CUR_EMSDK_VERSION}..."
     ));
     download(
         &format!(
-            "https://github.com/emscripten-core/emsdk/archive/refs/tags/{CUR_EMSCRIPTEN_VERSION}.tar.gz"
+            "https://github.com/emscripten-core/emsdk/archive/refs/tags/{CUR_EMSDK_VERSION}.tar.gz"
         ),
         &dir,
     )?;

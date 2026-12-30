@@ -28,8 +28,7 @@ An emscripten build links a **bin** target: rustc drives `emcc` as the linker,
 which runs `wasm-bindgen` as a post-link step. So handlers live in
 `src/main.rs` with an empty `fn main() {}`, and there is no `cdylib`.
 
-`rust-toolchain.toml` selects `beta`, and the `[patch.crates-io]` block points
-`wasm-bindgen` at the checkout matching the CLI emcc runs.
+`rust-toolchain.toml` selects `beta`.
 
 ## What's Next
 

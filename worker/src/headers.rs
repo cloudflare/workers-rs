@@ -160,9 +160,12 @@ impl From<&HeaderMap> for Headers {
     fn from(map: &HeaderMap) -> Self {
         map.keys()
             .flat_map(|name| {
-                map.get_all(name)
-                    .into_iter()
-                    .map(move |value| (name.to_string(), value.to_str().unwrap().to_owned()))
+                map.get_all(name).into_iter().map(move |value| {
+                    (
+                        name.to_string(),
+                        String::from_utf8_lossy(value.as_bytes()).into_owned(),
+                    )
+                })
             })
             .collect()
     }
@@ -181,7 +184,7 @@ impl From<&Headers> for HeaderMap {
             .map(|(name, value)| {
                 (
                     HeaderName::from_str(&name).unwrap(),
-                    HeaderValue::from_str(&value).unwrap(),
+                    HeaderValue::from_bytes(value.as_bytes()).unwrap(),
                 )
             })
             .collect()

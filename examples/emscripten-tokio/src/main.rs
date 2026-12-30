@@ -4,6 +4,7 @@
 //! they do natively: no `#[tokio::main]`, no runtime setup.
 
 use serde::Serialize;
+use std::future::Future;
 use std::sync::Arc;
 use std::time::Duration;
 use tokio::sync::{mpsc, Mutex};
@@ -46,6 +47,8 @@ async fn fetch(req: Request, env: Env, _ctx: Context) -> Result<Response> {
                  GET /mutex      tokio::sync::Mutex shared across tasks\n\
                  GET /join       tokio::join! over concurrent futures\n\
                  GET /stack      a spawned task using 256 KiB of stack\n\
+                 GET /abort      abort the instance: a new isolate serves the next request\n\
+                 GET /overflow   overflow the stack, which aborts the instance too\n\
                  POST /workflow[?fail]       start a Workflow whose steps use Tokio\n\
                  GET /workflow/:id           its status and output\n\
                  GET /workflow/:id/rollback  what its rollback handler recorded\n",
@@ -58,6 +61,8 @@ async fn fetch(req: Request, env: Env, _ctx: Context) -> Result<Response> {
         .get_async("/mutex", mutex)
         .get_async("/join", join)
         .get_async("/stack", stack)
+        .get_async("/abort", abort)
+        .get_async("/overflow", overflow)
         .post_async("/workflow", workflow::create)
         .get_async("/workflow/:id", workflow::status)
         .get_async("/workflow/:id/rollback", workflow::rollback)
@@ -200,4 +205,33 @@ async fn stack(_: Request, _: RouteContext<()>) -> Result<Response> {
         format!("sum = {sum}"),
         start,
     )
+}
+
+/// A waker that panics when Tokio's timer driver wakes it. The panic happens
+/// outside any task, with no Rust frame to unwind to, so the instance aborts.
+async fn abort(_: Request, _: RouteContext<()>) -> Result<Response> {
+    struct PanicWaker;
+    impl std::task::Wake for PanicWaker {
+        fn wake(self: Arc<Self>) {
+            panic!("waker panicked")
+        }
+    }
+    let mut timer = Box::pin(sleep(Duration::from_millis(20)));
+    let waker = std::task::Waker::from(Arc::new(PanicWaker));
+    let _ = timer
+        .as_mut()
+        .poll(&mut std::task::Context::from_waker(&waker));
+    sleep(Duration::from_millis(100)).await;
+    Response::ok("not aborted")
+}
+
+/// Recursion without end, which overflows the stack.
+async fn overflow(_: Request, _: RouteContext<()>) -> Result<Response> {
+    #[allow(unconditional_recursion)]
+    #[inline(never)]
+    fn recurse(depth: u64) -> u64 {
+        let frame = std::hint::black_box([depth; 64]);
+        recurse(depth + 1) + frame[0]
+    }
+    Response::ok(recurse(0).to_string())
 }

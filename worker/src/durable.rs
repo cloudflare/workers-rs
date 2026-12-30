@@ -417,6 +417,20 @@ impl From<DurableObjectState> for State {
     }
 }
 
+/// Serializes the argument of `put_multiple` into the object the runtime reads entries from.
+/// A map serializes to a JavaScript `Map`, which has no own properties for the runtime to read,
+/// so its entries are moved to an object. Values are left as `put` serializes them.
+fn serialize_entries<T: Serialize>(values: &T) -> Result<Object> {
+    let values = serde_wasm_bindgen::to_value(values)?;
+    if values.is_instance_of::<Map>() {
+        return Ok(Object::from_entries(&values)?);
+    }
+    if !values.is_object() {
+        return Err("Must pass in a struct or map type".to_string().into());
+    }
+    Ok(values.unchecked_into())
+}
+
 /// Access a Durable Object's Storage API. Each method is implicitly wrapped inside a transaction,
 /// such that its results are atomic and isolated from all other storage operations, even when
 /// accessing multiple key-value pairs.
@@ -510,13 +524,9 @@ impl Storage {
             .map(|_| ())
     }
 
-    /// Takes a serializable struct and stores each of its keys and values to storage.
+    /// Takes a serializable struct or map and stores each of its keys and values to storage.
     pub async fn put_multiple<T: Serialize>(&self, values: T) -> Result<()> {
-        let values = serde_wasm_bindgen::to_value(&values)?;
-        if !values.is_object() {
-            return Err("Must pass in a struct type".to_string().into());
-        }
-        self.put_multiple_raw(values.dyn_into().unwrap()).await
+        self.put_multiple_raw(serialize_entries(&values)?).await
     }
 
     /// Takes an object and stores each of its keys and values to storage.
@@ -696,6 +706,55 @@ impl Storage {
         crate::sql::SqlStorage::new(self.inner.sql())
     }
 
+    /// Executes a synchronous closure within a SQLite-backed Durable Object
+    /// transaction. Binds
+    /// [`storage.transactionSync()`](https://developers.cloudflare.com/durable-objects/api/sqlite-storage-api/#transactionsync).
+    ///
+    /// If the closure returns `Err`, an exception is thrown back to the Workers
+    /// runtime so SQLite rolls back the transaction, and the original [`Error`]
+    /// is returned to the caller.
+    ///
+    /// A nested call is a savepoint: when it rolls back, the writes the outer
+    /// transaction made before it are kept.
+    pub fn transaction_sync<F, T>(&self, closure: F) -> Result<T>
+    where
+        F: FnOnce() -> Result<T>,
+    {
+        let mut closure = Some(closure);
+        let mut output: Option<Result<T>> = None;
+        // A panic caught at the closure boundary leaves `output` empty, so the
+        // thrown panic is what gets returned.
+        let mut state = AssertUnwindSafe((&mut closure, &mut output));
+        let mut js_closure = move || -> std::result::Result<JsValue, JsValue> {
+            let (closure, output) = &mut *state;
+            let f = closure
+                .take()
+                .expect("transactionSync closure invoked more than once");
+            match f() {
+                Ok(val) => {
+                    **output = Some(Ok(val));
+                    Ok(JsValue::UNDEFINED)
+                }
+                Err(err) => {
+                    let js_err = JsValue::from_str(&err.to_string());
+                    **output = Some(Err(err));
+                    Err(js_err)
+                }
+            }
+        };
+        match self.inner.transaction_sync(&mut js_closure) {
+            Ok(_) => output.unwrap_or_else(|| {
+                Err(Error::RustError(
+                    "transactionSync closure did not execute".into(),
+                ))
+            }),
+            Err(js_err) => match output {
+                Some(Err(err)) => Err(err),
+                _ => Err(Error::from(js_err)),
+            },
+        }
+    }
+
     /// Waits for all writes issued so far to be committed to disk. Binds
     /// [`storage.sync()`](https://developers.cloudflare.com/durable-objects/api/storage-api/#sync).
     pub async fn sync(&self) -> Result<()> {
@@ -748,11 +807,8 @@ impl Transaction {
 
     // Each key-value pair in the serialized object will be added to the storage
     pub async fn put_multiple<T: Serialize>(&self, values: T) -> Result<()> {
-        let values = serde_wasm_bindgen::to_value(&values)?;
-        if !values.is_object() {
-            return Err("Must pass in a struct type".to_string().into());
-        }
-        JsFuture::from(self.inner.put_multiple(values)?)
+        let values = serialize_entries(&values)?;
+        JsFuture::from(self.inner.put_multiple(values.into())?)
             .await
             .map_err(Error::from)
             .map(|_| ())

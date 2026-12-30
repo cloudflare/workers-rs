@@ -29,6 +29,22 @@ test("headers", async () => {
   expect(resp.headers.get("A")).toBe("B");
 });
 
+test("headers with a non-ASCII value", async () => {
+  // Header strings go on the wire as Latin-1, so this sends the UTF-8 bytes
+  // that the runtime decodes the value from.
+  const cookie = Buffer.from("lang=Portugu\u00eas", "utf8").toString("latin1");
+  const resp = await mf.dispatchFetch(`${mfUrl}headers`, {
+    method: "POST",
+    headers: {
+      Cookie: cookie,
+    },
+  });
+
+  expect(resp.status).toBe(200);
+  expect(resp.headers.get("Cookie")).toBe(cookie);
+  expect(resp.headers.get("Hello")).toBe("World!");
+});
+
 test("secret", async () => {
   const formData = new FormData();
   formData.append("secret", "EXAMPLE_SECRET");
@@ -299,4 +315,9 @@ test("http response with exact body length", async () => {
   expect(resp.status).toBe(200);
   expect(resp.headers.get("content-length")).toBe("12");
   expect(await resp.text()).toBe("exact-length");
+});
+
+test("response stream bytes", async () => {
+  const resp = await mf.dispatchFetch(`${mfUrl}response-stream-bytes`);
+  expect(await resp.text()).toBe("whole=true reread_err=true aborted_err=true");
 });

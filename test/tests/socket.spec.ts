@@ -10,6 +10,11 @@ describe("socket", () => {
     const resp = await mf.dispatchFetch(`${mfUrl}socket/read`);
     expect(resp.status).toBe(200);
   });
+  test("dropping a socket closes it", async () => {
+    const resp = await mf.dispatchFetch(`${mfUrl}socket/drop`);
+    expect(resp.status).toBe(200);
+    expect(await resp.text()).toBe("1");
+  });
   test("inbound connection", async () => {
     expect(await roundtrip("ping")).toBe("ping");
   });
@@ -62,11 +67,11 @@ describe("socket", () => {
   });
   test("inbound udp datagrams", async () => {
     const socket = await mfExperimental.dispatchConnect({ protocol: "udp" });
-    const datagrams = ["one", "two", "three"];
-    const replies = await new Promise<string[]>((resolve, reject) => {
-      const received: string[] = [];
+    const datagrams = [Buffer.from("one"), Buffer.alloc(0), Buffer.from([0, 255, 128])];
+    const replies = await new Promise<Buffer[]>((resolve, reject) => {
+      const received: Buffer[] = [];
       socket.on("message", (message) => {
-        received.push(message.toString());
+        received.push(Buffer.from(message));
         if (received.length === datagrams.length) {
           socket.close();
           resolve(received);

@@ -1,7 +1,7 @@
 //! Cloudflare Workflows support for Rust Workers.
 
 use std::future::Future;
-use std::panic::AssertUnwindSafe;
+use std::panic::{AssertUnwindSafe, UnwindSafe};
 use std::rc::Rc;
 
 use js_sys::futures::{spawn_local, JsFuture};
@@ -529,7 +529,7 @@ type StepCallback = Closure<dyn FnMut(JsValue) -> js_sys::Promise>;
 /// Tokio I/O work inside it.
 fn callback_promise<F>(future: F) -> js_sys::Promise
 where
-    F: Future<Output = Result<JsValue, JsValue>> + 'static,
+    F: Future<Output = Result<JsValue, JsValue>> + UnwindSafe + 'static,
 {
     #[cfg(all(feature = "experimental_tokio", target_os = "emscripten"))]
     {
@@ -541,7 +541,7 @@ where
             let future = future
                 .take()
                 .expect("Promise executor invoked more than once");
-            wasm_bindgen_futures::tokio::schedule_isolated(future, move |out| {
+            wasm_bindgen_futures::tokio::EventLoop::new().schedule(future, move |out| {
                 let _ = match out {
                     Ok(Ok(value)) => resolve.call1(&JsValue::UNDEFINED, &value),
                     Ok(Err(err)) => reject.call1(&JsValue::UNDEFINED, &err),

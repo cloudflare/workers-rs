@@ -49,9 +49,9 @@ cargo generate cloudflare/workers-rs
 ```
 
 There are several templates to choose from. During generation you will be prompted to enable
-`panic=unwind` and abort recovery (see [Panic Recovery](#panic-recovery-with---panic-unwind)
-below). You should see a new project layout with a `src/lib.rs`. Start there! Use any local or
-remote crates and modules (as long as they compile to the `wasm32-unknown-unknown` target).
+`panic=unwind` (see [Panic Recovery](#panic-recovery-with---panic-unwind) below). You should see
+a new project layout with a `src/lib.rs`. Start there! Use any local or remote crates and
+modules (as long as they compile to the `wasm32-unknown-unknown` target).
 
 Once you're ready to run your project, run your worker locally:
 
@@ -443,21 +443,21 @@ This code generator is pre-alpha, with no support guarantee, and implemented onl
 
 ## CPU Limits
 
-Rust Workers have CPU limits assigned by the platform. To gracefully detect these limits we provide a `worker::signals` API.
+Rust Workers have CPU limits assigned by the platform. To gracefully detect these limits we provide a `worker::signal` API.
 
 This allows for graceful backoff by detecting when the Worker is near its CPU limit and will be terminated using:
 
 ```rs
-use worker::signals;
+use worker::signal;
 
 pub fn do_work () {
-    while !signals::is_near_cpu_limit() {
+    while !signal::is_near_cpu_limit() {
         // hot loop
     }
 }
 ```
 
-See [Signal Example](examples/signals) for a full end-to-end workflow.
+See [Signal Example](examples/signal) for a full end-to-end workflow.
 
 ## Emscripten
 
@@ -482,12 +482,24 @@ and [emscripten-tcp](examples/emscripten-tcp) examples, which build up from
 `std::fs` on the in-memory filesystem, through Tokio timers, tasks and
 channels, to raw TCP.
 
+These builds unwind by default, so a panic in a handler fails only its own
+request, as with `--panic-unwind` below. A panic with no Rust frame to unwind to,
+such as one inside Tokio's drivers, aborts the instance instead. An abort of the
+instance condemns its isolate in the same way as on `wasm32-unknown-unknown`.
+
 ## Panic Recovery with `--panic-unwind`
 
 By default, Rust panics in Workers compile with `panic=abort`, which terminates the WebAssembly
-instance. The `--panic-unwind` flag for `worker-build` changes this behavior so that panics are
-caught and converted to JavaScript exceptions, allowing the Worker to continue serving requests
-after a panic.
+instance. An aborted instance can't be used again, so the `worker` crate condemns its isolate
+with `abortIsolate()` from `cloudflare:workers`, giving the panic's message and stack as the
+reason: the requests in flight on that isolate fail, and the next request starts a new isolate.
+Any other abort does the same: an `unreachable` trap, a stack overflow, running out of memory or,
+in a `panic=abort` build, a JavaScript exception thrown through an import that isn't marked
+`catch`.
+
+The `--panic-unwind` flag for `worker-build` changes this behavior so that panics are caught and
+converted to JavaScript exceptions, allowing the Worker to continue serving requests after a
+panic.
 
 When running `worker-build` directly:
 
@@ -509,11 +521,10 @@ This flag:
 - Enables wasm-bindgen's [panic catching](https://wasm-bindgen.github.io/wasm-bindgen/reference/catch-unwind.html)
   support, which catches panics at FFI boundaries and converts them to JavaScript `PanicError`
   exceptions
-- Registers `schedule_reinit()` via wasm-bindgen's [abort handling](https://wasm-bindgen.github.io/wasm-bindgen/reference/handling-aborts.html)
-  hooks to automatically recover from critical errors (e.g. `unreachable`, stack overflow, or
-  out-of-memory). After a hard abort the WebAssembly instance is transparently reinitialized on
-  the next request, with an internal instance ID bump so that Durable Object instances are
-  recreated.
+- Leaves only the aborts that can't be caught (e.g. `unreachable`, stack overflow, or
+  out-of-memory) to condemn the isolate, through wasm-bindgen's
+  [abort handling](https://wasm-bindgen.github.io/wasm-bindgen/reference/handling-aborts.html)
+  hook
 
 Without this flag, any panic will terminate the isolate. With it, individual requests that
 trigger a panic will fail with an error response while subsequent requests continue to work
@@ -729,6 +740,8 @@ please [take a look](https://www.cloudflare.com/careers/).
 - We're working on solutions here, but in the meantime you'll need to minimize the number of crates
   your code depends on, or strip as much from the `.wasm` binary as possible. Here are some extra
   steps you can try: https://rustwasm.github.io/book/reference/code-size.html#optimizing-builds-for-code-size.
+  When optimizing for size in `[profile.release]`, prefer `opt-level = "s"` over `"z"` — `"s"`
+  trades some binary size for runtime speed, so use `"z"` only when strictly size-bound.
   Release builds keep Wasm function names for profiles and stack traces; to drop them, set the
   profile's `wasm-opt` arguments without `-g` (see the
   [worker-build README](worker-build/README.md)) rather than using `strip = true`.

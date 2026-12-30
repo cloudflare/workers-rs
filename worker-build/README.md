@@ -21,7 +21,8 @@ type  = "CompiledWasm"
 
 ## Smaller release builds without Wasm names
 
-Release builds keep Wasm function names, which CPU profiles and stack traces show. Explicit
+Release builds keep Wasm function names, which CPU profiles and stack traces show; with
+`source-map = true` and `debug = 0`, they move into the source map instead (see below). Explicit
 `wasm-opt` arguments are passed through as written, plus only the `--enable-*` features the
 Workers runtime needs, so they don't keep names unless they include `-g`:
 
@@ -36,21 +37,50 @@ wasm-opt = ["-O"]
 Use this instead of `strip = true` in the Cargo profile, which makes the linker drop every custom
 section that later steps and tools rely on.
 
-## Wasm source maps (`--emscripten`)
+## Wasm source maps
 
-With line tables, an `--emscripten` build can write a source map of its Wasm module to
-`build/index_bg.wasm.map`, mapping offsets in Wasm stack frames to Rust files and lines:
+A build can write a source map of its Wasm module to `build/index_bg.wasm.map`, mapping offsets in
+Wasm stack frames to Rust files and lines:
 
 ```toml
-[profile.release]
-debug = "line-tables-only"
-
 [package.metadata.wasm-pack.profile.release]
 source-map = true
 ```
 
-emcc builds the map from the line tables before Binaryen optimizes and keeps them out of the
-module. Source maps need wasm-bindgen 0.2.129 or later.
+For default builds, wasm-bindgen builds the map from DWARF with `--source-map`, including the scopes
+of inlined calls. For the scopes to describe every function, worker-build raises the Cargo profile's
+`debug` to `limited`, dependencies included, and warns that it did; build scripts and proc macros
+keep theirs, and a per-package `debug` for the crate still wins. With `debug = 0`, the release
+default, the module's name section moves into the map as `x_cloudflare_wasm_function_names`, so the
+module stays about the size of a build without a map. Setting `debug = "limited"` in the profile
+avoids the warning, but the module then keeps its name section. The deployed module keeps the DWARF
+only with `dwarf-debug-info = true`. This needs wasm-bindgen 0.2.131 or later; with an older one the
+build warns and has no map. A `WASM_BINDGEN_BIN` is trusted to have `--source-map`, and wasm-bindgen
+fails the build if it doesn't. `--emscripten` builds get the map from emcc, are raised to `limited`
+the same way, and need wasm-bindgen 0.2.129 or later.
+
+`--dev` maps, from `source-map = true` in `[package.metadata.wasm-pack.profile.dev]`, also embed
+each source's text, so a debugger can show it without the files. For the standard library's,
+install the toolchain's `rust-src` component (`rustup component add rust-src`). The text makes dev
+maps several times larger, mostly the standard library's; to leave it out, leave the dev profile's
+`source-map` off. Other profiles' maps have no text.
+
+With `source-map-variables = true` as well, the map lists each function's parameters and
+variables, so Chrome DevTools shows them in the Scope pane:
+
+```toml
+[package.metadata.wasm-pack.profile.dev]
+source-map = true
+source-map-variables = true
+```
+
+worker-build passes `--source-map-variables` to wasm-bindgen and needs `debug = "full"`, which
+Cargo's dev profile already uses; a lower `debug` is raised to it, with a warning, and a per-package
+`debug` for the crate still wins, which the build warns about instead. The expressions that read
+the variables' values make the map several times larger. wasm-opt drops the variables, so the
+setting needs a build that skips it, as the dev profile does by default, or with `--no-opt` or
+`wasm-opt = false`; when wasm-opt runs, and for `--emscripten` builds, whose map emcc writes, the
+build warns that the setting has no effect.
 
 ## Environment Variables
 

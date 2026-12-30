@@ -4,8 +4,8 @@ version = "0.1.0"
 edition = "2021"
 publish = false
 
-# Standalone: the emscripten target, beta toolchain and dependency patches
-# stay out of the workspace lockfile.
+# Standalone: the emscripten target and beta toolchain stay out of the
+# workspace lockfile.
 [workspace]
 
 [dependencies]

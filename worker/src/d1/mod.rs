@@ -405,7 +405,9 @@ impl D1PreparedStatement {
         Ok(value)
     }
 
-    /// Executes a query against the database but only return metadata.
+    /// Executes a query against the database and returns all rows and metadata.
+    ///
+    /// This is functionally equivalent to [`all`](D1PreparedStatement::all).
     pub async fn run(&self) -> Result<D1Result> {
         let result = JsFuture::from(self.0.run()?).await;
         let result = cast_to_d1_error(result)?;
@@ -414,7 +416,8 @@ impl D1PreparedStatement {
 
     /// Executes a query against the database and returns all rows and metadata.
     pub async fn all(&self) -> Result<D1Result> {
-        let result = JsFuture::from(self.0.all()?).await?;
+        let result = JsFuture::from(self.0.all()?).await;
+        let result = cast_to_d1_error(result)?;
         Ok(D1Result(result.into()))
     }
 
@@ -491,8 +494,8 @@ impl IntoFuture for D1PreparedStatement {
     type Output = Result<D1Result>;
     type IntoFuture = Pin<Box<dyn Future<Output = Self::Output>>>;
 
-    /// Awaiting runs the statement via [`run`](D1PreparedStatement::run) and returns only metadata.
-    /// Use [`all`](D1PreparedStatement::all) or [`first`](D1PreparedStatement::first) to retrieve rows.
+    /// Awaiting runs the statement via [`run`](D1PreparedStatement::run), which returns all rows
+    /// and metadata.
     fn into_future(self) -> Self::IntoFuture {
         Box::pin(async move { self.run().await })
     }

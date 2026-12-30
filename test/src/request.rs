@@ -219,6 +219,31 @@ pub async fn handle_cloned_stream(
     Response::ok((left == right).to_string())
 }
 
+/// `Response::bytes` on a stream body returns the whole body, and an error rather than
+/// an empty or truncated one for a body already read or a stream aborted partway.
+#[worker::send]
+pub async fn handle_response_stream_bytes(
+    _req: Request,
+    _env: Env,
+    _data: SomeSharedData,
+) -> Result<Response> {
+    let chunk = |i: u8| vec![i; 4096];
+    let chunks: Vec<Result<Vec<u8>>> = (0..=255).map(|i| Ok(chunk(i))).collect();
+    let mut resp = Response::from_stream(futures_util::stream::iter(chunks))?;
+    let whole = resp.bytes().await? == (0..=255).flat_map(chunk).collect::<Vec<u8>>();
+    let reread = resp.bytes().await.is_err();
+
+    let mut resp = Response::from_stream(futures_util::stream::iter([
+        Ok(b"partial".to_vec()),
+        Err(worker::Error::RustError("Error: aborted".into())),
+    ]))?;
+    let aborted = resp.bytes().await.is_err();
+
+    Response::ok(format!(
+        "whole={whole} reread_err={reread} aborted_err={aborted}"
+    ))
+}
+
 /// Races a short `Delay` against a long one and drops the loser. Exercises the `Delay`
 /// drop path (`clearTimeout` with the handle `setTimeout` returned) under both timer
 /// implementations, numeric ids and Node.js `Timeout` objects. What this guards is the

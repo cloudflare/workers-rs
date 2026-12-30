@@ -23,8 +23,8 @@ async fn fetch(req: Request, _env: Env, _ctx: Context) -> Result<Response> {
 }
 
 /// An HTTP HEAD request over a plain TCP connection, within 5 seconds. The
-/// hostname resolves through Emscripten's asynchronous getaddrinfo
-/// (emscripten-core/emscripten#27742, applied by worker-build).
+/// hostname resolves through Emscripten's promise lookup, with the Tokio
+/// patch in `Cargo.toml` (tokio-rs/tokio#8920).
 async fn head(host: &str) -> Result<String> {
     let io = async {
         let mut stream = TcpStream::connect((host, 80)).await?;
