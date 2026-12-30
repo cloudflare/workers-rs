@@ -526,6 +526,7 @@ pub fn cargo_build_wasm(
             em.toolchain.emcc(),
         );
         cmd.env("EM_CONFIG", &em.toolchain.em_config);
+        cmd.env("EMSDK_PYTHON", &em.toolchain.python);
         cmd.env(
             "EMCC_CFLAGS",
             append_env("EMCC_CFLAGS", emscripten::EMCC_CFLAGS.join(" ")),

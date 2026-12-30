@@ -364,7 +364,11 @@ pub struct ManifestAndUnsedKeys {
 impl CrateData {
     /// Reads all metadata for the crate whose manifest is inside the directory
     /// specified by `path`.
-    pub fn new(crate_path: &Path, out_name: Option<String>) -> Result<CrateData> {
+    pub fn new(
+        crate_path: &Path,
+        out_name: Option<String>,
+        extra_options: &[String],
+    ) -> Result<CrateData> {
         let manifest_path = crate_path.join("Cargo.toml");
         if !manifest_path.is_file() {
             bail!(
@@ -374,11 +378,14 @@ impl CrateData {
             )
         }
 
+        let manifest_and_keys = CrateData::parse_crate_data(&manifest_path)?;
         let data = cargo_metadata::MetadataCommand::new()
             .manifest_path(&manifest_path)
+            .other_options(feature_args(
+                extra_options,
+                &manifest_and_keys.manifest.package.name,
+            ))
             .exec()?;
-
-        let manifest_and_keys = CrateData::parse_crate_data(&manifest_path)?;
         CrateData::warn_for_unused_keys(&manifest_and_keys);
 
         let manifest = manifest_and_keys.manifest;
@@ -717,8 +724,77 @@ impl CrateData {
     }
 }
 
+/// The feature selection flags among the cargo build arguments, so metadata
+/// resolves the same features as the build. `cargo metadata` applies plain
+/// feature names to every workspace member, so they are qualified with `pkg`.
+fn feature_args(extra_options: &[String], pkg: &str) -> Vec<String> {
+    let qualify = |list: &str| {
+        list.split([',', ' '])
+            .filter(|f| !f.is_empty())
+            .map(|f| {
+                if f.contains('/') {
+                    f.to_string()
+                } else {
+                    format!("{pkg}/{f}")
+                }
+            })
+            .collect::<Vec<_>>()
+            .join(",")
+    };
+    let mut out = Vec::new();
+    let mut iter = extra_options.iter();
+    while let Some(arg) = iter.next() {
+        let list = match arg.as_str() {
+            "--all-features" | "--no-default-features" => {
+                out.push(arg.clone());
+                continue;
+            }
+            "--features" | "-F" => match iter.next() {
+                Some(list) => list.as_str(),
+                None => continue,
+            },
+            a => match a
+                .strip_prefix("--features=")
+                .or_else(|| a.strip_prefix("-F"))
+            {
+                Some(list) if !list.is_empty() => list,
+                _ => continue,
+            },
+        };
+        out.push(format!("--features={}", qualify(list)));
+    }
+    out
+}
+
 #[cfg(test)]
 mod tests {
+    #[test]
+    fn feature_args_keeps_only_feature_flags() {
+        let args: Vec<String> = [
+            "--features",
+            "tokio",
+            "--bin",
+            "x",
+            "-Fa,b",
+            "--features=c",
+            "--no-default-features",
+            "--target-dir",
+            "t",
+        ]
+        .iter()
+        .map(|s| s.to_string())
+        .collect();
+        assert_eq!(
+            super::feature_args(&args, "app"),
+            [
+                "--features=app/tokio",
+                "--features=app/a,app/b",
+                "--features=app/c",
+                "--no-default-features"
+            ]
+        );
+    }
+
     use super::*;
 
     #[test]

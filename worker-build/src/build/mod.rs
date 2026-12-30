@@ -228,7 +228,11 @@ impl Build {
                 crate_path.display()
             )
         }
-        let crate_data = manifest::CrateData::new(&crate_path, build_opts.out_name.clone())?;
+        let crate_data = manifest::CrateData::new(
+            &crate_path,
+            build_opts.out_name.clone(),
+            &build_opts.extra_options,
+        )?;
         let out_dir = crate_path.join(PathBuf::from(build_opts.out_dir)).clean();
 
         let profile = if build_opts.profile.dev {
@@ -512,9 +516,10 @@ impl Build {
         let wasm_out = format!("{prefix}_bg.wasm");
         std::fs::copy(out.join(wasm_name), self.out_dir.join(&wasm_out))
             .with_context(|| format!("Failed to copy {wasm_name}"))?;
+        let js = js.replace(&format!("./{wasm_name}"), &format!("./{wasm_out}"));
         std::fs::write(
             self.out_dir.join(format!("{prefix}.js")),
-            js.replace(&format!("./{wasm_name}"), &format!("./{wasm_out}")),
+            import_meta_url_fallback(&js),
         )?;
         // wasm-bindgen inline JS snippets are written beside the link output,
         // which cargo does not uplift alongside the js and wasm.
@@ -848,6 +853,17 @@ fn link_output_dirs(profile_dir: &Path) -> Vec<PathBuf> {
 /// The `snippets` directory wasm-bindgen wrote beside cargo's link output.
 /// The js names the snippet directories it imports, so the candidate holding
 /// every one of them is the right one.
+/// workerd defines `import.meta.url` only under the `new_module_registry`
+/// compatibility flag, which can't be deployed, and emcc's glue passes it to
+/// `createRequire`. Any absolute URL works there: the wasm module comes from
+/// an `import source`, not a path relative to the script.
+fn import_meta_url_fallback(js: &str) -> String {
+    js.replace(
+        "import.meta.url",
+        "(import.meta.url ?? \"file:///index_bg.js\")",
+    )
+}
+
 fn snippets_dir(profile_dir: &Path, js: &str) -> Option<PathBuf> {
     let wanted: Vec<&str> = js
         .split("./snippets/")
@@ -1144,6 +1160,17 @@ mod test {
     use crate::wasm_util::{append_u32_leb128, append_wasm_name};
     use std::path::{Path, PathBuf};
 
+    #[test]
+    fn import_meta_url_falls_back_without_the_module_registry() {
+        let js =
+            "var require = createRequire(import.meta.url);\nvar _scriptName = import.meta.url;";
+        assert_eq!(
+            super::import_meta_url_fallback(js),
+            "var require = createRequire((import.meta.url ?? \"file:///index_bg.js\"));\n\
+             var _scriptName = (import.meta.url ?? \"file:///index_bg.js\");"
+        );
+    }
+
     fn process_steps(no_opt: bool, emscripten: bool) -> Vec<&'static str> {
         Build::get_process_steps(no_opt, emscripten)
             .into_iter()
@@ -1220,7 +1247,7 @@ mod test {
                 "[package.metadata.wasm-pack.profile.{name}]\n{settings}"
             ));
             std::fs::write(&manifest, toml).unwrap();
-            build.crate_data = manifest::CrateData::new(&dir.0, None).unwrap();
+            build.crate_data = manifest::CrateData::new(&dir.0, None, &[]).unwrap();
             build.profile = profile;
             build
         };
@@ -1267,7 +1294,7 @@ mod test {
         let mut toml = std::fs::read_to_string(&manifest).unwrap();
         toml.push_str("[package.metadata.wasm-pack.profile.dev]\nwasm-opt = true\n");
         std::fs::write(&manifest, toml).unwrap();
-        build.crate_data = manifest::CrateData::new(&dir.0, None).unwrap();
+        build.crate_data = manifest::CrateData::new(&dir.0, None, &[]).unwrap();
         assert!(build.runs_wasm_opt());
     }
 

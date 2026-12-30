@@ -89,6 +89,8 @@ pub struct Toolchain {
     pub em_config: PathBuf,
     /// `--pre-js` restoring the abort hook that `-sAUTO_INIT` drops.
     pub pre_js: PathBuf,
+    /// The interpreter emsdk and emcc run on, passed as `EMSDK_PYTHON`.
+    pub python: PathBuf,
 }
 
 impl Toolchain {
@@ -103,6 +105,7 @@ impl Toolchain {
 /// `EMSDK` a backend (LLVM, Binaryen, Node) install; when only one is given
 /// the other comes from the pinned emsdk under the cache directory.
 pub fn provision() -> Result<Toolchain> {
+    let python = find_python()?;
     let env_frontend = env::var_os("EMSCRIPTEN").map(PathBuf::from);
     let env_emsdk = env::var_os("EMSDK").map(PathBuf::from);
 
@@ -117,7 +120,7 @@ pub fn provision() -> Result<Toolchain> {
             }
             dir
         }
-        None => provision_emsdk(env_frontend.is_none())?,
+        None => provision_emsdk(env_frontend.is_none(), &python)?,
     };
 
     let emscripten_dir = match env_frontend {
@@ -148,12 +151,13 @@ pub fn provision() -> Result<Toolchain> {
         emscripten_dir,
         em_config,
         pre_js,
+        python,
     })
 }
 
 /// Install the pinned Emscripten build into the cache, patching its frontend when
 /// it is the one that will be used.
-fn provision_emsdk(patch_frontend: bool) -> Result<PathBuf> {
+fn provision_emsdk(patch_frontend: bool, python: &Path) -> Result<PathBuf> {
     let dir = cache_root()?.join(format!("emsdk-{CUR_EMSCRIPTEN_VERSION}"));
     let frontend = dir.join("upstream/emscripten");
     let stamp = frontend.join(STAMP);
@@ -164,10 +168,6 @@ fn provision_emsdk(patch_frontend: bool) -> Result<PathBuf> {
     if installed && (stamp_ok || !patch_frontend) {
         return Ok(dir);
     }
-
-    let python = which::which("python3")
-        .or_else(|_| which::which("python"))
-        .map_err(|_| anyhow!("python3 is required to install the Emscripten SDK"))?;
 
     if dir.exists() {
         // A stale or unstamped install cannot be patched incrementally.
@@ -188,7 +188,7 @@ fn provision_emsdk(patch_frontend: bool) -> Result<PathBuf> {
     PBAR.info(&format!(
         "{DOWN_ARROW}Installing Emscripten {CUR_EMSCRIPTEN_VERSION} (LLVM, Binaryen, Node)..."
     ));
-    let mut cmd = Command::new(&python);
+    let mut cmd = Command::new(python);
     cmd.arg(dir.join("emsdk.py"))
         .arg("install")
         .arg(CUR_EMSCRIPTEN_VERSION)
@@ -206,6 +206,61 @@ fn provision_emsdk(patch_frontend: bool) -> Result<PathBuf> {
         fs::write(&stamp, expected_stamp)?;
     }
     Ok(dir)
+}
+
+/// Emscripten's minimum (`tools/shared.py`, `emsdk.py`).
+const MIN_PYTHON: (u32, u32) = (3, 10);
+
+/// `EMSDK_PYTHON` if set, else the first Python on `PATH` new enough for
+/// Emscripten. The emcc launcher would take plain `python3`, which on macOS
+/// is the system 3.9.
+fn find_python() -> Result<PathBuf> {
+    if let Some(python) = env::var_os("EMSDK_PYTHON") {
+        return Ok(PathBuf::from(python));
+    }
+    let names = [
+        "python3",
+        "python3.14",
+        "python3.13",
+        "python3.12",
+        "python3.11",
+        "python3.10",
+        "python",
+    ];
+    let mut too_old = Vec::new();
+    for name in names {
+        let Ok(path) = which::which(name) else {
+            continue;
+        };
+        match python_version(&path) {
+            Some(version) if version >= MIN_PYTHON => return Ok(path),
+            Some((major, minor)) => too_old.push(format!("{} ({major}.{minor})", path.display())),
+            None => {}
+        }
+    }
+    let (major, minor) = MIN_PYTHON;
+    let found = if too_old.is_empty() {
+        String::new()
+    } else {
+        format!(" Found only {}.", too_old.join(", "))
+    };
+    bail!(
+        "Emscripten needs Python {major}.{minor} or later.{found} \
+         Install a newer Python, or point EMSDK_PYTHON at one."
+    )
+}
+
+fn python_version(python: &Path) -> Option<(u32, u32)> {
+    let out = Command::new(python)
+        .args(["-c", "import sys; print(*sys.version_info[:2])"])
+        .output()
+        .ok()?;
+    parse_python_version(&String::from_utf8(out.stdout).ok()?)
+}
+
+fn parse_python_version(out: &str) -> Option<(u32, u32)> {
+    let mut parts = out.split_whitespace().map(str::parse);
+    Some((parts.next()?.ok()?, parts.next()?.ok()?))
 }
 
 fn stamp_contents() -> String {
@@ -285,6 +340,14 @@ fn emsdk_node(emsdk: &Path) -> Option<PathBuf> {
 #[cfg(test)]
 mod test {
     use super::*;
+
+    #[test]
+    fn python_version_parses() {
+        assert_eq!(super::parse_python_version("3 13\n"), Some((3, 13)));
+        assert_eq!(super::parse_python_version("3 9\n"), Some((3, 9)));
+        assert_eq!(super::parse_python_version(""), None);
+        assert!((3, 9) < super::MIN_PYTHON && (3, 13) >= super::MIN_PYTHON);
+    }
 
     #[test]
     fn embedded_patches_parse() {

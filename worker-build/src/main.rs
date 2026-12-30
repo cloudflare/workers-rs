@@ -96,14 +96,17 @@ pub fn main() -> Result<()> {
     producers::inject_workers_rs_sdk_metadata(&staging_dir, VERSION)?;
 
     if emscripten {
-        fs::rename(
-            staging_dir.join("index.js"),
-            staging_dir.join("index_bg.js"),
-        )?;
-        fs::write(
-            staging_dir.join("index.js"),
-            include_str!("shim-emscripten.js"),
-        )?;
+        let glue = staging_dir.join("index_bg.js");
+        fs::rename(staging_dir.join("index.js"), &glue)?;
+        let has_default = exports_default(&fs::read_to_string(&glue)?);
+        if !has_default {
+            build::PBAR.warn(
+                "the Worker exports no default handlers. Export them with #[event(...)], \
+                 #[entrypoint(default)] or #[wasm_bindgen(js_namespace = \"default\")]; \
+                 top-level #[wasm_bindgen] functions are not handlers",
+            );
+        }
+        fs::write(staging_dir.join("index.js"), emscripten_shim(has_default))?;
     }
     update_package_json(&staging_dir)?;
 
@@ -112,6 +115,32 @@ pub fn main() -> Result<()> {
     lock.finish()?;
 
     Ok(())
+}
+
+/// Whether emcc's glue defines `_default`, the object that exports in the
+/// `default` JS namespace (handlers, an `#[entrypoint(default)]`) populate.
+fn exports_default(glue: &str) -> bool {
+    glue.contains("export var _default")
+        || glue
+            .split("export {")
+            .skip(1)
+            .filter_map(|rest| rest.split_once('}'))
+            .any(|(names, _)| names.split(',').any(|name| name.trim() == "_default"))
+}
+
+/// The entry module. Without `_default` it re-exports only the classes: a
+/// Worker of Durable Objects needs no default export, and a missing
+/// `_default` would fail the bundle.
+fn emscripten_shim(has_default: bool) -> String {
+    let shim = include_str!("shim-emscripten.js");
+    if has_default {
+        shim.to_string()
+    } else {
+        shim.lines()
+            .filter(|line| !line.contains("_default as default"))
+            .map(|line| format!("{line}\n"))
+            .collect()
+    }
 }
 
 const INSTALL_HELP: &str = "In case you are missing the binary, you can install it using: `cargo install wasm-coredump-rewriter`";
@@ -229,6 +258,24 @@ pub fn output_path(out_dir: &Path, name: impl AsRef<str>) -> PathBuf {
 mod test {
     use super::{parse_wasm_pack_opts, remove_stale_sidecars};
     use std::fs;
+
+    #[test]
+    fn default_export_detection() {
+        assert!(super::exports_default("  export var _default = {\n"));
+        assert!(super::exports_default("export var _default={}"));
+        assert!(super::exports_default("export { a, _default, b };"));
+        assert!(!super::exports_default(
+            "export function fetch(request, env, _ctx) {}\nexport { _emscripten_stack_get_base };"
+        ));
+    }
+
+    #[test]
+    fn shim_without_default_reexports_only_the_module() {
+        let shim = super::emscripten_shim(false);
+        assert!(shim.contains("export * from \"./index_bg.js\";"));
+        assert!(!shim.contains("_default as default"));
+        assert!(super::emscripten_shim(true).contains("_default as default"));
+    }
 
     #[test]
     fn test_remove_stale_sidecars() {
