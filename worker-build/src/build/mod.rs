@@ -228,7 +228,11 @@ impl Build {
                 crate_path.display()
             )
         }
-        let crate_data = manifest::CrateData::new(&crate_path, build_opts.out_name.clone())?;
+        let crate_data = manifest::CrateData::new(
+            &crate_path,
+            build_opts.out_name.clone(),
+            &build_opts.extra_options,
+        )?;
         let out_dir = crate_path.join(PathBuf::from(build_opts.out_dir)).clean();
 
         let profile = if build_opts.profile.dev {
@@ -1243,7 +1247,7 @@ mod test {
                 "[package.metadata.wasm-pack.profile.{name}]\n{settings}"
             ));
             std::fs::write(&manifest, toml).unwrap();
-            build.crate_data = manifest::CrateData::new(&dir.0, None).unwrap();
+            build.crate_data = manifest::CrateData::new(&dir.0, None, &[]).unwrap();
             build.profile = profile;
             build
         };
@@ -1290,7 +1294,7 @@ mod test {
         let mut toml = std::fs::read_to_string(&manifest).unwrap();
         toml.push_str("[package.metadata.wasm-pack.profile.dev]\nwasm-opt = true\n");
         std::fs::write(&manifest, toml).unwrap();
-        build.crate_data = manifest::CrateData::new(&dir.0, None).unwrap();
+        build.crate_data = manifest::CrateData::new(&dir.0, None, &[]).unwrap();
         assert!(build.runs_wasm_opt());
     }
 
