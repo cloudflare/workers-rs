@@ -242,7 +242,7 @@ impl WebSocket {
 
     pub fn serialize_attachment<T: Serialize>(&self, value: T) -> Result<()> {
         self.socket
-            .serialize_attachment(serde_wasm_bindgen::to_value(&value)?)
+            .serialize_attachment(crate::durable::serialize_value(&value)?)
             .map_err(Error::from)
     }
 
