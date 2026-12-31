@@ -417,14 +417,19 @@ impl From<DurableObjectState> for State {
     }
 }
 
+/// Serializes a value the way JavaScript would write it to storage: maps become plain
+/// objects rather than JavaScript `Map`s, so values read back from JavaScript (or inspected
+/// outside the Rust code) have the shape `storage.put(key, { ... })` would have stored.
+/// A map with non-string keys cannot be represented as an object and returns an error;
+/// such values can still be stored through `put_raw`.
+pub(crate) fn serialize_value<T: Serialize>(value: &T) -> Result<JsValue> {
+    let serializer = serde_wasm_bindgen::Serializer::new().serialize_maps_as_objects(true);
+    Ok(value.serialize(&serializer)?)
+}
+
 /// Serializes the argument of `put_multiple` into the object the runtime reads entries from.
-/// A map serializes to a JavaScript `Map`, which has no own properties for the runtime to read,
-/// so its entries are moved to an object. Values are left as `put` serializes them.
 fn serialize_entries<T: Serialize>(values: &T) -> Result<Object> {
-    let values = serde_wasm_bindgen::to_value(values)?;
-    if values.is_instance_of::<Map>() {
-        return Ok(Object::from_entries(&values)?);
-    }
+    let values = serialize_value(values)?;
     if !values.is_object() {
         return Err("Must pass in a struct or map type".to_string().into());
     }
@@ -513,8 +518,7 @@ impl Storage {
 
     /// Stores the value and associates it with the given key.
     pub async fn put<T: Serialize>(&self, key: &str, value: T) -> Result<()> {
-        self.put_raw(key, serde_wasm_bindgen::to_value(&value)?)
-            .await
+        self.put_raw(key, serialize_value(&value)?).await
     }
 
     pub async fn put_raw(&self, key: &str, value: impl Into<JsValue>) -> Result<()> {
@@ -799,7 +803,7 @@ impl Transaction {
     }
 
     pub async fn put<T: Serialize>(&self, key: &str, value: T) -> Result<()> {
-        JsFuture::from(self.inner.put(key, serde_wasm_bindgen::to_value(&value)?)?)
+        JsFuture::from(self.inner.put(key, serialize_value(&value)?)?)
             .await
             .map_err(Error::from)
             .map(|_| ())
@@ -1150,3 +1154,39 @@ pub trait DurableObject: has_durable_object_attribute {
 #[doc(hidden)]
 #[allow(non_camel_case_types)]
 pub trait has_durable_object_attribute {}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use std::collections::HashMap;
+    use wasm_bindgen_test::*;
+
+    #[wasm_bindgen_test]
+    fn serialize_value_writes_maps_as_plain_objects() {
+        let value = serde_json::json!({ "n": 1, "nested": { "s": "x" } });
+        let serialized = serialize_value(&value).unwrap();
+        assert!(!serialized.is_instance_of::<Map>());
+        let n = js_sys::Reflect::get(&serialized, &JsValue::from_str("n")).unwrap();
+        assert_eq!(n.as_f64(), Some(1.0));
+        let nested = js_sys::Reflect::get(&serialized, &JsValue::from_str("nested")).unwrap();
+        assert!(!nested.is_instance_of::<Map>());
+        let s = js_sys::Reflect::get(&nested, &JsValue::from_str("s")).unwrap();
+        assert_eq!(s.as_string().as_deref(), Some("x"));
+    }
+
+    #[wasm_bindgen_test]
+    fn serialize_value_rejects_non_string_map_keys() {
+        let value: HashMap<u32, &str> = HashMap::from([(1, "one")]);
+        assert!(serialize_value(&value).is_err());
+    }
+
+    #[wasm_bindgen_test]
+    fn serialize_entries_writes_nested_maps_as_plain_objects() {
+        let values = HashMap::from([("state", serde_json::json!({ "n": 1 }))]);
+        let entries = serialize_entries(&values).unwrap();
+        let state = js_sys::Reflect::get(&entries, &JsValue::from_str("state")).unwrap();
+        assert!(!state.is_instance_of::<Map>());
+        let n = js_sys::Reflect::get(&state, &JsValue::from_str("n")).unwrap();
+        assert_eq!(n.as_f64(), Some(1.0));
+    }
+}
