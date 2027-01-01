@@ -467,13 +467,8 @@ impl Build {
 
     /// Cargo's output directory for the selected target and profile.
     fn target_out_dir(&self) -> PathBuf {
-        let target_directory = {
-            let mut iter = self.extra_options.iter();
-            iter.find(|&it| it == "--target-dir")
-                .and_then(|_| iter.next())
-                .map(PathBuf::from)
-                .unwrap_or_else(|| self.crate_data.target_directory().to_path_buf())
-        };
+        let target_directory =
+            resolve_target_directory(&self.extra_options, self.crate_data.target_directory());
         target_directory
             .join(if self.emscripten {
                 target::WASM32_EMSCRIPTEN
@@ -877,6 +872,21 @@ fn copy_dir(from: &Path, to: &Path) -> Result<()> {
     Ok(())
 }
 
+/// Cargo's target directory: the `--target-dir <dir>` or `--target-dir=<dir>`
+/// in `extra_options`, or else `default`.
+fn resolve_target_directory<'a>(extra_options: &'a [String], default: &'a Path) -> &'a Path {
+    let mut iter = extra_options.iter();
+    while let Some(option) = iter.next() {
+        if option == "--target-dir" {
+            return iter.next().map_or(default, Path::new);
+        }
+        if let Some(dir) = option.strip_prefix("--target-dir=") {
+            return Path::new(dir);
+        }
+    }
+    default
+}
+
 /// Cargo's output directory name for a profile.
 fn profile_dir(profile: &BuildProfile) -> &str {
     match profile {
@@ -906,14 +916,7 @@ pub fn wasm_bindgen_build(
 
     let out_dir = out_dir.to_str().unwrap();
 
-    let target_directory = {
-        let mut has_target_dir_iter = extra_options.iter();
-        has_target_dir_iter
-            .find(|&it| it == "--target-dir")
-            .and_then(|_| has_target_dir_iter.next())
-            .map(Path::new)
-            .unwrap_or(data.target_directory())
-    };
+    let target_directory = resolve_target_directory(extra_options, data.target_directory());
 
     let wasm_path = target_directory
         .join("wasm32-unknown-unknown")
@@ -1135,9 +1138,9 @@ pub fn wasm_opt_run(
 #[cfg(test)]
 mod test {
     use super::{
-        has_source_map_flag, manifest, manifest::CargoWasmPackProfile, strip_names,
-        wasm_bindgen_flags, wasm_opt_args, wasm_opt_run, ArtifactDebuginfo, Build, BuildOptions,
-        BuildProfile,
+        has_source_map_flag, manifest, manifest::CargoWasmPackProfile, resolve_target_directory,
+        strip_names, wasm_bindgen_flags, wasm_opt_args, wasm_opt_run, ArtifactDebuginfo, Build,
+        BuildOptions, BuildProfile,
     };
     use crate::build::utils::TempDir;
     use crate::versions::MIN_SOURCE_MAP_WASM_BINDGEN_VERSION;
@@ -1149,6 +1152,33 @@ mod test {
             .into_iter()
             .map(|(name, _)| name)
             .collect()
+    }
+
+    #[test]
+    fn test_resolve_target_directory() {
+        let default = Path::new("/default/target");
+        let resolve = |args: &[&str]| {
+            let options: Vec<String> = args.iter().map(|s| s.to_string()).collect();
+            resolve_target_directory(&options, default).to_path_buf()
+        };
+
+        assert_eq!(resolve(&["--features", "d1"]), default);
+        assert_eq!(resolve(&["--target-dir", "custom"]), Path::new("custom"));
+        assert_eq!(resolve(&["--target-dir=custom"]), Path::new("custom"));
+        assert_eq!(resolve(&["--target-dir-other=custom"]), default);
+    }
+
+    #[test]
+    fn test_target_out_dir_respects_target_dir_equals() {
+        let dir = temp_dir("target-out-dir-equals");
+        let mut build = build_in(&dir.0);
+        build.extra_options = vec!["--target-dir=custom-target".to_string()];
+        assert_eq!(
+            build.target_out_dir(),
+            Path::new("custom-target")
+                .join("wasm32-unknown-unknown")
+                .join("release")
+        );
     }
 
     #[test]
