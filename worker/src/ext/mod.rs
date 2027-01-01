@@ -6,6 +6,7 @@ mod context;
 mod cors;
 mod date;
 mod delay;
+mod deprecated;
 mod env;
 mod fetch;
 mod handler;
