@@ -15,6 +15,10 @@ deps = ['install:ts-gen']
 #
 # Vectorize needs no `--export`/`--external`: every declaration is global
 # (no `cloudflare:` module) and nothing references a project-specific type.
+#
+# WARNING: the pinned ts-gen emits invalid string enums for Vectorize, so this
+# task currently breaks `worker/src/bindings/vectorize.rs`. Don't commit its
+# output for that file until the ts-gen submodule is bumped to a fixed version.
 run = '''
 ts-gen --input types/email.d.ts --output worker/src/bindings/email.rs \
   --errors-as-error \

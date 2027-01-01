@@ -3,7 +3,7 @@ main = "build/worker/shim.mjs"
 compatibility_date = "2026-01-01"
 
 [build]
-command = "cargo install worker-build@^0.8 && worker-build --release"
+command = "cargo install \"worker-build@^0.8\" && worker-build --release"
 
 # Embeddings come from Workers AI (the `@cf/baai/bge-base-en-v1.5` model).
 [ai]

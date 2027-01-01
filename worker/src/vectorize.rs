@@ -12,6 +12,7 @@
 //!   freeform metadata/filter types come through as opaque JS objects.
 
 use serde::{de::DeserializeOwned, Serialize};
+use serde_wasm_bindgen::Serializer;
 use wasm_bindgen::{JsCast, JsValue};
 
 pub use crate::bindings::vectorize::*;
@@ -59,9 +60,12 @@ impl VectorizeVector {
     }
 
     /// Attach metadata serialized from any [`Serialize`] value, rather than
-    /// hand-building the underlying JS object.
+    /// hand-building the underlying JS object. `None` fields are omitted, since
+    /// Vectorize metadata has no `null`.
     pub fn set_metadata_from<T: Serialize>(&self, metadata: &T) -> Result<()> {
-        self.set_metadata(&to_js_object(metadata)?.unchecked_into());
+        // Metadata must be a plain object, but maps serialize to a JS `Map` by default.
+        let serializer = Serializer::new().serialize_maps_as_objects(true);
+        self.set_metadata(&metadata.serialize(&serializer)?.unchecked_into());
         Ok(())
     }
 }
@@ -86,22 +90,16 @@ impl VectorizeVectorMetadataFilter {
     /// this is the ergonomic way to populate it. The operator keys can be
     /// written as string literals or via [`VectorizeVectorMetadataFilterOp::as_str`]
     /// / [`VectorizeVectorMetadataFilterCollectionOp::as_str`].
+    ///
+    /// The filter is serialized JSON-compatibly: maps as plain objects, `None`
+    /// as `null`. Vectorize ignores a `Map`-shaped filter, and an `undefined`
+    /// operand is dropped from the request, so either would silently return
+    /// unfiltered results.
     pub fn from_serde<T: Serialize>(filter: &T) -> Result<Self> {
-        Ok(to_js_object(filter)?.unchecked_into())
+        Ok(filter
+            .serialize(&Serializer::json_compatible())?
+            .unchecked_into())
     }
-}
-
-/// Serialize a value to a JS value, rendering Rust maps (`serde_json::Map`,
-/// `HashMap`, etc.) as plain objects rather than `Map`s.
-///
-/// `serde_wasm_bindgen::to_value` defaults to JS `Map`s for map types, but
-/// Vectorize metadata and filters must be plain objects. A `Map`-shaped filter
-/// is silently ignored by the runtime (the query returns unfiltered results).
-/// Structs are unaffected (they always serialize to objects); this only matters
-/// for `json!(...)` / map inputs.
-fn to_js_object<T: Serialize>(value: &T) -> Result<JsValue> {
-    let serializer = serde_wasm_bindgen::Serializer::new().serialize_maps_as_objects(true);
-    Ok(value.serialize(&serializer)?)
 }
 
 impl VectorizeVectorMetadataFilterOp {
@@ -145,5 +143,58 @@ mod send_check {
     #[allow(dead_code)]
     fn _check() {
         _assert_send::<Vectorize>();
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use serde_json::{json, Value};
+    use wasm_bindgen_test::*;
+
+    fn json_of(value: &JsValue) -> Value {
+        let text = String::from(js_sys::JSON::stringify(value).unwrap());
+        serde_json::from_str(&text).unwrap()
+    }
+
+    #[wasm_bindgen_test]
+    fn filter_keeps_null_operands() {
+        for filter in [
+            json!({ "genre": null }),
+            json!({ "genre": { "$ne": null } }),
+            json!({ "genre": { "$in": ["comedy", "drama"] }, "year": { "$gte": 2020 } }),
+        ] {
+            let js = VectorizeVectorMetadataFilter::from_serde(&filter).unwrap();
+            assert_eq!(json_of(&js), filter);
+        }
+    }
+
+    #[wasm_bindgen_test]
+    fn metadata_is_a_plain_object_without_none_fields() {
+        #[derive(Serialize)]
+        struct Metadata {
+            genre: &'static str,
+            year: Option<u32>,
+        }
+
+        let vector = VectorizeVector::from_f32("doc-1", &[1.0]);
+        vector
+            .set_metadata_from(&Metadata {
+                genre: "comedy",
+                year: None,
+            })
+            .unwrap();
+        assert_eq!(
+            json_of(&vector.metadata().unwrap()),
+            json!({ "genre": "comedy" })
+        );
+
+        vector
+            .set_metadata_from(&json!({ "genre": "drama" }))
+            .unwrap();
+        assert_eq!(
+            json_of(&vector.metadata().unwrap()),
+            json!({ "genre": "drama" })
+        );
     }
 }
