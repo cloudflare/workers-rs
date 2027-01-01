@@ -23,11 +23,15 @@ use crate::{
 /// `http::Request`/`http::Response` under the `http` feature, where a request without a
 /// body is the empty stream.
 ///
-/// The JS stream is kept as it was given and only locked to a reader on the first poll,
-/// so `into_inner()` hands the original object back rather than re-wrapping the Rust side
-/// as a new `ReadableStream`. Dropping a `ByteStream` that was polled cancels the stream,
-/// as a dropped body should; `into_inner()` only releases the reader's lock, so a
-/// consumer can continue from the chunks not yet read.
+/// The JS stream is locked to a reader as soon as the `ByteStream` is made, so nothing
+/// else can take it while the Rust side still means to read it: a request body that
+/// becomes a response body through `from_stream` is only read after the handler returns.
+/// The JS stream itself is kept as it was given, so `into_inner()` hands the original
+/// object back rather than re-wrapping the Rust side as a new `ReadableStream`.
+/// Dropping a `ByteStream` that was polled cancels the stream, as a dropped body should;
+/// dropping one that was never polled, or `into_inner()`, only releases the reader's
+/// lock, so a consumer can continue from the chunks not yet read. A stream that is
+/// already locked elsewhere yields the platform's error on the first poll.
 ///
 /// A byte stream (such as a request or fetch body) is read with a BYOB reader into one
 /// reused 64 KiB buffer, so a read takes whatever has arrived up to that size; any other
@@ -39,6 +43,8 @@ pub struct ByteStream {
     pending: Option<JsFuture<ReadableStreamReadResult<Uint8Array>, Error>>,
     /// The BYOB buffer, handed back by each read for the next.
     buffer: Option<ArrayBuffer>,
+    /// Whether a read was started, after which dropping the stream cancels it.
+    polled: bool,
     done: bool,
 }
 
@@ -52,6 +58,14 @@ enum Reader {
 }
 
 impl Reader {
+    fn acquire(stream: &ReadableStream<Uint8Array>) -> Result<Self> {
+        // Only byte streams have a BYOB reader; for any other, getReader throws.
+        Ok(match stream.get_reader_byob() {
+            Ok(reader) => Reader::Byob(reader),
+            Err(_) => Reader::Default(stream.get_reader()?),
+        })
+    }
+
     fn release_lock(&self) {
         let _ = match self {
             Reader::Byob(reader) => reader.release_lock(),
@@ -79,6 +93,7 @@ impl ByteStream {
             reader: None,
             pending: None,
             buffer: None,
+            polled: false,
             done: true,
         }
     }
@@ -93,22 +108,30 @@ impl ByteStream {
         self.raw.take()
     }
 
-    /// The JS stream if nothing was read from it yet, else the stream itself.
+    /// The JS stream, with the lock released, if nothing was read from it yet, else the
+    /// stream itself.
     fn into_unread(mut self) -> std::result::Result<ReadableStream<Uint8Array>, Self> {
-        match (&self.reader, self.done) {
-            (None, false) => Ok(self.raw.take().expect("a stream not at its end has one")),
-            _ => Err(self),
+        if self.polled || self.done {
+            return Err(self);
         }
+        if let Some(reader) = self.reader.take() {
+            reader.release_lock();
+        }
+        Ok(self.raw.take().expect("a stream not at its end has one"))
     }
 }
 
 impl From<ReadableStream<Uint8Array>> for ByteStream {
     fn from(stream: ReadableStream<Uint8Array>) -> Self {
+        // A stream that is already locked fails again, with the platform's error, on the
+        // first poll.
+        let reader = Reader::acquire(&stream).ok();
         Self {
             raw: Some(stream),
-            reader: None,
+            reader,
             pending: None,
             buffer: None,
+            polled: false,
             done: false,
         }
     }
@@ -123,8 +146,13 @@ impl From<ReadableStream> for ByteStream {
 
 impl Drop for ByteStream {
     fn drop(&mut self) {
-        if let Some(reader) = self.reader.take() {
+        let Some(reader) = self.reader.take() else {
+            return;
+        };
+        if self.polled {
             wasm_bindgen_futures::spawn_local(reader.cancel());
+        } else {
+            reader.release_lock();
         }
     }
 }
@@ -135,16 +163,12 @@ impl ByteStream {
             let Some(raw) = self.raw.as_ref() else {
                 return Poll::Ready(Ok(None));
             };
-            // Only byte streams have a BYOB reader; for any other, getReader throws.
-            let reader = match raw.get_reader_byob() {
-                Ok(reader) => Reader::Byob(reader),
-                Err(_) => match raw.get_reader() {
-                    Ok(reader) => Reader::Default(reader),
-                    Err(e) => return Poll::Ready(Err(e.into())),
-                },
-            };
-            self.reader = Some(reader);
+            match Reader::acquire(raw) {
+                Ok(reader) => self.reader = Some(reader),
+                Err(e) => return Poll::Ready(Err(e)),
+            }
         }
+        self.polled = true;
         if self.pending.is_none() {
             let read = match self.reader.as_ref().expect("reader acquired above") {
                 Reader::Byob(reader) => {
