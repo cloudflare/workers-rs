@@ -377,6 +377,23 @@ pub async fn handle(
             ))
         }
 
+        // `RequestInit::builder()` makes a `RequestInit<Object>`; both the global fetch
+        // and `Fetch` take what it builds after a conversion.
+        ("GET", ["fetch-builder-init"]) => {
+            let init = RequestInit::builder().method("POST").build();
+            let by_url =
+                fetch_with_str_and_init("https://upstream.test/a", &init.clone().into()).await?;
+            let req = Request::new_with_str_and_init("https://upstream.test/b", &init)?;
+            let by_request = Fetch::from(req).send().await?;
+            Response::builder().ok(format!(
+                "{} {} {} {}",
+                by_url.status(),
+                by_url.text().await?,
+                by_request.status(),
+                by_request.text().await?
+            ))
+        }
+
         ("GET", ["fetch-enum"]) => {
             let by_url = Fetch::Url("https://upstream.test/a".into()).send().await?;
             let req = Request::new_with_str_and_init(
