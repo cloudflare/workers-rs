@@ -2,8 +2,8 @@ use crate::signal;
 use crate::{
     ai, alarm, analytics_engine, assets, auto_response, cache, container, counter, custom_spans,
     d1, durable, fetch, form, js_snippets, kv, put_raw, queue, r2, rate_limit, request,
-    secret_store, send_email, service, socket, sql_counter, sql_iterator, user, ws, SomeSharedData,
-    GLOBAL_SECOND_START, GLOBAL_STATE,
+    secret_store, send_email, service, socket, sql_counter, sql_iterator, user, vectorize, ws,
+    SomeSharedData, GLOBAL_SECOND_START, GLOBAL_STATE,
 };
 #[cfg(feature = "http")]
 use std::convert::TryInto;
@@ -130,6 +130,7 @@ macro_rules! add_routes (
     add_route!($obj, get, sync, "/request", request::handle_a_request);
     add_route!($obj, get, sync, "/cf/timezone-name", request::handle_cf_timezone_name);
     add_route!($obj, get, "/analytics-engine", analytics_engine::handle_analytics_event);
+    add_route!($obj, get, "/vectorize", vectorize::handle_vectorize);
     add_route!($obj, get, sync, "/tracing/spans", custom_spans::handle_spans);
     add_route!($obj, get, "/tracing/async-spans", custom_spans::handle_async_spans);
     add_route!($obj, get, "/tracing/concurrent-spans", custom_spans::handle_concurrent_spans);
