@@ -90,6 +90,44 @@ impl fmt::Display for Method {
     }
 }
 
+/// Compares as `FromStr` parses, ignoring ASCII case, so `req.method() == Method::Get`
+/// reads as it did when `Request::method` returned a `Method`.
+impl PartialEq<str> for Method {
+    fn eq(&self, other: &str) -> bool {
+        self.as_ref().eq_ignore_ascii_case(other)
+    }
+}
+
+impl PartialEq<&str> for Method {
+    fn eq(&self, other: &&str) -> bool {
+        *self == **other
+    }
+}
+
+impl PartialEq<String> for Method {
+    fn eq(&self, other: &String) -> bool {
+        *self == **other
+    }
+}
+
+impl PartialEq<Method> for str {
+    fn eq(&self, other: &Method) -> bool {
+        *other == *self
+    }
+}
+
+impl PartialEq<Method> for &str {
+    fn eq(&self, other: &Method) -> bool {
+        *other == **self
+    }
+}
+
+impl PartialEq<Method> for String {
+    fn eq(&self, other: &Method) -> bool {
+        *other == **self
+    }
+}
+
 impl Request {
     /// `new Request(url, { method })`.
     pub fn new_with_method(url: &str, method: Method) -> crate::Result<Request> {
@@ -97,6 +135,12 @@ impl Request {
             .method(method.as_ref())
             .build();
         Ok(Request::new_with_str_and_init(url, &init)?)
+    }
+
+    /// The request method as a [`Method`], for a `match`; an error for a method the
+    /// enum does not name.
+    pub fn method_parsed(&self) -> crate::Result<Method> {
+        self.method().parse()
     }
 
     fn parsed_url(&self) -> crate::Result<Url> {
