@@ -1854,6 +1854,28 @@ dependencies = [
 ]
 
 [[package]]
+name = "rpc-callee"
+version = "0.0.0"
+dependencies = [
+ "futures-util",
+ "js-sys",
+ "serde",
+ "wasm-bindgen",
+ "worker",
+]
+
+[[package]]
+name = "rpc-caller"
+version = "0.0.0"
+dependencies = [
+ "futures-util",
+ "js-sys",
+ "serde",
+ "wasm-bindgen",
+ "worker",
+]
+
+[[package]]
 name = "rustc-demangle"
 version = "0.1.28"
 source = "registry+https://github.com/rust-lang/crates.io-index"

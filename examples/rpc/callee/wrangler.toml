@@ -1,0 +1,11 @@
+name = "rpc-callee"
+main = "build/index.js"
+compatibility_date = "2026-11-01"
+
+[[durable_objects.bindings]]
+name = "TALLY"
+class_name = "Tally"
+
+[[migrations]]
+tag = "v1"
+new_sqlite_classes = ["Tally"]

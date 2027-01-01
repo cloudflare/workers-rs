@@ -63,6 +63,69 @@ worker = { path = "../worker" }
 Build with the matching tools below, substituting `my-app` for `compat/module`.
 Use the [hello-world template](templates/hello-world) for the Wrangler layout.
 
+## Calling Workers and Durable Objects over RPC (experimental)
+
+`worker::rpc` calls the methods of service bindings and Durable Object stubs.
+Its API may change. The bindings are typed by a `.d.ts` you write for what
+you call, and ts-gen turns it into Rust. [`examples/rpc`](examples/rpc) is a
+caller and a callee written this way.
+
+1. Describe the remote interface. Every method returns a promise, since every
+   RPC call is asynchronous:
+
+   ```ts
+   interface Env {
+     readonly GREETER: GreeterStub;
+     readonly TALLY: DurableObjectNamespace<TallyStub>;
+   }
+   interface GreeterStub {
+     greet(name: string): Promise<string>;
+     counter(start: number): Promise<CounterStub>;
+   }
+   interface CounterStub {
+     increment(by: number): Promise<number>;
+     [Symbol.dispose](): void;
+   }
+   interface TallyStub {
+     add(by: number): Promise<number>;
+   }
+   ```
+
+2. Generate the bindings, as [`examples/rpc/generate.sh`](examples/rpc/generate.sh)
+   does, mapping the binding types to the SDK's. Declaring a mapping with a
+   parameter keeps the stub's type on a namespace, which needs a ts-gen with
+   generic externals:
+
+   ```sh
+   ts-gen --input remote.d.ts --output src/remote.rs -- \
+     --experimental-generic-mono --promise-returns promise --error-type ::worker::Error \
+     --external 'DurableObjectNamespace<T>=::worker::DurableObjectNamespace' \
+     --external 'Fetcher<T>=::worker::Fetcher' \
+     --external 'ReadableStream=::worker::ReadableStream' \
+     --external 'RpcTarget=::worker::rpc::RpcTarget'
+   ```
+
+3. Call through them. A call on a promise before it settles is pipelined
+   with the call that makes it:
+
+   ```rust
+   use worker::rpc::{PromiseExt, Stub};
+
+   let greeting = env.greeter().greet("Ada").await?;
+   let n = env.greeter().counter(10.0).pipeline().increment(5.0).await?;
+   let total = env.tally().get_by_name("a")?.rpc().add(1.0).await?;
+   let sum = env.greeter().call("add", (1, 2)).await?; // by name, untyped
+   ```
+
+A remote exception rejects the call with its class, so a thrown `RangeError`
+is `Error::Js(JsException::RangeError(_))`. Values cross as wasm-bindgen
+converts them, including `Date`, `Map`, byte arrays, `bigint`, streams and
+functions, and `Serde<T>` carries a serde value. `RpcTarget::new` passes a
+`#[wasm_bindgen]` struct by reference; it is freed when the runtime disposes
+the target. `Stub::invoke` calls a function received over
+RPC; `js_sys::Function::call` would look up a remote method named `call`.
+`ctx.exports_as::<Exports>()` types `ctx.exports` by an interface you declare.
+
 ## Development
 
 Use rustup, Node 26 and npm 11. `rust-toolchain.toml` pins the compiler and Wasm target.
