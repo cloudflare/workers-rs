@@ -47,6 +47,7 @@ jobs:
       - run: git diff --exit-code worker/src/bindings.rs
       - run: cargo fmt --all -- --check
       - run: npm run lint
+      - run: npm run test-docs
       - run: npm test
       - run: npm run test-http
       - run: bash compat/build.sh "$PWD/node_modules/@cloudflare/workers-compat/app" "$RUNNER_TEMP/source-map" --release

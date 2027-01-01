@@ -24,7 +24,9 @@ other binding types. An `http` handler can take `HttpRequest` and return
 
 The generated types and their docs are built from `main` by
 [`docs/build.sh`](docs/build.sh) and published by the `Docs` workflow. See
-[`docs/README.md`](docs/README.md) to build and serve them locally.
+[`docs/README.md`](docs/README.md) to build and serve them locally. The
+guides, including [getting started](worker/docs/getting-started.md) and the
+[migration guide](worker/docs/migration.md), live in [`worker/docs`](worker/docs).
 
 ## Migrating an app
 
