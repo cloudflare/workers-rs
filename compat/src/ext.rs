@@ -453,6 +453,32 @@ pub async fn handle(
             }
         }
 
+        // The request body is read only after the handler returns, when the platform
+        // pulls the response body. Before returning, the route does what `wrangler dev`'s
+        // middleware does with a request body it takes to be unused: drain it.
+        ("POST", ["stream-map"]) => {
+            let body = req.bytes_stream().ok_or_else(|| Error::from("no body"))?;
+            let upper =
+                futures_util::TryStreamExt::map_ok(body, |chunk| chunk.to_ascii_uppercase());
+            let res = Response::builder().from_stream(upper)?;
+            if let (Some(raw), false) = (req.body(), req.body_used()) {
+                if let Ok(reader) = raw.get_reader() {
+                    while !reader.read().await?.done() {}
+                }
+            }
+            Ok(res)
+        }
+
+        // A body whose stream is already locked errors the response instead of hanging.
+        ("POST", ["stream-map-locked"]) => {
+            let raw = req.body().ok_or_else(|| Error::from("no body"))?;
+            let _reader = raw.get_reader()?;
+            let body = req.bytes_stream().ok_or_else(|| Error::from("no body"))?;
+            let upper =
+                futures_util::TryStreamExt::map_ok(body, |chunk| chunk.to_ascii_uppercase());
+            Response::builder().from_stream(upper)
+        }
+
         ("GET", ["html"]) => Response::builder().status(201).from_html("<b>hi</b>"),
         ("GET", ["empty"]) => Response::builder().status(204).empty(),
         ("GET", ["teapot"]) => Response::builder().error("short and stout", 418),
