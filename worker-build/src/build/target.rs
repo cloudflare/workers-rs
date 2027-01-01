@@ -553,23 +553,8 @@ pub fn cargo_build_wasm(
 
     // The `cargo` command is executed inside the directory at `path`, so relative paths set via extra options won't work.
     // To remedy the situation, all detected paths are converted to absolute paths.
-    let mut handle_path = false;
-    let extra_options_with_absolute_paths = extra_options
-        .iter()
-        .map(|option| -> Result<String> {
-            let value = if handle_path && Path::new(option).is_relative() {
-                std::env::current_dir()?
-                    .join(option)
-                    .to_str()
-                    .ok_or_else(|| anyhow!("path contains non-UTF-8 characters"))?
-                    .to_string()
-            } else {
-                option.to_string()
-            };
-            handle_path = matches!(&**option, "--target-dir" | "--out-dir" | "--manifest-path");
-            Ok(value)
-        })
-        .collect::<Result<Vec<_>>>()?;
+    let extra_options_with_absolute_paths =
+        absolutize_path_options(extra_options, &std::env::current_dir()?)?;
     cmd.args(extra_options_with_absolute_paths);
 
     let mut debuginfo = None;
@@ -596,6 +581,40 @@ pub fn cargo_build_wasm(
 
     utils::run(cmd, "cargo build").context("Compiling your crate to WebAssembly failed")?;
     Ok(debuginfo)
+}
+
+/// Make the relative paths given to Cargo's path options absolute against
+/// `cwd`, in both their `--option path` and `--option=path` forms.
+fn absolutize_path_options(extra_options: &[String], cwd: &Path) -> Result<Vec<String>> {
+    let absolutize = |path: &str| -> Result<String> {
+        // `join` returns `path` itself when it is absolute.
+        Ok(cwd
+            .join(path)
+            .to_str()
+            .ok_or_else(|| anyhow!("path contains non-UTF-8 characters"))?
+            .to_string())
+    };
+    let is_path_option =
+        |option: &str| matches!(option, "--target-dir" | "--out-dir" | "--manifest-path");
+
+    let mut handle_path = false;
+    extra_options
+        .iter()
+        .map(|option| {
+            if std::mem::take(&mut handle_path) {
+                return absolutize(option);
+            }
+            match option.split_once('=') {
+                Some((name, path)) if is_path_option(name) => {
+                    Ok(format!("{name}={}", absolutize(path)?))
+                }
+                _ => {
+                    handle_path = is_path_option(option);
+                    Ok(option.to_string())
+                }
+            }
+        })
+        .collect()
 }
 
 /// The debug levels Cargo resolved for the build.
@@ -801,13 +820,36 @@ fn profile_env_var(profile: &BuildProfile, key: &str) -> String {
 #[cfg(test)]
 mod test {
     use super::{
-        build_env, debug_value, emscripten_link_args, levels, profile_env_var, raise_warning,
-        raised_debug, unit_graph_command, ArtifactDebuginfo, BuildProfile, Levels, MapDebug,
-        MapUnit, WASM32_EMSCRIPTEN, WASM32_UNKNOWN,
+        absolutize_path_options, build_env, debug_value, emscripten_link_args, levels,
+        profile_env_var, raise_warning, raised_debug, unit_graph_command, ArtifactDebuginfo,
+        BuildProfile, Levels, MapDebug, MapUnit, WASM32_EMSCRIPTEN, WASM32_UNKNOWN,
     };
     use crate::build::utils::TempDir;
     use std::path::Path;
     use std::process::Command;
+
+    #[test]
+    fn test_absolutize_path_options() {
+        let cwd = std::env::temp_dir();
+        let abs = |path: &str| cwd.join(path).to_str().unwrap().to_string();
+        let absolutize = |args: &[&str]| {
+            let options: Vec<String> = args.iter().map(|s| s.to_string()).collect();
+            absolutize_path_options(&options, &cwd).unwrap()
+        };
+
+        for option in ["--target-dir", "--out-dir", "--manifest-path"] {
+            assert_eq!(absolutize(&[option, "rel"]), [option, &abs("rel")]);
+            assert_eq!(
+                absolutize(&[&format!("{option}=rel")]),
+                [format!("{option}={}", abs("rel"))]
+            );
+        }
+
+        let already_absolute = format!("--target-dir={}", abs("target"));
+        assert_eq!(absolutize(&[&already_absolute]), [already_absolute]);
+        let unrelated = ["--features", "d1", "--config=a=b"];
+        assert_eq!(absolutize(&unrelated), unrelated);
+    }
 
     #[test]
     fn test_emscripten_link_args_source_map_off() {
