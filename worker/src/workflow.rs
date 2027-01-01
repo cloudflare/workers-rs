@@ -88,18 +88,28 @@ impl Workflow {
         self.create(CreateOptions::<()>::default()).await
     }
 
-    /// Create a batch of workflow instances (limited to 100 at a time).
+    /// Create a batch of 1 to 100 workflow instances. An entry that can't be
+    /// created, such as one whose id is already in use, is reported in
+    /// [`CreateBatchResult::errors`] rather than failing the call. Invalid
+    /// options, such as a malformed id, fail the call before anything is created.
     pub async fn create_batch<T: Serialize>(
         &self,
-        batch: Vec<CreateOptions<T>>,
-    ) -> Result<Vec<WorkflowInstance>> {
-        let js_array = batch
-            .iter()
-            .map(to_js)
-            .collect::<Result<js_sys::Array, _>>()?;
-        let result = SendFuture::new(self.inner.create_batch(&js_array)).await?;
-        let result_array: js_sys::Array = result.unchecked_into();
-        Ok(result_array.iter().map(WorkflowInstance::from_js).collect())
+        instances: Vec<CreateOptions<T>>,
+    ) -> Result<CreateBatchResult> {
+        // The runtime also takes a bare array, but that form is deprecated: it
+        // leaves out the entries it couldn't create without saying why.
+        #[derive(Serialize)]
+        struct BatchOptions<T> {
+            instances: Vec<CreateOptions<T>>,
+        }
+        let options = to_js(&BatchOptions { instances })?;
+        let result = SendFuture::new(self.inner.create_batch(options)).await?;
+        let created: js_sys::Array = Reflect::get(&result, &"created".into())?.dyn_into()?;
+        let errors = Reflect::get(&result, &"errors".into())?;
+        Ok(CreateBatchResult {
+            created: created.iter().map(WorkflowInstance::from_js).collect(),
+            errors: serde_wasm_bindgen::from_value(errors)?,
+        })
     }
 
     /// Delete a batch of instances (limited to 100 at a time) and their stored
@@ -202,6 +212,41 @@ pub struct RetentionOptions {
     pub success_retention: Option<WorkflowSleepDuration>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub error_retention: Option<WorkflowSleepDuration>,
+}
+
+/// The outcome of [`Workflow::create_batch`], with an entry for each instance
+/// given.
+#[derive(Debug, Clone)]
+pub struct CreateBatchResult {
+    /// Handles to the instances that were created, in the order given.
+    pub created: Vec<WorkflowInstance>,
+    /// The entries that weren't created.
+    pub errors: Vec<CreateBatchError>,
+}
+
+/// An entry that [`Workflow::create_batch`] didn't create an instance for.
+#[derive(Debug, Clone, Deserialize)]
+pub struct CreateBatchError {
+    /// The entry's position in the batch.
+    pub index: usize,
+    /// The instance's id, which the runtime generates if the entry had none.
+    #[serde(default)]
+    pub id: Option<String>,
+    /// Why the entry wasn't created: [`ALREADY_EXISTS`](Self::ALREADY_EXISTS),
+    /// [`DUPLICATE_IN_BATCH`](Self::DUPLICATE_IN_BATCH),
+    /// [`INVALID_PARAMS`](Self::INVALID_PARAMS), or a code for another failure,
+    /// such as an internal error.
+    pub code: u32,
+    pub message: String,
+}
+
+impl CreateBatchError {
+    /// The entry's `params` contain a value that Workflows can't store.
+    pub const INVALID_PARAMS: u32 = 10002;
+    /// An instance with this id already exists.
+    pub const ALREADY_EXISTS: u32 = 10405;
+    /// An earlier entry in the batch has the same id.
+    pub const DUPLICATE_IN_BATCH: u32 = 10415;
 }
 
 /// The outcome of [`Workflow::delete_batch`], with an entry for each id given.

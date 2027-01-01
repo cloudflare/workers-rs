@@ -302,6 +302,7 @@ macro_rules! add_routes (
     add_route!($obj, post, "/workflow/lifecycle/create", workflow::handle_workflow_create_default);
     add_route!($obj, post, "/workflow/rollback/create", workflow::handle_workflow_create_default);
     add_route!($obj, post, "/workflow/bytes/create", workflow::handle_workflow_create_default);
+    add_route!($obj, post, "/workflow/lifecycle/create-batch", workflow::handle_workflow_create_batch);
     add_route!($obj, post, "/workflow/lifecycle/delete-batch", workflow::handle_workflow_delete_batch);
     add_route!($obj, get, format_route!("/workflow/test/status/{}", "id"), workflow::handle_workflow_status);
     add_route!($obj, get, format_route!("/workflow/event/status/{}", "id"), workflow::handle_workflow_status);

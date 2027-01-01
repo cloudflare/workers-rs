@@ -280,6 +280,32 @@ pub async fn handle_lifecycle_workflow_action(
     Response::ok("ok")
 }
 
+/// Creates an instance for each id the request body lists.
+#[worker::send]
+pub async fn handle_workflow_create_batch(
+    mut req: Request,
+    env: Env,
+    _data: SomeSharedData,
+) -> Result<Response> {
+    let ids: Vec<String> = req.json().await?;
+    let instances = ids
+        .into_iter()
+        .map(|id| CreateOptions::<()> {
+            id: Some(id),
+            ..Default::default()
+        })
+        .collect();
+    let result = workflow(&req, &env)?.create_batch(instances).await?;
+    Response::from_json(&serde_json::json!({
+        "created": result.created.iter().map(|i| i.id()).collect::<Vec<_>>(),
+        "errors": result
+            .errors
+            .iter()
+            .map(|e| (e.index, &e.id, e.code))
+            .collect::<Vec<_>>(),
+    }))
+}
+
 /// Deletes the instances whose ids the request body lists.
 #[worker::send]
 pub async fn handle_workflow_delete_batch(

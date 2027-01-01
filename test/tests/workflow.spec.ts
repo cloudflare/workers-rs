@@ -105,6 +105,39 @@ describe("workflow", () => {
     expect(await resp.text()).toMatch(/not.?found/i);
   });
 
+  test("create_batch creates instances and reports ids in use", async () => {
+    const createBatch = async (ids: string[]) => {
+      const resp = await mf.dispatchFetch(
+        `${mfUrl}workflow/lifecycle/create-batch`,
+        {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(ids),
+        }
+      );
+      expect(resp.status).toBe(200);
+      return resp.json();
+    };
+    const [a, b, c] = Array.from({ length: 3 }, () => crypto.randomUUID());
+
+    // 10415: an earlier entry in the batch has the same id.
+    expect(await createBatch([a, a, b])).toEqual({
+      created: [a, b],
+      errors: [[1, a, 10415]],
+    });
+    // 10405: an instance with the id already exists.
+    expect(await createBatch([b, c])).toEqual({
+      created: [c],
+      errors: [[0, b, 10405]],
+    });
+
+    // The batch's instances run like any other.
+    for (const id of [a, b, c]) {
+      await waitForStatus("lifecycle", id, (s) => s !== "Queued");
+      await lifecycleAction("terminate", id);
+    }
+  });
+
   test("delete_batch deletes instances and reports unknown ids", async () => {
     const [a, b] = await Promise.all([
       createRunningLifecycleWorkflow(),

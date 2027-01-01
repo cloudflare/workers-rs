@@ -63,10 +63,8 @@ extern "C" {
     pub async fn create(this: &WorkflowBinding, options: JsValue) -> Result<JsValue, JsValue>;
 
     #[wasm_bindgen(method, catch, js_name = createBatch)]
-    pub async fn create_batch(
-        this: &WorkflowBinding,
-        batch: &js_sys::Array,
-    ) -> Result<JsValue, JsValue>;
+    pub async fn create_batch(this: &WorkflowBinding, options: JsValue)
+        -> Result<JsValue, JsValue>;
 
     #[wasm_bindgen(method, catch, js_name = deleteBatch)]
     pub async fn delete_batch(
