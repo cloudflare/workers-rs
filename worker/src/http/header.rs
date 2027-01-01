@@ -15,7 +15,7 @@ pub(crate) fn header_map_from_web_sys_headers(
         let value = a.get(1).as_string().unwrap();
         to_headers.append(
             HeaderName::from_bytes(key.as_bytes())?,
-            HeaderValue::from_str(&value)?,
+            HeaderValue::from_bytes(value.as_bytes())?,
         );
     }
     Ok(())

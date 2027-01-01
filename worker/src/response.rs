@@ -183,14 +183,7 @@ impl Response {
         match &self.body {
             ResponseBody::Body(bytes) => Ok(bytes.clone()),
             ResponseBody::Empty => Ok(Vec::new()),
-            ResponseBody::Stream(_) => {
-                self.stream()?
-                    .try_fold(Vec::new(), |mut bytes, mut chunk| async move {
-                        bytes.append(&mut chunk);
-                        Ok(bytes)
-                    })
-                    .await
-            }
+            ResponseBody::Stream(stream) => crate::streams::read_to_vec(stream).await,
         }
     }
 
@@ -384,10 +377,13 @@ impl ResponseBuilder {
     /// Sets this response's cors headers from the `Cors` struct.
     /// Example usage:
     /// ```
-    /// let cors = Cors::default();
-    /// ResponseBuilder::new()
-    ///     .with_cors(&cors)
-    ///     .empty()
+    /// use worker::*;
+    /// fn fetch() -> worker::Result<Response> {
+    ///     let cors = Cors::default();
+    ///     Ok(ResponseBuilder::new()
+    ///         .with_cors(&cors)?
+    ///         .empty())
+    /// }
     /// ```
     pub fn with_cors(self, cors: &Cors) -> Result<Self> {
         let mut headers = self.headers.clone();

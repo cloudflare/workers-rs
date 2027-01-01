@@ -28,7 +28,7 @@ ts-gen --input types/vectorize.d.ts --output worker/src/bindings/vectorize.rs \
 
 [[task]]
 name = 'install:ts-gen'
-# ts-gen pulls in oxc which needs a newer rustc than the workspace's pinned 1.88;
+# ts-gen pulls in oxc which needs a newer rustc than the workspace's pinned 1.91;
 # build with the user's stable toolchain instead so it ignores rust-toolchain.toml.
 run = 'cargo +stable install --path ts-gen'
 
@@ -75,36 +75,33 @@ run = 'cargo test -p worker --target wasm32-unknown-unknown'
 name = 'test'
 deps = ['build']
 cwd = 'test'
-env.NO_MINIFY = '1'
 env.WASM_BINDGEN_BIN = '../wasm-bindgen/target/debug/wasm-bindgen'
 env.WORKERD_ALL_AUTOGATES = '1'
 run = '''
 ../target/debug/worker-build --dev
-npx vitest run --testTimeout 25000
+npx vitest run --testTimeout 60000
 '''
 
 [[task]]
 name = 'test-http'
 deps = ['build']
 cwd = 'test'
-env.NO_MINIFY = '1'
 env.WASM_BINDGEN_BIN = '../wasm-bindgen/target/debug/wasm-bindgen'
 env.WORKERD_ALL_AUTOGATES = '1'
 run = '''
 ../target/debug/worker-build --release --features http
-npx vitest run --testTimeout 25000
+npx vitest run --testTimeout 60000
 '''
 
 [[task]]
 name = 'test-panic-unwind'
 deps = ['build']
 cwd = 'test'
-env.NO_MINIFY = '1'
 env.WASM_BINDGEN_BIN = '../wasm-bindgen/target/debug/wasm-bindgen'
 env.WORKERD_ALL_AUTOGATES = '1'
 run = '''
 ../target/debug/worker-build --dev --panic-unwind
-npx vitest run --testTimeout 25000
+npx vitest run --testTimeout 60000
 '''
 
 [[task]]

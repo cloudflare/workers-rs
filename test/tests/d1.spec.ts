@@ -72,6 +72,12 @@ describe("d1", () => {
     expect(resp.status).toBe(200);
   });
 
+  test("all error", async () => {
+    const resp = await mf.dispatchFetch(`${mfUrl}d1/all_error`);
+    expect(await resp.text()).toBe("ok");
+    expect(resp.status).toBe(200);
+  });
+
   test("create table nullable", async () => {
     let query = `CREATE TABLE IF NOT EXISTS nullable_people (
       id INTEGER PRIMARY KEY,
@@ -140,6 +146,12 @@ describe("d1", () => {
   
   test("retrive_first_none", async () => {
     const resp = await mf.dispatchFetch(`${mfUrl}d1/retrive_first_none`);
+    expect(await resp.text()).toBe("ok");
+    expect(resp.status).toBe(200);
+  });
+
+  test("deserialize_with_type_mismatch", async () => {
+    const resp = await mf.dispatchFetch(`${mfUrl}d1/deserialize_with_type_mismatch`);
     expect(await resp.text()).toBe("ok");
     expect(resp.status).toBe(200);
   });

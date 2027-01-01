@@ -1,7 +1,8 @@
 use std::convert::TryFrom;
 
 use crate::{
-    cf::Cf, error::Error, headers::Headers, http::Method, ByteStream, FormData, RequestInit, Result,
+    cf::Cf, error::Error, headers::Headers, http::Method, AbortSignal, ByteStream, FormData,
+    RequestInit, Result,
 };
 
 use js_sys::futures::JsFuture;
@@ -51,21 +52,37 @@ impl From<web_sys::Request> for Request {
     fn from(req: web_sys::Request) -> Self {
         Self {
             method: req.method().into(),
-            path: Url::parse(&req.url())
-                .map(|u| u.path().into())
-                .unwrap_or_else(|_| {
-                    let u = req.url();
-                    if !u.starts_with('/') {
-                        return "/".to_string() + &u;
-                    }
-                    u
-                }),
+            path: path_from_url(&req.url()),
             headers: Headers(req.headers()),
             cf: req.cf().map(Into::into),
             edge_request: req,
             body_used: false,
             immutable: true,
         }
+    }
+}
+
+/// Extracts the path from an already-serialized WHATWG URL, as returned by
+/// `web_sys::Request::url()`, without reparsing: special-scheme serialization
+/// never emits an empty path, so the first `/` after the host always begins
+/// the path, within which `?` and `#` are always percent-encoded.
+fn path_from_url(url: &str) -> String {
+    let host_start = match url.find("://") {
+        Some(i) => i + 3,
+        None => {
+            return if url.starts_with('/') {
+                url.to_string()
+            } else {
+                "/".to_string() + url
+            }
+        }
+    };
+    match url[host_start..].find('/') {
+        Some(i) => {
+            let path = &url[host_start + i..];
+            path[..path.find(['?', '#']).unwrap_or(path.len())].to_string()
+        }
+        None => "/".to_string(),
     }
 }
 
@@ -264,6 +281,20 @@ impl Request {
             .map_err(|e| Error::RustError(format!("failed to parse Url from {e}: {url}")))
     }
 
+    /// The [`AbortSignal`] of this `Request`. For an incoming request it is aborted when the
+    /// client disconnects before the response is complete, so long-running work can stop or
+    /// clean up.
+    ///
+    /// Incoming requests need the [`enable_request_signal`] compatibility flag; without it the
+    /// signal is never aborted. Passing it on to a subrequest, for example with
+    /// [`Fetch::send_with_signal`](crate::Fetch::send_with_signal), also needs the
+    /// `request_signal_passthrough` flag; without it the subrequest ignores the signal.
+    ///
+    /// [`enable_request_signal`]: https://developers.cloudflare.com/workers/configuration/compatibility-flags/#enable-requestsignal-for-incoming-requests
+    pub fn signal(&self) -> AbortSignal {
+        self.edge_request.signal().into()
+    }
+
     /// Deserialize the url query
     pub fn query<Q: DeserializeOwned>(&self) -> Result<Q> {
         let url = self.url()?;
@@ -344,6 +375,69 @@ impl FromRequest for crate::HttpRequest {
 #[cfg(test)]
 mod test {
     use super::*;
+
+    #[cfg(target_arch = "wasm32")]
+    #[wasm_bindgen_test::wasm_bindgen_test]
+    async fn incoming_query_preserves_method_and_body() {
+        let body = r#"{"search":"workers"}"#;
+        let headers = web_sys::Headers::new().unwrap();
+        headers.set("Content-Type", "application/json").unwrap();
+        let init = web_sys::RequestInit::new();
+        init.set_method("QUERY");
+        init.set_headers(&headers);
+        init.set_body(&wasm_bindgen::JsValue::from_str(body));
+        let raw = web_sys::Request::new_with_str_and_init("https://example.com/", &init).unwrap();
+        let mut request = Request::from(raw);
+
+        assert_eq!(request.method(), Method::Query);
+        assert_eq!(request.inner().method(), "QUERY");
+        assert_eq!(request.text().await.unwrap(), body);
+    }
+
+    #[cfg(target_arch = "wasm32")]
+    #[wasm_bindgen_test::wasm_bindgen_test]
+    async fn outgoing_query_preserves_method_and_body() {
+        let method = Method::Query;
+        let request = Request::new("https://example.com/", method.clone()).unwrap();
+        assert_eq!(request.inner().method(), "QUERY");
+
+        let body = r#"{"search":"workers"}"#;
+        let mut init = RequestInit::new();
+        init.with_method(method)
+            .with_body(Some(wasm_bindgen::JsValue::from_str(body)));
+        init.headers
+            .set("Content-Type", "application/json")
+            .unwrap();
+        let mut request = Request::new_with_init("https://example.com/", &init).unwrap();
+
+        assert_eq!(request.method(), Method::Query);
+        assert_eq!(request.inner().method(), "QUERY");
+        assert_eq!(request.text().await.unwrap(), body);
+    }
+
+    #[test]
+    fn path_from_url_matches_url_parse() {
+        for (url, path) in [
+            ("https://example.com/", "/"),
+            ("https://example.com/foo/bar", "/foo/bar"),
+            ("https://example.com/foo?a=1&b=/x", "/foo"),
+            ("https://example.com/foo#/frag?x", "/foo"),
+            ("https://example.com:8080/foo", "/foo"),
+            ("https://example.com/a%3F%23%2Fb?c", "/a%3F%23%2Fb"),
+            ("https://example.com?query", "/"),
+            ("https://example.com#frag", "/"),
+        ] {
+            assert_eq!(path_from_url(url), path, "{url}");
+            assert_eq!(
+                Url::parse(url).unwrap().path(),
+                path,
+                "url crate disagrees for {url}"
+            );
+        }
+        // non-absolute fallbacks retain prior behavior
+        assert_eq!(path_from_url("/already/a/path"), "/already/a/path");
+        assert_eq!(path_from_url("no-scheme"), "/no-scheme");
+    }
 
     /// Used to add additional helper functions to url::Url
     pub trait UrlExt {

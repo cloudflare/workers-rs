@@ -2,7 +2,7 @@
 
 Rust Workers can respond to Worker CPU limits by listening for CPU limit approaching signal.
 
-This is available via the `worker::signals` API.
+This is available via the `worker::signal` API.
 
 If the signal is not respected and CPU work backed off from for the current execution, then the Rust Worker will be terminated.
 
@@ -16,7 +16,7 @@ To run the example, run `npx wrangler deploy` from this repo. As many digits of 
 by the platform before running out of CPU time for the worker.
 
 The example here computes digits of PI, a computationally expensive operation, by wrapping the hot loop with
-checks to `worker::signals::is_near_cpu_limit()`:
+checks to `worker::signal::is_near_cpu_limit()`:
 
 ```rs
     while !signal::is_near_cpu_limit() {

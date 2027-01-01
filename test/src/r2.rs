@@ -5,7 +5,7 @@ use std::{
     sync::atomic::{AtomicBool, Ordering},
 };
 use worker::{
-    Bucket, Conditional, Data, Date, Env, FixedLengthStream, HttpMetadata, Include, Request,
+    Bucket, Conditional, Data, Date, Env, FixedLengthStream, HttpMetadata, Include, Range, Request,
     Response, Result,
 };
 
@@ -142,6 +142,33 @@ pub async fn get(_req: Request, env: Env, _data: SomeSharedData) -> Result<Respo
 }
 
 #[worker::send]
+pub async fn list_without_include(
+    _req: Request,
+    env: Env,
+    _data: SomeSharedData,
+) -> Result<Response> {
+    let bucket = env.bucket("SEEDED_BUCKET")?;
+    seed_bucket(&bucket).await?;
+
+    // No `include`: since the `r2_list_honor_include` compatibility flag (2022-08-04) the runtime
+    // omits `httpMetadata` and `customMetadata` from listed objects. Reading them must not panic.
+    let objects = bucket.list().execute().await?;
+    let object = objects
+        .objects()
+        .into_iter()
+        .find(|obj| obj.key() == "with-props")
+        .expect("seeded object");
+
+    let http_metadata = object.http_metadata();
+    let custom_metadata = object.custom_metadata()?;
+
+    Response::ok(format!(
+        "content_type={:?} custom={:?}",
+        http_metadata.content_type, custom_metadata
+    ))
+}
+
+#[worker::send]
 pub async fn put(_req: Request, env: Env, _data: SomeSharedData) -> Result<Response> {
     let bucket = env.bucket("PUT_BUCKET")?;
 
@@ -202,22 +229,27 @@ pub async fn put_multipart(_req: Request, env: Env, _data: SomeSharedData) -> Re
         .execute()
         .await?;
 
-    // R2 requires chunks – except for the last one – to be at least 5MiB long.
+    // R2 requires every part except the last to be the same size, and at least 5MiB long.
     let chunk_sizes = [
-        R2_MULTIPART_CHUNK_MIN_SIZE + 100,
-        R2_MULTIPART_CHUNK_MIN_SIZE + 200,
+        R2_MULTIPART_CHUNK_MIN_SIZE,
+        R2_MULTIPART_CHUNK_MIN_SIZE,
         500,
     ];
     let mut uploaded_parts = vec![];
     for (chunk_index, chunk_size) in chunk_sizes.iter().copied().enumerate() {
         let chunk = vec![u8::try_from(chunk_index).unwrap(); chunk_size];
+        // Part numbers start at 1.
         uploaded_parts.push(
             upload
-                .upload_part(u16::try_from(chunk_index).unwrap(), chunk)
+                .upload_part(u16::try_from(chunk_index + 1).unwrap(), chunk)
                 .await?,
         );
     }
-    upload.complete(uploaded_parts).await?;
+    let completed = upload.complete(uploaded_parts).await?;
+    assert_eq!(completed.key(), "multipart_upload");
+    // `complete()` resolves to an object without a body, like `head()`.
+    assert!(completed.body().is_none());
+    assert!(completed.body_used().is_none());
 
     // Now let's get the object again and ensure it consists of all three parts that were uploaded.
     let complete_object = bucket.get("multipart_upload").execute().await?.unwrap();
@@ -226,22 +258,19 @@ pub async fn put_multipart(_req: Request, env: Env, _data: SomeSharedData) -> Re
 
     assert_eq!(
         complete_object_bytes.len(),
-        R2_MULTIPART_CHUNK_MIN_SIZE + 100 + R2_MULTIPART_CHUNK_MIN_SIZE + 200 + 500
+        R2_MULTIPART_CHUNK_MIN_SIZE * 2 + 500
     );
-    assert_eq!(
-        complete_object_bytes[0..R2_MULTIPART_CHUNK_MIN_SIZE + 100],
-        [0; R2_MULTIPART_CHUNK_MIN_SIZE + 100]
+    assert!(complete_object_bytes[..R2_MULTIPART_CHUNK_MIN_SIZE]
+        .iter()
+        .all(|byte| *byte == 0));
+    assert!(
+        complete_object_bytes[R2_MULTIPART_CHUNK_MIN_SIZE..R2_MULTIPART_CHUNK_MIN_SIZE * 2]
+            .iter()
+            .all(|byte| *byte == 1)
     );
-    assert_eq!(
-        complete_object_bytes[R2_MULTIPART_CHUNK_MIN_SIZE + 100..]
-            [..R2_MULTIPART_CHUNK_MIN_SIZE + 200],
-        [1; R2_MULTIPART_CHUNK_MIN_SIZE + 200]
-    );
-    assert_eq!(
-        complete_object_bytes
-            [R2_MULTIPART_CHUNK_MIN_SIZE + 100 + R2_MULTIPART_CHUNK_MIN_SIZE + 200..],
-        [2; 500]
-    );
+    assert!(complete_object_bytes[R2_MULTIPART_CHUNK_MIN_SIZE * 2..]
+        .iter()
+        .all(|byte| *byte == 2));
 
     Response::ok("ok")
 }
@@ -303,4 +332,47 @@ fn dummy_properties() -> (HttpMetadata, HashMap<String, String>) {
         map
     };
     (http_metadata, custom_metadata)
+}
+
+/// Puts a 10-byte object, reads it back with `range` and returns the `Debug` form of
+/// `Object::range()` so the spec can assert the echoed range.
+async fn get_with_range(env: &Env, range: Option<Range>, expected_body: &str) -> Result<Response> {
+    let bucket = env.bucket("PUT_BUCKET")?;
+    bucket
+        .put("range", b"0123456789".to_vec())
+        .execute()
+        .await?;
+
+    let mut get = bucket.get("range");
+    if let Some(range) = range {
+        get = get.range(range);
+    }
+    let obj = get.execute().await?.ok_or("object missing")?;
+    let body = obj.body().ok_or("body missing")?.text().await?;
+    assert_eq!(body, expected_body);
+
+    Response::ok(format!("{:?}", obj.range()))
+}
+
+#[worker::send]
+pub async fn get_range_offset_length(
+    _req: Request,
+    env: Env,
+    _data: SomeSharedData,
+) -> Result<Response> {
+    let range = Range::OffsetWithLength {
+        offset: 2,
+        length: 3,
+    };
+    get_with_range(&env, Some(range), "234").await
+}
+
+#[worker::send]
+pub async fn get_range_suffix(_req: Request, env: Env, _data: SomeSharedData) -> Result<Response> {
+    get_with_range(&env, Some(Range::Suffix { suffix: 3 }), "789").await
+}
+
+#[worker::send]
+pub async fn get_range_none(_req: Request, env: Env, _data: SomeSharedData) -> Result<Response> {
+    get_with_range(&env, None, "0123456789").await
 }

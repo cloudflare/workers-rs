@@ -11,5 +11,5 @@ crate-type = ["cdylib"]
 
 [dependencies]
 worker.workspace = true
-serde = "1.0.188"
-serde_json = "1.0.108"
+serde = "1.0.230"
+serde_json = "1.0.157"

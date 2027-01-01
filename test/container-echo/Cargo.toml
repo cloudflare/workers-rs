@@ -1,8 +1,8 @@
 [package]
 name = "container-echo"
-version = "0.3.5"
+version = "0.5.0"
 edition = "2021"
 
 [dependencies]
-axum = { version = "0.8.4", features = ["ws"] }
-tokio = { version = "1.47.1", features = ["rt-multi-thread", "net"] }
+axum = { version = "0.8.9", features = ["ws"] }
+tokio = { version = "1.55.0", features = ["rt-multi-thread", "net"] }

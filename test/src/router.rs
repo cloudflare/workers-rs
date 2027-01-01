@@ -1,9 +1,9 @@
 use crate::signal;
 use crate::{
-    alarm, analytics_engine, assets, auto_response, cache, container, counter, d1, durable, fetch,
-    form, js_snippets, kv, put_raw, queue, r2, rate_limit, request, secret_store, send_email,
-    service, socket, sql_counter, sql_iterator, user, vectorize, ws, SomeSharedData,
-    GLOBAL_SECOND_START, GLOBAL_STATE,
+    ai, alarm, analytics_engine, assets, auto_response, cache, container, counter, custom_spans,
+    d1, durable, fetch, form, js_snippets, kv, put_raw, queue, r2, rate_limit, request,
+    secret_store, send_email, service, socket, sql_counter, sql_iterator, user, vectorize, ws,
+    SomeSharedData, GLOBAL_SECOND_START, GLOBAL_STATE,
 };
 #[cfg(feature = "http")]
 use std::convert::TryInto;
@@ -56,20 +56,33 @@ macro_rules! format_route (
     };
 );
 
+// A handler's error is a 500, as with worker::Router.
+#[cfg(feature = "http")]
+fn error_response(err: worker::Error) -> http::Response<axum::body::Body> {
+    http::Response::builder()
+        .status(500)
+        .body(axum::body::Body::from(err.to_string()))
+        .unwrap()
+}
+
 // Rewrites a handler with legacy http types to use axum extractors / response type.
 // Returns an async handler unless the macro is called with a second argument 'sync'.
 #[cfg(feature = "http")]
 macro_rules! handler (
     ($name:path) => {
         |Extension(env): Extension<Env>, Extension(data): Extension<SomeSharedData>, req: axum::extract::Request| async {
-            let resp = $name(req.try_into().expect("convert request"), env, data).await.expect("handler result");
-            Into::<http::Response<axum::body::Body>>::into(resp)
+            match $name(req.try_into().expect("convert request"), env, data).await {
+                Ok(resp) => Into::<http::Response<axum::body::Body>>::into(resp),
+                Err(err) => error_response(err),
+            }
         }
     };
     ($name:path, sync) => {
         |Extension(env): Extension<Env>, Extension(data): Extension<SomeSharedData>, req: axum::extract::Request| async {
-            let resp = $name(req.try_into().expect("convert request"), env, data).expect("handler result");
-            Into::<http::Response<axum::body::Body>>::into(resp)
+            match $name(req.try_into().expect("convert request"), env, data) {
+                Ok(resp) => Into::<http::Response<axum::body::Body>>::into(resp),
+                Err(err) => error_response(err),
+            }
         }
     };
 );
@@ -115,8 +128,16 @@ macro_rules! add_route (
 macro_rules! add_routes (
     ($obj:ident) => {
     add_route!($obj, get, sync, "/request", request::handle_a_request);
+    add_route!($obj, get, sync, "/cf/timezone-name", request::handle_cf_timezone_name);
     add_route!($obj, get, "/analytics-engine", analytics_engine::handle_analytics_event);
     add_route!($obj, get, "/vectorize", vectorize::handle_vectorize);
+    add_route!($obj, get, sync, "/tracing/spans", custom_spans::handle_spans);
+    add_route!($obj, get, "/tracing/async-spans", custom_spans::handle_async_spans);
+    add_route!($obj, get, "/tracing/concurrent-spans", custom_spans::handle_concurrent_spans);
+    add_route!($obj, get, sync, "/tracing/stash-span", custom_spans::handle_stash_span);
+    add_route!($obj, get, sync, "/tracing/foreign-span", custom_spans::handle_foreign_span);
+    add_route!($obj, get, "/tracing/park", custom_spans::handle_park);
+    add_route!($obj, get, sync, "/tracing/wake-parked", custom_spans::handle_wake_parked);
     add_route!($obj, get, "/async-request", request::handle_async_request);
     add_route!($obj, get, format_route!("/asset/{}", "name"), assets::handle_asset);
     add_route!($obj, get, "/websocket", ws::handle_websocket);
@@ -139,6 +160,7 @@ macro_rules! add_routes (
     add_route!($obj, get, "/fetch_json",fetch::handle_fetch_json);
     add_route!($obj, get, format_route!("/proxy_request/{}", "*url") ,fetch::handle_proxy_request);
     add_route!($obj, get, "/durable/alarm", alarm::handle_alarm);
+    add_route!($obj, get, "/durable/alarm-options", alarm::handle_alarm_options);
     add_route!($obj, get, format_route!("/durable/{}", "id"), counter::handle_id);
     add_route!($obj, get, "/durable/put-raw", put_raw::handle_put_raw);
     add_route!($obj, get, "/durable/websocket", counter::handle_websocket);
@@ -168,9 +190,12 @@ macro_rules! add_routes (
     add_route!($obj, get, "/now", request::handle_now);
     add_route!($obj, get, "/cloned", request::handle_cloned);
     add_route!($obj, get, "/cloned-stream", request::handle_cloned_stream);
+    add_route!($obj, get, "/response-stream-bytes", request::handle_response_stream_bytes);
     add_route!($obj, get, "/cloned-fetch", fetch::handle_cloned_fetch);
     add_route!($obj, get, "/cloned-response", fetch::handle_cloned_response_attributes);
     add_route!($obj, get, format_route!("/wait/{}", "delay"), request::handle_wait_delay);
+    add_route!($obj, get, "/delay-race", request::handle_delay_race);
+    add_route!($obj, get, sync, "/request-signal", request::handle_request_signal);
     add_route!($obj, get, "/custom-response-body", request::handle_custom_response_body);
     add_route!($obj, get, "/init-called", handle_init_called);
     add_route!($obj, get, "/cache-example", cache::handle_cache_example);
@@ -182,7 +207,13 @@ macro_rules! add_routes (
     add_route!($obj, get, "/remote-by-path", service::handle_remote_by_path);
     add_route!($obj, post, format_route!("/queue/send/{}", "id"), queue::handle_queue_send);
     add_route!($obj, post, "/queue/send_batch", queue::handle_batch_send);
+    add_route!($obj, get, "/queue/metadata", queue::handle_queue_metadata);
     add_route!($obj, get, "/queue",queue::handle_queue);
+    add_route!($obj, post, "/queue/metrics", queue::handle_queue_metrics_send);
+    add_route!($obj, get, "/queue/metrics", queue::handle_queue_metrics);
+    add_route!($obj, post, "/queue/map/send", queue::handle_map_queue_send);
+    add_route!($obj, post, "/queue/map/send_batch", queue::handle_map_queue_send_batch);
+    add_route!($obj, get, "/queue/map", queue::handle_map_queue);
     add_route!($obj, get, "/d1/prepared", d1::prepared_statement);
     add_route!($obj, get, "/d1/batch", d1::batch);
     add_route!($obj, get, "/d1/session_prepare_and_batch", d1::session_prepare_and_batch);
@@ -190,6 +221,7 @@ macro_rules! add_routes (
     add_route!($obj, get,  "/d1/dump", d1::dump);
     add_route!($obj, post, "/d1/exec", d1::exec);
     add_route!($obj, get, "/d1/error", d1::error);
+    add_route!($obj, get, "/d1/all_error", d1::all_error);
     add_route!($obj, get, "/d1/jsvalue_null_is_null", d1::jsvalue_null_is_null);
     add_route!($obj, get, "/d1/serialize_optional_none", d1::serialize_optional_none);
     add_route!($obj, get, "/d1/serialize_optional_some", d1::serialize_optional_some);
@@ -199,6 +231,7 @@ macro_rules! add_routes (
     add_route!($obj, get, "/d1/retrieve_optional_none", d1::retrieve_optional_none);
     add_route!($obj, get, "/d1/retrieve_optional_some", d1::retrieve_optional_some);
     add_route!($obj, get, "/d1/retrive_first_none", d1::retrive_first_none);
+    add_route!($obj, get, "/d1/deserialize_with_type_mismatch", d1::deserialize_with_type_mismatch);
     add_route!($obj, get, "/kv/get", kv::get);
     add_route!($obj, get, "/kv/get-not-found", kv::get_not_found);
     add_route!($obj, get, "/kv/list-keys", kv::list_keys);
@@ -206,23 +239,43 @@ macro_rules! add_routes (
     add_route!($obj, get, "/kv/put-metadata", kv::put_metadata);
     add_route!($obj, get, "/kv/put-metadata-struct", kv::put_metadata_struct);
     add_route!($obj, get, "/kv/put-expiration", kv::put_expiration);
+    add_route!($obj, post, "/kv/put-struct-map", kv::put_struct_map);
+    add_route!($obj, get, "/kv/get-json", kv::get_json);
     add_route!($obj, get, "/kv/get-bulk", kv::get_bulk);
+    add_route!(
+        $obj,
+        get,
+        "/kv/get-bulk-with-metadata",
+        kv::get_bulk_with_metadata
+    );
     add_route!($obj, get, "/kv/get-bulk-empty", kv::get_bulk_empty);
     add_route!($obj, get, "/kv/get-bulk-limit", kv::get_bulk_limit);
     add_route!($obj, get, "/r2/list-empty", r2::list_empty);
     add_route!($obj, get, "/r2/list", r2::list);
+    add_route!($obj, get, "/r2/list-without-include", r2::list_without_include);
     add_route!($obj, get,"/r2/get-empty", r2::get_empty);
     add_route!($obj, get, "/r2/get", r2::get);
+    add_route!($obj, get, "/r2/get-range/offset-length", r2::get_range_offset_length);
+    add_route!($obj, get, "/r2/get-range/suffix", r2::get_range_suffix);
+    add_route!($obj, get, "/r2/get-range/none", r2::get_range_none);
     add_route!($obj, put,  "/r2/put", r2::put);
     add_route!($obj, put,  "/r2/put-properties", r2::put_properties);
     add_route!($obj, put,  "/r2/put-multipart", r2::put_multipart);
     add_route!($obj, delete, "/r2/delete", r2::delete);
     add_route!($obj, get, "/socket/failed",  socket::handle_socket_failed);
     add_route!($obj, get, "/socket/read",  socket::handle_socket_read);
+    add_route!($obj, get, "/socket/drop",  socket::handle_socket_drop);
     add_route!($obj, get, "/durable/auto-response", auto_response::handle_auto_response);
     add_route!($obj, get, "/durable/hello", durable::handle_hello);
+    add_route!($obj, get, "/durable/ctor-name", durable::handle_ctor_name);
     add_route!($obj, get, "/durable/hello-unique", durable::handle_hello_unique);
     add_route!($obj, get, "/durable/storage", durable::handle_storage);
+    add_route!($obj, get, "/durable/get-options", durable::handle_get_options);
+    add_route!($obj, get, "/durable/block-concurrency", durable::handle_block_concurrency);
+    add_route!($obj, get, "/durable/block-concurrency-errors-as-values", durable::handle_block_concurrency_errors_as_values);
+    add_route!($obj, get, "/durable/block-concurrency-reset-count", durable::handle_block_concurrency_reset_count);
+    add_route!($obj, get, "/durable/block-concurrency-reset-trigger", durable::handle_block_concurrency_reset_trigger);
+    add_route!($obj, get, "/durable/constructor-init", durable::handle_constructor_init);
     add_route!($obj, get, "/durable/handle-basic-test", durable::handle_basic_test);
     add_route!($obj, get, "/durable/get-by-name", durable::handle_get_by_name);
     add_route!($obj, get, "/durable/get-by-name-with-location-hint", durable::handle_get_by_name_with_location_hint);
@@ -232,6 +285,7 @@ macro_rules! add_routes (
     add_route!($obj, get, format_route!("/sql-iterator/{}", "*path"), sql_iterator::handle_sql_iterator);
     add_route!($obj, get, "/get-from-secret-store", secret_store::get_from_secret_store);
     add_route!($obj, get, "/get-from-secret-store-missing", secret_store::get_from_secret_store_missing);
+    add_route!($obj, get, sync, "/panic-strategy", handle_panic_strategy);
     add_route!($obj, get, sync, "/test-panic", handle_test_panic);
     add_route!($obj, get, sync, "/test-abort", handle_test_abort);
     add_route!($obj, get, sync, "/test-oom", handle_test_oom);
@@ -244,6 +298,8 @@ macro_rules! add_routes (
     add_route!($obj, get, "/rate-limit/reset", rate_limit::handle_rate_limit_reset);
     add_route!($obj, get, "/send-email", send_email::handle_send_email);
     add_route!($obj, get, "/signal/poll", signal::handle_signal_poll);
+    add_route!($obj, get, "/http-exact-length", request::handle_exact_length_response);
+    add_route!($obj, get, "/ai/run-input", ai::handle_ai_run_input);
 });
 
 #[cfg(feature = "http")]
@@ -319,12 +375,19 @@ async fn handle_init_called(_req: Request, _env: Env, _data: SomeSharedData) -> 
     Response::ok((init_called && second_init_called).to_string())
 }
 
+fn handle_panic_strategy(_req: Request, _env: Env, _data: SomeSharedData) -> Result<Response> {
+    Response::ok(if cfg!(panic = "unwind") {
+        "unwind"
+    } else {
+        "abort"
+    })
+}
+
 fn handle_test_panic(_req: Request, _env: Env, _data: SomeSharedData) -> Result<Response> {
     panic!("Intentional panic for testing context abort functionality");
 }
 
 fn handle_test_abort(_req: Request, _env: Env, _data: SomeSharedData) -> Result<Response> {
-    // Explicitly call abort() to verify raw aborts are also recoverable
     #[cfg(target_arch = "wasm32")]
     core::arch::wasm32::unreachable();
 

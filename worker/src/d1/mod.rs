@@ -17,6 +17,7 @@ use worker_sys::types::D1Database as D1DatabaseSys;
 use worker_sys::types::D1DatabaseSession as D1DatabaseSessionSys;
 use worker_sys::types::D1ExecResult;
 use worker_sys::types::D1PreparedStatement as D1PreparedStatementSys;
+use worker_sys::types::D1PreparedStatementRawOptions as D1PreparedStatementRawOptionsSys;
 use worker_sys::types::D1Result as D1ResultSys;
 
 use crate::env::EnvBinding;
@@ -404,7 +405,9 @@ impl D1PreparedStatement {
         Ok(value)
     }
 
-    /// Executes a query against the database but only return metadata.
+    /// Executes a query against the database and returns all rows and metadata.
+    ///
+    /// This is functionally equivalent to [`all`](D1PreparedStatement::all).
     pub async fn run(&self) -> Result<D1Result> {
         let result = JsFuture::from(self.0.run()?).await;
         let result = cast_to_d1_error(result)?;
@@ -413,7 +416,8 @@ impl D1PreparedStatement {
 
     /// Executes a query against the database and returns all rows and metadata.
     pub async fn all(&self) -> Result<D1Result> {
-        let result = JsFuture::from(self.0.all()?).await?;
+        let result = JsFuture::from(self.0.all()?).await;
+        let result = cast_to_d1_error(result)?;
         Ok(D1Result(result.into()))
     }
 
@@ -431,6 +435,44 @@ impl D1PreparedStatement {
             vec.push(value);
         }
         Ok(vec)
+    }
+
+    /// Executes a query against the database and returns the column names alongside a `Vec` of
+    /// rows, as `(column_names, rows)`.
+    ///
+    /// This calls `raw({ columnNames: true })`, which returns the column names as the first array
+    /// of the result. They are split out here so the rows stay uniformly typed as `T`.
+    ///
+    /// Useful when a caller indexes rows positionally but still needs to know which column each
+    /// position refers to, such as an ORM mapping layer.
+    ///
+    /// The column names are returned even when the query matches no rows, so this can be used to
+    /// inspect a statement's shape without a result set.
+    pub async fn raw_with_column_names<T>(&self) -> Result<(Vec<String>, Vec<Vec<T>>)>
+    where
+        T: for<'a> Deserialize<'a>,
+    {
+        let options = D1PreparedStatementRawOptionsSys::new();
+        options.set_column_names(true);
+
+        let result = JsFuture::from(self.0.raw_with_options(&options)?).await;
+        let result = cast_to_d1_error(result)?;
+        let result = result.dyn_into::<Array>()?;
+
+        let mut iter = result.iter();
+        // The header is always the first element, even for a zero-row result, so this branch is
+        // only a guard against an unexpectedly empty array rather than a normal case.
+        let Some(header) = iter.next() else {
+            return Ok((Vec::new(), Vec::new()));
+        };
+        let column_names: Vec<String> = serde_wasm_bindgen::from_value(header)?;
+
+        let mut rows = Vec::with_capacity(result.length().saturating_sub(1) as usize);
+        for value in iter {
+            rows.push(serde_wasm_bindgen::from_value(value)?);
+        }
+
+        Ok((column_names, rows))
     }
 
     /// Executes a query against the database and returns a `Vec` of JsValues.
@@ -452,8 +494,8 @@ impl IntoFuture for D1PreparedStatement {
     type Output = Result<D1Result>;
     type IntoFuture = Pin<Box<dyn Future<Output = Self::Output>>>;
 
-    /// Awaiting runs the statement via [`run`](D1PreparedStatement::run) and returns only metadata.
-    /// Use [`all`](D1PreparedStatement::all) or [`first`](D1PreparedStatement::first) to retrieve rows.
+    /// Awaiting runs the statement via [`run`](D1PreparedStatement::run), which returns all rows
+    /// and metadata.
     fn into_future(self) -> Self::IntoFuture {
         Box::pin(async move { self.run().await })
     }
@@ -502,7 +544,7 @@ impl D1Result {
         if let Some(results) = self.0.results()? {
             let mut vec = Vec::with_capacity(results.length() as usize);
             for result in results.iter() {
-                let result = serde_wasm_bindgen::from_value(result).unwrap();
+                let result = serde_wasm_bindgen::from_value(result)?;
                 vec.push(result);
             }
             Ok(vec)
